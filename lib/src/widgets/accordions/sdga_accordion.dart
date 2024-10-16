@@ -58,7 +58,7 @@ class SDGAAccordion<T> {
 /// This widget allows for a customizable list of accordion items, where each item
 /// can be expanded or collapsed. It's generic over type [T], which represents
 /// the type of value associated with each accordion item.
-/// 
+///
 /// {@tool sample}
 /// ```dart
 /// SDGAAccordionList(

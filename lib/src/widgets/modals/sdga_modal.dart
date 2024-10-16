@@ -8,7 +8,6 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 part 'sdga_modal_header.dart';
 part 'sdga_modal_draggable.dart';
-part 'sdga_modal_utils.dart';
 
 class SDGAModal extends StatelessWidget {
   const SDGAModal({

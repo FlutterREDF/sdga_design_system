@@ -225,7 +225,7 @@ Explore the full range of widgets and their variations in our interactive exampl
 **To get started:**
 1. **Clone the repository:**
     ```bash
-    git clone https://github.com/oghareeb/sdga_design_system
+    git clone https://github.com/FlutterREDF/sdga_design_system
     ```
 2. **Navigate to the example project:**
     ```bash
