@@ -45,12 +45,12 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
 -  **Data Display**: `SDGAAvatar`, `SDGAContentSwitcher`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGADropdownInput`.
 -  **Navigational**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`.
 -  **Loading Indicators**: `SDGASpinner`.
 -  **Search and Other Elements**: `SDGATag`, `SDGABanner`, `SDGAInlineAlert`.
 
-> Note: Several widgets are still in progress, such as Dropdown, Date Picker, AppBar, and BottomNavigationBar.
+> Note: Several widgets are still in progress, such as Date Picker, AppBar, and BottomNavigationBar.
 
 ### Colors
 The design system provides a light and dark palette of colors that adhere to the SDGA brand guidelines. These colors are designed to be accessible and visually appealing, ensuring a consistent look and feel across all applications.

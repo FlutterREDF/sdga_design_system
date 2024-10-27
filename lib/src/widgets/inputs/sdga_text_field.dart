@@ -739,12 +739,15 @@ class SDGATextField extends StatefulWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: buttonItems
-                        .map((ContextMenuButtonItem buttonItem) => SDGAMenuItem(
-                              onTap: buttonItem.onPressed,
-                              label: Text(
-                                AdaptiveTextSelectionToolbar.getButtonLabel(
-                                  context,
-                                  buttonItem,
+                        .map((ContextMenuButtonItem buttonItem) => SizedBox(
+                              height: 36.0,
+                              child: SDGAMenuItem(
+                                onTap: buttonItem.onPressed,
+                                label: Text(
+                                  AdaptiveTextSelectionToolbar.getButtonLabel(
+                                    context,
+                                    buttonItem,
+                                  ),
                                 ),
                               ),
                             ))
@@ -1211,7 +1214,7 @@ class _SDGATextFieldState extends State<SDGATextField>
     final Brightness keyboardAppearance =
         widget.keyboardAppearance ?? theme.brightness;
     final TextStyle style = SDGATextStyles.textMediumRegular.copyWith(
-      color: SDGAUtils.resolveWidgetStateUnordered(
+      color: SDGAUtils.resolveWidgetState(
         _statesController.value,
         fallback: colors.forms.fieldTextFilled,
         focused: controller.value.text.isEmpty

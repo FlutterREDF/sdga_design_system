@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+/// Some utils used in this library
 class SDGAUtils {
-  static T resolveWidgetStateUnordered<T>(
+  /// Returns a value that is depending on the state.
+  static T resolveWidgetState<T>(
     Set<WidgetState> states, {
     required T fallback,
     T? pressed,
@@ -36,10 +38,15 @@ class SDGAUtils {
   }
 }
 
+/// A key with salt.
 class SaltedKey<S, V> extends LocalKey {
+  /// Create a key
   const SaltedKey(this.salt, this.value);
 
+  /// The salt value of this key.
   final S salt;
+
+  /// The value of this key.
   final V value;
 
   @override

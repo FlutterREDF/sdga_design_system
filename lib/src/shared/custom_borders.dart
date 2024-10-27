@@ -8,12 +8,16 @@ import 'package:sdga_design_system/src/src.dart';
 abstract class SDGACustomBorder extends BoxBorder {
   const SDGACustomBorder();
 
+  /// Linearly interpolate between two borders.
   BoxBorder? lerpBorder(BoxBorder? b, double t);
 
+  /// Linearly interpolate from a border to no border.
   BoxBorder? lerpFromBorder(double t);
 
+  /// Linearly interpolate from no border to a border.
   BoxBorder? lerpToBorder(double t);
 
+  /// Linearly interpolate between two borders.
   static BoxBorder? lerp(BoxBorder? a, BoxBorder? b, double t) {
     if (a is SDGACustomBorder && b is SDGACustomBorder) {
       return a.lerpBorder(b, t);

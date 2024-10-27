@@ -137,7 +137,7 @@ class SDGAListTile extends StatelessWidget {
       borderRadius:
           const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
       border: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered<Border?>(
+        (states) => SDGAUtils.resolveWidgetState<Border?>(
           states,
           fallback: null,
           focused: Border.all(color: colors.controls.neutralFocused),
@@ -149,7 +149,7 @@ class SDGAListTile extends StatelessWidget {
       canRequestFocus: enabled,
       focusNode: focusNode,
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered<Color?>(
+        (states) => SDGAUtils.resolveWidgetState<Color?>(
           states,
           fallback: null,
           focused: colors.buttons.backgroundNeutralFocused,

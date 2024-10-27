@@ -10,12 +10,31 @@ part 'sdga_menu_actions.dart';
 // How close to the edge of the safe area the menu will be placed.
 const double _kMenuViewPadding = 8;
 
+/// The type of builder function used by [SDGAMenu.builder] to build the
+/// widget that the [SDGAMenu] surrounds.
+///
+/// The `context` is the context that the widget is being built in.
+///
+/// The `controller` is the [MenuController] that can be used to open and close
+/// the menu with.
+///
+/// The `child` is an optional child supplied as the [SDGAMenu.child]
+/// attribute. The child is intended to be incorporated in the result of the
+/// function.
 typedef SDGAMenuBuilder = Widget Function(
   BuildContext context,
   SDGAMenuController controller,
   Widget? child,
 );
-typedef SDGAMenuBuildItems = List<SDGAMenuItem> Function(
+
+/// The type of builder function used by [SDGAMenu.buildItems] to build the
+/// widget that the [SDGAMenu] surrounds.
+///
+/// The `context` is the context that the widget is being built in.
+///
+/// The `controller` is the [MenuController] that can be used to open and close
+/// the menu with.
+typedef SDGAMenuBuildItems = List<Widget> Function(
   BuildContext context,
   SDGAMenuController controller,
 );
@@ -38,7 +57,40 @@ const Map<ShortcutActivator, Intent> _kMenuTraversalShortcuts =
       DirectionalFocusIntent(TraversalDirection.right),
 };
 
+/// A widget that creates a menu that will open positioned relative
+/// to the child.
+///
+/// SDGAMenu provides a flexible way to display a menu of items, typically
+/// triggered by tapping on a child widget.
+///
+/// ```dart
+/// SDGAMenu(
+///   buildItems: (context, controller) {
+///     return [
+///       const SDGAMenuItem.groupTitle(Text('GROUP LABEL')),
+///       SDGAMenuItem(
+///         onTap: () {},
+///         label: const Text('Item Label'),
+///         leading: const SDGAIcon(SDGAIconsStroke.file01),
+///       ),
+///       const SDGAMenuItem.divider(),
+///       const SDGAMenuItem.groupTitle(Text('GROUP LABEL')),
+///       const SDGAMenuItem(
+///         label: Text('Item Label'),
+///         leading: SDGAIcon(SDGAIconsStroke.file01),
+///       ),
+///     ];
+///   },
+///   builder: (context, controller, child) {
+///     return SDGAButton.icon(
+///       icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+///       onPressed: () => controller.open(),
+///     );
+///   },
+/// );
+/// ```
 class SDGAMenu extends StatefulWidget {
+  /// Creates an SDGAMenu.
   const SDGAMenu({
     super.key,
     this.controller,
@@ -48,6 +100,8 @@ class SDGAMenu extends StatefulWidget {
     this.consumeOutsideTap = false,
     this.onOpen,
     this.onClose,
+    this.constraints = const BoxConstraints(minWidth: 240),
+    this.decoration,
     required this.buildItems,
     this.builder,
     this.child,
@@ -117,12 +171,20 @@ class SDGAMenu extends StatefulWidget {
   /// A callback that is invoked when the menu is closed.
   final VoidCallback? onClose;
 
-  // /// A list of children containing the menu items that are the contents of the
-  // /// menu surrounded by this [SDGAMenu].
-  // final List<Widget> menuChildren;
+  /// The constraints to impose on the menu
+  ///
+  /// Defaults to `BoxConstraints(minWidth: 240)`
+  final BoxConstraints constraints;
 
-  /// A callback that builds the list of menu items that are the contents of the
-  /// menu surrounded by this [SDGAMenu].
+  /// The decoration of this menu
+  final Decoration? decoration;
+
+  /// A callback that builds the list of menu items that are the contents
+  /// of the menu surrounded by this [SDGAMenu].
+  ///
+  /// See also:
+  ///
+  ///  * [SDGAMenuItem], a widget that follow the menu item guidelines.
   final SDGAMenuBuildItems buildItems;
 
   /// The widget that this [SDGAMenu] surrounds.
@@ -240,6 +302,8 @@ class _SDGAMenuState extends State<SDGAMenu> {
           alignmentOffset: widget.alignmentOffset ?? Offset.zero,
           menuPosition: _menuPosition,
           menuChildren: widget.buildItems(context, _menuController),
+          constraints: widget.constraints,
+          decoration: widget.decoration,
         );
       },
       child: _buildContents(context),
@@ -391,13 +455,13 @@ class _SDGAMenuState extends State<SDGAMenu> {
     return KeyEventResult.ignored;
   }
 
-  /// Open the menu, optionally at a position relative to the [MenuAnchor].
+  /// Open the menu, optionally at a position relative to the [SDGAMenu].
   ///
   /// Call this when the menu should be shown to the user.
   ///
   /// The optional `position` argument will specify the location of the menu in
-  /// the local coordinates of the [MenuAnchor], ignoring any
-  /// [MenuStyle.alignment] and/or [MenuAnchor.alignmentOffset] that were
+  /// the local coordinates of the [SDGAMenu], ignoring any
+  /// [MenuStyle.alignment] and/or [SDGAMenu.alignmentOffset] that were
   /// specified.
   void _open({Offset? position}) {
     assert(_menuController._anchor == this);
@@ -438,7 +502,7 @@ class _SDGAMenuState extends State<SDGAMenu> {
     } else if (!inDispose) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         _overlayController.hide();
-      }, debugLabel: 'MenuAnchor.hide');
+      }, debugLabel: 'SDGAMenu.hide');
     }
     if (!inDispose) {
       // Notify that _childIsOpen changed state, but only if not
@@ -470,6 +534,11 @@ class _SDGAMenuState extends State<SDGAMenu> {
   }
 }
 
+/// A controller to manage a menu created by a [SDGAMenu].
+///
+/// A [SDGAMenuController] is used to control and interrogate a menu after it has
+/// been created, with methods such as [open] and [close], and state accessors
+/// like [isOpen].
 class SDGAMenuController {
   /// The anchor that this controller controls.
   ///
@@ -551,6 +620,8 @@ class _Submenu extends StatelessWidget {
     required this.menuPosition,
     required this.alignmentOffset,
     required this.menuChildren,
+    required this.constraints,
+    required this.decoration,
   });
 
   final _SDGAMenuState anchor;
@@ -558,6 +629,8 @@ class _Submenu extends StatelessWidget {
   final Offset? menuPosition;
   final Offset alignmentOffset;
   final List<Widget> menuChildren;
+  final BoxConstraints constraints;
+  final Decoration? decoration;
 
   @override
   Widget build(BuildContext context) {
@@ -573,7 +646,6 @@ class _Submenu extends StatelessWidget {
     final Offset bottomRight = anchorBox
         .localToGlobal(anchorBox.paintBounds.bottomRight, ancestor: overlay);
     final Rect anchorRect = Rect.fromPoints(upperLeft, bottomRight);
-
     return ConstrainedBox(
       constraints: BoxConstraints.loose(overlay.paintBounds.size),
       child: CustomSingleChildLayout(
@@ -608,7 +680,11 @@ class _Submenu extends StatelessWidget {
                 },
                 child: Shortcuts(
                   shortcuts: _kMenuTraversalShortcuts,
-                  child: _MenuPanel(children: menuChildren),
+                  child: _MenuPanel(
+                    constraints: constraints,
+                    decoration: decoration,
+                    children: menuChildren,
+                  ),
                 ),
               ),
             ),
@@ -771,12 +847,22 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// It sizes itself to the widest/tallest item it contains, and then sizes all
 /// the other entries to match.
 class _MenuPanel extends StatefulWidget {
-  const _MenuPanel({required this.children});
+  const _MenuPanel({
+    required this.children,
+    required this.constraints,
+    required this.decoration,
+  });
 
   /// The list of widgets to use as children of this menu bar.
   ///
   /// These are the top level [SubmenuButton]s.
   final List<Widget> children;
+
+  /// The constraints to impose on the menu
+  final BoxConstraints constraints;
+
+  /// The decoration of this menu
+  final Decoration? decoration;
 
   @override
   State<_MenuPanel> createState() => _MenuPanelState();
@@ -796,41 +882,45 @@ class _MenuPanelState extends State<_MenuPanel> {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 240),
+      constraints: widget.constraints,
       child: IntrinsicWidth(
         child: Material(
           type: MaterialType.transparency,
           clipBehavior: Clip.none,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.backgrounds.white,
-              boxShadow: SDGAShadows.shadow2XL,
-              border: Border.all(color: colors.borders.backgroundNeutral),
-              borderRadius: const BorderRadius.all(
-                Radius.circular(SDGANumbers.radiusMedium),
-              ),
-            ),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(
-                  scrollbars: false,
-                  overscroll: false,
-                  physics: const ClampingScrollPhysics(),
-                ),
-                child: PrimaryScrollController(
-                  controller: scrollController,
-                  child: Scrollbar(
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      child: Flex(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        textDirection: Directionality.of(context),
-                        direction: Axis.vertical,
-                        mainAxisSize: MainAxisSize.min,
-                        children: widget.children,
+          child: Padding(
+            padding: MediaQuery.of(context).viewPadding,
+            child: DecoratedBox(
+              decoration: widget.decoration ??
+                  BoxDecoration(
+                    color: colors.backgrounds.white,
+                    boxShadow: SDGAShadows.shadow2XL,
+                    border: Border.all(color: colors.borders.backgroundNeutral),
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(SDGANumbers.radiusMedium),
+                    ),
+                  ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    scrollbars: false,
+                    overscroll: false,
+                    physics: const ClampingScrollPhysics(),
+                  ),
+                  child: PrimaryScrollController(
+                    controller: scrollController,
+                    child: Scrollbar(
+                      thumbVisibility: true,
+                      child: SingleChildScrollView(
+                        controller: scrollController,
+                        child: Flex(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          textDirection: Directionality.of(context),
+                          direction: Axis.vertical,
+                          mainAxisSize: MainAxisSize.min,
+                          children: widget.children,
+                        ),
                       ),
                     ),
                   ),

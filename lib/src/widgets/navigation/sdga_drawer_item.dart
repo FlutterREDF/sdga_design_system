@@ -119,9 +119,16 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
   @override
   void initState() {
     _isExpanded = widget.initiallyExpanded;
+    bool selected = widget.selected;
     if (widget._type == _SDGADrawerItemType.expandable) {
       final hasSelection = widget.items?.any((item) => item.selected);
+      selected = hasSelection == true;
       if (hasSelection == true && !_isExpanded) _isExpanded = true;
+    }
+    if (selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Scrollable.ensureVisible(context);
+      }, debugLabel: 'SDGADrawerItem.ensureVisible');
     }
     super.initState();
   }
@@ -199,7 +206,7 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
       backgroundColor: _getBackgroundColor(colors, onColor),
       textColor: _getTextColor(colors, onColor),
       textStyle: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: SDGATextStyles.textSmallSemiBold,
           selected: SDGATextStyles.textSmallSemiBold,
@@ -291,7 +298,7 @@ class SDGADrawerSubItem extends StatelessWidget with _SDGADrawerItemStyle {
       backgroundColor: _getBackgroundColor(colors, onColor),
       textColor: _getTextColor(colors, onColor),
       textStyle: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: SDGATextStyles.textSmallRegular,
           selected: SDGATextStyles.textSmallSemiBold,
@@ -329,7 +336,7 @@ mixin _SDGADrawerItemStyle {
     bool onColor,
   ) =>
       WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: null,
           pressed: onColor
@@ -349,7 +356,7 @@ mixin _SDGADrawerItemStyle {
     bool onColor,
   ) =>
       WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback:
               onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
@@ -369,7 +376,7 @@ mixin _SDGADrawerItemStyle {
     bool expandable = false,
   ]) =>
       WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: null,
           focused: Border.all(

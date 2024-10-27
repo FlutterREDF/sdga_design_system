@@ -235,7 +235,7 @@ class SDGAInputDecoration {
 
   /// Optional widget to place on the start of the decoration's container.
   ///
-  /// Preferably a [SDGAInputAffix] widget.
+  /// Preferably a [SDGAInputAffix], [SDGAInputTextAffix] or [SDGAInputDropdownAffix] widget.
   ///
   /// This can be used, for example, to add some padding to text that would
   /// otherwise be specified using [prefixText], or to add a custom widget in
@@ -252,7 +252,7 @@ class SDGAInputDecoration {
 
   /// Optional text prefix to place on the start of the decoration's container.
   ///
-  /// This text is passed to a [SDGAInputAffix.text] widget.
+  /// This text is passed to a [SDGAInputTextAffix] widget.
   ///
   /// If a more elaborate prefix is required, consider using [prefix] instead.
   /// Only one of [prefix] and [prefixText] can be specified.
@@ -286,7 +286,7 @@ class SDGAInputDecoration {
 
   /// Optional widget to place on the end of the decoration's container.
   ///
-  /// Preferably a [SDGAInputAffix] widget.
+  /// Preferably a [SDGAInputAffix], [SDGAInputTextAffix] or [SDGAInputDropdownAffix] widget.
   ///
   /// This can be used, for example, to add some padding to the text that would
   /// otherwise be specified using [suffixText], or to add a custom widget after
@@ -303,7 +303,7 @@ class SDGAInputDecoration {
 
   /// Optional text suffix to place on the end of the decoration's container.
   ///
-  /// This text is passed to a [SDGAInputAffix.text] widget.
+  /// This text is passed to a [SDGAInputTextAffix] widget.
   ///
   /// If a more elaborate suffix is required, consider using [suffix] instead.
   /// Only one of [suffix] and [suffixText] can be specified.
@@ -489,7 +489,9 @@ class SDGAInputDecoration {
   }
 }
 
+/// A widget that inherit some options for the [SDGALabel] and [SDGAInputHelper].
 class SDGAInputDecoratorWrapper extends InheritedWidget {
+  /// Create a [SDGAInputDecoratorWrapper] inherited widget.
   const SDGAInputDecoratorWrapper({
     super.key,
     required super.child,
@@ -498,8 +500,13 @@ class SDGAInputDecoratorWrapper extends InheritedWidget {
     this.maxLines,
   });
 
+  /// Whether this input is in disabled state.
   final bool disabled;
+
+  /// Whether this input is in error state.
   final bool error;
+
+  /// The maximum lines for the text.
   final int? maxLines;
 
   @override
@@ -509,9 +516,11 @@ class SDGAInputDecoratorWrapper extends InheritedWidget {
         maxLines != oldWidget.maxLines;
   }
 
+  /// Finds this [SDGAInputDecoratorWrapper] in the widget tree.
   static SDGAInputDecoratorWrapper of(BuildContext context) =>
       maybeOf(context)!;
 
+  /// Finds this [SDGAInputDecoratorWrapper] in the widget tree.
   static SDGAInputDecoratorWrapper? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SDGAInputDecoratorWrapper>();
 }
@@ -588,7 +597,7 @@ class SDGAInputDecorator extends StatefulWidget {
   /// Defaults to false.
   final bool isEmpty;
 
-  // TODO
+  // TODO(Osama): customize the scroll bar
   // /// The [ScrollController] to use when vertically scrolling the input.
   // ///
   // /// This is used to customize the position of the scrollbar. It's preferred
@@ -622,6 +631,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   static const SemanticsTag _kSuffixSemanticsTag =
       SemanticsTag('_SDGAInputDecoratorState.suffix');
 
+  _Sizes? _sizes;
   bool _isPressed = false;
   TextAlign? get _textAlign => widget.textAlign;
   bool get _isFocused => widget.isFocused;
@@ -690,7 +700,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
         defaultColor = colors.forms.fieldBackgroundDarker;
         break;
     }
-    return SDGAUtils.resolveWidgetStateUnordered(
+    return SDGAUtils.resolveWidgetState(
       _widgetState,
       fallback: defaultColor,
       pressed: colors.forms.fieldBackgroundPressed,
@@ -699,7 +709,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   }
 
   Color _getIconColor(SDGAColorScheme colors) {
-    return SDGAUtils.resolveWidgetStateUnordered(
+    return SDGAUtils.resolveWidgetState(
       _widgetState,
       fallback: colors.icons.defaultColor,
       error: colors.globals.iconDefaultDisabled,
@@ -709,7 +719,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   TextStyle _getLabelStyle(SDGAColorScheme colors) {
     return SDGATextStyles.textMediumRegular.copyWith(
       height: 1,
-      color: SDGAUtils.resolveWidgetStateUnordered(
+      color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.forms.fieldTextLabel,
         disabled: colors.globals.textDefaultDisabled,
@@ -719,7 +729,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
 
   TextStyle _getHintStyle(SDGAColorScheme colors) {
     return SDGATextStyles.textMediumRegular.copyWith(
-      color: SDGAUtils.resolveWidgetStateUnordered(
+      color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.forms.fieldTextPlaceholder,
         disabled: colors.globals.textDefaultDisabled,
@@ -729,7 +739,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
 
   TextStyle _getCounterStyle(SDGAColorScheme colors) {
     return SDGATextStyles.textSmallRegular.copyWith(
-      color: SDGAUtils.resolveWidgetStateUnordered(
+      color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.texts.primaryParagraph,
         disabled: colors.globals.textDefaultDisabled,
@@ -739,7 +749,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
 
   TextStyle _getAffixStyle(SDGAColorScheme colors) {
     return SDGATextStyles.textMediumRegular.copyWith(
-      color: SDGAUtils.resolveWidgetStateUnordered(
+      color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.texts.secondaryParagraph,
         disabled: colors.globals.textDefaultDisabled,
@@ -754,7 +764,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     }
     final Color color = _widgetState.contains(WidgetState.error)
         ? colors.forms.fieldBorderError
-        : SDGAUtils.resolveWidgetStateUnordered(
+        : SDGAUtils.resolveWidgetState(
             _widgetState,
             fallback: colors.forms.fieldBorderDefault,
             error: colors.forms.fieldBorderError,
@@ -825,6 +835,8 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     if (decoration.prefix != null || decoration.prefixText != null) {
       prefix = SDGAInputAffixWrapper(
         isPrefix: true,
+        containerSize: _sizes?.containerSize,
+        affixSize: _sizes?.prefixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
         child: _AffixText(
           text: decoration.prefixText,
@@ -837,6 +849,8 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     if (decoration.suffix != null || decoration.suffixText != null) {
       suffix = SDGAInputAffixWrapper(
         isPrefix: false,
+        containerSize: _sizes?.containerSize,
+        affixSize: _sizes?.suffixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
         child: _AffixText(
           text: decoration.suffixText,
@@ -889,6 +903,11 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       ),
       builder: (context, data, child) {
         return _Decorator(
+          onPointerUp: () => _handlePressed(false),
+          onPointerDown: () => _handlePressed(true),
+          onSizesUpdated: (value) {
+            if (_sizes != value) _sizes = value;
+          },
           decoration: _Decoration(
             border: data?.border ?? border,
             fillColor: _getFillColor(colors),
@@ -902,13 +921,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             suffixIcon: suffixIcon,
             helperError: helperError,
             counter: counter,
-            container: widget.container != null
-                ? Listener(
-                    onPointerDown: (_) => _handlePressed(true),
-                    onPointerUp: (_) => _handlePressed(false),
-                    child: widget.container,
-                  )
-                : null,
+            container: widget.container,
           ),
           textDirection: textDirection,
           textBaseline: textBaseline,
@@ -918,14 +931,6 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
         );
       },
     );
-
-    if (widget.container == null) {
-      decorator = Listener(
-        onPointerDown: (_) => _handlePressed(true),
-        onPointerUp: (_) => _handlePressed(false),
-        child: decorator,
-      );
-    }
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minInputHeight),
@@ -974,7 +979,7 @@ class _AffixText extends StatelessWidget {
       style: style,
       child: Semantics(
         tagForChildren: semanticsTag,
-        child: child ?? (text == null ? null : SDGAInputAffix.text(text!)),
+        child: child ?? (text == null ? null : SDGAInputTextAffix(text!)),
       ),
     );
   }
@@ -1225,6 +1230,9 @@ class _Decorator
     required this.textBaseline,
     required this.isFocused,
     required this.expands,
+    required this.onPointerUp,
+    required this.onPointerDown,
+    required this.onSizesUpdated,
   });
 
   final _Decoration decoration;
@@ -1233,6 +1241,9 @@ class _Decorator
   final TextAlignVertical? textAlignVertical;
   final bool isFocused;
   final bool expands;
+  final VoidCallback onPointerUp;
+  final VoidCallback onPointerDown;
+  final ValueChanged<_Sizes> onSizesUpdated;
 
   @override
   Iterable<_DecorationSlot> get slots => _DecorationSlot.values;
@@ -1271,6 +1282,9 @@ class _Decorator
       textAlignVertical: textAlignVertical,
       isFocused: isFocused,
       expands: expands,
+      onPointerUp: onPointerUp,
+      onPointerDown: onPointerDown,
+      onSizesUpdated: onSizesUpdated,
     );
   }
 
@@ -1282,7 +1296,10 @@ class _Decorator
       ..expands = expands
       ..isFocused = isFocused
       ..textAlignVertical = textAlignVertical
-      ..textDirection = textDirection;
+      ..textDirection = textDirection
+      ..onPointerUp = onPointerUp
+      ..onPointerDown = onPointerDown
+      ..onSizesUpdated = onSizesUpdated;
   }
 }
 
@@ -1295,13 +1312,20 @@ class _RenderDecoration extends RenderBox
     required bool isFocused,
     required bool expands,
     TextAlignVertical? textAlignVertical,
+    required this.onPointerUp,
+    required this.onPointerDown,
+    required this.onSizesUpdated,
   })  : _decoration = decoration,
         _textDirection = textDirection,
         _textAlignVertical = textAlignVertical,
         _isFocused = isFocused,
         _expands = expands;
 
+  bool _insideContainer = false;
   RRect _containerRRect = RRect.zero;
+  VoidCallback onPointerUp;
+  VoidCallback onPointerDown;
+  ValueChanged<_Sizes> onSizesUpdated;
 
   RenderBox? get container => childForSlot(_DecorationSlot.container);
   RenderBox? get input => childForSlot(_DecorationSlot.input);
@@ -1319,12 +1343,12 @@ class _RenderDecoration extends RenderBox
   Iterable<RenderBox> get children {
     final RenderBox? helperError = childForSlot(_DecorationSlot.helperError);
     return <RenderBox>[
-      if (container != null) container!,
       if (input != null) input!,
       if (prefixIcon != null) prefixIcon!,
       if (suffixIcon != null) suffixIcon!,
       if (prefix != null) prefix!,
       if (suffix != null) suffix!,
+      if (container != null) container!,
       if (label != null) label!,
       if (hint != null) hint!,
       if (helperError != null) helperError,
@@ -1911,6 +1935,11 @@ class _RenderDecoration extends RenderBox
       _boxParentData(container!).offset =
           Offset(_containerRRect.left, _containerRRect.top);
     }
+    onSizesUpdated(_Sizes(
+      containerSize: _containerRRect.outerRect.size,
+      prefixSize: prefix?.size ?? Size.zero,
+      suffixSize: suffix?.size ?? Size.zero,
+    ));
   }
 
   @override
@@ -1981,23 +2010,33 @@ class _RenderDecoration extends RenderBox
 
   @override
   bool hitTestSelf(Offset position) {
-    // if (decoration.onlyHtiTestContainer) {
-    //   return false;
-    //   print(position);
-
-    //   return _containerRRect.contains(position);
-    // } else {
-    // }
     return true;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
+    if (event is PointerDownEvent) {
+      if (container != null) {
+        if (_containerRRect.contains(event.localPosition)) {
+          onPointerDown();
+          _insideContainer = true;
+        }
+      } else {
+        onPointerDown();
+        _insideContainer = true;
+      }
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      if (_insideContainer) {
+        onPointerUp();
+        _insideContainer = false;
+      }
+    }
+    super.handleEvent(event, entry);
   }
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     for (final RenderBox child in children) {
-      // if (child == input && decoration.onlyHtiTestContainer) {
-      //   if (_containerRRect.contains(position)) return true;
-      //   continue;
-      // }
       final Offset offset = _boxParentData(child).offset;
       final bool isHit = result.addWithPaintOffset(
         offset: offset,
@@ -2081,7 +2120,6 @@ class _Decoration {
     this.helperError,
     this.counter,
     required this.bottomBorder,
-    // this.onlyHtiTestContainer = false,
   });
 
   final Border? border;
@@ -2097,7 +2135,6 @@ class _Decoration {
   final Widget? helperError;
   final Widget? counter;
   final double bottomBorder;
-  // final bool onlyHtiTestContainer;
 
   @override
   bool operator ==(Object other) {
@@ -2189,4 +2226,38 @@ class _SubtextSize {
   final double ascent;
   final double bottomHeight;
   final double subtextHeight;
+}
+
+class _Sizes {
+  const _Sizes({
+    required this.containerSize,
+    required this.prefixSize,
+    required this.suffixSize,
+  });
+
+  final Size containerSize;
+  final Size prefixSize;
+  final Size suffixSize;
+
+  @override
+  int get hashCode => Object.hash(containerSize, prefixSize, suffixSize);
+
+  @override
+  String toString() {
+    final List<String> description = <String>[
+      'containerSize: $containerSize',
+      'prefixSize: "$prefixSize"',
+      'suffixSize: "$suffixSize"',
+    ];
+    return '_Sizes(${description.join(', ')})';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is _Sizes &&
+            containerSize == other.containerSize &&
+            prefixSize == other.prefixSize &&
+            suffixSize == other.suffixSize;
+  }
 }

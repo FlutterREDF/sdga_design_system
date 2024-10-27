@@ -215,7 +215,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
             borderRadius: const BorderRadius.all(
                 Radius.circular(SDGANumbers.radiusExtraSmall)),
             backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => SDGAUtils.resolveWidgetStateUnordered(
+              (states) => SDGAUtils.resolveWidgetState(
                 states,
                 fallback: null,
                 pressed: colors.buttons.backgroundNeutralPressed,
@@ -223,14 +223,14 @@ class _SDGATabBarState extends State<SDGATabBar> {
               ),
             ),
             textColor: WidgetStateProperty.resolveWith(
-              (states) => SDGAUtils.resolveWidgetStateUnordered(
+              (states) => SDGAUtils.resolveWidgetState(
                 states,
                 fallback: colors.texts.defaultColor,
                 disabled: colors.globals.textDefaultDisabled,
               ),
             ),
             border: WidgetStateProperty.resolveWith(
-              (states) => SDGAUtils.resolveWidgetStateUnordered(
+              (states) => SDGAUtils.resolveWidgetState(
                 states,
                 fallback: null,
                 focused: tab.selected
@@ -250,7 +250,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
               ),
             ),
             textStyle: WidgetStateProperty.resolveWith(
-              (states) => SDGAUtils.resolveWidgetStateUnordered(
+              (states) => SDGAUtils.resolveWidgetState(
                 states,
                 fallback: SDGATextStyles.textSmallMedium,
                 selected: widget.size == SDGAWidgetSize.large

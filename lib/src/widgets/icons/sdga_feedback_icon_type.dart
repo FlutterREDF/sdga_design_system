@@ -7,4 +7,3 @@ enum SDGAFeedbackIconType {
   info,
   warning,
 }
-

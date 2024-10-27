@@ -284,7 +284,6 @@ class _SDGAActionState extends State<SDGAAction> {
       _initStatesController();
     }
     if (enabled != _isWidgetEnabled(oldWidget)) {
-      
       _statesController.update(WidgetState.disabled, !enabled);
       if (!enabled) {
         _updatePressed(false);

@@ -7,6 +7,7 @@ part 'sdga_button_style.dart';
 const double _kGap = 4.0;
 
 enum SDGACloseButtonSize { xSmall, small, medium, large }
+
 /// A customizable button widget with various styles and options.
 ///
 /// The [SDGAButton] widget provides several constructors to create different
@@ -385,7 +386,7 @@ class SDGAButton extends StatelessWidget {
               focusNode: focusNode,
               statesController: statesController,
               backgroundColor: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetStateUnordered(
+                (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: removeBackground
                       ? SDGAColorScheme.of(context)
@@ -401,7 +402,7 @@ class SDGAButton extends StatelessWidget {
                 ),
               ),
               border: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetStateUnordered(
+                (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: buttonStyle.border,
                   disabled: buttonStyle.borderDisabled,
@@ -409,7 +410,7 @@ class SDGAButton extends StatelessWidget {
                 ),
               ),
               textColor: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetStateUnordered(
+                (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: buttonStyle.text,
                   disabled: buttonStyle.textDisabled,

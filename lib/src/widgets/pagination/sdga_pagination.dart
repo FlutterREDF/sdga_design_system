@@ -102,7 +102,7 @@ class SDGAPagination extends StatelessWidget {
     return SDGAAction(
       selected: currentPage == pageIndex,
       textColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered<Color?>(
+        (states) => SDGAUtils.resolveWidgetState<Color?>(
           states,
           fallback: colors.texts.defaultColor,
           disabled: colors.globals.textDefaultDisabled,
@@ -111,7 +111,7 @@ class SDGAPagination extends StatelessWidget {
       borderRadius:
           const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered<Color?>(
+        (states) => SDGAUtils.resolveWidgetState<Color?>(
           states,
           fallback: null,
           focused: colors.buttons.backgroundNeutralFocused,
@@ -120,7 +120,7 @@ class SDGAPagination extends StatelessWidget {
         ),
       ),
       border: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: null,
           selected: SDGAIndicatorBorder(

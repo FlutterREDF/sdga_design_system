@@ -214,7 +214,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
             ? () => _handlePressed(_isChildExpanded(index), index)
             : null,
         border: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered(
+          (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback:
                 Border(top: BorderSide(color: colors.borders.neutralPrimary)),
@@ -222,7 +222,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
           ),
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered(
+          (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback: null,
             pressed: colors.buttons.backgroundNeutralPressed,
@@ -230,7 +230,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
           ),
         ),
         textColor: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered(
+          (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback: colors.texts.defaultColor,
             disabled: colors.globals.textDefaultDisabled,

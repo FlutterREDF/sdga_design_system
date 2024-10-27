@@ -89,7 +89,7 @@ class __StepState extends State<_Step> {
           ListenableBuilder(
             listenable: _controller,
             builder: (context, child) {
-              final _StepData data = SDGAUtils.resolveWidgetStateUnordered(
+              final _StepData data = SDGAUtils.resolveWidgetState(
                 _controller.value,
                 fallback: _StepData(
                   index: widget.index,

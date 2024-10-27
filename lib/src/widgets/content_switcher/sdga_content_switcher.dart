@@ -136,7 +136,7 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
       ),
       selected: selectedItem == item,
       border: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: null,
           focused: onColor
@@ -160,7 +160,7 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
         ),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback: onColor
               ? colors.buttons.backgroundTransparentHovered
@@ -190,7 +190,7 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
         ),
       ),
       textColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetStateUnordered(
+        (states) => SDGAUtils.resolveWidgetState(
           states,
           fallback:
               onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,

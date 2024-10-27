@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
+/// A widget that displays helper text below an input field.
+///
+/// This widget is typically used to provide additional information or guidance
+/// to users about an input field. It can also display error messages when
+/// validation fails.
+///
+/// ```dart
+/// SDGAInputHelper(
+///   'Help Text',
+///   error: false,
+/// )
+/// ```
 class SDGAInputHelper extends StatelessWidget {
+  /// Creates a [SDGAInputHelper] widget.
   const SDGAInputHelper(
     this.text, {
     super.key,

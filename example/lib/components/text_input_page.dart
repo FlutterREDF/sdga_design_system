@@ -6,7 +6,9 @@ import 'package:sdga_icons/sdga_icons.dart';
 enum _AffixType {
   none('None'),
   textOnly('Text Solid'),
-  textOnlySubtle('Text Subtle');
+  dropdown('Dropdown Solid'),
+  textOnlySubtle('Text Subtle'),
+  dropdownSubtle('Dropdown Subtle');
 
   final String text;
 
@@ -21,6 +23,10 @@ class TextInputPage extends BaseComponentsPage {
 }
 
 class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
+  final List<SDGADropdownItem<int>> _items = List.generate(
+    20,
+    (index) => SDGADropdownItem(value: index, label: 'Option ${index + 1}'),
+  );
   SDGAInputDecorationStyle _style = SDGAInputDecorationStyle.filledDefault;
   _AffixType _prefixType = _AffixType.none;
   _AffixType _suffixType = _AffixType.none;
@@ -36,6 +42,8 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   bool _showHelp = true;
   bool _showPrefixIcon = false;
   bool _showSuffixIcon = false;
+  int? _selectedPrefix;
+  int? _selectedSuffix;
 
   @override
   Widget buildContent() {
@@ -108,10 +116,25 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
       case _AffixType.none:
         return null;
       case _AffixType.textOnly:
-        return const SDGAInputAffix.text('Prefix');
+        return const SDGAInputTextAffix('Prefix');
+      case _AffixType.dropdown:
+        return SDGAInputDropdownAffix(
+          hint: 'Select',
+          items: _items,
+          selectedItem: _selectedPrefix,
+          onSelected: (value) => setState(() => _selectedPrefix = value),
+        );
       case _AffixType.textOnlySubtle:
-        return const SDGAInputAffix.text('Prefix',
+        return const SDGAInputTextAffix('Prefix',
             style: SDGAInputAffixStyle.subtle);
+      case _AffixType.dropdownSubtle:
+        return SDGAInputDropdownAffix(
+          hint: 'Select',
+          items: _items,
+          selectedItem: _selectedPrefix,
+          onSelected: (value) => setState(() => _selectedPrefix = value),
+          style: SDGAInputAffixStyle.subtle,
+        );
     }
   }
 
@@ -121,10 +144,25 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
       case _AffixType.none:
         return null;
       case _AffixType.textOnly:
-        return const SDGAInputAffix.text('Suffix');
+        return const SDGAInputTextAffix('Suffix');
+      case _AffixType.dropdown:
+        return SDGAInputDropdownAffix(
+          hint: 'Select',
+          items: _items,
+          selectedItem: _selectedSuffix,
+          onSelected: (value) => setState(() => _selectedSuffix = value),
+        );
       case _AffixType.textOnlySubtle:
-        return const SDGAInputAffix.text('Suffix',
+        return const SDGAInputTextAffix('Suffix',
             style: SDGAInputAffixStyle.subtle);
+      case _AffixType.dropdownSubtle:
+        return SDGAInputDropdownAffix(
+          hint: 'Select',
+          items: _items,
+          selectedItem: _selectedSuffix,
+          onSelected: (value) => setState(() => _selectedSuffix = value),
+          style: SDGAInputAffixStyle.subtle,
+        );
     }
   }
 

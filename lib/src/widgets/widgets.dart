@@ -15,7 +15,6 @@ export 'modals/modals.dart';
 export 'navigation/navigation.dart';
 export 'others/others.dart';
 export 'pagination/pagination.dart';
-export 'tabs/tabs.dart';
 export 'tags/tags.dart';
 export 'tooltip/tooltip.dart';
 export 'toggleables/toggleables.dart';

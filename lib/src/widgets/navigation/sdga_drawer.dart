@@ -7,6 +7,7 @@ import 'package:sdga_design_system/src/src.dart';
 part 'sdga_drawer_item.dart';
 
 const double _kWidth = 320.0;
+
 /// A customizable drawer widget for displaying a list of items with an optional header.
 ///
 /// The [SDGADrawer] is a stateless widget that renders a drawer with a header (optional)

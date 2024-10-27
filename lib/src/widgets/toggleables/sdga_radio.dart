@@ -225,7 +225,7 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
         ..reaction = reaction
         ..reactionFocusFade = reactionFocusFade
         ..reactionHoverFade = reactionHoverFade
-        ..isPressed =  states.contains(WidgetState.pressed)
+        ..isPressed = states.contains(WidgetState.pressed)
         ..isFocused = states.contains(WidgetState.focused)
         ..isHovered = states.contains(WidgetState.hovered)
         ..isActive = states.contains(WidgetState.selected)

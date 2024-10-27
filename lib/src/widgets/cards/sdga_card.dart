@@ -491,7 +491,7 @@ class _SDGACardState extends State<SDGACard>
             : null,
         canRequestFocus: focusable,
         border: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered<Border?>(
+          (states) => SDGAUtils.resolveWidgetState<Border?>(
             states,
             fallback: widget.effect == SDGACardEffect.stroke
                 ? Border.all(
@@ -513,7 +513,7 @@ class _SDGACardState extends State<SDGACard>
             ? SystemMouseCursors.basic
             : null,
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered(
+          (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback: colors.backgrounds.card,
             disabled: colors.globals.backgroundDisabled,

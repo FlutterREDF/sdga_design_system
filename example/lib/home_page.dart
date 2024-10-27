@@ -7,38 +7,38 @@ part 'home_drawer.dart';
 part 'home_drawer_options.dart';
 
 enum _Pages {
-  accordions('Accordions', true),
-  avatars('Avatars', true),
-  banners('Banners', true),
-  buttons('Buttons', true),
-  cards('Cards', true),
-  checkboxes('Checkboxes', true),
-  contentSwitchers('Content Switchers', true),
-  datePicker('Date picker'),
-  drawer('Drawer', true),
+  accordions('Accordions'),
+  avatars('Avatars'),
+  banners('Banners'),
+  buttons('Buttons'),
+  cards('Cards'),
+  checkboxes('Checkboxes'),
+  contentSwitchers('Content Switchers'),
+  datePicker('Date picker', false),
+  drawer('Drawer'),
   dropdown('Dropdown'),
-  fileUpload('File Upload', true),
-  inlineAlert('Inline Alert', true),
-  link('Link', true),
-  list('List', true),
-  menu('Menu', true),
-  modals('Modals', true),
-  notificationToast('Notification Toast', true),
-  pagination('Pagination', true),
-  stepper('Stepper', true),
-  radio('Radio', true),
-  rating('Rating', true),
-  spinners('Spinners', true),
-  switchPage('Switch', true),
-  tabs('Tabs', true),
-  tags('Tags', true),
-  textInput('Text input', true),
-  tooltip('Tooltip', true);
+  fileUpload('File Upload'),
+  inlineAlert('Inline Alert'),
+  link('Link'),
+  list('List'),
+  menu('Menu'),
+  modals('Modals'),
+  notificationToast('Notification Toast'),
+  pagination('Pagination'),
+  stepper('Stepper'),
+  radio('Radio'),
+  rating('Rating'),
+  spinners('Spinners'),
+  switchPage('Switch'),
+  tabs('Tabs'),
+  tags('Tags'),
+  textInput('Text input'),
+  tooltip('Tooltip');
 
   final String text;
   final bool done;
 
-  const _Pages(this.text, [this.done = false]);
+  const _Pages(this.text, [this.done = true]);
 }
 
 class HomePage extends StatefulWidget {
@@ -128,14 +128,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// -  **Actions**: [SDGAButton], [SDGALink].
-  /// -  **Content Display**: [SDGAAccordionList], [SDGACard], [SDGAListTile], [SDGACheckboxListTile], [SDGARadioListTile], [SDGASwitchListTile].
-  /// -  **Data Display**: [SDGAAvatar], [SDGAContentSwitcher].
-  /// -  **Feedback**: [SDGAModal], [SDGANotificationToast], [SDGARatingBar], [SDGATooltip].
-  /// -  **Forms**: [SDGACheckbox], [SDGARadio], [SDGASwitch], [SDGAFileInput], [SDGATextField].
-  /// -  **Navigational**: [SDGADrawer], [SDGAMenu], [SDGAPagination], [SDGATabBar].
-  /// -  **Loading Indicators**: [SDGASpinner].
-  /// -  **Search and Other Elements**: [SDGATag], [SDGABanner], [SDGAInlineAlert].
   Widget _getPage() {
     switch (_currentPage) {
       case _Pages.accordions:
@@ -188,8 +180,9 @@ class _HomePageState extends State<HomePage> {
         return const TextInputPage();
       case _Pages.tooltip:
         return const TooltipPage();
-      case _Pages.datePicker:
       case _Pages.dropdown:
+        return const DropdownPage();
+      case _Pages.datePicker:
         return const Padding(
           padding: EdgeInsets.all(SDGANumbers.spacingLG),
           child: Center(child: SDGAPlaceholder(message: 'Work in progress')),

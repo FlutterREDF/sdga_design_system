@@ -54,7 +54,7 @@ class SDGALink extends StatelessWidget {
   final WidgetStatesController? statesController;
 
   /// The label of this link.
-  /// 
+  ///
   /// Typically a [Text] widget.
   ///
   /// {@macro sdga.text_style}
@@ -107,7 +107,7 @@ class SDGALink extends StatelessWidget {
               focusNode: focusNode,
               statesController: statesController,
               border: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetStateUnordered(
+                (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: null,
                   focused: Border.all(
@@ -180,7 +180,7 @@ class SDGALink extends StatelessWidget {
   }
 
   Color _getBrandColors(Set<WidgetState> states, SDGAColorScheme colors) {
-    return SDGAUtils.resolveWidgetStateUnordered(
+    return SDGAUtils.resolveWidgetState(
       states,
       fallback: visited ? colors.links.primaryVisited : colors.links.primary,
       hovered: colors.links.primaryHovered,
@@ -192,7 +192,7 @@ class SDGALink extends StatelessWidget {
   }
 
   Color _getNeutralColors(Set<WidgetState> states, SDGAColorScheme colors) {
-    return SDGAUtils.resolveWidgetStateUnordered(
+    return SDGAUtils.resolveWidgetState(
       states,
       fallback: visited ? colors.links.neutralVisited : colors.links.neutral,
       hovered: colors.links.neutralHovered,
@@ -204,7 +204,7 @@ class SDGALink extends StatelessWidget {
   }
 
   Color _getOnColorColors(Set<WidgetState> states, SDGAColorScheme colors) {
-    return SDGAUtils.resolveWidgetStateUnordered(
+    return SDGAUtils.resolveWidgetState(
       states,
       fallback: visited ? colors.links.onColorVisited : colors.links.onColor,
       hovered: colors.links.onColorHovered,

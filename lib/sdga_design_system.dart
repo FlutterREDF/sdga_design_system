@@ -8,4 +8,5 @@ export 'src/src.dart'
         SDGAToggleablePainter,
         SDGAToggleableStateMixin,
         SDGAInputAffixWrapper,
-        SDGAInputDecoratorWrapper;
+        SDGAInputDecoratorWrapper,
+        RenderDropdownItem;

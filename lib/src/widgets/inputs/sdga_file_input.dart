@@ -1,10 +1,25 @@
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 enum _SDGAFileInputType { single, multiple }
 
+/// A generic class that represents a file with its associated metadata
+/// for [SDGAFileInput.files].
+///
+/// This class wraps a file of type [T] along with its filename and status information.
+/// It can be used to track file uploads and handle associated errors.
+///
+/// See also:
+///
+/// * [SDGAFileInput]
 class SDGAFile<T> {
+  /// Creates a new SDGAFile instance.
+  ///
+  /// [file] represents the actual file data or reference.
+  /// [filename] is the name of the file including its extension.
   const SDGAFile({
     required this.file,
     required this.filename,
@@ -12,9 +27,28 @@ class SDGAFile<T> {
     this.isUploading = false,
   });
 
+  /// The actual file data or reference.
+  ///
+  /// The type [T] allows for flexibility in how the file is represented:
+  /// - It could be a [File] from 'dart:io'
+  /// - It could be a [Uint8List] for raw bytes
+  /// - It could be any other file representation needed by the application
   final T file;
+
+  /// The name of the file, including its extension.
+  ///
+  /// Example: "document.pdf", "image.jpg"
   final String filename;
+
+  /// An error message if something went wrong with the file.
+  ///
+  /// This could be an upload error, validation error, or any other
+  /// file-related error message. `null` if there are no errors.
   final String? errorMessage;
+
+  /// Whether the file is currently being uploaded.
+  ///
+  /// This flag can be used to show upload progress indicators.
   final bool isUploading;
 }
 

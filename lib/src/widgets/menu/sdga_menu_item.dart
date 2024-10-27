@@ -22,7 +22,7 @@ class SDGAMenuItem extends StatelessWidget {
   })  : _type = _SDGAMenuItemType.item,
         enabled = onTap != null;
 
-  /// Creates an group title.
+  /// Creates a group title.
   const SDGAMenuItem.groupTitle(Widget this.label, {super.key})
       : _type = _SDGAMenuItemType.title,
         enabled = true,
@@ -108,7 +108,7 @@ class SDGAMenuItem extends StatelessWidget {
   /// Defaults to `true`.
   final bool excludeLeadingFocus;
 
-  /// Whether this drawer item is selected or not.
+  /// Whether this menu item is selected or not.
   ///
   /// This is passed to [Semantics] widget to indicate that this item is selected.
   final bool? selected;
@@ -199,7 +199,7 @@ class SDGAMenuItem extends StatelessWidget {
         borderRadius:
             const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
         border: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered<Border?>(
+          (states) => SDGAUtils.resolveWidgetState<Border?>(
             states,
             fallback: null,
             focused: Border.all(color: colors.controls.neutralFocused),
@@ -211,7 +211,7 @@ class SDGAMenuItem extends StatelessWidget {
         canRequestFocus: enabled,
         focusNode: focusNode,
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetStateUnordered<Color?>(
+          (states) => SDGAUtils.resolveWidgetState<Color?>(
             states,
             fallback: null,
             focused: colors.buttons.backgroundNeutralFocused,

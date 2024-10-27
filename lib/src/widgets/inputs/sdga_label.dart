@@ -17,8 +17,6 @@ enum SDGALabelSize {
 /// enum, indicate if the label is required or not, and adjust the font weight
 /// to be either regular or semi-bold.
 ///
-/// {@tool sample}
-///
 /// ```dart
 /// SDGALabel(
 ///   'Label Text',
@@ -27,7 +25,6 @@ enum SDGALabelSize {
 ///   semiBold: true,
 /// )
 /// ```
-/// {@end-tool}
 class SDGALabel extends StatelessWidget {
   /// Creates an [SDGALabel] widget.
   const SDGALabel(

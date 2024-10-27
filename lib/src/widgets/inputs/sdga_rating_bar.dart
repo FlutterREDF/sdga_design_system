@@ -22,8 +22,6 @@ class _RatingBarParentData extends ContainerBoxParentData<RenderBox> {}
 /// If the [onChanged] callback is null, the rating bar will be non-interactive
 /// and will be read-only.
 ///
-/// {@tool sample}
-///
 /// ```dart
 /// SDGARatingBar(
 ///   size: SDGAWidgetSize.large,
@@ -34,7 +32,6 @@ class _RatingBarParentData extends ContainerBoxParentData<RenderBox> {}
 ///   },
 /// )
 /// ```
-/// {@end-tool}
 class SDGARatingBar extends StatefulWidget {
   /// Creates a [SDGARatingBar] widget.
   ///
@@ -258,7 +255,7 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetStateUnordered(
+                (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: null,
                   focused: Border.all(

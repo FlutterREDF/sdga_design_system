@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
+/// A widget that displays an animated expand/collapse icon.
+///
+/// This widget provides a standard expand/collapse icon that animates between
+/// its expanded and collapsed states. It's typically used in expandable widgets
+/// like accordions
+/// {@tool sample}
+/// ```dart
+/// SDGAExpandIcon(isExpanded: true)
+/// ```
+/// {@end-tool}
 class SDGAExpandIcon extends StatefulWidget {
+  /// Creates an SDGAExpandIcon.
   const SDGAExpandIcon({
     super.key,
     this.isExpanded = false,
     this.iconSize = 16.0,
-  });
+  }) : assert(iconSize > 0, 'iconSize must be positive');
 
   /// Whether the icon is in an expanded state.
   ///
