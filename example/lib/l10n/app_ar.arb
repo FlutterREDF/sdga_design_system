@@ -1,0 +1,10 @@
+{
+    "@@locale": "ar",
+    "helloWorld": "Hello World!",
+    "darkMode": "الوضع الداكن",
+    "lightMode": "الوضع الفاتح",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "login": "تسجيل الدخول"
+}
