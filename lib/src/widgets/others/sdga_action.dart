@@ -4,6 +4,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+const Duration _kActivationDuration = Duration(milliseconds: 20);
+
 class SDGAAction extends StatefulWidget {
   const SDGAAction({
     super.key,
@@ -213,7 +215,6 @@ class _SDGAActionState extends State<SDGAAction> {
   };
   WidgetStatesController? internalStatesController;
 
-  static const Duration _activationDuration = Duration(milliseconds: 100);
   Timer? _activationTimer;
 
   void _updatePressed(bool value) {
@@ -224,7 +225,7 @@ class _SDGAActionState extends State<SDGAAction> {
     } else {
       // Delay the call to `updateHighlight` to simulate a pressed delay
       // and give WidgetStatesController listeners a chance to react.
-      _activationTimer = Timer(_activationDuration, () {
+      _activationTimer = Timer(_kActivationDuration, () {
         _statesController.update(WidgetState.pressed, false);
       });
     }

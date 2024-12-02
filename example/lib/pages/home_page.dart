@@ -1,4 +1,5 @@
 import 'package:example/components/components.dart';
+import 'package:example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -8,6 +9,7 @@ part 'home_drawer_options.dart';
 
 enum _Pages {
   accordions('Accordions'),
+  appBar('App Bar', false),
   avatars('Avatars'),
   banners('Banners'),
   buttons('Buttons'),
@@ -23,12 +25,13 @@ enum _Pages {
   list('List'),
   menu('Menu'),
   modals('Modals'),
+  navigationBar('Navigation Bar', false),
   notificationToast('Notification Toast'),
   pagination('Pagination'),
-  stepper('Stepper'),
   radio('Radio'),
   rating('Rating'),
   spinners('Spinners'),
+  stepper('Stepper'),
   switchPage('Switch'),
   tabs('Tabs'),
   tags('Tags'),
@@ -42,12 +45,7 @@ enum _Pages {
 }
 
 class HomePage extends StatefulWidget {
-  final void Function() toggleTheme;
-
-  const HomePage({
-    super.key,
-    required this.toggleTheme,
-  });
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -55,7 +53,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final HomeDrawerOptions _options = HomeDrawerOptions();
-  _Pages _currentPage = _Pages.buttons;
+  _Pages _currentPage = _Pages.datePicker;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +112,7 @@ class _HomePageState extends State<HomePage> {
                 style: SDGAButtonStyle.secondary,
                 icon: SDGAIcon(
                     isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02),
-                onPressed: widget.toggleTheme,
+                onPressed: () => AppSettings.of(context).toggleTheme(),
               ),
             ),
             const SizedBox(width: SDGANumbers.spacingMD),
@@ -132,6 +130,11 @@ class _HomePageState extends State<HomePage> {
     switch (_currentPage) {
       case _Pages.accordions:
         return const AccordionsPage();
+      case _Pages.appBar:
+        return const Padding(
+          padding: EdgeInsets.all(SDGANumbers.spacingLG),
+          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
+        );
       case _Pages.avatars:
         return const AvatarsPage();
       case _Pages.banners:
@@ -144,8 +147,15 @@ class _HomePageState extends State<HomePage> {
         return const CheckboxesPage();
       case _Pages.contentSwitchers:
         return const ContentSwitchersPage();
+      case _Pages.datePicker:
+        return const Padding(
+          padding: EdgeInsets.all(SDGANumbers.spacingLG),
+          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
+        );
       case _Pages.drawer:
         return const DrawerPage();
+      case _Pages.dropdown:
+        return const DropdownPage();
       case _Pages.fileUpload:
         return const FileUploadPage();
       case _Pages.inlineAlert:
@@ -158,18 +168,23 @@ class _HomePageState extends State<HomePage> {
         return const MenuPage();
       case _Pages.modals:
         return const ModalsPage();
+      case _Pages.navigationBar:
+        return const Padding(
+          padding: EdgeInsets.all(SDGANumbers.spacingLG),
+          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
+        );
       case _Pages.notificationToast:
         return const NotificationToastPage();
       case _Pages.pagination:
         return const PaginationPage();
-      case _Pages.stepper:
-        return const StepperPage();
       case _Pages.radio:
         return const RadioPage();
       case _Pages.rating:
         return const RatingPage();
       case _Pages.spinners:
         return const SpinnersPage();
+      case _Pages.stepper:
+        return const StepperPage();
       case _Pages.switchPage:
         return const SwitchPage();
       case _Pages.tabs:
@@ -180,13 +195,6 @@ class _HomePageState extends State<HomePage> {
         return const TextInputPage();
       case _Pages.tooltip:
         return const TooltipPage();
-      case _Pages.dropdown:
-        return const DropdownPage();
-      case _Pages.datePicker:
-        return const Padding(
-          padding: EdgeInsets.all(SDGANumbers.spacingLG),
-          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
-        );
     }
   }
 }

@@ -39,6 +39,19 @@ typedef SDGAMenuBuildItems = List<Widget> Function(
   SDGAMenuController controller,
 );
 
+/// Signature for a function that creates a widget for a given index, e.g., in a
+/// list, but may return null.
+///
+/// Used by [SDGAMenu.itemBuilder] and other APIs that
+/// use lazily-generated widgets where the child count is not known
+/// ahead of time.
+///
+/// Unlike most builders, this callback can return null, indicating the index
+/// is out of range. Whether and when this is valid depends on the semantics
+/// of the builder.
+typedef SDGAMenuIndexedWidgetBuilder = Widget? Function(
+    BuildContext context, int index);
+
 // Navigation shortcuts that we need to make sure are active when menus are
 // open.
 const Map<ShortcutActivator, Intent> _kMenuTraversalShortcuts =
@@ -102,10 +115,33 @@ class SDGAMenu extends StatefulWidget {
     this.onClose,
     this.constraints = const BoxConstraints(minWidth: 240),
     this.decoration,
-    required this.buildItems,
+    required SDGAMenuBuildItems this.buildItems,
     this.builder,
     this.child,
-  });
+  })  : itemBuilder = null,
+        itemCount = null;
+
+  /// Creates an SDGAMenu that supports linear array of widgets that are created on demand.
+  ///
+  /// This constructor is appropriate for menus with a large (or infinite)
+  /// number of items because the builder is called only for those items
+  /// that are actually visible.
+  const SDGAMenu.builder({
+    super.key,
+    this.controller,
+    this.childFocusNode,
+    this.alignmentOffset,
+    this.alignment,
+    this.consumeOutsideTap = false,
+    this.onOpen,
+    this.onClose,
+    this.constraints = const BoxConstraints(minWidth: 240),
+    this.decoration,
+    required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
+    this.itemCount,
+    this.builder,
+    this.child,
+  }) : buildItems = null;
 
   /// An optional controller that allows opening and closing of the menu from
   /// other widgets.
@@ -185,7 +221,35 @@ class SDGAMenu extends StatefulWidget {
   /// See also:
   ///
   ///  * [SDGAMenuItem], a widget that follow the menu item guidelines.
-  final SDGAMenuBuildItems buildItems;
+  final SDGAMenuBuildItems? buildItems;
+
+  /// The total number of children this delegate can provide.
+  ///
+  /// If null, the number of children is determined by the least index for which
+  /// [builder] returns null.
+  ///
+  /// May result in an infinite loop or run out of memory if [childCount] is null
+  /// and the [builder] always provides a zero-size widget (such as `Container()`
+  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
+  /// return null from [builder], or set a [childCount].
+  final int? itemCount;
+
+  /// Called to build children for the sliver.
+  ///
+  /// Will be called only for indices greater than or equal to zero and less
+  /// than [itemCount] (if [itemCount] is non-null).
+  ///
+  /// Should return null if asked to build a widget with a greater index than
+  /// exists.
+  ///
+  /// May result in an infinite loop or run out of memory if [itemCount] is null
+  /// and the [itemBuilder] always provides a zero-size widget (such as `Container()`
+  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
+  /// return null from [itemBuilder], or set a [itemCount].
+  ///
+  /// The delegate wraps the children returned by this builder in
+  /// [RepaintBoundary] widgets.
+  final SDGAMenuIndexedWidgetBuilder? itemBuilder;
 
   /// The widget that this [SDGAMenu] surrounds.
   ///
@@ -296,15 +360,28 @@ class _SDGAMenuState extends State<SDGAMenu> {
     Widget child = OverlayPortal(
       controller: _overlayController,
       overlayChildBuilder: (BuildContext context) {
-        return _Submenu(
-          anchor: this,
-          alignment: widget.alignment,
-          alignmentOffset: widget.alignmentOffset ?? Offset.zero,
-          menuPosition: _menuPosition,
-          menuChildren: widget.buildItems(context, _menuController),
-          constraints: widget.constraints,
-          decoration: widget.decoration,
-        );
+        if (widget.buildItems != null) {
+          return _Submenu(
+            anchor: this,
+            alignment: widget.alignment,
+            alignmentOffset: widget.alignmentOffset ?? Offset.zero,
+            menuPosition: _menuPosition,
+            menuChildren: widget.buildItems!(context, _menuController),
+            constraints: widget.constraints,
+            decoration: widget.decoration,
+          );
+        } else {
+          return _Submenu.builder(
+            anchor: this,
+            alignment: widget.alignment,
+            alignmentOffset: widget.alignmentOffset ?? Offset.zero,
+            menuPosition: _menuPosition,
+            itemBuilder: widget.itemBuilder!,
+            itemCount: widget.itemCount,
+            constraints: widget.constraints,
+            decoration: widget.decoration,
+          );
+        }
       },
       child: _buildContents(context),
     );
@@ -619,18 +696,32 @@ class _Submenu extends StatelessWidget {
     required this.alignment,
     required this.menuPosition,
     required this.alignmentOffset,
-    required this.menuChildren,
+    required List<Widget> this.menuChildren,
     required this.constraints,
     required this.decoration,
-  });
+  })  : itemBuilder = null,
+        itemCount = null;
+
+  const _Submenu.builder({
+    required this.anchor,
+    required this.alignment,
+    required this.menuPosition,
+    required this.alignmentOffset,
+    required this.constraints,
+    required this.decoration,
+    required this.itemCount,
+    required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
+  }) : menuChildren = null;
 
   final _SDGAMenuState anchor;
   final AlignmentGeometry? alignment;
   final Offset? menuPosition;
   final Offset alignmentOffset;
-  final List<Widget> menuChildren;
+  final List<Widget>? menuChildren;
   final BoxConstraints constraints;
   final Decoration? decoration;
+  final int? itemCount;
+  final SDGAMenuIndexedWidgetBuilder? itemBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -646,6 +737,21 @@ class _Submenu extends StatelessWidget {
     final Offset bottomRight = anchorBox
         .localToGlobal(anchorBox.paintBounds.bottomRight, ancestor: overlay);
     final Rect anchorRect = Rect.fromPoints(upperLeft, bottomRight);
+    final Widget child;
+    if (menuChildren != null) {
+      child = _MenuPanel(
+        constraints: constraints,
+        decoration: decoration,
+        children: menuChildren!,
+      );
+    } else {
+      child = _MenuPanel.builder(
+        itemCount: itemCount,
+        itemBuilder: itemBuilder!,
+        constraints: constraints,
+        decoration: decoration,
+      );
+    }
     return ConstrainedBox(
       constraints: BoxConstraints.loose(overlay.paintBounds.size),
       child: CustomSingleChildLayout(
@@ -680,11 +786,7 @@ class _Submenu extends StatelessWidget {
                 },
                 child: Shortcuts(
                   shortcuts: _kMenuTraversalShortcuts,
-                  child: _MenuPanel(
-                    constraints: constraints,
-                    decoration: decoration,
-                    children: menuChildren,
-                  ),
+                  child: child,
                 ),
               ),
             ),
@@ -848,21 +950,57 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 /// the other entries to match.
 class _MenuPanel extends StatefulWidget {
   const _MenuPanel({
-    required this.children,
+    required List<Widget> this.children,
     required this.constraints,
     required this.decoration,
-  });
+  })  : itemBuilder = null,
+        itemCount = null;
+
+  const _MenuPanel.builder({
+    required this.itemCount,
+    required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
+    required this.constraints,
+    required this.decoration,
+  }) : children = null;
 
   /// The list of widgets to use as children of this menu bar.
   ///
   /// These are the top level [SubmenuButton]s.
-  final List<Widget> children;
+  final List<Widget>? children;
 
   /// The constraints to impose on the menu
   final BoxConstraints constraints;
 
   /// The decoration of this menu
   final Decoration? decoration;
+
+  /// The total number of children this delegate can provide.
+  ///
+  /// If null, the number of children is determined by the least index for which
+  /// [builder] returns null.
+  ///
+  /// May result in an infinite loop or run out of memory if [childCount] is null
+  /// and the [builder] always provides a zero-size widget (such as `Container()`
+  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
+  /// return null from [builder], or set a [childCount].
+  final int? itemCount;
+
+  /// Called to build children for the sliver.
+  ///
+  /// Will be called only for indices greater than or equal to zero and less
+  /// than [itemCount] (if [itemCount] is non-null).
+  ///
+  /// Should return null if asked to build a widget with a greater index than
+  /// exists.
+  ///
+  /// May result in an infinite loop or run out of memory if [itemCount] is null
+  /// and the [itemBuilder] always provides a zero-size widget (such as `Container()`
+  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
+  /// return null from [itemBuilder], or set a [itemCount].
+  ///
+  /// The delegate wraps the children returned by this builder in
+  /// [RepaintBoundary] widgets.
+  final SDGAMenuIndexedWidgetBuilder? itemBuilder;
 
   @override
   State<_MenuPanel> createState() => _MenuPanelState();
@@ -880,7 +1018,26 @@ class _MenuPanelState extends State<_MenuPanel> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-
+    final Widget child;
+    if (widget.children != null) {
+      child = SingleChildScrollView(
+        controller: scrollController,
+        child: Flex(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          textDirection: Directionality.of(context),
+          direction: Axis.vertical,
+          mainAxisSize: MainAxisSize.min,
+          children: widget.children!,
+        ),
+      );
+    } else {
+      child = ListView.builder(
+        primary: false,
+        controller: scrollController,
+        itemBuilder: widget.itemBuilder!,
+        itemCount: widget.itemCount,
+      );
+    }
     return ConstrainedBox(
       constraints: widget.constraints,
       child: IntrinsicWidth(
@@ -912,16 +1069,7 @@ class _MenuPanelState extends State<_MenuPanel> {
                     controller: scrollController,
                     child: Scrollbar(
                       thumbVisibility: true,
-                      child: SingleChildScrollView(
-                        controller: scrollController,
-                        child: Flex(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          textDirection: Directionality.of(context),
-                          direction: Axis.vertical,
-                          mainAxisSize: MainAxisSize.min,
-                          children: widget.children,
-                        ),
-                      ),
+                      child: child,
                     ),
                   ),
                 ),

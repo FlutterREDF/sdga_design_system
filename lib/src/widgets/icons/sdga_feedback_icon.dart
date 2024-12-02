@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -122,7 +123,7 @@ class SDGAFeedbackIcon extends StatelessWidget {
           ringColor: _getRingColor(colors),
           outline: outlineBorder,
           triangle: useTriangle,
-          fillColor: iconFillColor,
+          fillColor: iconFillColor ?? _getWebFillColor(colors),
         ),
       ),
     );
@@ -154,6 +155,13 @@ class SDGAFeedbackIcon extends StatelessWidget {
       case SDGAWidgetSize.large:
         return 24.0;
     }
+  }
+
+  Color? _getWebFillColor(SDGAColorScheme colors) {
+    // Since PathOperation.difference is not supported in web, we fall back to
+    // the white background as a fill color
+    if (kIsWeb) return colors.backgrounds.white;
+    return null;
   }
 }
 
@@ -220,9 +228,23 @@ class _FeedbackIconPainter extends CustomPainter {
       path = path.transform(Matrix4.translationValues(0, 1.5, 0).storage);
     }
     if (outline) {
-      final outline = triangle ? _getTriangleOutline() : _getCircleOutline();
-      canvas.drawPath(outline.transform(scale), Paint()..color = color);
-      canvas.drawPath(path.transform(scale), Paint()..color = color);
+      if (triangle) {
+        canvas.drawPath(
+            _getTriangleOutline().transform(scale), Paint()..color = color);
+
+        canvas.drawPath(path.transform(scale), Paint()..color = color);
+      } else {
+        final outlinePath = Path()
+          ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 11));
+        canvas.drawPath(
+          outlinePath.transform(scale),
+          Paint()
+            ..color = color
+            ..strokeWidth = 2
+            ..style = PaintingStyle.stroke,
+        );
+        canvas.drawPath(path.transform(scale), Paint()..color = color);
+      }
     } else {
       final bg = triangle ? _getTriangle() : _getCircle();
       if (fillColor != null) {

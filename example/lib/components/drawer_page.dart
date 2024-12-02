@@ -1,5 +1,4 @@
 import 'package:example/example.dart';
-import 'package:example/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -68,14 +67,4 @@ class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
       onChanged: (value) => setState(() => options.overlay = value),
     );
   }
-
-  // Widget _buildTypeProperty() {
-  //   return buildSelectionProperty(
-  //     title: 'Type',
-  //     value: _type.text,
-  //     values: SDGAAvatarType.values,
-  //     getText: (item) => item.text,
-  //     onSelected: (item) => setState(() => _type = item),
-  //   );
-  // }
 }

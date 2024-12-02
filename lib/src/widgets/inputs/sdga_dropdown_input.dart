@@ -57,6 +57,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.initialSelection,
     this.onSelected,
     this.customizeSelectionText,
+    this.useBuilder = false,
   })  : _multiselect = false,
         initialSelections = null,
         onMultiSelected = null,
@@ -101,6 +102,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.initialSelections,
     this.onMultiSelected,
     this.customizeSelectionsText,
+    this.useBuilder = false,
   })  : _multiselect = true,
         initialSelection = null,
         onSelected = null,
@@ -319,6 +321,16 @@ class SDGADropdownInput<T> extends StatefulWidget {
   /// list of the selected items' `label` properties.
   final String Function(List<T> selectedItems)? customizeSelectionsText;
 
+  /// Whether to use [SDGAMenu.builder] or not.
+  ///
+  /// This is useful if your list of items is huge, and it causes
+  /// some performance issues when opening/closing the dropdown.
+  ///
+  /// If it's set to `true` items will be laid out as they are needed.
+  ///
+  /// Default to `false`
+  final bool useBuilder;
+
   final bool _multiselect;
 
   @override
@@ -524,63 +536,76 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         onEnter: (PointerEnterEvent event) => _handleHover(true),
         onExit: (PointerExitEvent event) => _handleHover(false),
         child: LayoutBuilder(builder: (context, constraints) {
-          return SDGAMenu(
-            controller: _controller,
-            constraints:
-                constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
-            alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
-            childFocusNode: _effectiveFocusNode,
-            onOpen: () {
-              _scrollToHighlight();
-              _handleOpen(true);
-            },
-            onClose: () => _handleOpen(false),
-            decoration: BoxDecoration(
-              color: colors.forms.fieldBackgroundDefault,
-              boxShadow: SDGAShadows.shadowXL,
-              border: Border.all(color: colors.borders.neutralPrimary),
-              borderRadius: const BorderRadius.all(
-                Radius.circular(SDGANumbers.radiusSmall),
-              ),
+          final BoxDecoration decoration = BoxDecoration(
+            color: colors.forms.fieldBackgroundDefault,
+            boxShadow: SDGAShadows.shadowXL,
+            border: Border.all(color: colors.borders.neutralPrimary),
+            borderRadius: const BorderRadius.all(
+              Radius.circular(SDGANumbers.radiusSmall),
             ),
-            buildItems: (context, controller) {
-              if (widget.items == null) return [];
-              return List.generate(
-                widget.items!.length,
-                (index) {
-                  final SDGADropdownItem<T> item = widget.items![index];
-                  return RenderDropdownItem(
-                    key: _buttonItemKeys[index],
-                    item: item,
-                    multiselect: widget._multiselect,
-                    onTap: () => _onItemSelected(item),
-                    selected: widget._multiselect
-                        ? _selectedItems.contains(item)
-                        : _selectedItem == item,
-                  );
-                },
-              );
-            },
-            builder: (context, controller, child) {
-              // TODO(Osama): Convert to a text input to allow filtering.
-              return SDGAAction(
-                focusNode: _effectiveFocusNode,
-                canRequestFocus: widget.canRequestFocus,
-                autofocus: widget.autofocus,
-                onTap: _isEnabled ? _toggleDropdown : null,
-                backgroundColor: WidgetStateProperty.resolveWith(
-                  (states) => SDGAUtils.resolveWidgetState<Color?>(
-                    states,
-                    fallback: null,
-                    pressed: colors.forms.fieldBackgroundPressed,
-                  ),
-                ),
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(SDGANumbers.radiusSmall),
-                ),
-              );
-            },
           );
+          if (widget.useBuilder) {
+            return SDGAMenu.builder(
+              controller: _controller,
+              constraints:
+                  constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
+              alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
+              childFocusNode: _effectiveFocusNode,
+              onOpen: () {
+                _scrollToHighlight();
+                _handleOpen(true);
+              },
+              onClose: () => _handleOpen(false),
+              decoration: decoration,
+              itemCount: widget.items!.length,
+              itemBuilder: (context, index) {
+                final SDGADropdownItem<T> item = widget.items![index];
+                return RenderDropdownItem(
+                  key: _buttonItemKeys[index],
+                  item: item,
+                  multiselect: widget._multiselect,
+                  onTap: () => _onItemSelected(item),
+                  selected: widget._multiselect
+                      ? _selectedItems.contains(item)
+                      : _selectedItem == item,
+                );
+              },
+              builder: _builder,
+            );
+          } else {
+            return SDGAMenu(
+              controller: _controller,
+              constraints:
+                  constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
+              alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
+              childFocusNode: _effectiveFocusNode,
+              onOpen: () {
+                _scrollToHighlight();
+                _handleOpen(true);
+              },
+              onClose: () => _handleOpen(false),
+              decoration: decoration,
+              buildItems: (context, controller) {
+                if (widget.items == null) return [];
+                return List.generate(
+                  widget.items!.length,
+                  (index) {
+                    final SDGADropdownItem<T> item = widget.items![index];
+                    return RenderDropdownItem(
+                      key: _buttonItemKeys[index],
+                      item: item,
+                      multiselect: widget._multiselect,
+                      onTap: () => _onItemSelected(item),
+                      selected: widget._multiselect
+                          ? _selectedItems.contains(item)
+                          : _selectedItem == item,
+                    );
+                  },
+                );
+              },
+              builder: _builder,
+            );
+          }
         }),
       ),
       decoration: SDGAInputDecoration(
@@ -656,6 +681,27 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
       }
     }
     return Text(text, overflow: TextOverflow.ellipsis, maxLines: 1);
+  }
+
+  Widget _builder(
+      BuildContext context, SDGAMenuController controller, Widget? child) {
+    // TODO(Osama): Convert to a text input to allow filtering.
+    return SDGAAction(
+      focusNode: _effectiveFocusNode,
+      canRequestFocus: widget.canRequestFocus,
+      autofocus: widget.autofocus,
+      onTap: _isEnabled ? _toggleDropdown : null,
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState<Color?>(
+          states,
+          fallback: null,
+          pressed: SDGAColorScheme.of(context).forms.fieldBackgroundPressed,
+        ),
+      ),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
+    );
   }
 
   int _getIndex(SDGADropdownItem<T> item) {

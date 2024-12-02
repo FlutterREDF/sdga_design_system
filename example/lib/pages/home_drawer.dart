@@ -116,10 +116,12 @@ class _HomeDrawerState extends State<_HomeDrawer> {
           label: 'Navigational',
           icon: SDGAIconsStroke.navigation03,
           pages: [
+            _getSubItem(_Pages.appBar),
             _getSubItem(_Pages.drawer),
             _getSubItem(_Pages.menu),
             _getSubItem(_Pages.pagination),
             _getSubItem(_Pages.tabs),
+            _getSubItem(_Pages.navigationBar),
           ],
         ),
         const SDGADrawerItem.divider(),
