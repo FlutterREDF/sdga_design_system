@@ -187,10 +187,16 @@ class SDGAInlineAlert extends StatelessWidget {
           borderRadius: const BorderRadius.all(
             Radius.circular(SDGANumbers.radiusMedium),
           ),
-          border: BorderDirectional(
-            start: BorderSide(
-              width: 8,
-              color: _getColor(colors).withOpacity(0.7),
+          border: SDGADoubleBorder(
+          firstBorder  : BorderDirectional(
+              start: BorderSide(
+                width: 8,
+                color: _getColor(colors),
+              ),
+            ),
+           secondBorder : Border.all(
+              width: 1,
+              color: _getBorderColor(colors),
             ),
           ),
         ),
@@ -211,6 +217,22 @@ class SDGAInlineAlert extends StatelessWidget {
         return colors.backgrounds.warning;
       case SDGAAlertType.error:
         return colors.backgrounds.error;
+    }
+  }
+
+  Color _getBorderColor(SDGAColorScheme colors) {
+    if (!coloredBackground) return colors.borders.neutralPrimary;
+    switch (type) {
+      case SDGAAlertType.neutral:
+        return colors.borders.neutralPrimary;
+      case SDGAAlertType.info:
+        return colors.borders.infoLight;
+      case SDGAAlertType.success:
+        return colors.borders.successLight;
+      case SDGAAlertType.warning:
+        return colors.borders.warningLight;
+      case SDGAAlertType.error:
+        return colors.borders.errorLight;
     }
   }
 

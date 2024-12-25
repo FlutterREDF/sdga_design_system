@@ -24,8 +24,10 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
   bool _semiBoldLabel = true;
   bool _showHint = true;
   bool _showHelp = true;
+  bool _searchable = true;
+
   final List<SDGADropdownItem<int>> _items = List.generate(
-    20,
+    10000,
     (index) => SDGADropdownItem(value: index, label: 'Option ${index + 1}'),
   );
 
@@ -42,6 +44,7 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
     Widget child;
     if (_multiselect) {
       child = SDGADropdownInput.multiselect(
+        useBuilder: true,
         items: _items,
         style: _style,
         focusNode: focusNode,
@@ -54,13 +57,18 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
         enabled: !_disabled,
         onMultiSelected: (value) => _selections = value,
         initialSelections: _selections,
+        onFilter: _searchable
+            ? (value) => _items
+                .where(
+                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()))
+                .toList()
+            : null,
       );
     } else {
       child = SDGADropdownInput(
+        useBuilder: true,
         items: _items,
         style: _style,
-        customizeSelectionText: (selectedItem) =>
-            'You selected Option $selectedItem',
         focusNode: focusNode,
         readOnly: _readOnly,
         addClearButton: _addClearButton,
@@ -71,6 +79,12 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
         enabled: !_disabled,
         onSelected: (value) => _selection = value,
         initialSelection: _selection,
+        onFilter: _searchable
+            ? (value) => _items
+                .where(
+                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()))
+                .toList()
+            : null,
       );
     }
     return Padding(
@@ -86,6 +100,7 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
       _buildMultiselectProperty(),
       _buildClearButtonProperty(),
       _buildReadOnlyProperty(),
+      _buildSearchableProperty(),
       _buildDisabledProperty(),
       _buildShowLabelProperty(),
       if (_showLabel) ...[
@@ -142,6 +157,15 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
       value: _readOnly,
       title: const Text('Read Only'),
       onChanged: (value) => setState(() => _readOnly = value),
+    );
+  }
+
+  Widget _buildSearchableProperty() {
+    return SDGASwitchListTile(
+      key: const ValueKey('_searchable'),
+      value: _searchable,
+      title: const Text('Allow Search'),
+      onChanged: (value) => setState(() => _searchable = value),
     );
   }
 

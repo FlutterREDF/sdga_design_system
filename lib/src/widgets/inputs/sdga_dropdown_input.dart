@@ -56,6 +56,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.items,
     this.initialSelection,
     this.onSelected,
+    this.onFilter,
     this.customizeSelectionText,
     this.useBuilder = false,
   })  : _multiselect = false,
@@ -101,6 +102,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.items,
     this.initialSelections,
     this.onMultiSelected,
+    this.onFilter,
     this.customizeSelectionsText,
     this.useBuilder = false,
   })  : _multiselect = true,
@@ -307,6 +309,11 @@ class SDGADropdownInput<T> extends StatefulWidget {
   /// Defaults to null. If null, only the text is updated.
   final ValueChanged<List<T>>? onMultiSelected;
 
+  /// The callback is called when the user types in the search field.
+  ///
+  /// If this is null, there will be no search.
+  final List<SDGADropdownItem<T>> Function(String value)? onFilter;
+
   /// A custom function to customize the text displayed in the dropdown
   /// input field when an item is selected.
   ///
@@ -339,7 +346,9 @@ class SDGADropdownInput<T> extends StatefulWidget {
 
 class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   final SDGAMenuController _controller = SDGAMenuController();
+  final TextEditingController _searchController = TextEditingController();
   final List<SDGADropdownItem<T>> _selectedItems = List.empty(growable: true);
+  List<SDGADropdownItem<T>>? _filteredItems;
   SDGADropdownItem<T>? _selectedItem;
   late List<GlobalKey> _buttonItemKeys;
 
@@ -356,7 +365,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
 
   WidgetStatesController get _statesController =>
       widget.statesController ?? _internalStatesController!;
-
+  List<SDGADropdownItem<T>>? get _items => _filteredItems ?? widget.items;
+  bool get _searchable => widget.onFilter != null;
   bool get _hasError => widget.errorText != null || widget.error != null;
   bool get _isEnabled => _menuHasEnabledItem && widget.enabled;
   bool get _isEmpty =>
@@ -384,8 +394,24 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
           _buttonItemKeys[index].currentContext;
       if (highlightContext != null) {
         Scrollable.ensureVisible(highlightContext, alignment: 0.5);
+      } else if (widget.useBuilder) {
+        for (var i = 0; i < _buttonItemKeys.length; i++) {
+          final BuildContext? highlightContext =
+              _buttonItemKeys[i].currentContext;
+          if (highlightContext != null) {
+            final ScrollableState? scrollable =
+                Scrollable.maybeOf(highlightContext);
+            if (scrollable != null) {
+              final double total = scrollable.position.extentTotal -
+                  scrollable.position.extentInside;
+              scrollable.position
+                  .jumpTo(((index - 3) * 36.0).clamp(0.0, total));
+            }
+            break;
+          }
+        }
       }
-    }, debugLabel: 'DropdownMenu.scrollToHighlight');
+    }, debugLabel: 'SDGADropdownInput.scrollToHighlight');
   }
 
   SDGADropdownItem<T>? _getItem(T? value) {
@@ -475,6 +501,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     _focusNode?.dispose();
     _statesController.removeListener(_handleStatesControllerChange);
     _internalStatesController?.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -498,11 +525,19 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         });
       });
     }
+    if (!open) {
+      _filteredItems = null;
+      _searchController.text = "";
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
   }
 
   void _handleStatesControllerChange() {
     // Force a rebuild to resolve WidgetStateProperty properties.
     setState(() {});
+    if (_statesController.value.contains(WidgetState.focused)) {
+      if (!_controller.isOpen) _controller.open();
+    }
   }
 
   void _initStatesController() {
@@ -520,10 +555,12 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final MouseCursor effectiveMouseCursor =
-        WidgetStateProperty.resolveAs<MouseCursor>(
-      WidgetStateMouseCursor.clickable,
-      _statesController.value,
-    );
+        _searchable && _effectiveFocusNode.hasFocus
+            ? SystemMouseCursors.text
+            : WidgetStateProperty.resolveAs<MouseCursor>(
+                WidgetStateMouseCursor.clickable,
+                _statesController.value,
+              );
 
     Widget child = SDGAInputDecorator(
       isHovering: _isHovering,
@@ -546,20 +583,21 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
           );
           if (widget.useBuilder) {
             return SDGAMenu.builder(
+              itemExtent: 36,
               controller: _controller,
               constraints:
                   constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
               alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
               childFocusNode: _effectiveFocusNode,
               onOpen: () {
-                _scrollToHighlight();
                 _handleOpen(true);
+                _scrollToHighlight();
               },
               onClose: () => _handleOpen(false),
               decoration: decoration,
-              itemCount: widget.items!.length,
+              itemCount: _items?.length ?? 0,
               itemBuilder: (context, index) {
-                final SDGADropdownItem<T> item = widget.items![index];
+                final SDGADropdownItem<T> item = _items![index];
                 return RenderDropdownItem(
                   key: _buttonItemKeys[index],
                   item: item,
@@ -580,17 +618,17 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
               alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
               childFocusNode: _effectiveFocusNode,
               onOpen: () {
-                _scrollToHighlight();
                 _handleOpen(true);
+                _scrollToHighlight();
               },
               onClose: () => _handleOpen(false),
               decoration: decoration,
               buildItems: (context, controller) {
-                if (widget.items == null) return [];
+                if (_items == null) return [];
                 return List.generate(
-                  widget.items!.length,
+                  _items!.length,
                   (index) {
-                    final SDGADropdownItem<T> item = widget.items![index];
+                    final SDGADropdownItem<T> item = _items![index];
                     return RenderDropdownItem(
                       key: _buttonItemKeys[index],
                       item: item,
@@ -613,9 +651,10 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         label: widget.label,
         labelText: widget.labelText,
         hintFadeDuration: widget.hintFadeDuration,
-        hintMaxLines: widget.hintMaxLines,
-        hintText: widget.hintText,
-        hintTextDirection: widget.hintTextDirection,
+        hintMaxLines: !_controller.isOpen ? widget.hintMaxLines : null,
+        hintText: !_controller.isOpen ? widget.hintText : null,
+        hintTextDirection:
+            !_controller.isOpen ? widget.hintTextDirection : null,
         error: widget.error,
         errorText: widget.errorText,
         errorMaxLines: widget.errorMaxLines,
@@ -663,7 +702,9 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   Widget _buildChild() {
-    if (_isEmpty) return const SizedBox();
+    if (_isEmpty || (_searchable && _controller.isOpen)) {
+      return const SizedBox();
+    }
     String text;
     if (widget._multiselect) {
       if (widget.customizeSelectionsText != null) {
@@ -685,23 +726,52 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
 
   Widget _builder(
       BuildContext context, SDGAMenuController controller, Widget? child) {
-    // TODO(Osama): Convert to a text input to allow filtering.
-    return SDGAAction(
-      focusNode: _effectiveFocusNode,
-      canRequestFocus: widget.canRequestFocus,
-      autofocus: widget.autofocus,
-      onTap: _isEnabled ? _toggleDropdown : null,
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState<Color?>(
-          states,
-          fallback: null,
-          pressed: SDGAColorScheme.of(context).forms.fieldBackgroundPressed,
+    if (_searchable) {
+      return SDGATextField(
+        enabled: _isEnabled,
+        controller: _searchController,
+        focusNode: _effectiveFocusNode,
+        mouseCursor: _controller.isOpen
+            ? SystemMouseCursors.text
+            : SystemMouseCursors.click,
+        onTap: _isEnabled ? _controller.open : null,
+        onChanged: (value) {
+          _filteredItems = widget.onFilter!(value);
+          setState(() {});
+        },
+        onSubmitted: (value) {
+          final List<SDGADropdownItem<T>>? items = _filteredItems;
+          if (items != null && items.length == 1) {
+            _onItemSelected(items[0]);
+          }
+        },
+        decoration: SDGAInputDecoration(
+          style: widget.style,
+          suffix: const SizedBox(width: SDGANumbers.spacingXS + 20),
+          hintText: _controller.isOpen ? widget.hintText : null,
+          hintMaxLines: _controller.isOpen ? widget.hintMaxLines : null,
+          hintTextDirection:
+              _controller.isOpen ? widget.hintTextDirection : null,
         ),
-      ),
-      borderRadius: const BorderRadius.all(
-        Radius.circular(SDGANumbers.radiusSmall),
-      ),
-    );
+      );
+    } else {
+      return SDGAAction(
+        focusNode: _effectiveFocusNode,
+        canRequestFocus: widget.canRequestFocus,
+        autofocus: widget.autofocus,
+        onTap: _isEnabled ? _toggleDropdown : null,
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => SDGAUtils.resolveWidgetState<Color?>(
+            states,
+            fallback: null,
+            pressed: SDGAColorScheme.of(context).forms.fieldBackgroundPressed,
+          ),
+        ),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SDGANumbers.radiusSmall),
+        ),
+      );
+    }
   }
 
   int _getIndex(SDGADropdownItem<T> item) {

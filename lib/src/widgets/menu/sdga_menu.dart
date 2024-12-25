@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -119,7 +120,8 @@ class SDGAMenu extends StatefulWidget {
     this.builder,
     this.child,
   })  : itemBuilder = null,
-        itemCount = null;
+        itemCount = null,
+        itemExtent = null;
 
   /// Creates an SDGAMenu that supports linear array of widgets that are created on demand.
   ///
@@ -138,6 +140,7 @@ class SDGAMenu extends StatefulWidget {
     this.constraints = const BoxConstraints(minWidth: 240),
     this.decoration,
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
+    this.itemExtent,
     this.itemCount,
     this.builder,
     this.child,
@@ -223,6 +226,15 @@ class SDGAMenu extends StatefulWidget {
   ///  * [SDGAMenuItem], a widget that follow the menu item guidelines.
   final SDGAMenuBuildItems? buildItems;
 
+  /// If non-null, forces the children to have the given extent in the scroll
+  /// direction.
+  ///
+  /// Specifying an [itemExtent] is more efficient than letting the items
+  /// determine their own extent because the scrolling machinery can make use of
+  /// the foreknowledge of the items's extent to save work, for example when
+  /// the scroll position changes drastically.
+  final double? itemExtent;
+
   /// The total number of children this delegate can provide.
   ///
   /// If null, the number of children is determined by the least index for which
@@ -272,7 +284,7 @@ class SDGAMenu extends StatefulWidget {
   State<SDGAMenu> createState() => _SDGAMenuState();
 }
 
-class _SDGAMenuState extends State<SDGAMenu> {
+class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   // This is the global key that is used later to determine the bounding rect
   // for the anchor's region that the CustomSingleChildLayout's delegate
   // uses to determine where to place the menu on the screen and to avoid the
@@ -294,6 +306,16 @@ class _SDGAMenuState extends State<SDGAMenu> {
       widget.controller ?? _internalMenuController!;
 
   @override
+  void didChangeMetrics() {
+    if (_isOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+        setState(() {});
+      });
+    }
+    super.didChangeMetrics();
+  }
+
+  @override
   void initState() {
     super.initState();
     _menuScopeNode = FocusScopeNode();
@@ -301,10 +323,12 @@ class _SDGAMenuState extends State<SDGAMenu> {
       _internalMenuController = SDGAMenuController();
     }
     _menuController._attach(this);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (_isOpen) {
       _close(inDispose: true);
     }
@@ -327,9 +351,9 @@ class _SDGAMenuState extends State<SDGAMenu> {
       _parent = newParent;
       _parent?._addChild(this);
     }
-    _scrollPosition?.isScrollingNotifier.removeListener(_handleScroll);
+    _scrollPosition?.removeListener(_handleScroll);
     _scrollPosition = Scrollable.maybeOf(context)?.position;
-    _scrollPosition?.isScrollingNotifier.addListener(_handleScroll);
+    _scrollPosition?.addListener(_handleScroll);
     final Size newSize = MediaQuery.sizeOf(context);
     if (_viewSize != null && newSize != _viewSize) {
       // Close the menus if the view changes size.
@@ -361,23 +385,28 @@ class _SDGAMenuState extends State<SDGAMenu> {
       controller: _overlayController,
       overlayChildBuilder: (BuildContext context) {
         if (widget.buildItems != null) {
+          final List<Widget> children =
+              widget.buildItems!(context, _menuController);
+          if (children.isEmpty) return const SizedBox();
           return _Submenu(
             anchor: this,
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
-            menuChildren: widget.buildItems!(context, _menuController),
+            menuChildren: children,
             constraints: widget.constraints,
             decoration: widget.decoration,
           );
         } else {
+          if (widget.itemCount == 0) return const SizedBox();
           return _Submenu.builder(
             anchor: this,
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
-            itemBuilder: widget.itemBuilder!,
+            itemExtent: widget.itemExtent,
             itemCount: widget.itemCount,
+            itemBuilder: widget.itemBuilder!,
             constraints: widget.constraints,
             decoration: widget.decoration,
           );
@@ -518,9 +547,40 @@ class _SDGAMenuState extends State<SDGAMenu> {
     // If an ancestor scrolls, and we're a root anchor, then close the menus.
     // Don't just close it on *any* scroll, since we want to be able to scroll
     // menus themselves if they're too big for the view.
-    if (_isRoot) {
-      _close();
+    if (_isRoot && _isOpen) {
+      final RenderBox box = _root.context.findRenderObject()! as RenderBox;
+      // Check if the menu is inside the scroll still or not, if not we close the menu
+      final position = _getPosition(box);
+      if (position == null) {
+        _close();
+      } else {
+        double viewportStart = _scrollPosition!.pixels;
+        double viewportEnd =
+            _scrollPosition!.pixels + _scrollPosition!.viewportDimension;
+        if ((position < viewportStart || position > viewportEnd) &&
+            (position + box.size.height < viewportStart ||
+                position + box.size.height > viewportEnd)) {
+          _close();
+        } else {
+          setState(() {});
+        }
+      }
     }
+  }
+
+  double? _getPosition(RenderObject object) {
+    assert(object.attached);
+    final RenderAbstractViewport? viewport =
+        RenderAbstractViewport.maybeOf(object);
+
+    // If no viewport is found, return.
+    if (viewport == null) {
+      return null;
+    }
+    var target = viewport
+        .getOffsetToReveal(object, 0.0, axis: _scrollPosition!.axis)
+        .offset;
+    return target;
   }
 
   KeyEventResult _checkForEscape(KeyEvent event) {
@@ -625,8 +685,7 @@ class SDGAMenuController {
 
   /// Whether or not the associated menu is currently open.
   bool get isOpen {
-    assert(_anchor != null);
-    return _anchor!._isOpen;
+    return _anchor != null && _anchor!._isOpen;
   }
 
   /// Close the menu that this menu controller is associated with.
@@ -700,7 +759,8 @@ class _Submenu extends StatelessWidget {
     required this.constraints,
     required this.decoration,
   })  : itemBuilder = null,
-        itemCount = null;
+        itemCount = null,
+        itemExtent = null;
 
   const _Submenu.builder({
     required this.anchor,
@@ -709,6 +769,7 @@ class _Submenu extends StatelessWidget {
     required this.alignmentOffset,
     required this.constraints,
     required this.decoration,
+    required this.itemExtent,
     required this.itemCount,
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
   }) : menuChildren = null;
@@ -720,6 +781,7 @@ class _Submenu extends StatelessWidget {
   final List<Widget>? menuChildren;
   final BoxConstraints constraints;
   final Decoration? decoration;
+  final double? itemExtent;
   final int? itemCount;
   final SDGAMenuIndexedWidgetBuilder? itemBuilder;
 
@@ -746,6 +808,7 @@ class _Submenu extends StatelessWidget {
       );
     } else {
       child = _MenuPanel.builder(
+        itemExtent: itemExtent,
         itemCount: itemCount,
         itemBuilder: itemBuilder!,
         constraints: constraints,
@@ -818,8 +881,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   // The alignment to use when finding the ideal location for the menu.
   final AlignmentGeometry alignment;
 
-  // The offset from the alignment position to find the ideal location for the
-  // menu.
+  // The offset from the alignment position to find the ideal location for the menu.
   final Offset alignmentOffset;
 
   // The position passed to the open method, if any.
@@ -845,6 +907,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     final Rect overlayRect = Offset.zero & size;
     double x;
     double y;
+
     if (menuPosition == null) {
       Offset desiredPosition =
           alignment.resolve(textDirection).withinRect(anchorRect);
@@ -863,13 +926,6 @@ class _MenuLayout extends SingleChildLayoutDelegate {
       desiredPosition += directionalOffset;
       x = desiredPosition.dx;
       y = desiredPosition.dy;
-      switch (textDirection) {
-        case TextDirection.rtl:
-          x -= childSize.width;
-          break;
-        case TextDirection.ltr:
-          break;
-      }
     } else {
       final Offset adjustedPosition = menuPosition! + anchorRect.topLeft;
       x = adjustedPosition.dx + _kMenuViewPadding;
@@ -898,7 +954,23 @@ class _MenuLayout extends SingleChildLayoutDelegate {
         x = allowedRect.right - childSize.width - _kMenuViewPadding;
       }
     }
-    if (childSize.height >= allowedRect.height) {
+
+    // Handle vertical positioning with web platform consideration
+    if (kIsWeb) {
+      // For web, try to position above the anchor first
+      final double aboveY =
+          anchorRect.top - childSize.height - _kMenuViewPadding;
+      if (!offTop(aboveY)) {
+        // If it fits above, place it there
+        y = aboveY;
+      } else if (!offBottom(anchorRect.bottom)) {
+        // If it doesn't fit above but fits below, place it below
+        y = anchorRect.bottom;
+      } else {
+        // If neither works, place it as high as possible while keeping it visible
+        y = allowedRect.top;
+      }
+    } else if (childSize.height >= allowedRect.height) {
       // Too tall to fit, fit as much on as possible.
       y = allowedRect.top;
     } else {
@@ -954,52 +1026,22 @@ class _MenuPanel extends StatefulWidget {
     required this.constraints,
     required this.decoration,
   })  : itemBuilder = null,
-        itemCount = null;
+        itemCount = null,
+        itemExtent = null;
 
   const _MenuPanel.builder({
+    required this.itemExtent,
     required this.itemCount,
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
     required this.constraints,
     required this.decoration,
   }) : children = null;
 
-  /// The list of widgets to use as children of this menu bar.
-  ///
-  /// These are the top level [SubmenuButton]s.
   final List<Widget>? children;
-
-  /// The constraints to impose on the menu
   final BoxConstraints constraints;
-
-  /// The decoration of this menu
   final Decoration? decoration;
-
-  /// The total number of children this delegate can provide.
-  ///
-  /// If null, the number of children is determined by the least index for which
-  /// [builder] returns null.
-  ///
-  /// May result in an infinite loop or run out of memory if [childCount] is null
-  /// and the [builder] always provides a zero-size widget (such as `Container()`
-  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
-  /// return null from [builder], or set a [childCount].
+  final double? itemExtent;
   final int? itemCount;
-
-  /// Called to build children for the sliver.
-  ///
-  /// Will be called only for indices greater than or equal to zero and less
-  /// than [itemCount] (if [itemCount] is non-null).
-  ///
-  /// Should return null if asked to build a widget with a greater index than
-  /// exists.
-  ///
-  /// May result in an infinite loop or run out of memory if [itemCount] is null
-  /// and the [itemBuilder] always provides a zero-size widget (such as `Container()`
-  /// or `SizedBox.shrink()`). If possible, provide children with non-zero size,
-  /// return null from [itemBuilder], or set a [itemCount].
-  ///
-  /// The delegate wraps the children returned by this builder in
-  /// [RepaintBoundary] widgets.
   final SDGAMenuIndexedWidgetBuilder? itemBuilder;
 
   @override
@@ -1018,7 +1060,7 @@ class _MenuPanelState extends State<_MenuPanel> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final Widget child;
+    Widget child;
     if (widget.children != null) {
       child = SingleChildScrollView(
         controller: scrollController,
@@ -1033,10 +1075,19 @@ class _MenuPanelState extends State<_MenuPanel> {
     } else {
       child = ListView.builder(
         primary: false,
+        itemExtent: widget.itemExtent,
         controller: scrollController,
         itemBuilder: widget.itemBuilder!,
         itemCount: widget.itemCount,
       );
+      if (widget.itemExtent != null &&
+          widget.itemCount != null &&
+          widget.itemCount! < 5) {
+        child = SizedBox(
+          height: widget.itemExtent! * widget.itemCount!,
+          child: child,
+        );
+      }
     }
     return ConstrainedBox(
       constraints: widget.constraints,

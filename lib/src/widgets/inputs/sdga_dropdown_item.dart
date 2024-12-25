@@ -121,7 +121,7 @@ class RenderDropdownItem<T> extends StatelessWidget {
     final Widget titleText = AnimatedDefaultTextStyle(
       style: mainStyle,
       duration: kThemeChangeDuration,
-      child: Text(item.label!),
+      child: Text(item.label!, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
 
     return Padding(
@@ -186,7 +186,11 @@ class RenderDropdownItem<T> extends StatelessWidget {
                     Expanded(child: titleText),
                     if (!multiselect && selected) ...[
                       const SizedBox(width: SDGANumbers.spacingMD),
-                      const SDGAIcon(SDGAIconsStroke.tick02, size: 20),
+                      const SDGAIcon(
+                        SDGAIconsStroke.tick02,
+                        size: 20,
+                        textDirection: TextDirection.ltr,
+                      ),
                     ],
                   ],
                 ),

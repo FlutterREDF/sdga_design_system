@@ -1423,6 +1423,9 @@ class _SDGATextFieldState extends State<SDGATextField>
           isEmpty: controller.value.text.isEmpty,
           expands: widget.expands,
           statesController: _statesController,
+          withinDecorator:
+              context.findAncestorWidgetOfExactType<SDGAInputDecorator>() !=
+                  null,
           child: child,
         );
       },

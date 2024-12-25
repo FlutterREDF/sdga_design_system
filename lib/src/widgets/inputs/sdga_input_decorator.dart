@@ -556,6 +556,7 @@ class SDGAInputDecorator extends StatefulWidget {
     this.statesController,
     this.child,
     this.container,
+    this.withinDecorator = false,
   });
 
   /// The text and styles to use when decorating the child.
@@ -618,6 +619,13 @@ class SDGAInputDecorator extends StatefulWidget {
   /// [child] and other widgets, and between the [SDGAInputDecoration.label] and
   /// [SDGAInputDecoration.helper] widgets
   final Widget? container;
+
+  /// Whether this decorator is within another decorator.
+  ///
+  /// If this is `true` this decoration will not be painted.
+  /// This is used for [SDGADropdownInput] when it uses [SDGATextField] within itself,
+  /// The decoration is already painted from the dropdown and no need to paint it again.
+  final bool withinDecorator;
 
   @override
   State<SDGAInputDecorator> createState() => _SDGAInputDecoratorState();
@@ -922,6 +930,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             helperError: helperError,
             counter: counter,
             container: widget.container,
+            withinDecorator: widget.withinDecorator,
           ),
           textDirection: textDirection,
           textBaseline: textBaseline,
@@ -1960,15 +1969,16 @@ class _RenderDecoration extends RenderBox
     }
 
     doPaint(container);
-    doPaint(label);
-    doPaint(prefix);
-    doPaint(suffix);
-    doPaint(prefixIcon);
-    doPaint(suffixIcon);
+    if (!decoration.withinDecorator) doPaint(label);
+    if (!decoration.withinDecorator) doPaint(prefix);
+    if (!decoration.withinDecorator) doPaint(suffix);
+    if (!decoration.withinDecorator) doPaint(prefixIcon);
+    if (!decoration.withinDecorator) doPaint(suffixIcon);
     doPaint(hint);
     doPaint(input);
-    doPaint(helperError);
-    doPaint(counter);
+    if (!decoration.withinDecorator) doPaint(helperError);
+    if (!decoration.withinDecorator) doPaint(counter);
+    if (decoration.withinDecorator) return;
     final Border? border = decoration.border;
     if (border != null) {
       if (decoration.bottomBorder > 0) {
@@ -2119,6 +2129,7 @@ class _Decoration {
     this.suffixIcon,
     this.helperError,
     this.counter,
+    this.withinDecorator = false,
     required this.bottomBorder,
   });
 
@@ -2135,6 +2146,7 @@ class _Decoration {
   final Widget? helperError;
   final Widget? counter;
   final double bottomBorder;
+  final bool withinDecorator;
 
   @override
   bool operator ==(Object other) {
@@ -2156,7 +2168,8 @@ class _Decoration {
         other.suffixIcon == suffixIcon &&
         other.helperError == helperError &&
         other.counter == counter &&
-        other.bottomBorder == bottomBorder;
+        other.bottomBorder == bottomBorder &&
+        other.withinDecorator == withinDecorator;
   }
 
   @override
@@ -2173,6 +2186,7 @@ class _Decoration {
         helperError,
         counter,
         bottomBorder,
+        withinDecorator,
       );
 }
 

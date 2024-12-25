@@ -10,6 +10,7 @@ const double _kPadding = SDGANumbers.spacingSM;
 
 /// This class represents a single tab item that can be displayed in [SDGATabBar].
 class SDGATab {
+  /// Creates a tab to be used with [SDGATabBar].
   const SDGATab({
     required this.title,
     this.icon,
