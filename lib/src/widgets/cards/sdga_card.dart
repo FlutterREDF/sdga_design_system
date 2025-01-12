@@ -261,7 +261,7 @@ class SDGACard extends StatefulWidget {
   /// ```dart
   /// SDGACard(
   ///   title: Text('Card Title'),
-  ///   primaryAction: SDGAButton(
+  ///   secondaryAction: SDGAButton(
   ///     style: SDGAButtonStyle.secondaryOutline,
   ///     size: SDGAWidgetSize.large,
   ///     onPressed: () {},

@@ -125,7 +125,25 @@ class _RenderExclusiveMouseRegion extends RenderMouseRegion {
   }
 }
 
+/// A widget that displays a customizable tooltip when triggered by user interaction.
+///
+/// This widget provides a flexible tooltip implementation that can show a title,
+/// body content, and an optional icon. The tooltip can be triggered through
+/// different interaction modes and includes customizable timing for showing
+/// and hiding.
+///
+/// ```dart
+/// SDGATooltip(
+///   title: Text('Tooltip Title'),
+///   body: Text('Tooltip content goes here'),
+///   child: IconButton(
+///     icon: Icon(Icons.info),
+///     onPressed: () {},
+///   ),
+/// )
+/// ```
 class SDGATooltip extends StatefulWidget {
+  /// Create a SDGATooltip
   const SDGATooltip({
     super.key,
     this.title,
@@ -151,14 +169,15 @@ class SDGATooltip extends StatefulWidget {
   /// {@macro flutter.widgets.ProxyWidget.child}
   final Widget child;
 
-  /// The title of this alert.
+  /// The optional title displayed at the top of the tooltip.
   ///
   /// {@macro sdga.text_style}
   final Widget? title;
 
-  /// Additional information or context.
+  /// The main content of the tooltip.
   ///
-  /// This can be used to provide more details or explanations to the user.
+  /// This widget is always displayed in the tooltip's body section, below the
+  /// optional title if present.
   ///
   /// {@macro sdga.text_style}
   final Widget body;
@@ -434,7 +453,9 @@ class SDGATooltipState extends State<SDGATooltip>
       return;
     }
     if ((_timer == null && _controller.isDismissed) ||
-        event is! PointerDownEvent) return;
+        event is! PointerDownEvent) {
+      return;
+    }
     _handleTapToDismiss();
   }
 

@@ -14,8 +14,6 @@ const double _kWidth = 320.0;
 /// and a list of [SDGADrawerItem] widgets. It provides various options to customize the
 /// appearance and behavior of the drawer.
 ///
-/// {@tool sample}
-///
 /// ```dart
 /// SDGADrawer(
 ///   header: const SDGADrawerHeader(
@@ -44,7 +42,6 @@ const double _kWidth = 320.0;
 ///   ],
 /// )
 /// ```
-/// {@end-tool}
 class SDGADrawer extends StatelessWidget {
   /// Creates an [SDGADrawer] widget.
   const SDGADrawer({
@@ -65,7 +62,7 @@ class SDGADrawer extends StatelessWidget {
   /// The list of drawer items to be displayed in the drawer.
   final List<SDGADrawerItem> items;
 
-  /// Indicates whether the button is on a darker background.
+  /// Indicates whether the drawer is on a darker background.
   final bool onColor;
 
   /// Determines whether the drawer should be displayed as an overlay on top

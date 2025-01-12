@@ -7,8 +7,6 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// widget, providing a space for displaying user information, an avatar, and
 /// additional content or actions.
 ///
-/// {@tool sample}
-///
 /// ```dart
 /// SDGADrawerHeader(
 ///   title: const Text('Username', maxLines: 1),
@@ -33,8 +31,8 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///   },
 /// )
 /// ```
-/// {@end-tool}
 class SDGADrawerHeader extends StatelessWidget {
+  /// Creates an SDGADrawerHeader.
   const SDGADrawerHeader({
     super.key,
     this.onColor = false,
@@ -45,7 +43,7 @@ class SDGADrawerHeader extends StatelessWidget {
     this.onClosePressed,
   });
 
-  /// Indicates whether the button is on a darker background.
+  /// Indicates whether the drawer header is on a darker background.
   final bool onColor;
 
   /// A widget to display before the title.

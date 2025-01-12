@@ -3,19 +3,26 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 part 'sdga_tag_enums.dart';
 
+/// A versatile tag widget that follows the Platforms Code Design system.
+///
+/// Tags are used to categorize, label, or indicate status of items within the interface.
+/// The design system provides two primary types of tags:
+/// - Standard tags: Used for primary actions and important items that need to stand out
+/// - Status tags: Used for visual indication of status/condition with less emphasis
+///
+/// Example of a standard tag:
+/// ```dart
+/// SDGATag(
+///   label: Text('Label'),
+///   color: SDGATagColor.neutral,
+///   size: SDGATagSize.medium,
+/// )
+/// ```
 class SDGATag extends StatelessWidget {
-  final SDGATagColor color;
-  final SDGATagSize size;
-  final SDGATagStatus status;
-  final SDGATagStyle style;
-  final _SDGATagType _type;
-  final bool outline;
-  final bool rounded;
-  final Widget? label;
-  final Widget? icon;
-  final Widget? leadingIcon;
-  final Widget? trailingIcon;
-
+  /// Creates a standard tag for primary actions and important items.
+  ///
+  /// Standard tags are designed to stand out and draw attention to key information
+  /// or actions within the interface.
   const SDGATag({
     super.key,
     this.color = SDGATagColor.neutral,
@@ -30,6 +37,10 @@ class SDGATag extends StatelessWidget {
         style = SDGATagStyle.inverted,
         icon = null;
 
+  /// Creates an icon-only tag for compact visual indicators.
+  ///
+  /// Icon tags provide a space-efficient way to display status or categories
+  /// when text labels are not required or space is limited.
   const SDGATag.icon({
     super.key,
     this.color = SDGATagColor.neutral,
@@ -44,6 +55,11 @@ class SDGATag extends StatelessWidget {
         leadingIcon = null,
         trailingIcon = null;
 
+  /// Creates a status tag for indicating states or conditions.
+  ///
+  /// Status tags are designed for less critical items and provide visual
+  /// indication of an item's status or condition. They use predefined styles
+  /// to maintain consistency across the interface.
   const SDGATag.status({
     super.key,
     this.status = SDGATagStatus.neutral,
@@ -57,6 +73,59 @@ class SDGATag extends StatelessWidget {
         icon = null,
         leadingIcon = null,
         trailingIcon = null;
+
+  /// The color scheme of the tag.
+  ///
+  /// Colors help differentiate tags based on their context and importance.
+  /// Defaults to [SDGATagColor.neutral].
+  final SDGATagColor color;
+
+  /// The size variant of the tag.
+  ///
+  /// Available in three sizes to accommodate different space requirements:
+  /// - medium: Standard size for common use cases
+  /// - small: Compact size for constrained spaces
+  /// - extraSmall: Minimal size for very limited spaces
+  final SDGATagSize size;
+
+  /// The status style of the tag when using [SDGATag.status] constructor.
+  ///
+  /// Status tags provide visual indicators for item conditions or states,
+  /// used for less critical information display.
+  final SDGATagStatus status;
+
+  /// The visual style variation of the tag.
+  ///
+  /// Available styles:
+  /// - inverted: High-contrast for important information
+  /// - subtle: Soft colors for gentle visual cues
+  /// - ghost: Minimalist style for secondary indicators
+  final SDGATagStyle style;
+
+  /// Whether the tag uses an outline style.
+  ///
+  /// Outline style provides a clean, modern look while maintaining clarity
+  /// and readability. Defaults to false.
+  final bool outline;
+
+  /// Whether the tag has rounded corners.
+  ///
+  /// Affects the overall shape of the tag. Defaults to false.
+  final bool rounded;
+
+  /// The primary content displayed within the tag.
+  final Widget? label;
+
+  /// The icon displayed when using [SDGATag.icon] constructor.
+  final Widget? icon;
+
+  /// An optional icon displayed before the label.
+  final Widget? leadingIcon;
+
+  /// An optional icon displayed after the label.
+  final Widget? trailingIcon;
+
+  final _SDGATagType _type;
 
   @override
   Widget build(BuildContext context) {

@@ -30,7 +30,7 @@ class _RadioPageState extends BaseComponentsPageState<RadioPage> {
           readonly: _readonly,
           groupValue: _selected,
           focusNode: focusNode,
-          label: "Radio Label",
+          labelText: "Radio Label",
           helperText: _showHelperText
               ? 'When a selection needs a further detailed explanation, it goes here.'
               : null,

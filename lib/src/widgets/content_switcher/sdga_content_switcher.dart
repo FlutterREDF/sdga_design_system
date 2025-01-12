@@ -71,7 +71,7 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
   /// If set to `false`, the content switcher will not be scrollable, and items will share the same width.
   final bool scrollable;
 
-  /// Indicates whether the button is on a darker background.
+  /// Indicates whether the content switcher is on a darker background.
   final bool onColor;
 
   /// How the scroll view should respond to user input.

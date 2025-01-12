@@ -8,9 +8,21 @@ const double _kRippleRadius = 24.0;
 const double _kOuterRadius = 12.0;
 const double _kInnerRadius = 7.5;
 
-/// Taken from material and modified to follow our guidelines
+/// A widget that displays a customizable radio button following SDGA design guidelines.
+///
+/// This widget provides a radio button that can be used standalone or with additional
+/// layout elements like labels and helper text. Radio buttons are typically used in groups
+/// where only one option can be selected at a time.
+///
+/// ```dart
+/// SDGARadio<String>(
+///   value: 'option1',
+///   groupValue: selectedValue,
+///   onChanged: (value) => setState(() => selectedValue = value),
+/// )
+/// ```
 class SDGARadio<T> extends StatefulWidget {
-  /// Creates a SDGA Design radio button.
+  /// Creates a basic SDGA Design radio button without label or additional messages.
   ///
   /// {@template sdga.radio}
   /// The radio button itself does not maintain any state. Instead, when the
@@ -36,11 +48,16 @@ class SDGARadio<T> extends StatefulWidget {
     this.autofocus = false,
     this.style = SDGAToggleableStyle.brand,
   })  : label = null,
+        labelText = null,
         alertMessage = null,
         helperText = null,
         alertType = SDGAAlertType.error;
 
-  /// Creates a SDGA Design radio button with a label and optional helper/alert messages.
+  /// Creates a SDGA Design radio button with additional layout options.
+  ///
+  /// This constructor allows for a more complex layout including a label,
+  /// helper text, and alert messages. Either [label] or [labelText] must
+  /// be provided.
   ///
   /// {@macro sdga.radio}
   const SDGARadio.layout({
@@ -53,11 +70,13 @@ class SDGARadio<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style = SDGAToggleableStyle.brand,
-    required String this.label,
+    this.label,
+    this.labelText,
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
-  });
+  }) : assert(label != null || labelText != null,
+            'You need to provide either label or labelText');
 
   /// The value represented by this radio button.
   final T value;
@@ -132,9 +151,19 @@ class SDGARadio<T> extends StatefulWidget {
   /// The default is [SDGAToggleableStyle.brand]
   final SDGAToggleableStyle style;
 
-  /// This is the text associated with a radio input that provides context
-  /// or describes the option being selected or deselected.
-  final String? label;
+  /// A custom widget to be used as the label.
+  ///
+  /// {@macro sdga.text_style}
+  ///
+  /// If both [label] and [labelText] are provided, [label] takes precedence.
+  /// This allows for more complex label layouts when needed.
+  final Widget? label;
+
+  /// The text to be displayed as the label.
+  ///
+  /// This text provides context or describes the option being selected or deselected.
+  /// Ignored if [label] is provided.
+  final String? labelText;
 
   /// Additional information provided to assist users in understanding the
   /// purpose or implications of selecting the radio.
@@ -205,7 +234,7 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
           WidgetStateProperty.resolveAs<MouseCursor>(
               WidgetStateMouseCursor.clickable, states);
     });
-
+    final bool hasLabel = widget.label != null || widget.labelText != null;
     final bool? accessibilitySelected;
     // Apple devices also use `selected` to annotate radio button's semantics
     // state.
@@ -234,18 +263,19 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
         ..style = widget.style == SDGAToggleableStyle.brand
             ? _SDGARadioStyle.brand(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: widget.label != null,
+                disableFocusBorder: hasLabel,
               )
             : _SDGARadioStyle.neutral(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: widget.label != null,
+                disableFocusBorder: hasLabel,
               ),
     );
 
-    if (widget.label != null) {
+    if (hasLabel) {
       child = SDGAToggleableLayout(
         toggleable: child,
-        label: widget.label!,
+        label: widget.label,
+        labelText: widget.labelText,
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,

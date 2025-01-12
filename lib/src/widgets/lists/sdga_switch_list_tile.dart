@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A list tile that contains a switch.
+///
+/// This widget combines a ListTile with a switch control. When the state of
+/// the switch changes, the widget calls the [onChanged] callback. Most widgets
+/// that use this will listen for the [onChanged] callback and rebuild with a
+/// new [value] to update the visual appearance of the switch.
+///
+/// ```dart
+/// SDGASwitchListTile(
+///   value: true,
+///   onChanged: (bool value) => print(value),
+///   title: Text('Switch Title'),
+/// )
+/// ```
 class SDGASwitchListTile extends StatelessWidget {
   /// Creates a combination of a list tile and a switch.
   ///

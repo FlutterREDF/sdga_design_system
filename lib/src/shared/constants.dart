@@ -1,3 +1,11 @@
+// ignore_for_file: public_member_api_docs
+
+/// A collection of constant values used for design system spacing and border radius.
+///
+/// This class provides standardized measurements for consistent spacing and border radius
+/// throughout the application. All values are in logical pixels and are organized into
+/// two categories: radius values for border radius and spacing values for margins,
+/// padding, and layout.
 class SDGAConstants {
   static const double radius0 = 0.0;
   static const double radius2 = 2.0;

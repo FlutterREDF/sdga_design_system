@@ -65,33 +65,113 @@ BoxConstraints _getButtonConstraints({
   }
 }
 
-/// Represents the different styles for SDGA buttons.
+/// Defines the available visual styles for standard SDGA buttons.
+///
+/// These styles implement a hierarchical system of emphasis levels (high, medium, and low)
+/// to guide users through the interface. Each style is designed to convey a specific
+/// level of importance for the associated action.
 enum SDGAButtonStyle {
+  /// High-emphasis primary button style with neutral coloring.
+  ///
+  /// Used for primary actions that don't need brand emphasis but should still
+  /// stand out as important calls-to-action.
   primaryNeutral,
+
+  /// High-emphasis primary button style with brand coloring.
+  ///
+  /// Reserved for the most critical calls-to-action that need maximum visibility
+  /// and brand association.
   primaryBrand,
+
+  /// Medium-emphasis button style.
+  ///
+  /// Used for important but not critical actions that need clear visibility
+  /// while maintaining visual hierarchy below primary actions.
   secondary,
+
+  /// Medium-emphasis button style with an outline.
+  ///
+  /// Provides a balanced visual weight for secondary actions while using borders
+  /// instead of solid backgrounds.
   secondaryOutline,
+
+  /// Low-emphasis button style with minimal visual weight.
+  ///
+  /// Used for actions that should be discoverable but not compete with
+  /// higher-emphasis elements for attention.
   subtle,
+
+  /// Lowest-emphasis button style without background.
+  ///
+  /// Used for actions that need to be available but should blend
+  /// completely with their container, maintaining the lightest possible visual presence.
   transparent,
 }
 
-/// Represents the different styles for SDGA floating action buttons (FABs).
+/// Defines the available styles for floating action buttons (FABs) in the SDGA design system.
+///
+/// FABs are a specialized type of button that maintain consistency with standard button styles
+/// while providing a prominent, floating interface element for important actions.
 enum SDGAFabButtonStyle {
+  /// High-emphasis FAB style with neutral coloring.
+  ///
+  /// Used for primary floating actions that don't require brand emphasis.
+  /// Maps to the standard primary neutral button style.
   primaryNeutral(SDGAButtonStyle.primaryNeutral),
+
+  /// High-emphasis FAB style with brand coloring.
+  ///
+  /// Used for the most important floating actions that need brand emphasis.
+  /// Maps to the standard primary brand button style.
   primaryBrand(SDGAButtonStyle.primaryBrand),
+
+  /// Medium-emphasis FAB style.
+  ///
+  /// Used for floating actions that need clear visibility while maintaining
+  /// hierarchy below primary FABs.
+  /// Maps to the standard secondary button style.
   secondary(SDGAButtonStyle.secondary);
 
+  /// The corresponding standard button style for this FAB style.
   final SDGAButtonStyle normalStyle;
 
   const SDGAFabButtonStyle(this.normalStyle);
 }
 
-/// Represents the different styles for SDGA destructive buttons.
+/// Defines the available styles for destructive actions in the SDGA design system.
+///
+/// Destructive buttons are specifically designed for irreversible actions like
+/// data deletion or process cancellation. These styles ensure users are aware
+/// of the significant consequences while maintaining the emphasis hierarchy.
 enum SDGADestructiveButtonStyle {
+  /// High-emphasis destructive style.
+  ///
+  /// Used for critical destructive actions that need immediate attention
+  /// and clear user confirmation.
   primary,
+
+  /// Medium-emphasis destructive style.
+  ///
+  /// Used for important but not critical destructive actions that need
+  /// clear visibility while maintaining hierarchy.
   secondary,
+
+  /// Medium-emphasis outline destructive style.
+  ///
+  /// Provides a balanced visual weight for secondary destructive actions
+  /// using borders instead of solid backgrounds.
   secondaryOutline,
+
+  /// Low-emphasis destructive style.
+  ///
+  /// Used for destructive actions that should be discoverable but not
+  /// alarming in the interface.
   subtle,
+
+  /// Lowest-emphasis destructive style.
+  ///
+  /// Used for destructive actions that need to blend with their container
+  /// while maintaining their destructive nature through color.
   transparent,
 }
 
@@ -145,7 +225,7 @@ class _SDGAButtonStyle {
     bool onColor,
     SDGAColorScheme colors,
   ) {
-    final Color transparent = colors.backgrounds.white.withOpacity(0);
+    final Color transparent = colors.backgrounds.white.withAlpha(0);
     switch (type) {
       case _SDGAButtonType.button:
       case _SDGAButtonType.icon:

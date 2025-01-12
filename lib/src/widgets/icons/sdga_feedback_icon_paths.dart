@@ -3,12 +3,6 @@ part of 'sdga_feedback_icon.dart';
 Path _getCircle() =>
     Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 11));
 
-Path _getCircleOutline() => Path.combine(
-      PathOperation.difference,
-      _getCircle(),
-      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
-    );
-
 Path _getTriangle() => Path()
   ..moveTo(12.8575, 2.95731)
   ..cubicTo(12.4691, 2.30997, 11.5309, 2.30997, 11.1425, 2.95731)

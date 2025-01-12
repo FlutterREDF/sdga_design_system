@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A widget that displays a placeholder with customizable dimensions and message.
+///
+/// This widget provides a standard placeholder that can be used during development
+/// or when content is loading. It allows specifying custom dimensions and a
+/// message to display.
+///
+/// ```dart
+/// SDGAPlaceholder(
+///   message: 'Loading...',
+///   fallbackWidth: 300.0,
+///   fallbackHeight: 200.0,
+/// )
+/// ```
 class SDGAPlaceholder extends StatelessWidget {
+  /// Creates an SDGAPlaceholder.
   const SDGAPlaceholder({
     super.key,
     this.message = 'CONTENT',
@@ -9,6 +23,9 @@ class SDGAPlaceholder extends StatelessWidget {
     this.fallbackHeight = 280.0,
   });
 
+  /// The message to display in the placeholder.
+  ///
+  /// Defaults to 'CONTENT' if not specified.
   final String message;
 
   /// The width to use when the placeholder is in a situation with an unbounded

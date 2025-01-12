@@ -6,7 +6,24 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 const Duration _kActivationDuration = Duration(milliseconds: 20);
 
+/// A highly customizable interactive widget that provides rich state-based styling and gesture handling.
+///
+/// This widget implements various gesture callbacks (tap, double tap, long press) and provides
+/// visual feedback based on the widget's state (pressed, hovered, focused, etc). It also supports
+/// custom styling for different states through [WidgetStateProperty].
+///
+/// ```dart
+/// SDGAAction(
+///   onTap: () => print('Tapped!'),
+///   backgroundColor: WidgetStateProperty.resolveWith((states) {
+///     if (states.contains(WidgetState.pressed)) return Colors.blue[700];
+///     return Colors.blue;
+///   }),
+///   child: Text('Click me'),
+/// )
+/// ```
 class SDGAAction extends StatefulWidget {
+  /// Creates a SDGAAction
   const SDGAAction({
     super.key,
     this.child,

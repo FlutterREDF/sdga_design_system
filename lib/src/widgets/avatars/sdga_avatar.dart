@@ -5,15 +5,20 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 part 'sdga_avatar_sizes.dart';
 part 'sdga_avatar_type.dart';
 
+/// A widget that displays a customizable avatar with different presentation types.
+///
+/// This widget provides a flexible avatar component that can display initials, icons,
+/// or images. It supports various sizes and can be rendered in either circular or
+/// square shapes.
+///
+/// ```dart
+/// SDGAAvatar.initials(
+///   size: SDGAAvatarSizes.medium,
+///   initials: 'JD',
+/// )
+/// ```
 class SDGAAvatar extends StatelessWidget {
-  final bool square;
-  final SDGAAvatarSizes size;
-  final SDGAAvatarType type;
-  final String? initials;
-  final Widget? initialsWidget;
-  final Widget? icon;
-  final Widget? image;
-
+  /// Creates an avatar with the specified configuration.
   const SDGAAvatar({
     super.key,
     required this.type,
@@ -33,6 +38,7 @@ class SDGAAvatar extends StatelessWidget {
         assert(type != SDGAAvatarType.image || image != null,
             'You must provide an [image] when the [type] is image');
 
+  /// Creates an avatar that displays an icon.
   const SDGAAvatar.icon({
     super.key,
     this.size = SDGAAvatarSizes.tiny,
@@ -43,6 +49,7 @@ class SDGAAvatar extends StatelessWidget {
         initials = null,
         initialsWidget = null;
 
+  /// Creates an avatar that displays an image.
   const SDGAAvatar.image({
     super.key,
     this.size = SDGAAvatarSizes.tiny,
@@ -53,6 +60,7 @@ class SDGAAvatar extends StatelessWidget {
         initials = null,
         initialsWidget = null;
 
+  /// Creates an avatar that displays initials.
   const SDGAAvatar.initials({
     super.key,
     this.size = SDGAAvatarSizes.tiny,
@@ -62,6 +70,27 @@ class SDGAAvatar extends StatelessWidget {
   })  : type = SDGAAvatarType.initials,
         icon = null,
         image = null;
+
+  /// Whether the avatar should be rendered as a square instead of circle.
+  final bool square;
+
+  /// The size preset that determines the avatar's dimensions.
+  final SDGAAvatarSizes size;
+
+  /// The type of content to display in the avatar.
+  final SDGAAvatarType type;
+
+  /// The initials to display when [type] is [SDGAAvatarType.initials].
+  final String? initials;
+
+  /// A custom widget to display initials when [type] is [SDGAAvatarType.initials].
+  final Widget? initialsWidget;
+
+  /// The icon to display when [type] is [SDGAAvatarType.icon].
+  final Widget? icon;
+
+  /// The image to display when [type] is [SDGAAvatarType.image].
+  final Widget? image;
 
   @override
   Widget build(BuildContext context) {

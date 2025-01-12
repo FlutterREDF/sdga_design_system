@@ -1,5 +1,14 @@
 part of 'sdga_spinner.dart';
 
+/// Predefined sizes for spinner components.
+///
+/// This enum provides standardized sizes for spinners, ensuring consistent
+/// loading indicators across the application. Each size variant includes both
+/// a diameter and stroke width optimized for its use case.
+///
+/// ```dart
+/// SDGASpinner(size: SDGASpinnerSizes.medium)
+/// ```
 enum SDGASpinnerSizes {
   /// The smallest size available, suitable for areas with limited space or for a subtle indication of loading.
   tiny(20.0, 2.0),
@@ -22,7 +31,10 @@ enum SDGASpinnerSizes {
   /// The largest option, likely to be used for significant loading processes or as a central visual element during longer waits.
   huge(44.0, 4.0);
 
+  /// The diameter of the spinner in logical pixels.
   final double size;
+
+  /// The width of the spinner's stroke in logical pixels.
   final double strokeWidth;
 
   const SDGASpinnerSizes(this.size, this.strokeWidth);

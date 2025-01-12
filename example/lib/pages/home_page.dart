@@ -53,7 +53,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final HomeDrawerOptions _options = HomeDrawerOptions();
-  _Pages _currentPage = _Pages.datePicker;
+  _Pages _currentPage = _Pages.dropdown;
 
   @override
   Widget build(BuildContext context) {

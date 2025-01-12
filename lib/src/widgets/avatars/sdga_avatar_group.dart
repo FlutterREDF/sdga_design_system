@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A widget that displays a group of avatars with customizable layout options.
+///
+/// This widget arranges multiple avatars either stacked or in a row, with the ability
+/// to show an overflow count when there isn't enough space to display all avatars.
+///
+/// ```dart
+/// SDGAAvatarGroup(
+///   avatars: [avatar1, avatar2, avatar3],
+///   type: SDGAAvatarType.initials,
+///   size: SDGAAvatarSizes.medium,
+/// )
+/// ```
 class SDGAAvatarGroup extends StatelessWidget {
-  final List<SDGAAvatar> avatars;
-  final SDGAAvatarSizes size;
-  final SDGAAvatarType type;
-  final bool stacked;
-  final bool square;
-  final AlignmentGeometry alignment;
-
+  /// Creates an avatar group with the specified configuration.
   const SDGAAvatarGroup({
     super.key,
     required this.avatars,
@@ -18,6 +24,27 @@ class SDGAAvatarGroup extends StatelessWidget {
     this.square = false,
     this.alignment = Alignment.center,
   });
+
+  /// The list of avatars to display in the group.
+  final List<SDGAAvatar> avatars;
+
+  /// The size preset for all avatars in the group.
+  final SDGAAvatarSizes size;
+
+  /// The type of content to display in the avatars.
+  final SDGAAvatarType type;
+
+  /// Whether to display the avatars in a stacked layout.
+  ///
+  /// When true, avatars will overlap each other. When false, they will be
+  /// displayed in a row with spacing between them.
+  final bool stacked;
+
+  /// Whether the avatars should be rendered as squares instead of circles.
+  final bool square;
+
+  /// The alignment of the avatar group within its container.
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {

@@ -2,6 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
+/// A widget that displays pagination controls for navigating through pages.
+///
+/// This widget provides a standard pagination interface with next/previous controls
+/// and page numbers. It's typically used for breaking up large sets of data into
+/// manageable pages.
+///
+/// ```dart
+/// SDGAPagination(
+///   currentPage: 1,
+///   totalPageCount: 10,
+///   onPageChange: (page) => print('Navigated to page $page'),
+/// )
+/// ```
 class SDGAPagination extends StatelessWidget {
   /// Creates a SDGA Pagination.
   ///

@@ -1,51 +1,88 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A widget that provides a standardized layout for toggleable inputs with supporting content.
+///
+/// This widget manages the layout and presentation of a toggleable input (like a checkbox or switch)
+/// along with associated content such as labels, helper text, and alert messages. It handles proper
+/// spacing, alignment, and visual states of the toggleable and its related elements.
+///
+/// ```dart
+/// SDGAToggleableLayout(
+///   toggleable: SDGACheckbox(value: true),
+///   labelText: 'Enable notifications',
+///   helperText: 'You will receive updates about your account',
+/// )
+/// ```
 class SDGAToggleableLayout extends StatelessWidget {
-  final Widget toggleable;
-
-  /// This is the text associated with a toggleable input that provides context
-  /// or describes the option being selected or deselected.
-  final String label;
-
-  /// Additional information provided to assist users in understanding the
-  /// purpose or implications of selecting the toggleable.
-  final String? helperText;
-
-  /// A notification that appears when a user interacts with the toggleable
-  /// in a way that triggers a specific condition or action.
-  final String? alertMessage;
-
-  /// The type of alert associated with the toggleable, which determines the
-  /// color and style of the alert.
-  final SDGAAlertType alertType;
-
-  /// The width of the toggleable, this is used to calculate the padding
-  /// for label and other widgets
-  final double toggleableWidth;
-
-  /// Whether to place the toggleable after the label or not
-  ///
-  /// The default is false
-  final bool trailToggleable;
-
-  /// The current states for the toggleable
-  ///
-  /// This is used to draw the focus border or change the label color
-  /// if the toggleable is on
-  final Set<WidgetState> states;
-
+  /// Creates an SDGAToggleableLayout.
   const SDGAToggleableLayout({
     super.key,
     required this.toggleable,
-    required this.label,
+    this.label,
+    this.labelText,
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
     this.toggleableWidth = 32,
     this.trailToggleable = false,
     required this.states,
-  });
+  }) : assert(label != null || labelText != null,
+            'You need to provide either label or labelText');
+
+  /// The toggleable widget to be displayed (e.g., checkbox, switch).
+  ///
+  /// This is typically a widget that can be toggled between two states,
+  /// such as [SDGACheckbox] or [SDGASwitch].
+  final Widget toggleable;
+
+  /// A custom widget to be used as the label.
+  ///
+  /// {@macro sdga.text_style}
+  ///
+  /// If both [label] and [labelText] are provided, [label] takes precedence.
+  /// This allows for more complex label layouts when needed.
+  final Widget? label;
+
+  /// The text to be displayed as the label.
+  ///
+  /// This text provides context or describes the option being selected or deselected.
+  /// Ignored if [label] is provided.
+  final String? labelText;
+
+  /// Additional information displayed below the label to help users understand
+  /// the purpose or implications of the toggleable input.
+  final String? helperText;
+
+  /// A message displayed when certain conditions are met or actions are triggered.
+  ///
+  /// This is typically used to show error states or important information
+  /// related to the current state of the toggleable.
+  final String? alertMessage;
+
+  /// Determines the visual style and color of the alert message.
+  ///
+  /// Defaults to [SDGAAlertType.info].
+  final SDGAAlertType alertType;
+
+  /// The width allocated for the toggleable widget.
+  ///
+  /// This value is used to calculate proper padding and alignment of all elements
+  /// in the layout. Defaults to 40.0.
+  final double toggleableWidth;
+
+  /// Whether to position the toggleable widget after the label.
+  ///
+  /// When true, the toggleable appears at the end of the layout.
+  /// When false, it appears at the start. Defaults to false.
+  final bool trailToggleable;
+
+  /// The current states of the toggleable layout.
+  ///
+  /// These states affect the visual presentation of the layout, such as
+  /// focus indicators and label colors. Common states include pressed,
+  /// focused, and disabled.
+  final Set<WidgetState> states;
 
   @override
   Widget build(BuildContext context) {
@@ -58,10 +95,10 @@ class SDGAToggleableLayout extends StatelessWidget {
           const SizedBox(width: SDGAConstants.spacing4),
         ],
         Expanded(
-          child: Text(
-            label,
+          child: DefaultTextStyle.merge(
             style: SDGATextStyles.textMediumMedium
                 .copyWith(color: colors.texts.display),
+            child: label ?? Text(labelText!),
           ),
         ),
         if (trailToggleable) ...[

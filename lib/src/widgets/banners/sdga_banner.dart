@@ -1,21 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-part 'sdga_banner_style.dart';
-
+/// A banner widget that displays some content with customizable styling.
+///
+/// This widget provides a standardized way to show important messages to users
+/// with various visual styles and optional interactive elements like buttons and links.
+///
+/// ```dart
+/// SDGABanner(
+///   type: SDGAAlertType.info,
+///   title: 'Information',
+///   content: 'This is an informative message.',
+/// )
+/// ```
 class SDGABanner extends StatelessWidget {
-  final SDGAAlertType type;
-  final bool showIcon;
-  final String? title;
-  final Widget? titleWidget;
-  final String? content;
-  final Widget? contentWidget;
-  final Widget? linkChild;
-  final Widget? buttonChild;
-  final VoidCallback? onDismissPressed;
-  final VoidCallback? onLinkPressed;
-  final VoidCallback? onButtonPressed;
-
+  /// Creates an SDGABanner.
   const SDGABanner({
     super.key,
     this.type = SDGAAlertType.success,
@@ -31,6 +30,39 @@ class SDGABanner extends StatelessWidget {
     this.buttonChild,
   }) : assert(content != null || contentWidget != null,
             'You must provide a [content] or [contentWidget]');
+
+  /// The type of banner to display, which determines the color scheme.
+  final SDGAAlertType type;
+
+  /// Whether to show the banner icon. Defaults to true.
+  final bool showIcon;
+
+  /// The title text to display in the banner.
+  final String? title;
+
+  /// A custom widget to use as the banner title instead of [title].
+  final Widget? titleWidget;
+
+  /// The content text to display in the banner.
+  final String? content;
+
+  /// A custom widget to use as the banner content instead of [content].
+  final Widget? contentWidget;
+
+  /// The child widget to display in the optional link.
+  final Widget? linkChild;
+
+  /// The child widget to display in the optional button.
+  final Widget? buttonChild;
+
+  /// Callback function when the dismiss button is pressed.
+  final VoidCallback? onDismissPressed;
+
+  /// Callback function when the link is pressed.
+  final VoidCallback? onLinkPressed;
+
+  /// Callback function when the button is pressed.
+  final VoidCallback? onButtonPressed;
 
   @override
   Widget build(BuildContext context) {

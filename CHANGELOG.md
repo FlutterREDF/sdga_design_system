@@ -1,3 +1,18 @@
+## 0.0.6
+* **Breaking** Changed label type in `SDGAToggleableLayout, SDGACheckbox, SDGARadio, SDGASwitch` to Widget instead of String, and introduced labelText instead 
+* Fully documented the code
+
+## 0.0.5
+* Added `SDGADialog` and `SDGASimpleDialog`
+* Added `SDGAAppBar, SDGANavigationBar, SDGAScaffold` widgets
+* Added `showSDGAModal` utility method
+* Added RTL support for SDGAStepper
+
+## 0.0.4
+* Added a builder constructor for long lists in `SDGADropdownInput`
+* Added filter ability in `SDGADropdownInput`
+* Improvement to the menu widget for handling scroll and web
+
 ## 0.0.3
 * Added `SDGADropdownInput` and `SDGAInputDropdownAffix`
 * Changed `SDGAInputAffix.custom` into `SDGAInputAffix`

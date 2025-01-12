@@ -3,9 +3,24 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 import 'toggleables.dart';
 
-/// Taken from material and modified to follow our guidelines
+/// A customizable checkbox widget that follows SDGA Design guidelines.
+///
+/// This widget provides a checkbox that can be used standalone or with additional
+/// layout options like labels and helper text. It supports different sizes, styles,
+/// and states including a tri-state mode.
+///
+/// ```dart
+/// SDGACheckbox(
+///   value: true,
+///   onChanged: (value) => print('Checkbox value: $value'),
+/// )
+/// ```
 class SDGACheckbox extends StatefulWidget {
-  /// Creates a SDGA Design checkbox.
+  /// Creates a basic SDGA Design checkbox without label or additional messages.
+  ///
+  /// This constructor provides a simple checkbox with core functionality including
+  /// value management and state changes. For a checkbox with label and additional
+  /// layout options, use [SDGACheckbox.layout].
   ///
   /// {@template sdga.checkbox}
   /// The checkbox itself does not maintain any state. Instead, when the state of
@@ -34,12 +49,20 @@ class SDGACheckbox extends StatefulWidget {
     this.semanticLabel,
     this.disableRipple = false,
   })  : label = null,
+        labelText = null,
         alertMessage = null,
         helperText = null,
         alertType = SDGAAlertType.error,
         assert(tristate || value != null);
 
-  /// Creates a SDGA Design checkbox with a label and optional helper/alert messages.
+  /// Creates a SDGA Design checkbox with label and additional layout options.
+  ///
+  /// This constructor extends the basic checkbox with support for labels, helper text,
+  /// and alert messages. Either [label] or [labelText] must be provided.
+  ///
+  /// This constructor allows for a more complex layout including a label,
+  /// helper text, and alert messages. Either [label] or [labelText] must
+  /// be provided.
   ///
   /// {@macro sdga.checkbox}
   const SDGACheckbox.layout({
@@ -53,12 +76,15 @@ class SDGACheckbox extends StatefulWidget {
     this.style = SDGAToggleableStyle.brand,
     this.size = SDGACheckBoxSize.medium,
     this.semanticLabel,
-    required String this.label,
+    this.label,
+    this.labelText,
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
     this.disableRipple = false,
-  }) : assert(tristate || value != null);
+  })  : assert(tristate || value != null),
+        assert(label != null || labelText != null,
+            'You need to provide either label or labelText');
 
   /// Whether this checkbox is checked.
   ///
@@ -128,15 +154,25 @@ class SDGACheckbox extends StatefulWidget {
   /// The default is [SDGACheckBoxSize.medium]
   final SDGACheckBoxSize size;
 
-  /// This is the text associated with a radio input that provides context
-  /// or describes the option being selected or deselected.
-  final String? label;
+  /// A custom widget to be used as the label.
+  ///
+  /// {@macro sdga.text_style}
+  ///
+  /// If both [label] and [labelText] are provided, [label] takes precedence.
+  /// This allows for more complex label layouts when needed.
+  final Widget? label;
+
+  /// The text to be displayed as the label.
+  ///
+  /// This text provides context or describes the option being selected or deselected.
+  /// Ignored if [label] is provided.
+  final String? labelText;
 
   /// Additional information provided to assist users in understanding the
-  /// purpose or implications of selecting the radio.
+  /// purpose or implications of selecting the toggleable.
   final String? helperText;
 
-  /// A notification that appears when a user interacts with the radio
+  /// A notification that appears when a user interacts with the toggleable
   /// in a way that triggers a specific condition or action.
   final String? alertMessage;
 
@@ -157,6 +193,7 @@ class SDGACheckbox extends StatefulWidget {
   ///
   /// The default is false.
   final bool disableRipple;
+
   @override
   State<SDGACheckbox> createState() => _SDGACheckboxState();
 }
@@ -210,6 +247,7 @@ class _SDGACheckboxState extends State<SDGACheckbox>
           WidgetStateProperty.resolveAs<MouseCursor>(
               WidgetStateMouseCursor.clickable, states);
     });
+    final bool hasLabel = widget.label != null || widget.labelText != null;
 
     Widget child = CustomPaint(
       size: Size.square(widget.size.size),
@@ -229,22 +267,23 @@ class _SDGACheckboxState extends State<SDGACheckbox>
         ..style = widget.style == SDGAToggleableStyle.brand
             ? _SDGACheckboxStyle.brand(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: widget.label != null,
+                disableFocusBorder: hasLabel,
                 disableRipple: widget.disableRipple,
                 size: widget.size,
               )
             : _SDGACheckboxStyle.neutral(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: widget.label != null,
+                disableFocusBorder: hasLabel,
                 disableRipple: widget.disableRipple,
                 size: widget.size,
               ),
     );
 
-    if (widget.label != null) {
+    if (hasLabel) {
       child = SDGAToggleableLayout(
         toggleable: child,
-        label: widget.label!,
+        label: widget.label,
+        labelText: widget.labelText,
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
@@ -299,10 +338,10 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGACheckboxStyle> {
       position.value,
     )!;
     Color color = Color.lerp(
-        style.activeColor.withOpacity(0), style.activeColor, position.value)!;
+        style.activeColor..withAlpha(0), style.activeColor, position.value)!;
     void lerp(Color active, double t) {
       final focusColor =
-          Color.lerp(active.withOpacity(0), active, position.value)!;
+          Color.lerp(active..withAlpha(0), active, position.value)!;
       color = Color.lerp(color, focusColor, t)!;
     }
 

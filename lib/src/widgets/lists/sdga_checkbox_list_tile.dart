@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A widget that combines a list tile with a checkbox.
+///
+/// This widget provides a standard checkbox within a list tile layout, allowing for
+/// leading widgets, titles, and subtitles alongside the checkbox. It's typically used
+/// in lists where items can be selected.
+///
+/// ```dart
+/// SDGACheckboxListTile(
+///   value: true,
+///   onChanged: (bool? value) {},
+///   title: Text('Checkbox Item'),
+/// )
+/// ```
 class SDGACheckboxListTile extends StatelessWidget {
   /// Creates a combination of a list tile and a checkbox.
   ///

@@ -9,9 +9,22 @@ import 'toggleables.dart';
 
 const double _kThumbRadius = 14.0;
 
-/// Taken from material and modified to follow our guidelines
+/// A customized switch widget that follows SDGA design guidelines.
+///
+/// This widget provides a toggle switch that can be used with or without a label,
+/// helper text, and alert messages. It supports both basic and layout variants
+/// to accommodate different use cases.
+///
+/// ```dart
+/// SDGASwitch(
+///   value: true,
+///   onChanged: (bool newValue) {
+///     // Handle state change
+///   },
+/// )
+/// ```
 class SDGASwitch extends StatefulWidget {
-  /// Creates a SDGA Design switch.
+  /// Creates a basic SDGA Design switch without label or additional messages.
   ///
   /// {@template sdga.switch}
   /// The switch itself does not maintain any state. Instead, when the state of
@@ -32,12 +45,17 @@ class SDGASwitch extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
   })  : label = null,
+        labelText = null,
         alertMessage = null,
         helperText = null,
         trailSwitch = false,
         alertType = SDGAAlertType.error;
 
-  /// Creates a SDGA Design switch with a label and optional helper/alert messages.
+  /// Creates a SDGA Design switch with additional layout options.
+  ///
+  /// This constructor allows for a more complex layout including a label,
+  /// helper text, and alert messages. Either [label] or [labelText] must
+  /// be provided.
   ///
   /// {@macro sdga.switch}
   const SDGASwitch.layout({
@@ -47,12 +65,14 @@ class SDGASwitch extends StatefulWidget {
     this.dragStartBehavior = DragStartBehavior.start,
     this.focusNode,
     this.autofocus = false,
-    required String this.label,
+    this.label,
+    this.labelText,
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
     this.trailSwitch = false,
-  });
+  }) : assert(label != null || labelText != null,
+            'You need to provide either label or labelText');
 
   /// Whether this switch is on or off.
   final bool value;
@@ -90,9 +110,19 @@ class SDGASwitch extends StatefulWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// This is the text associated with a switch input that provides context
-  /// or describes the option being selected or deselected.
-  final String? label;
+  /// A custom widget to be used as the label.
+  ///
+  /// {@macro sdga.text_style}
+  ///
+  /// If both [label] and [labelText] are provided, [label] takes precedence.
+  /// This allows for more complex label layouts when needed.
+  final Widget? label;
+
+  /// The text to be displayed as the label.
+  ///
+  /// This text provides context or describes the option being selected or deselected.
+  /// Ignored if [label] is provided.
+  final String? labelText;
 
   /// Additional information provided to assist users in understanding the
   /// purpose or implications of toggling the switch.
@@ -222,6 +252,7 @@ class _SDGASwitchState extends State<SDGASwitch>
           WidgetStateProperty.resolveAs<MouseCursor>(
               WidgetStateMouseCursor.clickable, states);
     });
+    final bool hasLabel = widget.label != null || widget.labelText != null;
 
     Widget child = GestureDetector(
       excludeFromSemantics: true,
@@ -244,15 +275,16 @@ class _SDGASwitchState extends State<SDGASwitch>
           ..textDirection = Directionality.of(context)
           ..style = _SDGASwitchStyle(
             colors: SDGAColorScheme.of(context),
-            disableFocusBorder: widget.label != null,
+            disableFocusBorder: hasLabel,
           ),
       ),
     );
 
-    if (widget.label != null) {
+    if (hasLabel) {
       child = SDGAToggleableLayout(
         toggleable: child,
-        label: widget.label!,
+        label: widget.label,
+        labelText: widget.labelText,
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
@@ -304,17 +336,16 @@ class _SwitchPainter extends SDGAToggleablePainter<_SDGASwitchStyle> {
         break;
     }
 
-    Color color =
-        _lerpByPosition(style.activeColor.withOpacity(0), style.activeColor);
-    Color outlineColor = _lerpByPosition(
-        style.inactiveColor, style.inactiveColor.withOpacity(0));
+    Color color = _lerpByPosition(
+        style.activeColor.withValues(alpha: 0), style.activeColor);
+    Color outlineColor =
+        _lerpByPosition(style.inactiveColor, style.inactiveColor.withAlpha(0));
     Color thumbColor =
         _lerpByPosition(style.inactiveColor, style.activeThumbColor);
     void lerp(Color active, Color inactive, double t) {
-      final newColor = _lerpByPosition(active.withOpacity(0), active);
+      final newColor = _lerpByPosition(active.withAlpha(0), active);
       final newThumbColor = _lerpByPosition(inactive, style.activeThumbColor);
-      final newOutlineColor =
-          _lerpByPosition(inactive, inactive.withOpacity(0));
+      final newOutlineColor = _lerpByPosition(inactive, inactive.withAlpha(0));
       color = Color.lerp(color, newColor, t)!;
       thumbColor = Color.lerp(thumbColor, newThumbColor, t)!;
       outlineColor = Color.lerp(outlineColor, newOutlineColor, t)!;

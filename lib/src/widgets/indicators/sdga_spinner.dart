@@ -6,8 +6,38 @@ part 'sdga_spinner_sizes.dart';
 
 const int _kDuration = 500;
 
+/// A widget that displays an animated loading spinner.
+///
+/// This widget provides a customizable loading indicator that rotates continuously
+/// to show an ongoing process. It supports different sizes and styles, and can be
+/// made accessible with semantic properties for screen readers.
+///
+/// ```dart
+/// SDGASpinner(
+///   size: SDGASpinnerSizes.medium,
+///   style: SDGAWidgetStyle.brand,
+/// )
+/// ```
 class SDGASpinner extends StatefulWidget {
+  /// Creates an SDGASpinner.
+  const SDGASpinner({
+    super.key,
+    this.style = SDGAWidgetStyle.brand,
+    this.size = SDGASpinnerSizes.small,
+    this.semanticsLabel,
+    this.semanticsValue,
+  });
+
+  /// The visual style of the spinner.
+  ///
+  /// Determines the color scheme and appearance of the spinner. Defaults to
+  /// [SDGAWidgetStyle.brand].
   final SDGAWidgetStyle style;
+
+  /// The size configuration for the spinner.
+  ///
+  /// Controls both the diameter and stroke width of the spinner. Defaults to
+  /// [SDGASpinnerSizes.small].
   final SDGASpinnerSizes size;
 
   /// The [SemanticsProperties.label] for this spinner.
@@ -24,14 +54,6 @@ class SDGASpinner extends StatefulWidget {
   /// intended for use with determinate spinners to announce
   /// how far along they are.
   final String? semanticsValue;
-
-  const SDGASpinner({
-    super.key,
-    this.style = SDGAWidgetStyle.brand,
-    this.size = SDGASpinnerSizes.small,
-    this.semanticsLabel,
-    this.semanticsValue,
-  });
 
   @override
   State<SDGASpinner> createState() => _SDGASpinnerState();

@@ -33,7 +33,7 @@ class _CheckboxesPageState extends BaseComponentsPageState<CheckboxesPage> {
           readonly: _readonly,
           tristate: _intermediate,
           focusNode: focusNode,
-          label: "Radio Label",
+          labelText: "Radio Label",
           helperText: _showHelperText
               ? 'When a selection needs a further detailed explanation, it goes here.'
               : null,

@@ -154,8 +154,7 @@ class _HomeDrawerState extends State<_HomeDrawer> {
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
       ),
-      leading: SDGAAvatar(
-        type: SDGAAvatarType.initials,
+      leading: const SDGAAvatar.initials(
         initials: 'OG',
         size: SDGAAvatarSizes.small,
       ),

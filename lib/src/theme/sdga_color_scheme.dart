@@ -1,3 +1,5 @@
+// ignore_for_file: public_member_api_docs
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -6,7 +8,29 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// This class encapsulates various color sub-schemes for different UI components
 /// and elements, providing a centralized color management system for the entire
 /// application.
+///
+/// ```dart
+/// final colorScheme = SDGAColorScheme.light();
+/// ```
 class SDGAColorScheme {
+  /// Creates a custom SDGAColorScheme.
+  const SDGAColorScheme({
+    required this.alphas,
+    required this.backgrounds,
+    required this.borders,
+    required this.buttons,
+    required this.controls,
+    required this.forms,
+    required this.globals,
+    required this.icons,
+    required this.links,
+    required this.steppers,
+    required this.tables,
+    required this.tags,
+    required this.texts,
+    required this.tooltips,
+  });
+
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
 
@@ -49,23 +73,10 @@ class SDGAColorScheme {
   /// Color scheme for tooltips and popovers.
   final TooltipColorScheme tooltips;
 
-  const SDGAColorScheme({
-    required this.alphas,
-    required this.backgrounds,
-    required this.borders,
-    required this.buttons,
-    required this.controls,
-    required this.forms,
-    required this.globals,
-    required this.icons,
-    required this.links,
-    required this.steppers,
-    required this.tables,
-    required this.tags,
-    required this.texts,
-    required this.tooltips,
-  });
-
+  /// {@template sdga.color_scheme.light_constructor}
+  /// Creates a color scheme with the light theme values.
+  /// All colors are sourced from [SDGAColors] to maintain consistency.
+  /// {@endtemplate}
   SDGAColorScheme.light()
       : alphas = AlphaColorScheme.light(),
         backgrounds = BackgroundColorScheme.light(),
@@ -82,6 +93,10 @@ class SDGAColorScheme {
         texts = TextColorScheme.light(),
         tooltips = TooltipColorScheme.light();
 
+  /// {@template sdga.color_scheme.dark_constructor}
+  /// Creates a color scheme with the dark theme values.
+  /// All colors are sourced from [SDGAColors] with appropriate adjustments for dark mode.
+  /// {@endtemplate}
   SDGAColorScheme.dark()
       : alphas = AlphaColorScheme.dark(),
         backgrounds = BackgroundColorScheme.dark(),
@@ -98,6 +113,12 @@ class SDGAColorScheme {
         texts = TextColorScheme.dark(),
         tooltips = TooltipColorScheme.dark();
 
+  /// {@template sdga.color_scheme.lerp}
+  /// Linearly interpolates between two color schemes.
+  /// If `t` is 0.0, returns `this`.
+  /// If `t` is 1.0, returns `other`.
+  /// Otherwise, performs linear interpolation for each color value.
+  /// {@endtemplate}
   SDGAColorScheme lerp(SDGAColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -123,12 +144,24 @@ class SDGAColorScheme {
     }
   }
 
+  /// Returns the [SDGAColorScheme] from the closest [SDGATheme] ancestor.
+  ///
+  /// Use this method to access the current theme's color scheme from any widget
+  /// in the tree. This will throw an assertion error if no [SDGATheme] is found.
   static SDGAColorScheme of(BuildContext context) => maybeOf(context)!;
 
+  /// Returns the [SDGAColorScheme] from the closest [SDGATheme] ancestor, if any.
+  ///
+  /// Similar to [of], but returns null if no [SDGATheme] is found in the widget tree.
+  /// Use this when the color scheme is optional.
   static SDGAColorScheme? maybeOf(BuildContext context) =>
       Theme.of(context).extension<SDGATheme>()?.colorScheme;
 }
 
+/// Manages alpha transparency color values for both light and dark themes.
+///
+/// This scheme provides a comprehensive set of alpha values for black and white
+/// colors, as well as semantic colors like error, info, and warning states.
 @protected
 class AlphaColorScheme {
   final Color black0;
@@ -164,6 +197,7 @@ class AlphaColorScheme {
   final Color alphaWarning10;
   final Color alphaWarning20;
 
+  /// Creates a custom AlphaColorScheme
   const AlphaColorScheme({
     required this.black0,
     required this.black10,
@@ -199,6 +233,7 @@ class AlphaColorScheme {
     required this.alphaWarning20,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   AlphaColorScheme.light()
       : black0 = SDGAColors.blackAlpha.alpha0,
         black10 = SDGAColors.blackAlpha.alpha10,
@@ -233,6 +268,7 @@ class AlphaColorScheme {
         alphaWarning10 = SDGAColors.yellowAlpha.alpha10,
         alphaWarning20 = SDGAColors.yellowAlpha.alpha20;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   AlphaColorScheme.dark()
       : black0 = SDGAColors.whiteAlpha.alpha10,
         black10 = SDGAColors.whiteAlpha.alpha10,
@@ -267,6 +303,7 @@ class AlphaColorScheme {
         alphaWarning10 = const Color(0x19B54708),
         alphaWarning20 = const Color(0x33B54708);
 
+  /// {@macro sdga.color_scheme.lerp}
   AlphaColorScheme lerp(AlphaColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -311,6 +348,10 @@ class AlphaColorScheme {
   }
 }
 
+/// Defines background colors for various UI elements and states.
+///
+/// This scheme includes colors for common interface elements like body, cards,
+/// and status indicators, supporting both light and dark themes.
 @protected
 class BackgroundColorScheme {
   final Color black;
@@ -355,6 +396,7 @@ class BackgroundColorScheme {
   final Color white;
   final Color surfaceOnColor;
 
+  /// Creates a custom BackgroundColorScheme
   const BackgroundColorScheme({
     required this.black,
     required this.body,
@@ -399,6 +441,7 @@ class BackgroundColorScheme {
     required this.surfaceOnColor,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   BackgroundColorScheme.light()
       : black = SDGAColors.black,
         body = SDGAColors.neutral.shade50,
@@ -442,6 +485,7 @@ class BackgroundColorScheme {
         white = SDGAColors.white,
         surfaceOnColor = SDGAColors.white;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   BackgroundColorScheme.dark()
       : black = SDGAColors.white,
         body = SDGAColors.neutral.shade900,
@@ -485,6 +529,7 @@ class BackgroundColorScheme {
         white = SDGAColors.neutral.shade950,
         surfaceOnColor = SDGAColors.white;
 
+  /// {@macro sdga.color_scheme.lerp}
   BackgroundColorScheme lerp(BackgroundColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -539,6 +584,10 @@ class BackgroundColorScheme {
   }
 }
 
+/// Manages the appearance of borders across different elements.
+///
+/// Provides a consistent set of border colors for various states and contexts,
+/// including neutral, primary, and semantic color variations.
 @protected
 class BorderColorScheme {
   final Color backgroundNeutral;
@@ -567,6 +616,7 @@ class BorderColorScheme {
   final Color white;
   final Color white40;
 
+  /// Creates a custom BorderColorScheme
   const BorderColorScheme({
     required this.backgroundNeutral,
     required this.backgroundWhite,
@@ -595,6 +645,7 @@ class BorderColorScheme {
     required this.white40,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   BorderColorScheme.light()
       : backgroundNeutral = SDGAColors.neutral.shade300,
         backgroundWhite = SDGAColors.neutral.shade100,
@@ -622,6 +673,7 @@ class BorderColorScheme {
         white = SDGAColors.white,
         white40 = SDGAColors.whiteAlpha.alpha40;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   BorderColorScheme.dark()
       : backgroundNeutral = SDGAColors.neutral,
         backgroundWhite = SDGAColors.neutral,
@@ -649,6 +701,7 @@ class BorderColorScheme {
         white = SDGAColors.black,
         white40 = SDGAColors.blackAlpha.alpha40;
 
+  /// {@macro sdga.color_scheme.lerp}
   BorderColorScheme lerp(BorderColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -689,6 +742,10 @@ class BorderColorScheme {
   }
 }
 
+/// Defines colors for button components in different states.
+///
+/// This scheme includes colors for various button types (primary, danger, neutral)
+/// and their different states (default, hover, pressed, disabled).
 @protected
 class ButtonColorScheme {
   final Color backgroundBlackDefault;
@@ -737,6 +794,7 @@ class ButtonColorScheme {
   final Color labelTransparentPressedOnColor;
   final Color labelTransparentSelectedOnColor;
 
+  /// Creates a custom ButtonColorScheme
   const ButtonColorScheme({
     required this.backgroundBlackDefault,
     required this.backgroundBlackFocused,
@@ -785,6 +843,7 @@ class ButtonColorScheme {
     required this.labelTransparentSelectedOnColor,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   ButtonColorScheme.light()
       : backgroundBlackDefault = SDGAColors.neutral.shade950,
         backgroundBlackFocused = SDGAColors.neutral.shade950,
@@ -834,6 +893,7 @@ class ButtonColorScheme {
         labelTransparentPressedOnColor = SDGAColors.primary.shade300,
         labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   ButtonColorScheme.dark()
       : backgroundBlackDefault = SDGAColors.neutral.shade950,
         backgroundBlackFocused = SDGAColors.neutral.shade950,
@@ -881,6 +941,7 @@ class ButtonColorScheme {
         labelTransparentPressedOnColor = SDGAColors.primary.shade300,
         labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
 
+  /// {@macro sdga.color_scheme.lerp}
   ButtonColorScheme lerp(ButtonColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1019,6 +1080,10 @@ class ButtonColorScheme {
   }
 }
 
+/// Manages colors for control elements like checkboxes and switches.
+///
+/// Provides colors for different control states including checked, focused,
+/// hovered, and disabled states.
 @protected
 class ControlsColorScheme {
   final Color boarderDisabled;
@@ -1040,6 +1105,7 @@ class ControlsColorScheme {
   final Color primaryReadonly;
   final Color rippleEffect;
 
+  /// Creates a custom ControlsColorScheme
   const ControlsColorScheme({
     required this.boarderDisabled,
     required this.border,
@@ -1061,6 +1127,7 @@ class ControlsColorScheme {
     required this.rippleEffect,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   ControlsColorScheme.light()
       : boarderDisabled = SDGAColors.neutral.shade400,
         border = SDGAColors.neutral.shade500,
@@ -1081,6 +1148,7 @@ class ControlsColorScheme {
         primaryReadonly = SDGAColors.whiteAlpha.alpha0,
         rippleEffect = SDGAColors.neutral.shade100;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   ControlsColorScheme.dark()
       : boarderDisabled = SDGAColors.whiteAlpha.alpha30,
         border = SDGAColors.neutral.shade400,
@@ -1101,6 +1169,7 @@ class ControlsColorScheme {
         primaryReadonly = SDGAColors.blackAlpha.alpha10,
         rippleEffect = SDGAColors.neutral.shade900;
 
+  /// {@macro sdga.color_scheme.lerp}
   ControlsColorScheme lerp(ControlsColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1131,6 +1200,10 @@ class ControlsColorScheme {
   }
 }
 
+/// Defines colors for form elements and their states.
+///
+/// This scheme handles colors for input fields, date pickers, and other
+/// form-related components in various interaction states.
 @protected
 class FormColorScheme {
   final Color datecellBackground100;
@@ -1168,6 +1241,7 @@ class FormColorScheme {
   final Color textFormParagraph;
   final Color textFormTitle;
 
+  /// Creates a custom FormColorScheme
   const FormColorScheme({
     required this.datecellBackground100,
     required this.datecellBackground200,
@@ -1205,6 +1279,7 @@ class FormColorScheme {
     required this.textFormTitle,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   FormColorScheme.light()
       : datecellBackground100 = SDGAColors.primary.shade100,
         datecellBackground200 = SDGAColors.primary.shade200,
@@ -1241,6 +1316,7 @@ class FormColorScheme {
         textFormParagraph = SDGAColors.neutral.shade500,
         textFormTitle = SDGAColors.black;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   FormColorScheme.dark()
       : datecellBackground100 = SDGAColors.primary.shade300,
         datecellBackground200 = SDGAColors.primary.shade400,
@@ -1277,6 +1353,7 @@ class FormColorScheme {
         textFormParagraph = SDGAColors.neutral.shade200,
         textFormTitle = SDGAColors.white;
 
+  /// {@macro sdga.color_scheme.lerp}
   FormColorScheme lerp(FormColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1361,6 +1438,10 @@ class FormColorScheme {
   }
 }
 
+/// Provides global color values used across the application.
+///
+/// Contains commonly used colors for disabled states and default colors that
+/// are shared across multiple components.
 @protected
 class GlobalColorScheme {
   final Color backgroundDisabled;
@@ -1373,6 +1454,7 @@ class GlobalColorScheme {
   final Color textDefaultDisabled;
   final Color textDefaultOnColorDisabled;
 
+  /// Creates a custom GlobalColorScheme
   const GlobalColorScheme({
     required this.backgroundDisabled,
     required this.backgroundDisabledPrimary,
@@ -1385,6 +1467,7 @@ class GlobalColorScheme {
     required this.textDefaultOnColorDisabled,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   GlobalColorScheme.light()
       : backgroundDisabled = SDGAColors.neutral.shade200,
         backgroundDisabledPrimary = SDGAColors.primary.shade200,
@@ -1396,6 +1479,7 @@ class GlobalColorScheme {
         textDefaultDisabled = SDGAColors.neutral.shade400,
         textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   GlobalColorScheme.dark()
       : backgroundDisabled = SDGAColors.neutral.shade700,
         backgroundDisabledPrimary = SDGAColors.primary.shade700,
@@ -1407,6 +1491,7 @@ class GlobalColorScheme {
         textDefaultDisabled = SDGAColors.neutral.shade400,
         textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
+  /// {@macro sdga.color_scheme.lerp}
   GlobalColorScheme lerp(GlobalColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1435,6 +1520,10 @@ class GlobalColorScheme {
   }
 }
 
+/// Manages colors for icon elements throughout the interface.
+///
+/// Provides colors for icons in different contexts and states, including
+/// semantic colors and interaction states.
 @protected
 class IconColorScheme {
   final Color backgroundBrandLight;
@@ -1465,6 +1554,7 @@ class IconColorScheme {
   final Color warningLight;
   final Color unselectedTabIcon;
 
+  /// Creates a custom IconColorScheme
   const IconColorScheme({
     required this.backgroundBrandLight,
     required this.backgroundErrorLight,
@@ -1495,6 +1585,7 @@ class IconColorScheme {
     required this.unselectedTabIcon,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   IconColorScheme.light()
       : backgroundBrandLight = SDGAColors.primary.shade50,
         backgroundErrorLight = SDGAColors.red.shade50,
@@ -1524,6 +1615,7 @@ class IconColorScheme {
         warningLight = SDGAColors.yellow.shade50,
         unselectedTabIcon = SDGAColors.neutral.shade700;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   IconColorScheme.dark()
       : backgroundBrandLight = const Color(0x19166A45),
         backgroundErrorLight = const Color(0x19B42318),
@@ -1553,6 +1645,7 @@ class IconColorScheme {
         warningLight = SDGAColors.yellow.shade50,
         unselectedTabIcon = SDGAColors.neutral.shade100;
 
+  /// {@macro sdga.color_scheme.lerp}
   IconColorScheme lerp(IconColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1598,6 +1691,10 @@ class IconColorScheme {
   }
 }
 
+/// Defines colors for hyperlink elements and their states.
+///
+/// This scheme handles colors for links in different contexts (primary, neutral, danger)
+/// and states (hover, pressed, visited).
 @protected
 class LinkColorScheme {
   final Color danger;
@@ -1650,6 +1747,7 @@ class LinkColorScheme {
   final Color tertiaryPressed;
   final Color tertiaryVisited;
 
+  /// Creates a custom LinkColorScheme
   const LinkColorScheme({
     required this.danger,
     required this.dangerFocused,
@@ -1702,6 +1800,7 @@ class LinkColorScheme {
     required this.tertiaryVisited,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   LinkColorScheme.light()
       : danger = SDGAColors.red,
         dangerFocused = SDGAColors.red,
@@ -1753,6 +1852,7 @@ class LinkColorScheme {
         tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
         tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   LinkColorScheme.dark()
       : danger = SDGAColors.red,
         dangerFocused = SDGAColors.red,
@@ -1804,6 +1904,7 @@ class LinkColorScheme {
         tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
         tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
 
+  /// {@macro sdga.color_scheme.lerp}
   LinkColorScheme lerp(LinkColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1886,6 +1987,10 @@ class LinkColorScheme {
   }
 }
 
+/// Manages colors for stepper components and their states.
+///
+/// Provides colors for different stepper states including completed, current,
+/// and upcoming steps.
 @protected
 class StepperColorScheme {
   final Color buttonBackground;
@@ -1904,6 +2009,7 @@ class StepperColorScheme {
   final Color textSecondary;
   final Color textTertiary;
 
+  /// Creates a custom StepperColorScheme
   const StepperColorScheme({
     required this.buttonBackground,
     required this.buttonCompleted,
@@ -1922,6 +2028,7 @@ class StepperColorScheme {
     required this.textTertiary,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   StepperColorScheme.light()
       : buttonBackground = SDGAColors.white,
         buttonCompleted = SDGAColors.primary,
@@ -1939,6 +2046,7 @@ class StepperColorScheme {
         textSecondary = SDGAColors.neutral.shade700,
         textTertiary = SDGAColors.neutral.shade500;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   StepperColorScheme.dark()
       : buttonBackground = SDGAColors.white,
         buttonCompleted = SDGAColors.green,
@@ -1956,6 +2064,7 @@ class StepperColorScheme {
         textSecondary = SDGAColors.neutral.shade100,
         textTertiary = SDGAColors.neutral.shade200;
 
+  /// {@macro sdga.color_scheme.lerp}
   StepperColorScheme lerp(StepperColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -1989,6 +2098,10 @@ class StepperColorScheme {
   }
 }
 
+/// Defines colors for table components and their states.
+///
+/// This scheme manages colors for table elements including headers, rows,
+/// and different interaction states.
 @protected
 class TableColorScheme {
   final Color backgroundDisabled;
@@ -2005,6 +2118,7 @@ class TableColorScheme {
   final Color textBody;
   final Color textHead;
 
+  /// Creates a custom TableColorScheme
   const TableColorScheme({
     required this.backgroundDisabled,
     required this.backgroundHeader,
@@ -2021,6 +2135,7 @@ class TableColorScheme {
     required this.textHead,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   TableColorScheme.light()
       : backgroundDisabled = SDGAColors.neutral.shade200,
         backgroundHeader = SDGAColors.neutral.shade100,
@@ -2036,6 +2151,7 @@ class TableColorScheme {
         textBody = SDGAColors.black,
         textHead = SDGAColors.neutral.shade700;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   TableColorScheme.dark()
       : backgroundDisabled = SDGAColors.neutral.shade700,
         backgroundHeader = SDGAColors.neutral.shade900,
@@ -2051,6 +2167,7 @@ class TableColorScheme {
         textBody = SDGAColors.white,
         textHead = SDGAColors.neutral.shade300;
 
+  /// {@macro sdga.color_scheme.lerp}
   TableColorScheme lerp(TableColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -2085,6 +2202,10 @@ class TableColorScheme {
   }
 }
 
+/// Manages colors for tag/chip components.
+///
+/// Provides colors for tags in different semantic states and variations,
+/// including backgrounds and borders.
 @protected
 class TagColorScheme {
   final Color backgroundError;
@@ -2121,6 +2242,7 @@ class TagColorScheme {
   final Color textSuccess;
   final Color textWarning;
 
+  /// Creates a custom TagColorScheme
   const TagColorScheme({
     required this.backgroundError,
     required this.backgroundErrorLight,
@@ -2157,6 +2279,7 @@ class TagColorScheme {
     required this.textWarning,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   TagColorScheme.light()
       : backgroundError = SDGAColors.red,
         backgroundErrorLight = SDGAColors.red.shade50,
@@ -2192,6 +2315,7 @@ class TagColorScheme {
         textSuccess = SDGAColors.green.shade800,
         textWarning = SDGAColors.yellow.shade800;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   TagColorScheme.dark()
       : backgroundError = SDGAColors.red,
         backgroundErrorLight = SDGAColors.red.shade50,
@@ -2227,6 +2351,7 @@ class TagColorScheme {
         textSuccess = SDGAColors.green.shade800,
         textWarning = SDGAColors.yellow.shade800;
 
+  /// {@macro sdga.color_scheme.lerp}
   TagColorScheme lerp(TagColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -2285,6 +2410,10 @@ class TagColorScheme {
   }
 }
 
+/// Defines colors for text elements throughout the application.
+///
+/// This scheme handles text colors for different contexts and hierarchies,
+/// including display, paragraph, and semantic variations.
 @protected
 class TextColorScheme {
   final Color defaultColor;
@@ -2306,6 +2435,7 @@ class TextColorScheme {
   final Color tertiaryLight;
   final Color warning;
 
+  /// Creates a custom TextColorScheme
   const TextColorScheme({
     required this.defaultColor,
     required this.display,
@@ -2327,6 +2457,7 @@ class TextColorScheme {
     required this.warning,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   TextColorScheme.light()
       : defaultColor = SDGAColors.black,
         display = SDGAColors.neutral.shade800,
@@ -2347,6 +2478,7 @@ class TextColorScheme {
         tertiaryLight = SDGAColors.tertiaryLavender.shade300,
         warning = SDGAColors.yellow.shade700;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   TextColorScheme.dark()
       : defaultColor = SDGAColors.white,
         display = SDGAColors.neutral.shade50,
@@ -2367,6 +2499,7 @@ class TextColorScheme {
         tertiaryLight = SDGAColors.tertiaryLavender.shade400,
         warning = SDGAColors.yellow.shade400;
 
+  /// {@macro sdga.color_scheme.lerp}
   TextColorScheme lerp(TextColorScheme other, double t) {
     if (t == 0) {
       return this;
@@ -2400,6 +2533,10 @@ class TextColorScheme {
   }
 }
 
+/// Manages colors for tooltip components.
+///
+/// Provides colors for tooltips in both light and dark variants,
+/// including background and text colors.
 @protected
 class TooltipColorScheme {
   final Color backgroundDark;
@@ -2409,6 +2546,7 @@ class TooltipColorScheme {
   final Color textParagraphDark;
   final Color textParagraphLight;
 
+  /// Creates a custom TooltipColorScheme
   const TooltipColorScheme({
     required this.backgroundDark,
     required this.backgroundLight,
@@ -2418,6 +2556,7 @@ class TooltipColorScheme {
     required this.textParagraphLight,
   });
 
+  /// {@macro sdga.color_scheme.light_constructor}
   TooltipColorScheme.light()
       : backgroundDark = SDGAColors.neutral.shade800,
         backgroundLight = SDGAColors.white,
@@ -2426,6 +2565,7 @@ class TooltipColorScheme {
         textParagraphDark = SDGAColors.neutral.shade100,
         textParagraphLight = SDGAColors.neutral.shade700;
 
+  /// {@macro sdga.color_scheme.dark_constructor}
   TooltipColorScheme.dark()
       : backgroundDark = SDGAColors.white,
         backgroundLight = SDGAColors.neutral.shade800,
@@ -2434,6 +2574,7 @@ class TooltipColorScheme {
         textParagraphDark = SDGAColors.neutral.shade700,
         textParagraphLight = SDGAColors.neutral.shade100;
 
+  /// {@macro sdga.color_scheme.lerp}
   TooltipColorScheme lerp(TooltipColorScheme other, double t) {
     if (t == 0) {
       return this;

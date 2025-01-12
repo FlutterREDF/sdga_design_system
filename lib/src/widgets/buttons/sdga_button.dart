@@ -6,63 +6,94 @@ part 'sdga_button_style.dart';
 
 const double _kGap = 4.0;
 
-enum SDGACloseButtonSize { xSmall, small, medium, large }
+/// Defines the available sizes for close buttons in the SDGA design system.
+///
+/// Close buttons are specifically designed for dismissing dialogues or exiting functions.
+/// The size variants ensure appropriate touch targets while maintaining visual hierarchy.
+enum SDGACloseButtonSize {
+  /// Extra small close button, typically 20x20 pixels.
+  ///
+  /// Best used in compact UI elements where space is limited but dismissal
+  /// functionality is still needed.
+  xSmall,
 
-/// A customizable button widget with various styles and options.
+  /// Small close button, typically 24x24 pixels.
+  ///
+  /// Suitable for inline dismissible elements and smaller modal components.
+  small,
+
+  /// Medium close button, typically 32x32 pixels.
+  ///
+  /// Standard size for modal dialogs and larger dismissible components.
+  /// Provides a balanced touch target while maintaining visual harmony.
+  medium,
+
+  /// Large close button, typically 40x40 pixels.
+  ///
+  /// Used for prominent UI elements that need maximum visibility and touch target area.
+  /// Ideal for main modal windows or primary dismissal actions.
+  large,
+}
+
+/// A customizable button widget that follows the Platform Code design system.
 ///
-/// The [SDGAButton] widget provides several constructors to create different
-/// types of buttons, including regular buttons, destructive buttons, icon
-/// buttons, floating action buttons (FABs), menu buttons, and close buttons.
+/// The [SDGAButton] widget provides different types of buttons that serve distinct purposes
+/// in the user interface:
 ///
-/// You can customize the appearance and behavior of the button by specifying
-/// various properties such as size, style, icon, text, and callback functions.
+/// * Standard buttons ([SDGAButton]): Used for primary actions and common interactions
+/// * Destructive buttons ([SDGAButton.destructive]): For irreversible actions requiring confirmation
+/// * Menu buttons ([SDGAButton.menu]): Toggle buttons that reveal option menus
+/// * Icon buttons ([SDGAButton.icon]): Buttons that use icons as their primary visual element
+/// * Close buttons ([SDGAButton.close]): Specifically for dismissing dialogs or exiting functions
 ///
-/// {@tool sample}
+/// Each button type supports different emphasis levels through styles:
+/// * High-emphasis: For critical calls-to-action and primary actions (using primary styles)
+/// * Medium-emphasis: For important but secondary actions (using secondary styles)
+/// * Low-emphasis: For routine or less critical actions (using subtle or transparent styles)
+///
+/// Examples of different button types:
 ///
 /// ```dart
-/// // Regular button
+/// // Standard high-emphasis button with brand colors
 /// SDGAButton(
 ///   style: SDGAButtonStyle.primaryBrand,
-///   onPressed: () {
-///     // Handle button press
-///   },
-///   child: Text('Click me'),
+///   onPressed: () => print('Primary action'),
+///   child: Text('Submit'),
 /// )
 ///
-/// // Destructive button
+/// // Destructive button for irreversible actions
 /// SDGAButton.destructive(
 ///   style: SDGADestructiveButtonStyle.primary,
-///   onPressed: () {
-///     // Handle destructive action
-///   },
-///   child: Text('Delete'),
+///   onPressed: () => showDeleteConfirmation(),
+///   child: Text('Delete Account'),
 /// )
 ///
-/// // Icon button
+/// // Menu button for displaying options
+/// SDGAButton.menu(
+///   style: SDGAButtonStyle.secondary,
+///   onPressed: () => showMenu(),
+///   child: Text('More Options'),
+/// )
+///
+/// // Icon-only button
 /// SDGAButton.icon(
-///   icon: Icon(Icons.add),
-///   onPressed: () {
-///     // Handle icon button press
-///   },
+///   icon: Icon(SDGAIcons.add),
+///   onPressed: () => print('Add item'),
 /// )
 ///
-/// // Floating action button
-/// SDGAButton.fab(
-///   style: SDGAFabButtonStyle.primaryBrand,
-///   icon: Icon(Icons.camera),
-///   onPressed: () {
-///     // Handle FAB press
-///   },
-/// )
-///
-/// // Close button
+/// // Close button for dismissing dialogs
 /// SDGAButton.close(
-///   onPressed: () {
-///     // Handle close button press
-///   },
+///   size: SDGACloseButtonSize.medium,
+///   onPressed: () => Navigator.pop(context),
 /// )
 /// ```
-/// {@end-tool}
+///
+/// See also:
+///
+///  * [SDGAButtonStyle], which defines the visual styles for standard buttons
+///  * [SDGADestructiveButtonStyle], which defines styles for destructive actions
+///  * [SDGAFabButtonStyle], which defines styles for floating action buttons
+///  * [SDGACloseButtonSize], which defines size options for close buttons
 class SDGAButton extends StatelessWidget {
   /// Creates a regular [SDGAButton] widget.
   const SDGAButton({
@@ -392,7 +423,7 @@ class SDGAButton extends StatelessWidget {
                       ? SDGAColorScheme.of(context)
                           .backgrounds
                           .white
-                          .withOpacity(0)
+                          .withAlpha(0)
                       : buttonStyle.background,
                   disabled: buttonStyle.backgroundDisabled,
                   pressed: buttonStyle.backgroundPressed,

@@ -333,7 +333,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
       final _TabBarParentData? parentData =
           context.findRenderObject()?.parentData as _TabBarParentData?;
       final bool visible = parentData?.hidden != true;
-      // If parentData is null, the widget is not layed out in the tree yet
+      // If parentData is null, the widget is not laid out in the tree yet
       if (parentData == null) {
         SchedulerBinding.instance.addPostFrameCallback(
           (timeStamp) => context.mounted ? setState(() {}) : null,

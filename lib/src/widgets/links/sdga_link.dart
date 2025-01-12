@@ -1,9 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-enum SDGALinkSize { small, medium }
+/// Defines the available sizes for an SDGALink.
+enum SDGALinkSize {
+  /// A smaller variant of the link.
+  ///
+  /// Typically used in dense layouts or when the link needs to be more compact,
+  /// such as within paragraphs or alongside other small components.
+  small,
 
+  /// The standard size variant of the link.
+  ///
+  /// This is the default size and is suitable for most use cases, particularly
+  /// when the link stands alone or needs to maintain consistent sizing with
+  /// other medium-sized components.
+  medium
+}
+
+/// A widget that displays an interactive link with customizable styling.
+///
+/// This widget provides a standard link component that can be styled with different
+/// appearances and sizes. It supports various interactions like tap, long press,
+/// hover, and focus changes, and can optionally include an icon.
+///
+/// ```dart
+/// SDGALink(
+///   child: const Text('Click me'),
+///   onPressed: () {
+///     print('Link pressed');
+///   },
+/// )
+/// ```
 class SDGALink extends StatelessWidget {
+  /// Creates an SDGALink widget
   const SDGALink({
     super.key,
     this.style = SDGAWidgetStyle.brand,

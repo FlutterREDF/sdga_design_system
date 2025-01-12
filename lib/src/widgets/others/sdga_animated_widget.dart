@@ -10,12 +10,24 @@ class _SDGAAnimatedTween<T> extends Tween<T> {
   T lerp(double t) => lerpFunction(begin, end, t);
 }
 
+/// A widget that implicitly animates changes to a value of type T.
+///
+/// This widget provides a flexible way to animate between values of any type,
+/// using a custom lerp function to define the interpolation. It automatically
+/// handles the animation when the value changes.
+///
+/// ```dart
+/// SDGAAnimatedWidget<Color>(
+///   duration: const Duration(milliseconds: 200),
+///   value: Colors.blue,
+///   lerp: (a, b, t) => Color.lerp(a, b, t) ?? Colors.transparent,
+///   builder: (context, value, child) => Container(color: value),
+/// )
+/// ```
 class SDGAAnimatedWidget<T> extends ImplicitlyAnimatedWidget {
-  final T value;
-  final T Function(T? a, T? b, double t) lerp;
-  final Widget? child;
-  final Widget Function(BuildContext context, T value, Widget? child) builder;
-
+  /// Creates an SDGAAnimatedWidget.
+  ///
+  /// The [duration], [value], [lerp], and [builder] parameters must not be null.
   const SDGAAnimatedWidget({
     super.key,
     required super.duration,
@@ -24,6 +36,30 @@ class SDGAAnimatedWidget<T> extends ImplicitlyAnimatedWidget {
     required this.builder,
     this.child,
   });
+
+  /// The value to animate to.
+  ///
+  /// When this value changes, the widget will automatically animate from the
+  /// old value to this new value.
+  final T value;
+
+  /// Function that defines how to interpolate between two values of type T.
+  ///
+  /// This function is used to calculate intermediate values during animation.
+  final T Function(T? a, T? b, double t) lerp;
+
+  /// Optional child widget that will be passed to the builder.
+  ///
+  /// This child widget will be passed unmodified to the builder as an
+  /// optimization when parts of the widget subtree do not depend on the
+  /// animation.
+  final Widget? child;
+
+  /// Builder function that creates the widget tree.
+  ///
+  /// Called every time the animation value changes with the current context,
+  /// interpolated value, and the optional child widget.
+  final Widget Function(BuildContext context, T value, Widget? child) builder;
 
   @override
   AnimatedWidgetBaseState<SDGAAnimatedWidget> createState() =>
@@ -42,14 +78,6 @@ class _SDGAAnimatedWidgetState<T>
       (dynamic value) =>
           _SDGAAnimatedTween<T>(begin: value as T, lerpFunction: widget.lerp),
     ) as _SDGAAnimatedTween<T>?;
-
-    // _padding = visitor(_padding, widget.padding, (dynamic value) => EdgeInsetsGeometryTween(begin: value as EdgeInsetsGeometry)) as EdgeInsetsGeometryTween?;
-    // _decoration = visitor(_decoration, widget.decoration, (dynamic value) => DecorationTween(begin: value as Decoration)) as DecorationTween?;
-    // _foregroundDecoration = visitor(_foregroundDecoration, widget.foregroundDecoration, (dynamic value) => DecorationTween(begin: value as Decoration)) as DecorationTween?;
-    // _constraints = visitor(_constraints, widget.constraints, (dynamic value) => BoxConstraintsTween(begin: value as BoxConstraints)) as BoxConstraintsTween?;
-    // _margin = visitor(_margin, widget.margin, (dynamic value) => EdgeInsetsGeometryTween(begin: value as EdgeInsetsGeometry)) as EdgeInsetsGeometryTween?;
-    // _transform = visitor(_transform, widget.transform, (dynamic value) => Matrix4Tween(begin: value as Matrix4)) as Matrix4Tween?;
-    // _transformAlignment = visitor(_transformAlignment, widget.transformAlignment, (dynamic value) => AlignmentGeometryTween(begin: value as AlignmentGeometry)) as AlignmentGeometryTween?;
   }
 
   @override

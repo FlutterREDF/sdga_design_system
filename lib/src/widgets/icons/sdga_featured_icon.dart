@@ -3,13 +3,22 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 part 'sdga_featured_icon_enums.dart';
 
+/// A widget that displays an icon with a styled background container.
+///
+/// This widget provides a customizable featured icon that can be rendered with
+/// different sizes, styles, colors, and shapes. It supports both circular and
+/// rounded rectangle containers, with various background and icon color
+/// combinations.
+///
+/// ```dart
+/// SDGAFeaturedIcon(
+///   icon: SDGAIcon(SDGAIconsStroke.check),
+///   color: SDGAWidgetColor.success,
+///   size: SDGAFeaturedIconSizes.large,
+/// )
+/// ```
 class SDGAFeaturedIcon extends StatelessWidget {
-  final SDGAFeaturedIconSizes size;
-  final SDGAFeaturedIconStyle style;
-  final SDGAWidgetColor color;
-  final bool circular;
-  final Widget icon;
-
+  /// Creates an SDGAFeaturedIcon.
   const SDGAFeaturedIcon({
     super.key,
     this.size = SDGAFeaturedIconSizes.large,
@@ -18,6 +27,36 @@ class SDGAFeaturedIcon extends StatelessWidget {
     this.circular = false,
     required this.icon,
   });
+
+  /// The size configuration for the featured icon.
+  ///
+  /// Controls both the container size and icon size. Defaults to
+  /// [SDGAFeaturedIconSizes.large].
+  final SDGAFeaturedIconSizes size;
+
+  /// The visual style of the featured icon.
+  ///
+  /// Determines how the icon and its background are rendered. Defaults to
+  /// [SDGAFeaturedIconStyle.dark].
+  final SDGAFeaturedIconStyle style;
+
+  /// The color theme of the featured icon.
+  ///
+  /// Affects both the background and icon colors based on the chosen style.
+  /// Defaults to [SDGAWidgetColor.success].
+  final SDGAWidgetColor color;
+
+  /// Whether the container should be circular.
+  ///
+  /// When true, the container will be perfectly circular. When false, it will
+  /// use rounded corners with [SDGANumbers.radiusMedium]. Defaults to false.
+  final bool circular;
+
+  /// The icon widget to be displayed.
+  ///
+  /// This widget will be centered within the container and sized according
+  /// to the specified [size].
+  final Widget icon;
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A customized list tile widget that displays a row of content with optional leading and trailing widgets.
+///
+/// This widget provides a standard list tile layout that can include leading icons,
+/// title, subtitle, and trailing widgets. It supports interaction through tap and
+/// long press gestures, and can be disabled when needed.
+///
+/// ```dart
+/// SDGAListTile(
+///   leading: const Icon(Icons.star),
+///   title: const Text('List Item'),
+///   subtitle: const Text('Description'),
+///   trailing: const Icon(Icons.arrow_forward),
+///   onTap: () => print('Tapped'),
+/// )
+/// ```
 class SDGAListTile extends StatelessWidget {
   /// Creates a list tile.
   const SDGAListTile({

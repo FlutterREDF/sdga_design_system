@@ -185,7 +185,7 @@ class SDGANotificationToast extends StatelessWidget {
           border: BorderDirectional(
             start: BorderSide(
               width: 8,
-              color: _getColor(colors).withOpacity(0.7),
+              color: _getColor(colors).withAlpha(180),
             ),
           ),
         ),

@@ -3,9 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
-/// The base class of SDGA borders, used to make lerping easy between
-/// SDGA borders
+/// A base class for SDGA border implementations that enables smooth transitions
+/// between different border states.
+///
+/// This abstract class provides the foundation for creating custom borders that can
+/// smoothly animate between different states using linear interpolation (lerp).
 abstract class SDGACustomBorder extends BoxBorder {
+  /// Creates an SDGACustomBorder
   const SDGACustomBorder();
 
   /// Linearly interpolate between two borders.
@@ -17,7 +21,19 @@ abstract class SDGACustomBorder extends BoxBorder {
   /// Linearly interpolate from no border to a border.
   BoxBorder? lerpToBorder(double t);
 
-  /// Linearly interpolate between two borders.
+  /// Creates a border that is a linear interpolation between two borders.
+  ///
+  /// If both [a] and [b] are SDGACustomBorder, calls [lerpBorder].
+  /// If [a] is SDGACustomBorder and [b] is null, calls [lerpFromBorder].
+  /// If [a] is null and [b] is SDGACustomBorder, calls [lerpToBorder].
+  /// If neither are SDGACustomBorder, delegates to [BoxBorder.lerp].
+  ///
+  /// The `t` parameter represents position on the timeline, with 0.0 meaning
+  /// [a] and 1.0 meaning [b].
+  ///
+  /// ```dart
+  /// final border = SDGACustomBorder.lerp(borderA, borderB, 0.5);
+  /// ```
   static BoxBorder? lerp(BoxBorder? a, BoxBorder? b, double t) {
     if (a is SDGACustomBorder && b is SDGACustomBorder) {
       return a.lerpBorder(b, t);
@@ -33,14 +49,32 @@ abstract class SDGACustomBorder extends BoxBorder {
   }
 }
 
-/// A border that acts like an indicator with some padding from the edges.
+/// A border that draws lines with rounded ends and padding from the edges.
+///
+/// This border creates an indicator effect by drawing lines that are inset from
+/// the edges of the container. Each line has rounded caps and respects the
+/// specified padding.
+///
+/// ```dart
+/// SDGAIndicatorBorder(
+///   border: BorderDirectional(bottom: BorderSide(width: 2)),
+///   padding: 8.0,
+/// )
+/// ```
 class SDGAIndicatorBorder extends SDGACustomBorder {
+  /// Creates an indicator border.
+  ///
+  /// The [border] parameter determines which sides are drawn and their appearance.
+  /// The [padding] parameter determines how far the lines are inset from the edges.
   const SDGAIndicatorBorder({
     required this.border,
     this.padding = SDGANumbers.spacingXS,
   });
 
+  /// The border configuration that determines which sides to draw and their appearance.
   final BorderDirectional border;
+
+  /// The amount of padding to apply from the edges of the container.
   final double padding;
 
   @override
@@ -65,14 +99,15 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
     BoxShape shape = BoxShape.rectangle,
     BorderRadius? borderRadius,
   }) {
-    if (border.bottom.width > 0) {
+    final bool shouldDraw = rect.width > padding * 2;
+    if (border.bottom.width > 0 && shouldDraw) {
       canvas.drawLine(
         Offset(rect.left + padding, rect.bottom - border.bottom.strokeInset),
         Offset(rect.right - padding, rect.bottom - border.bottom.strokeInset),
         border.bottom.toPaint()..strokeCap = StrokeCap.round,
       );
     }
-    if (border.top.width > 0) {
+    if (border.top.width > 0 && shouldDraw) {
       canvas.drawLine(
         Offset(rect.left + padding, rect.top + border.top.strokeInset),
         Offset(rect.right - padding, rect.top + border.top.strokeInset),
@@ -138,6 +173,18 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
     return scale(t);
   }
 
+  /// Creates an indicator border that is a linear interpolation between two borders.
+  ///
+  /// If both [a] and [b] are SDGAIndicatorBorder, interpolates between their
+  /// properties. If one is null, transitions from or to a zero-width border.
+  /// If neither are SDGAIndicatorBorder, delegates to [BoxBorder.lerp].
+  ///
+  /// The `t` parameter represents position on the timeline, with 0.0 meaning
+  /// [a] and 1.0 meaning [b].
+  ///
+  /// ```dart
+  /// final border = SDGAIndicatorBorder.lerp(borderA, borderB, 0.5);
+  /// ```
   static BoxBorder? lerp(BoxBorder? a, BoxBorder? b, double t) {
     if (a is SDGAIndicatorBorder && b is SDGAIndicatorBorder) {
       return SDGAIndicatorBorder(
@@ -156,14 +203,30 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
   }
 }
 
-/// A border that combines two borders and draw them.
+/// A border that combines and draws two separate borders simultaneously.
+///
+/// This border allows you to stack two different border effects, which is useful
+/// for creating complex border designs or transitions between border states.
+///
+/// ```dart
+/// SDGADoubleBorder(
+///   firstBorder: Border.all(),
+///   secondBorder: Border(bottom: BorderSide(width: 2)),
+/// )
+/// ```
 class SDGADoubleBorder extends SDGACustomBorder {
+  /// Creates a double border.
+  ///
+  /// Both [firstBorder] and [secondBorder] must be provided.
   const SDGADoubleBorder({
     required this.firstBorder,
     required this.secondBorder,
   });
 
+  /// The first border to be drawn.
   final BoxBorder firstBorder;
+
+  /// The second border to be drawn on top of the first border.
   final BoxBorder secondBorder;
 
   @override
@@ -243,6 +306,18 @@ class SDGADoubleBorder extends SDGACustomBorder {
     return scale(t);
   }
 
+  /// Creates a double border that is a linear interpolation between two borders.
+  ///
+  /// If both [a] and [b] are SDGADoubleBorder, interpolates between both their
+  /// first and second borders. If one is null, transitions from or to a zero-width border.
+  /// If neither are SDGADoubleBorder, delegates to [BoxBorder.lerp].
+  ///
+  /// The `t` parameter represents position on the timeline, with 0.0 meaning
+  /// [a] and 1.0 meaning [b].
+  ///
+  /// ```dart
+  /// final border = SDGADoubleBorder.lerp(borderA, borderB, 0.5);
+  /// ```
   static BoxBorder? lerp(BoxBorder? a, BoxBorder? b, double t) {
     if (a is SDGADoubleBorder && b is SDGADoubleBorder) {
       return SDGADoubleBorder(
@@ -261,13 +336,29 @@ class SDGADoubleBorder extends SDGACustomBorder {
   }
 }
 
-/// A border that creates a dashed line effect.
+/// A border that creates a dashed line effect around a container.
+///
+/// This border draws dashed lines with customizable dash and gap lengths. It supports
+/// both rectangular and circular container shapes, and can be used with border radius.
+///
+/// ```dart
+/// SDGADashedBorder(
+///   border: BorderSide(width: 2),
+///   circularInterval: [5, 3], // 5 pixel dash, 3 pixel gap
+/// )
+/// ```
 class SDGADashedBorder extends SDGACustomBorder {
+  /// Creates a dashed border.
+  ///
+  /// The [border] parameter defines the appearance of the dashes.
+  /// The [circularInterval] parameter defines the dash pattern as alternating
+  /// lengths of dashes and gaps.
   const SDGADashedBorder({
     required this.border,
     this.circularInterval = const [10.0, 5.0],
   });
 
+  /// The appearance of the border's dashes.
   final BorderSide border;
 
   /// A circular array of dash offsets and lengths.
@@ -343,6 +434,20 @@ class SDGADashedBorder extends SDGACustomBorder {
     return scale(t);
   }
 
+  /// Creates a dashed border that is a linear interpolation between two borders.
+  ///
+  /// If both [a] and [b] are SDGADashedBorder, interpolates between their border
+  /// properties and circular intervals. If circular intervals have different lengths,
+  /// uses [a]'s intervals for t < 0.5 and [b]'s intervals for t ≥ 0.5.
+  /// If one is null, transitions from or to a zero-width border.
+  /// If neither are SDGADashedBorder, delegates to [BoxBorder.lerp].
+  ///
+  /// The `t` parameter represents position on the timeline, with 0.0 meaning
+  /// [a] and 1.0 meaning [b].
+  ///
+  /// ```dart
+  /// final border = SDGADashedBorder.lerp(borderA, borderB, 0.5);
+  /// ```
   static BoxBorder? lerp(BoxBorder? a, BoxBorder? b, double t) {
     if (a is SDGADashedBorder && b is SDGADashedBorder) {
       return SDGADashedBorder(

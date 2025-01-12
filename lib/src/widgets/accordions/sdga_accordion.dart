@@ -23,6 +23,7 @@ typedef SDGAAccordionCallback = void Function(
 ///
 /// See [SDGAAccordionList] for a sample implementation.
 class SDGAAccordion<T> {
+  /// Creates an SDGAAccordion
   const SDGAAccordion({
     required this.title,
     required this.body,

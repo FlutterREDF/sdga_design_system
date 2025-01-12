@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+/// A widget that combines a list tile with a radio button.
+///
+/// This widget provides a standard list tile layout with a leading radio button
+/// that can be selected/unselected. It's typically used in forms or settings
+/// where users need to make a single selection from a list of options.
+///
+/// ```dart
+/// SDGARadioListTile<String>(
+///   value: 'option1',
+///   groupValue: _selectedValue,
+///   onChanged: (value) => setState(() => _selectedValue = value),
+///   title: Text('Option 1'),
+/// )
+/// ```
 class SDGARadioListTile<T> extends StatelessWidget {
   /// Creates a combination of a list tile and a radio button.
   ///

@@ -1,5 +1,14 @@
+// ignore_for_file: public_member_api_docs
+
 import 'constants.dart';
 
+/// A collection of standard numerical values for sizes, spacings and radii used
+/// throughout the SDGA design system.
+///
+/// This class provides a centralized set of constants for maintaining consistent
+/// spacing and sizing across the application. All values are mapped to
+/// corresponding SDGAConstants values.
+/// ```
 class SDGANumbers {
   static const double cardRadius = SDGAConstants.spacing4;
   static const double radiusNone = SDGAConstants.radius0;
@@ -28,6 +37,12 @@ class SDGANumbers {
   static const double spacing11XL = SDGAConstants.spacing40;
 }
 
+/// A collection of specific numerical values for notification-related components
+/// in the SDGA design system.
+///
+/// This class contains standardized spacing and padding values specifically for
+/// notifications, toasts, and alerts to ensure consistent appearance across
+/// the application.
 class SDGANumbersNotifications {
   static const double gap = SDGAConstants.spacing2;
   static const double verticalPadding = SDGAConstants.spacing3;

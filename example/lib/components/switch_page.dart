@@ -26,7 +26,7 @@ class _SwitchPageState extends BaseComponentsPageState<SwitchPage> {
         child: SDGASwitch.layout(
           focusNode: focusNode,
           value: _selected,
-          label: "Switch Label",
+          labelText: "Switch Label",
           helperText: _showHelperText
               ? 'When a selection needs a further detailed explanation, it goes here.'
               : null,
