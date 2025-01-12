@@ -202,6 +202,7 @@ class _StepIndicator extends LeafRenderObjectWidget {
       data: data,
       currentStepIndex: currentStepIndex,
       selectedValue: selectedValue,
+      textDirection: Directionality.maybeOf(context),
     );
   }
 
@@ -209,6 +210,7 @@ class _StepIndicator extends LeafRenderObjectWidget {
   void updateRenderObject(
       BuildContext context, covariant _RenderStep renderObject) {
     renderObject
+      ..textDirection = Directionality.maybeOf(context)
       ..data = data
       ..currentStepIndex = currentStepIndex
       ..selectedValue = selectedValue;
@@ -220,9 +222,11 @@ class _RenderStep extends RenderBox {
     required _StepData data,
     required Animation<double> currentStepIndex,
     required Animation<double> selectedValue,
+    TextDirection? textDirection,
   })  : _data = data,
         _currentStepIndex = currentStepIndex,
-        _selectedValue = selectedValue {
+        _selectedValue = selectedValue,
+        _textDirection = textDirection {
     currentStepIndex.addListener(_updateCurrentStepIndex);
     selectedValue.addListener(_updateSelectedValue);
     _setupParagraph();
@@ -253,6 +257,16 @@ class _RenderStep extends RenderBox {
 
   late Paragraph _tickParagraph;
   Paragraph? _paragraph;
+  TextDirection? _textDirection;
+
+  TextDirection? get textDirection => _textDirection;
+
+  set textDirection(TextDirection? value) {
+    if (_textDirection != value) {
+      _textDirection = value;
+      markNeedsPaint();
+    }
+  }
 
   Animation<double> get currentStepIndex => _currentStepIndex!;
   Animation<double>? _currentStepIndex;
@@ -296,9 +310,15 @@ class _RenderStep extends RenderBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    final bool isRTL = textDirection == TextDirection.rtl;
     final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
-    final double animationValue =
-        (currentStepIndex.value - data.index).clamp(0, 1);
+    double animationValue = (currentStepIndex.value - data.index).clamp(0, 1);
+
+    // For RTL in horizontal mode, adjust the base offset
+    final Offset adjustedOffset = isRTL && data.direction == Axis.horizontal
+        ? offset + Offset(size.width - dimension, 0)
+        : offset;
+
     _drawLine(context, offset, animationValue);
 
     if (animationValue == 0) {
@@ -312,11 +332,23 @@ class _RenderStep extends RenderBox {
 
       _drawIndicator(context, offset, _State.upcoming);
       _clipRectHandle.layer ??= ClipRectLayer();
-      _clipRectHandle.layer!.clipRect = offset &
-          Size(
-            dimension * progressOffset.dx,
-            dimension * progressOffset.dy,
-          );
+
+      if (isRTL && isHorizontal) {
+        // For RTL, clip from right to left
+        _clipRectHandle.layer!.clipRect = Rect.fromLTWH(
+          adjustedOffset.dx + dimension * (1 - progressOffset.dx),
+          adjustedOffset.dy,
+          dimension * progressOffset.dx,
+          dimension * progressOffset.dy,
+        );
+      } else {
+        _clipRectHandle.layer!.clipRect = adjustedOffset &
+            Size(
+              dimension * progressOffset.dx,
+              dimension * progressOffset.dy,
+            );
+      }
+
       context.pushLayer(_clipRectHandle.layer!, (context, offset) {
         _drawIndicator(context, offset, _State.current, true);
       }, offset);
@@ -328,14 +360,26 @@ class _RenderStep extends RenderBox {
       final bool isHorizontal = data.direction == Axis.horizontal;
       final Offset progressOffset =
           Offset(isHorizontal ? progress : 1, isHorizontal ? 1 : progress);
-      _drawIndicator(context, offset, _State.current);
 
+      _drawIndicator(context, offset, _State.current);
       _clipRectHandle.layer ??= ClipRectLayer();
-      _clipRectHandle.layer!.clipRect = offset &
-          Size(
-            dimension * progressOffset.dx,
-            dimension * progressOffset.dy,
-          );
+
+      if (isRTL && isHorizontal) {
+        // For RTL, clip from right to left
+        _clipRectHandle.layer!.clipRect = Rect.fromLTWH(
+          adjustedOffset.dx + dimension * (1 - progressOffset.dx),
+          adjustedOffset.dy,
+          dimension * progressOffset.dx,
+          dimension * progressOffset.dy,
+        );
+      } else {
+        _clipRectHandle.layer!.clipRect = adjustedOffset &
+            Size(
+              dimension * progressOffset.dx,
+              dimension * progressOffset.dy,
+            );
+      }
+
       context.pushLayer(_clipRectHandle.layer!, (context, offset) {
         _drawIndicator(context, offset, _State.completed, true);
       }, offset);
@@ -346,8 +390,16 @@ class _RenderStep extends RenderBox {
 
   void _drawIndicator(PaintingContext context, Offset offset, _State state,
       [bool secondLayer = false]) {
+    final bool isRTL = textDirection == TextDirection.rtl;
     final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
-    final Offset center = offset + Offset(dimension / 2, dimension / 2);
+
+    // Adjust the offset for RTL
+    final Offset adjustedOffset = isRTL && data.direction == Axis.horizontal
+        ? offset + Offset(size.width - dimension, 0)
+        : offset;
+
+    final Offset center = adjustedOffset + Offset(dimension / 2, dimension / 2);
+
     final bool completed = state == _State.completed;
     final bool selected =
         data.selected || (data.wasSelected && selectedValue.isAnimating);
@@ -421,13 +473,19 @@ class _RenderStep extends RenderBox {
   void _drawLine(
       PaintingContext context, Offset offset, double animationValue) {
     if (data.lastStep) return;
+    final bool isRTL = textDirection == TextDirection.rtl;
     final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
     final Offset p1;
     final Offset p2;
     switch (data.direction) {
       case Axis.horizontal:
-        p1 = offset + Offset(dimension - 1, dimension / 2);
-        p2 = offset + Offset(size.width, dimension / 2);
+        if (isRTL) {
+          p1 = offset + Offset(0, dimension / 2);
+          p2 = offset + Offset(size.width - dimension, dimension / 2);
+        } else {
+          p1 = offset + Offset(dimension - 1, dimension / 2);
+          p2 = offset + Offset(size.width, dimension / 2);
+        }
         break;
       case Axis.vertical:
         p1 = offset + Offset(dimension / 2, dimension - 1);
@@ -445,8 +503,11 @@ class _RenderStep extends RenderBox {
     } else if (animationValue < 1) {
       final double progress = ((animationValue - 0.75) * 4).clamp(0, 1);
       context.canvas.drawLine(p1, p2, paint..color = data.lineColorSelected);
-      context.canvas.drawLine(p1, Offset.lerp(p1, p2, progress)!,
-          paint..color = data.lineColorCompleted);
+      final Offset progressP2 = isRTL
+          ? Offset.lerp(p2, p1, progress)!
+          : Offset.lerp(p1, p2, progress)!;
+      context.canvas.drawLine(
+          isRTL ? p2 : p1, progressP2, paint..color = data.lineColorCompleted);
       return;
     } else {
       color = data.lineColorCompleted;
@@ -457,17 +518,25 @@ class _RenderStep extends RenderBox {
 
   void _drawParagraph(PaintingContext context, Offset offset,
       LayerHandle<ColorFilterLayer> handle, Color color, bool tick) {
+    final bool isRTL = textDirection == TextDirection.rtl;
     final Paragraph? paragraph = tick ? _tickParagraph : _paragraph;
     if (paragraph == null) return;
+
     final double dx = (_kCircleDimension - paragraph.width) / 2;
     final double dy = (_kCircleDimension - paragraph.height) / 2;
+
+    // Adjust the offset for RTL when in horizontal mode
+    final Offset adjustedOffset = isRTL && data.direction == Axis.horizontal
+        ? offset + Offset(size.width - _kCircleDimension, 0)
+        : offset;
+
     handle.layer ??= ColorFilterLayer();
     handle.layer!.colorFilter = ColorFilter.mode(
       color,
       BlendMode.srcIn,
     );
     context.pushLayer(handle.layer!, (context, offset) {
-      context.canvas.drawParagraph(paragraph, offset + Offset(dx, dy));
+      context.canvas.drawParagraph(paragraph, adjustedOffset + Offset(dx, dy));
     }, offset);
   }
 

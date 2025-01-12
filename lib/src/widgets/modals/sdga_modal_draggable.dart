@@ -1,8 +1,25 @@
 part of 'sdga_modal.dart';
 
-/// A modified version of [DraggableScrollableSheet] that automatically calculate
-/// the child height and use that as maxExtent
+/// A draggable and scrollable widget that automatically calculates its maximum height
+/// based on its child content.
+///
+/// This widget is a modified version of [DraggableScrollableSheet] that provides
+/// automatic height calculation for its child content and uses that as the maximum extent.
+/// It supports snapping between sizes and customizable minimum extent.
+///
+/// ```dart
+/// SDGADraggableScrollable(
+///   minExtent: 0.2,
+///   builder: (context, controller) {
+///     return ListView(
+///       controller: controller,
+///       children: [/* ... */],
+///     );
+///   },
+/// )
+/// ```
 class SDGADraggableScrollable extends StatefulWidget {
+  /// Creates an SDGADraggableScrollable.
   const SDGADraggableScrollable({
     super.key,
     this.shouldCloseOnMinExtent = true,
@@ -446,7 +463,7 @@ class _ModalExtent {
       return;
     }
     _currentSize.value = clampedSize;
-    //TODO change
+
     DraggableScrollableNotification(
       minExtent: minSize,
       maxExtent: maxSize,

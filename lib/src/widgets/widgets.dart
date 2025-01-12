@@ -5,6 +5,7 @@ export 'banners/banners.dart';
 export 'buttons/buttons.dart';
 export 'cards/cards.dart';
 export 'content_switcher/content_switcher.dart';
+export 'dialogs/dialogs.dart';
 export 'icons/icons.dart';
 export 'indicators/indicators.dart';
 export 'inputs/inputs.dart';

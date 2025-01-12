@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:sdga_design_system/sdga_design_system.dart';
+
+const EdgeInsets _defaultInsetPadding =
+    EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0);
+
+/// A customized dialog widget for the SDGA design system.
+///
+/// This widget provides a standard dialog container that handles positioning,
+/// animation, and keyboard adjustments. It's typically used to display modal
+/// content above the main app interface.
+///
+/// ```dart
+/// showDialog(
+///   context: context,
+///   builder: (context) => SDGADialog(
+///     child: YourDialogContent(),
+///   ),
+/// )
+/// ```
+class SDGADialog extends StatelessWidget {
+  /// Creates a sdga dialog.
+  ///
+  /// Typically used in conjunction with [showDialog].
+  const SDGADialog({
+    super.key,
+    this.insetAnimationDuration = const Duration(milliseconds: 100),
+    this.insetAnimationCurve = Curves.decelerate,
+    this.insetPadding,
+    this.alignment,
+    this.child,
+  });
+
+  /// The duration of the animation to show when the system keyboard intrudes
+  /// into the space that the dialog is placed in.
+  ///
+  /// Defaults to 100 milliseconds.
+  final Duration insetAnimationDuration;
+
+  /// The curve to use for the animation shown when the system keyboard intrudes
+  /// into the space that the dialog is placed in.
+  ///
+  /// Defaults to [Curves.decelerate].
+  final Curve insetAnimationCurve;
+
+  /// {@template sdga.dialog.insetPadding}
+  /// The amount of padding added to [MediaQueryData.viewInsets] on the outside
+  /// of the dialog. This defines the minimum space between the screen's edges
+  /// and the dialog.
+  ///
+  /// Defaults to `EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0)`.
+  /// {@endtemplate}
+  final EdgeInsets? insetPadding;
+
+  /// {@template sdga.dialog.alignment}
+  /// How to align the [SDGADialog].
+  ///
+  /// If null, then the default [Alignment.center] is used.
+  /// {@endtemplate}
+  final AlignmentGeometry? alignment;
+
+  /// The widget below this widget in the tree.
+  ///
+  /// {@macro flutter.widgets.ProxyWidget.child}
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    final EdgeInsets effectivePadding = MediaQuery.viewInsetsOf(context) +
+        (insetPadding ?? _defaultInsetPadding);
+
+    final Widget dialogChild = Align(
+      alignment: alignment ?? Alignment.center,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 280.0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.backgrounds.card,
+            boxShadow: SDGAShadows.shadowMedium,
+            borderRadius: const BorderRadius.all(
+              Radius.circular(SDGANumbers.radiusLarge),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: SDGANumbers.spacingXL,
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+
+    return AnimatedPadding(
+      padding: effectivePadding,
+      duration: insetAnimationDuration,
+      curve: insetAnimationCurve,
+      child: MediaQuery.removeViewInsets(
+        removeLeft: true,
+        removeTop: true,
+        removeRight: true,
+        removeBottom: true,
+        context: context,
+        child: dialogChild,
+      ),
+    );
+  }
+}

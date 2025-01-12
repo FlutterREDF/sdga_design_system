@@ -9,7 +9,26 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 part 'sdga_modal_header.dart';
 part 'sdga_modal_draggable.dart';
 
+/// A widget that displays a modal dialog with a customizable header and actions.
+///
+/// This widget provides a standard modal dialog with a title, optional actions in
+/// the header, a close button, and a customizable body. The actions can be laid out
+/// either horizontally or vertically.
+///
+/// ```dart
+/// SDGAModal(
+///   title: const Text('Modal Title'),
+///   child: const Text('Modal Content'),
+///   actions: [
+///     SDGAButton(
+///       onPressed: () {},
+///       child: const Text('Confirm'),
+///     ),
+///   ],
+/// )
+/// ```
 class SDGAModal extends StatelessWidget {
+  /// Creates an SDGAModal.
   const SDGAModal({
     super.key,
     required this.child,
@@ -132,6 +151,7 @@ class SDGAModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
     Widget? effectiveHeaderTrailing = headerTrailingAction;
     if (effectiveHeaderTrailing == null && showCloseButton) {
       effectiveHeaderTrailing = SDGAButton.close(
@@ -153,7 +173,10 @@ class SDGAModal extends StatelessWidget {
             ),
             child: _ModalHeader(
               notch: const _ModalNotch(),
-              title: title,
+              title: DefaultTextStyle.merge(
+                style: SDGATextStyles.textSmallMedium,
+                child: title,
+              ),
               leading: headerLeadingAction,
               trailing: effectiveHeaderTrailing,
             ),
@@ -163,7 +186,10 @@ class SDGAModal extends StatelessWidget {
               horizontal: padChildHorizontally ? SDGANumbers.spacingXL : 0,
               vertical: SDGANumbers.spacingMD,
             ),
-            child: child,
+            child: DefaultTextStyle.merge(
+              style: SDGATextStyles.textSmallRegular,
+              child: child,
+            ),
           ),
           if (actions != null)
             Padding(
