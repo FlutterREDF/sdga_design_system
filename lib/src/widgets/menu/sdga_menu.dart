@@ -308,7 +308,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   @override
   void didChangeMetrics() {
     if (_isOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
         setState(() {});
       });
     }
@@ -985,7 +985,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
         final double newY =
             anchorRect.top - childSize.height - _kMenuViewPadding;
         if (!offTop(newY)) {
-          y = newY - alignmentOffset.dy;
+          y = newY;
         } else {
           y = allowedRect.bottom - childSize.height;
         }
@@ -1060,16 +1060,19 @@ class _MenuPanelState extends State<_MenuPanel> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
+
     Widget child;
     if (widget.children != null) {
       child = SingleChildScrollView(
         controller: scrollController,
-        child: Flex(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          textDirection: Directionality.of(context),
-          direction: Axis.vertical,
-          mainAxisSize: MainAxisSize.min,
-          children: widget.children!,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            textDirection: Directionality.of(context),
+            mainAxisSize: MainAxisSize.min,
+            children: widget.children!,
+          ),
         ),
       );
     } else {
@@ -1079,6 +1082,7 @@ class _MenuPanelState extends State<_MenuPanel> {
         controller: scrollController,
         itemBuilder: widget.itemBuilder!,
         itemCount: widget.itemCount,
+        padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
       );
       if (widget.itemExtent != null &&
           widget.itemCount != null &&
@@ -1091,38 +1095,32 @@ class _MenuPanelState extends State<_MenuPanel> {
     }
     return ConstrainedBox(
       constraints: widget.constraints,
-      child: IntrinsicWidth(
-        child: Material(
-          type: MaterialType.transparency,
-          clipBehavior: Clip.none,
-          child: Padding(
-            padding: MediaQuery.of(context).viewPadding,
-            child: DecoratedBox(
-              decoration: widget.decoration ??
-                  BoxDecoration(
-                    color: colors.backgrounds.white,
-                    boxShadow: SDGAShadows.shadow2XL,
-                    border: Border.all(color: colors.borders.backgroundNeutral),
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(SDGANumbers.radiusMedium),
-                    ),
+      child: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        removeTop: true,
+        child: IntrinsicWidth(
+          child: DecoratedBox(
+            decoration: widget.decoration ??
+                BoxDecoration(
+                  color: colors.backgrounds.white,
+                  boxShadow: SDGAShadows.shadow2XL,
+                  border: Border.all(color: colors.borders.backgroundNeutral),
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(SDGANumbers.radiusMedium),
                   ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    scrollbars: false,
-                    overscroll: false,
-                    physics: const ClampingScrollPhysics(),
-                  ),
-                  child: PrimaryScrollController(
-                    controller: scrollController,
-                    child: Scrollbar(
-                      thumbVisibility: true,
-                      child: child,
-                    ),
-                  ),
+                ),
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+                overscroll: false,
+                physics: const ClampingScrollPhysics(),
+              ),
+              child: PrimaryScrollController(
+                controller: scrollController,
+                child: Scrollbar(
+                  thumbVisibility: true,
+                  child: child,
                 ),
               ),
             ),

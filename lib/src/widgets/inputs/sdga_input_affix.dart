@@ -213,7 +213,7 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
         ? widget.items.indexWhere((item) => item.value == widget.selectedItem!)
         : null;
     if (index == null || index == -1) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
       final BuildContext? highlightContext =
           _buttonItemKeys[index].currentContext;
       if (highlightContext != null) {

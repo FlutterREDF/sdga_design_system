@@ -148,7 +148,25 @@ class SDGAColorScheme {
   ///
   /// Use this method to access the current theme's color scheme from any widget
   /// in the tree. This will throw an assertion error if no [SDGATheme] is found.
-  static SDGAColorScheme of(BuildContext context) => maybeOf(context)!;
+  static SDGAColorScheme of(BuildContext context) {
+    final SDGAColorScheme? colors = maybeOf(context);
+    assert(() {
+      if (colors == null) {
+        throw FlutterError(
+          'SDGAColorScheme.of() was called with an invalid context. The provided context '
+          'must be a descendant of a Theme widget that has the SDGATheme extension '
+          'applied. Please ensure that you\'ve correctly added the SDGATheme '
+          'extension to your ThemeData and that the context you\'re using is '
+          'within the appropriate widget hierarchy.\n'
+          'You can use applySDGATheme() method on your ThemeData to apply it.'
+          'The context used was:\n'
+          '  $context',
+        );
+      }
+      return true;
+    }());
+    return colors!;
+  }
 
   /// Returns the [SDGAColorScheme] from the closest [SDGATheme] ancestor, if any.
   ///

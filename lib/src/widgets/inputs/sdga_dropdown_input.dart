@@ -389,7 +389,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   void _scrollToHighlight() {
     final int? index = _selectedIndex;
     if (index == null || index == -1) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
       final BuildContext? highlightContext =
           _buttonItemKeys[index].currentContext;
       if (highlightContext != null) {
@@ -520,9 +520,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     if (open != _isOpen) {
       _isOpen = open;
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-        setState(() {
-          // Mark dirty after this frame, but only if in a build.
-        });
+        // Mark dirty after this frame, but only if in a build.
+        if (mounted) setState(() {});
       });
     }
     if (!open) {
@@ -585,6 +584,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
             return SDGAMenu.builder(
               itemExtent: 36,
               controller: _controller,
+              consumeOutsideTap: true,
               constraints:
                   constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
               alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
@@ -613,6 +613,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
           } else {
             return SDGAMenu(
               controller: _controller,
+              consumeOutsideTap: true,
               constraints:
                   constraints.copyWith(minHeight: 36.0, maxHeight: 254.0),
               alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
@@ -721,7 +722,12 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         text = _selectedItem!.label!;
       }
     }
-    return Text(text, overflow: TextOverflow.ellipsis, maxLines: 1);
+    return Text(
+      text,
+      style: SDGATextStyles.textMediumRegular,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+    );
   }
 
   Widget _builder(

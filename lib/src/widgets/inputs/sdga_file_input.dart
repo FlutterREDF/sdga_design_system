@@ -6,17 +6,84 @@ import 'package:sdga_icons/sdga_icons.dart';
 
 enum _SDGAFileInputType { single, multiple }
 
+/// Represents the state of a file in [SDGAFileInput].
+///
+/// This class encapsulates the state properties of a file, such as upload status,
+/// error conditions, and UI control flags. It can be used directly with [SDGAFile.advanced]
+/// to provide dynamic state management.
+///
+/// See also:
+///
+/// * [SDGAFile], which uses these states either directly or through [SDGAFile.advanced]
+/// * [SDGAFileInput], where these states control the file's UI representation
+class SDGAFileState {
+  /// Creates a file state configuration.
+  const SDGAFileState({
+    this.errorMessage,
+    this.isUploading = false,
+    this.canDelete = true,
+    this.showReuploadButton = true,
+  });
+
+  /// {@template sdga.file.error_message}
+  /// An error message if something went wrong with the file.
+  ///
+  /// This could be an upload error, validation error, or any other
+  /// file-related error message. `null` if there are no errors.
+  /// {@endtemplate}
+  final String? errorMessage;
+
+  /// {@template sdga.file.is_uploading}
+  /// Whether the file is currently being uploaded.
+  ///
+  /// This flag can be used to show upload progress indicators.
+  /// {@endtemplate}
+  final bool isUploading;
+
+  /// {@template sdga.file.can_delete}
+  /// Controls whether a delete button is shown for this file in [SDGAFileInput].
+  ///
+  /// When true and [SDGAFileInput.onRemoveFile] is provided, a delete button
+  /// will be displayed allowing the user to remove the file. Set to false to
+  /// prevent file deletion for this specific file.
+  ///
+  /// Defaults to `true`.
+  /// {@endtemplate}
+  final bool canDelete;
+
+  /// {@template sdga.file.show_reupload_button}
+  /// Controls whether a reupload button is shown for this file in [SDGAFileInput].
+  ///
+  /// The reupload button will only be displayed when all these conditions are met:
+  /// - This property is set to true
+  /// - [errorMessage] is not null
+  /// - [SDGAFileInput.onReuploadFile] callback is provided
+  ///
+  /// Defaults to `true`.
+  /// {@endtemplate}
+  final bool showReuploadButton;
+}
+
 /// A generic class that represents a file with its associated metadata
 /// for [SDGAFileInput.files].
 ///
 /// This class wraps a file of type [T] along with its filename and status information.
-/// It can be used to track file uploads and handle associated errors.
+/// It can be used to track file uploads and handle associated errors. The class provides
+/// two ways to manage file state:
+///
+/// 1. Static state through the default constructor
+/// 2. Dynamic state through [SDGAFile.advanced] which can integrate with state management solutions
 ///
 /// See also:
 ///
+/// * [SDGAFileState], which encapsulates the state properties
 /// * [SDGAFileInput]
 class SDGAFile<T> {
   /// Creates a new SDGAFile instance.
+  ///
+  /// This constructor is suitable for simple use cases where the file state
+  /// doesn't need to change after creation. For dynamic state management,
+  /// consider using [SDGAFile.advanced].
   ///
   /// [file] represents the actual file data or reference.
   /// [filename] is the name of the file including its extension.
@@ -25,7 +92,36 @@ class SDGAFile<T> {
     required this.filename,
     this.errorMessage,
     this.isUploading = false,
-  });
+    this.canDelete = true,
+    this.showReuploadButton = true,
+  }) : getFileState = null;
+
+  /// Creates a new SDGAFile instance with dynamic state management.
+  ///
+  /// This constructor is designed for advanced use cases where the file state
+  /// needs to be managed externally, typically through a state management solution
+  /// like Provider or Riverpod.
+  ///
+  /// The [getFileState] function is called whenever the widget needs to access
+  /// the current state of the file. This allows for real-time updates to the
+  /// file's state without recreating the SDGAFile instance.
+  ///
+  /// Example usage with a Provider:
+  /// ```dart
+  /// SDGAFile.advanced(
+  ///   file: myFile,
+  ///   filename: 'document.pdf',
+  ///   getFileState: (context) => context.watch<FileUploadProvider>().getState(myFile),
+  /// )
+  /// ```
+  const SDGAFile.advanced({
+    required this.file,
+    required this.filename,
+    required SDGAFileState Function(BuildContext context) this.getFileState,
+  })  : errorMessage = null,
+        isUploading = false,
+        canDelete = true,
+        showReuploadButton = true;
 
   /// The actual file data or reference.
   ///
@@ -40,16 +136,24 @@ class SDGAFile<T> {
   /// Example: "document.pdf", "image.jpg"
   final String filename;
 
-  /// An error message if something went wrong with the file.
-  ///
-  /// This could be an upload error, validation error, or any other
-  /// file-related error message. `null` if there are no errors.
+  /// {@macro sdga.file.error_message}
   final String? errorMessage;
 
-  /// Whether the file is currently being uploaded.
-  ///
-  /// This flag can be used to show upload progress indicators.
+  /// {@macro sdga.file.is_uploading}
   final bool isUploading;
+
+  /// {@macro sdga.file.can_delete}
+  final bool canDelete;
+
+  /// {@macro sdga.file.show_reupload_button}
+  final bool showReuploadButton;
+
+  /// A function that provides dynamic state for the file.
+  ///
+  /// This function is called to retrieve the current [SDGAFileState] whenever
+  /// the file's state needs to be accessed. This allows for integration with
+  /// state management solutions and dynamic updates to the file's state.
+  final SDGAFileState Function(BuildContext context)? getFileState;
 }
 
 /// A widget for selecting and managing files.
@@ -94,8 +198,11 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.helperText,
     this.browseText = "Browse Files",
     this.file,
+    this.onFilePressed,
     this.onRemoveFile,
+    this.onReuploadFile,
     this.onBrowseFile,
+    this.fileWrapperBuilder,
   })  : files = null,
         icon = null,
         _type = _SDGAFileInputType.single;
@@ -112,8 +219,11 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.helperText,
     this.browseText = "Browse Files",
     required this.files,
+    this.onFilePressed,
     this.onRemoveFile,
+    this.onReuploadFile,
     this.onBrowseFile,
+    this.fileWrapperBuilder,
   })  : file = null,
         _type = _SDGAFileInputType.multiple;
 
@@ -123,8 +233,19 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// The list of selected files.
   final List<SDGAFile<T>>? files;
 
+  /// Callback function called when a file is pressed.
+  final void Function(SDGAFile<T> file)? onFilePressed;
+
   /// Callback function called when a file needs to be removed.
+  ///
+  /// The button is displayed only when [SDGAFile.canDelete] is set to true.
   final void Function(SDGAFile<T> file)? onRemoveFile;
+
+  /// Callback function called when a file needs to be reuploaded.
+  ///
+  /// The button is displayed only when [SDGAFile.errorMessage] is not null,
+  /// and the [SDGAFile.showReuploadButton] is set to true.
+  final void Function(SDGAFile<T> file)? onReuploadFile;
 
   /// Callback function called when the browse button is pressed.
   final void Function()? onBrowseFile;
@@ -150,6 +271,30 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// The text for the browse button
   final String browseText;
 
+  /// A function that wraps each file widget to provide additional functionality.
+  ///
+  /// This wrapper is intended for adding logical functionality to the file widget,
+  /// such as provider contexts or state management, rather than styling or visual
+  /// modifications.
+  ///
+  /// Example usage:
+  /// ```dart
+  /// SDGAFileInput.multiple(
+  ///   fileWrapperBuilder: (context, file, builder) {
+  ///     return Provider<FileUploadState>(
+  ///       create: (_) => FileUploadState(),
+  ///       child: Builder(builder: builder),
+  ///     );
+  ///   },
+  ///   // ... other properties
+  /// )
+  /// ```
+  ///
+  /// If null, the file widget will be used without any additional context or state management.
+  final Widget Function(
+          BuildContext context, SDGAFile<T> file, WidgetBuilder builder)?
+      fileWrapperBuilder;
+
   final _SDGAFileInputType _type;
 
   @override
@@ -159,7 +304,7 @@ class SDGAFileInput<T> extends StatelessWidget {
       case _SDGAFileInputType.single:
         return _buildSingle(context, colors);
       case _SDGAFileInputType.multiple:
-        return _buildMultiple(colors);
+        return _buildMultiple(context);
     }
   }
 
@@ -199,22 +344,22 @@ class SDGAFileInput<T> extends StatelessWidget {
             ),
           )
         else
-          _buildFile(colors, file!),
+          _buildFileParent(context, file!),
       ],
     );
   }
 
-  Widget _buildMultiple(SDGAColorScheme colors) {
+  Widget _buildMultiple(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildMultipleContainer(colors),
+        _buildMultipleContainer(SDGAColorScheme.of(context)),
         if (files != null && files!.isNotEmpty) ...[
           const SizedBox(height: SDGANumbers.spacingMD),
           for (final file in files!) ...[
             const SizedBox(height: SDGANumbers.spacingMD),
-            _buildFile(colors, file),
+            _buildFileParent(context, file),
           ],
         ],
       ],
@@ -250,7 +395,10 @@ class SDGAFileInput<T> extends StatelessWidget {
               if (icon != null)
                 icon!
               else
-                const SDGAIcon(SDGAIconsStroke.fileUpload),
+                const SDGAIcon(
+                  SDGAIconsStroke.fileUpload,
+                  textDirection: TextDirection.ltr,
+                ),
               const SizedBox(height: SDGANumbers.spacingXL),
               DefaultTextStyle(
                 style: SDGATextStyles.textMediumRegular.copyWith(
@@ -283,54 +431,149 @@ class SDGAFileInput<T> extends StatelessWidget {
     );
   }
 
-  Widget _buildFile(SDGAColorScheme colors, SDGAFile<T> file) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.backgrounds.neutral100,
-        borderRadius: const BorderRadius.all(
-          Radius.circular(SDGANumbers.radiusSmall),
+  Widget _buildFileParent(BuildContext context, SDGAFile<T> file) {
+    if (fileWrapperBuilder != null) {
+      return fileWrapperBuilder!(
+        context,
+        file,
+        (context) => _buildFile(context, file),
+      );
+    } else {
+      return _buildFile(context, file);
+    }
+  }
+
+  Widget _buildFile(BuildContext context, SDGAFile<T> file) {
+    final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    SDGAFileState state;
+    if (file.getFileState != null) {
+      state = file.getFileState!(context);
+    } else {
+      state = SDGAFileState(
+        errorMessage: file.errorMessage,
+        isUploading: file.isUploading,
+        canDelete: file.canDelete,
+        showReuploadButton: file.showReuploadButton,
+      );
+    }
+    Widget child = Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(SDGANumbers.spacingMD),
+            child: Row(
+              children: [
+                if (state.isUploading)
+                  const SDGASpinner(
+                    size: SDGASpinnerSizes.tiny,
+                    style: SDGAWidgetStyle.neutral,
+                  )
+                else if (state.errorMessage != null)
+                  const SDGAFeedbackIcon(
+                    size: SDGAWidgetSize.medium,
+                    type: SDGAFeedbackIconType.error,
+                    color: SDGAWidgetColor.error,
+                  )
+                else if (!state.isUploading && state.errorMessage == null)
+                  const SDGAFeedbackIcon(
+                    size: SDGAWidgetSize.medium,
+                    type: SDGAFeedbackIconType.success,
+                    color: SDGAWidgetColor.success,
+                  ),
+                const SizedBox(width: SDGANumbers.spacingMD),
+                Expanded(child: Text(file.filename)),
+              ],
+            ),
+          ),
         ),
-        border: Border.all(
-          color: file.errorMessage != null
+        if (onReuploadFile != null &&
+            state.errorMessage != null &&
+            state.showReuploadButton) ...[
+          const SizedBox(width: SDGANumbers.spacingMD),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SDGANumbers.spacingXS,
+              vertical: SDGANumbers.spacingXXS,
+            ),
+            child: SDGAButton.close(
+              size: SDGACloseButtonSize.medium,
+              icon: const SDGAIcon(SDGAIconsStroke.uploadCircle01),
+              removeBackground: true,
+              onPressed: () => onReuploadFile!.call(file),
+            ),
+          ),
+        ] else if (onRemoveFile != null && state.canDelete) ...[
+          const SizedBox(width: SDGANumbers.spacingMD),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SDGANumbers.spacingMD,
+              vertical: SDGANumbers.spacingXS,
+            ),
+            child: SDGAButton.close(
+              size: SDGACloseButtonSize.small,
+              removeBackground: true,
+              onPressed: () => onRemoveFile!.call(file),
+            ),
+          ),
+        ]
+      ],
+    );
+    if (state.errorMessage != null) {
+      child = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          child,
+          const SDGADivider(indent: 1, endIndent: 1),
+          Padding(
+            padding: const EdgeInsets.all(SDGANumbers.spacingMD),
+            child: Text(
+              state.errorMessage!,
+              style: SDGATextStyles.textSmallRegular.copyWith(
+                color: colors.texts.error,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    if (onFilePressed != null) {
+      return SDGAAction(
+        border: WidgetStateProperty.all(Border.all(
+          color: state.errorMessage != null
               ? colors.borders.error
               : colors.borders.neutralPrimary,
           width: 1,
+        )),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SDGANumbers.radiusSmall),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(SDGANumbers.spacingMD),
-        child: Row(
-          children: [
-            if (file.isUploading)
-              const SDGASpinner(
-                size: SDGASpinnerSizes.tiny,
-                style: SDGAWidgetStyle.neutral,
-              )
-            else if (file.errorMessage != null)
-              const SDGAFeedbackIcon(
-                size: SDGAWidgetSize.medium,
-                type: SDGAFeedbackIconType.error,
-                color: SDGAWidgetColor.error,
-              )
-            else if (!file.isUploading && file.errorMessage == null)
-              const SDGAFeedbackIcon(
-                size: SDGAWidgetSize.medium,
-                type: SDGAFeedbackIconType.success,
-                color: SDGAWidgetColor.success,
-              ),
-            const SizedBox(width: SDGANumbers.spacingMD),
-            Expanded(child: Text(file.filename)),
-            if (onRemoveFile != null) ...[
-              const SizedBox(width: SDGANumbers.spacingMD),
-              SDGAButton.close(
-                size: SDGACloseButtonSize.xSmall,
-                removeBackground: true,
-                onPressed: () => onRemoveFile!.call(file),
-              ),
-            ]
-          ],
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => SDGAUtils.resolveWidgetState(
+            states,
+            fallback: colors.backgrounds.neutral100,
+            pressed: colors.backgrounds.neutral200,
+            hovered: colors.backgrounds.neutral50,
+          ),
         ),
-      ),
-    );
+        onTap: () => onFilePressed?.call(file),
+        child: child,
+      );
+    } else {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.backgrounds.neutral100,
+          borderRadius: const BorderRadius.all(
+            Radius.circular(SDGANumbers.radiusSmall),
+          ),
+          border: Border.all(
+            color: state.errorMessage != null
+                ? colors.borders.error
+                : colors.borders.neutralPrimary,
+            width: 1,
+          ),
+        ),
+        child: child,
+      );
+    }
   }
 }

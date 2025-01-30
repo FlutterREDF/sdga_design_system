@@ -45,6 +45,25 @@ class __StepState extends State<_Step> {
   bool get _selected =>
       (widget.index == widget.currentIndex && widget.selectedIndex == null) ||
       widget.index == widget.selectedIndex;
+  void _ensureVisible() {
+    if (!mounted) return;
+    Scrollable.ensureVisible(
+      context,
+      alignment: widget.scrollAlignment,
+    );
+  }
+
+  @override
+  void initState() {
+    if (widget.index == widget.selectedIndex) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _ensureVisible());
+    } else if (widget.index == widget.currentIndex &&
+        widget.selectedIndex == null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _ensureVisible());
+    }
+
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -55,7 +74,8 @@ class __StepState extends State<_Step> {
   @override
   void didUpdateWidget(covariant _Step oldWidget) {
     if ((widget.index == widget.currentIndex &&
-            widget.index != oldWidget.currentIndex) ||
+            widget.index != oldWidget.currentIndex &&
+            widget.selectedIndex == null) ||
         (widget.index == widget.selectedIndex &&
             widget.index != oldWidget.selectedIndex)) {
       Scrollable.ensureVisible(
@@ -417,8 +437,10 @@ class _RenderStep extends RenderBox {
     }
     Color textColor =
         state == _State.completed ? data.textColorCompleted : fillColor;
+    bool isAnimating =
+        currentStepIndex.isAnimating && currentStepIndex.value < data.index;
 
-    if (completed && selected && !currentStepIndex.isAnimating) {
+    if (completed && selected && !isAnimating) {
       _drawCircle(
         context,
         center,

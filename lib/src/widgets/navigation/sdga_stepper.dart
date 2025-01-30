@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -251,6 +252,7 @@ class _SDGAStepperState extends State<SDGAStepper>
           final bool intractable = widget.onStepSelected != null &&
               widget.selectedStepIndex != index &&
               (canGoNext || canGoBack || canGoCurrent);
+
           return _Step(
             key: SaltedKey(context, index),
             index: index,

@@ -72,9 +72,6 @@ class _TextFieldSelectionGestureDetectorBuilder
 /// You can use the [decoration] property to control the decoration,
 /// for example by adding a label or an icon.
 ///
-/// If [decoration] is non-null (which is the default), the text field requires
-/// one of its ancestors to be a [Material] widget.
-///
 /// When the widget has focus, it will prevent itself from disposing via its
 /// underlying [EditableText]'s [AutomaticKeepAliveClientMixin.wantKeepAlive] in
 /// order to avoid losing the selection. Removing the focus will allow it to be
@@ -125,7 +122,7 @@ class _TextFieldSelectionGestureDetectorBuilder
 ///
 /// See also:
 ///
-///  * [TextFormField], which integrates with the [Form] widget.
+///  * [SDGATextFormField], which integrates with the [Form] widget.
 ///  * [SDGAInputDecorator], which shows the labels and other visual elements that
 ///    surround the actual text editing widget.
 ///  * [EditableText], which is the raw text editing control at the heart of a
@@ -209,6 +206,7 @@ class SDGATextField extends StatefulWidget {
     this.onTap,
     this.onTapAlwaysCalled = false,
     this.onTapOutside,
+    this.onFocusChanged,
     this.mouseCursor,
     this.buildCounter,
     this.scrollController,
@@ -224,6 +222,7 @@ class SDGATextField extends StatefulWidget {
     this.spellCheckConfiguration,
     this.magnifierConfiguration,
     this.decoration = const SDGAInputDecoration(),
+    this.initialValue,
   })  : assert(obscuringCharacter.length == 1),
         smartDashesType = smartDashesType ??
             (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
@@ -255,6 +254,10 @@ class SDGATextField extends StatefulWidget {
             (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
         enableInteractiveSelection =
             enableInteractiveSelection ?? (!readOnly || !obscureText);
+
+  /// The initial value to initialize the controller with if the [controller]
+  /// wasn't given to this widget
+  final String? initialValue;
 
   /// The decoration to show around the text field.
   ///
@@ -534,6 +537,12 @@ class SDGATextField extends StatefulWidget {
   ///
   ///  * [TapRegion] for how the region group is determined.
   final TapRegionCallback? onTapOutside;
+
+  /// Called when the focus state of the widget changes.
+  ///
+  /// This callback is invoked whenever the widget gains or loses focus. The boolean
+  /// parameter indicates the new focus state - true when focused, false when unfocused.
+  final ValueChanged<bool>? onFocusChanged;
 
   /// The cursor for a mouse pointer when it enters or is hovering over the
   /// widget.
@@ -1045,7 +1054,7 @@ class _SDGATextFieldState extends State<SDGATextField>
   void _createLocalController([TextEditingValue? value]) {
     assert(_controller == null);
     _controller = value == null
-        ? RestorableTextEditingController()
+        ? RestorableTextEditingController(text: widget.initialValue)
         : RestorableTextEditingController.fromValue(value);
     if (!restorePending) {
       _registerController();
@@ -1104,6 +1113,7 @@ class _SDGATextFieldState extends State<SDGATextField>
 
   void _handleFocusChanged() {
     _statesController.update(WidgetState.focused, _effectiveFocusNode.hasFocus);
+    widget.onFocusChanged?.call(_effectiveFocusNode.hasFocus);
   }
 
   void _handleSelectionChanged(

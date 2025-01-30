@@ -70,9 +70,9 @@ class SDGATheme extends ThemeExtension<SDGATheme> {
   ///
   /// Throws a [FlutterError] if the [SDGATheme] cannot be found in the widget tree.
   static SDGATheme of(BuildContext context) {
-    final SDGATheme? controller = maybeOf(context);
+    final SDGATheme? theme = maybeOf(context);
     assert(() {
-      if (controller == null) {
+      if (theme == null) {
         throw FlutterError(
           'SDGATheme.of() was called with an invalid context. The provided context '
           'must be a descendant of a Theme widget that has the SDGATheme extension '
@@ -86,7 +86,7 @@ class SDGATheme extends ThemeExtension<SDGATheme> {
       }
       return true;
     }());
-    return controller!;
+    return theme!;
   }
 
   /// Retrieves the [SDGATheme] from the given build context, returning null if

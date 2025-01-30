@@ -27,6 +27,7 @@ class SDGADialog extends StatelessWidget {
     this.insetAnimationDuration = const Duration(milliseconds: 100),
     this.insetAnimationCurve = Curves.decelerate,
     this.insetPadding,
+    this.padding,
     this.alignment,
     this.child,
   });
@@ -51,6 +52,11 @@ class SDGADialog extends StatelessWidget {
   /// Defaults to `EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0)`.
   /// {@endtemplate}
   final EdgeInsets? insetPadding;
+
+  /// The amount of padding added to the inside of the dialog.
+  ///
+  /// Defaults to `EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL)`.
+  final EdgeInsets? padding;
 
   /// {@template sdga.dialog.alignment}
   /// How to align the [SDGADialog].
@@ -77,15 +83,14 @@ class SDGADialog extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.backgrounds.card,
-            boxShadow: SDGAShadows.shadowMedium,
+            boxShadow: SDGAShadows.shadow3XL,
             borderRadius: const BorderRadius.all(
               Radius.circular(SDGANumbers.radiusLarge),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: SDGANumbers.spacingXL,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL),
             child: child,
           ),
         ),

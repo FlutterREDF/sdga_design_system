@@ -100,7 +100,7 @@ class SDGASimpleDialog extends StatelessWidget {
     // The paddingScaleFactor is used to adjust the padding of Dialog
     // children.
     final TextStyle defaultTextStyle =
-        SDGATextStyles.textLargeBold.copyWith(color: colors.texts.display);
+        SDGATextStyles.textLargeSemiBold.copyWith(color: colors.texts.display);
     final double fontSize = defaultTextStyle.fontSize ?? kDefaultFontSize;
     final double fontSizeToScale =
         fontSize == 0.0 ? kDefaultFontSize : fontSize;

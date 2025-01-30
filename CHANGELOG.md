@@ -1,26 +1,37 @@
+## 0.0.7
+* Added core widgets: `SDGAAlertDialog` (modal alerts), `SDGATextFormField` (form input), `SDGADivider` and `SDGAVerticalDivider` (separators)
+* Enhanced `SDGATextField` with `onFocusChanged` callback and `initialValue` property
+* Added `SDGAFile.advanced` constructor for dynamic file state management with provider support
+* Added file handling properties to `SDGAFileInput`: `fileWrapperBuilder`, `onFilePressed`, `onReuploadFile`
+* Added file control options `canDelete` and `showReuploadButton` to `SDGAFile`
+* Fixed `SDGAStepper` scroll behavior when currentIndex changes with non-null selectedIndex
+* Fixed positioning issues in `SDGAMenu`
+
 ## 0.0.6
-* **Breaking** Changed label type in `SDGAToggleableLayout, SDGACheckbox, SDGARadio, SDGASwitch` to Widget instead of String, and introduced labelText instead 
-* Fully documented the code
+> Note: This release has breaking changes.
+
+
+* **Breaking**: Changed label type from String to Widget in `SDGAToggleableLayout`, `SDGACheckbox`, `SDGARadio`, `SDGASwitch`. Added `labelText` for simple text labels
+* Added comprehensive code documentation
 
 ## 0.0.5
-* Added `SDGADialog` and `SDGASimpleDialog`
-* Added `SDGAAppBar, SDGANavigationBar, SDGAScaffold` widgets
-* Added `showSDGAModal` utility method
-* Added RTL support for SDGAStepper
+* Added dialog widgets: `SDGADialog`, `SDGASimpleDialog`, and `showSDGAModal` utility
+* Added navigation widgets: `SDGAAppBar`, `SDGANavigationBar`, `SDGAScaffold`
+* Added RTL (Right-to-Left) support for `SDGAStepper`
 
 ## 0.0.4
-* Added a builder constructor for long lists in `SDGADropdownInput`
-* Added filter ability in `SDGADropdownInput`
-* Improvement to the menu widget for handling scroll and web
+* Added builder constructor for efficient long list handling in `SDGADropdownInput`
+* Added filtering capability to `SDGADropdownInput`
+* Improved menu widget scroll and web compatibility
 
 ## 0.0.3
-* Added `SDGADropdownInput` and `SDGAInputDropdownAffix`
-* Changed `SDGAInputAffix.custom` into `SDGAInputAffix`
-* Changed `SDGAInputAffix.text` into `SDGAInputTextAffix`
-* Highlight the selected drawer item when opening the drawer
+* Added `SDGADropdownInput` and `SDGAInputDropdownAffix` widgets
+* Renamed `SDGAInputAffix.custom` to `SDGAInputAffix`
+* Renamed `SDGAInputAffix.text` to `SDGAInputTextAffix`
+* Added automatic highlighting of selected item in `SDGADrawer` when opened
 
 ## 0.0.2
-* Some fixes to pub score.
+* Improved pub.dev score optimizations.
 
 ## 0.0.1
 * Initial release of the `sdga_design_system` package.
