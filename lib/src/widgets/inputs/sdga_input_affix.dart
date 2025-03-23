@@ -47,13 +47,16 @@ class SDGAInputAffix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final SDGAInputAffixWrapper? wrapper =
         SDGAInputAffixWrapper.maybeOf(context);
     final bool disabled = wrapper?.disabled == true;
     final Color? color = style == SDGAInputAffixStyle.solid
         ? disabled
             ? colors.globals.backgroundDisabled
-            : colors.buttons.backgroundNeutralDefault
+            : isDark
+                ? SDGAColors.neutral.shade700
+                : colors.buttons.backgroundNeutralDefault
         : null;
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -1,3 +1,7 @@
+## 0.0.8
+* Added `customSuffixIcon` property in `SDGADropdownInput`
+* Some style enhancements
+
 ## 0.0.7
 * Added core widgets: `SDGAAlertDialog` (modal alerts), `SDGATextFormField` (form input), `SDGADivider` and `SDGAVerticalDivider` (separators)
 * Enhanced `SDGATextField` with `onFocusChanged` callback and `initialValue` property

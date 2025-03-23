@@ -59,6 +59,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.onFilter,
     this.customizeSelectionText,
     this.useBuilder = false,
+    this.customSuffixIcon,
   })  : _multiselect = false,
         initialSelections = null,
         onMultiSelected = null,
@@ -105,6 +106,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.onFilter,
     this.customizeSelectionsText,
     this.useBuilder = false,
+    this.customSuffixIcon,
   })  : _multiselect = true,
         initialSelection = null,
         onSelected = null,
@@ -337,6 +339,9 @@ class SDGADropdownInput<T> extends StatefulWidget {
   ///
   /// Default to `false`
   final bool useBuilder;
+
+  /// A widget that replaces the default down arrow in the dropdown input
+  final Widget? customSuffixIcon;
 
   final bool _multiselect;
 
@@ -690,7 +695,13 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
               ),
               const SizedBox(width: SDGANumbers.spacingXS),
             ],
-            SDGAExpandIcon(isExpanded: _isOpen, iconSize: 20),
+            if (widget.customSuffixIcon != null)
+              IconTheme.merge(
+                data: IconThemeData(color: colors.icons.defaultColor),
+                child: widget.customSuffixIcon!,
+              )
+            else
+              SDGAExpandIcon(isExpanded: _isOpen, iconSize: 20),
           ],
         ),
       ),

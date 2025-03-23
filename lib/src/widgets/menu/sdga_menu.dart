@@ -1088,7 +1088,8 @@ class _MenuPanelState extends State<_MenuPanel> {
           widget.itemCount != null &&
           widget.itemCount! < 5) {
         child = SizedBox(
-          height: widget.itemExtent! * widget.itemCount!,
+          height: widget.itemExtent! * widget.itemCount! +
+              SDGANumbers.spacingMD * 2,
           child: child,
         );
       }

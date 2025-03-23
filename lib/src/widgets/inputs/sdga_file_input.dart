@@ -481,7 +481,13 @@ class SDGAFileInput<T> extends StatelessWidget {
                     color: SDGAWidgetColor.success,
                   ),
                 const SizedBox(width: SDGANumbers.spacingMD),
-                Expanded(child: Text(file.filename)),
+                Expanded(
+                  child: Text(
+                    file.filename,
+                    style: SDGATextStyles.textSmallMedium
+                        .copyWith(color: colors.texts.defaultColor),
+                  ),
+                ),
               ],
             ),
           ),
