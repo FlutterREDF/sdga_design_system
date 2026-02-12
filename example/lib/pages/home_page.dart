@@ -19,7 +19,7 @@ enum _Pages {
   cards('Cards'),
   checkboxes('Checkboxes'),
   contentSwitchers('Content Switchers'),
-  datePicker('Date picker', false),
+  datePicker('Date picker'),
   drawer('Drawer'),
   dropdown('Dropdown'),
   fileUpload('File Upload'),
@@ -42,9 +42,8 @@ enum _Pages {
   tooltip('Tooltip');
 
   final String text;
-  final bool done;
 
-  const _Pages(this.text, [this.done = true]);
+  const _Pages(this.text);
 }
 
 class HomePage extends StatefulWidget {
@@ -130,10 +129,7 @@ class _HomePageState extends State<HomePage> {
       case _Pages.contentSwitchers:
         return const ContentSwitchersPage();
       case _Pages.datePicker:
-        return const Padding(
-          padding: EdgeInsets.all(SDGANumbers.spacingLG),
-          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
-        );
+        return const DatePickerPage();
       case _Pages.drawer:
         return const DrawerPage();
       case _Pages.dropdown:

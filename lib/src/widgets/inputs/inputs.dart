@@ -1,6 +1,7 @@
 export 'sdga_dropdown_input.dart';
 export 'sdga_file_input.dart';
 export 'sdga_input_affix.dart';
+export 'sdga_input_date_picker_form_field.dart';
 export 'sdga_input_decorator.dart';
 export 'sdga_input_helper.dart';
 export 'sdga_label.dart';

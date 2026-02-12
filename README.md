@@ -1,6 +1,6 @@
 # sdga_design_system
 
-This package provides a comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines. By leveraging this design system, developers can create consistent, user-friendly, and visually appealing interfaces.
+This package provides a comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines. By leveraging this design system, developers can create consistent, user-friendly, and visually appealing interfaces with full support for both Gregorian and Hijri calendars.
 
 ## Screenshots
 
@@ -44,6 +44,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Actions**: `SDGAButton`, `SDGALink`, `SDGAAction`.
 -  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
 -  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`.
+-  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
 -  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`.
@@ -57,6 +58,8 @@ Helper functions for showing dialogs, modals, and pickers:
 
 -  `showSDGADialog()` - Display SDGA-styled dialogs
 -  `showSDGAModal()` - Display SDGA-styled bottom sheet modals
+-  `showSDGADatePicker()` - Display date picker dialog (supports Gregorian and Hijri)
+-  `showSDGADateRangePicker()` - Display date range picker dialog (supports Gregorian and Hijri)
 
 ### Colors
 The design system provides a light and dark palette of colors that adhere to the SDGA brand guidelines. These colors are designed to be accessible and visually appealing, ensuring a consistent look and feel across all applications.
@@ -72,6 +75,16 @@ The design system defines a set of styles that govern typography, spacing, and l
 
 ### Shadows
 Predefined shadow styles can be used for UI elements like cards and menus, accessible via `SDGAShadows`.
+
+### Hijri Calendar Support
+The design system includes comprehensive Hijri (Islamic) calendar support.
+
+- **`HijriDateTime`**: A complete implementation of the Hijri calendar system with seamless conversion to and from Gregorian dates.
+- **`HijriCalendarDelegate`**: A calendar delegate that enables Hijri calendar mode in date picker components.
+- **`HijriDateFormat`**: Formatting utilities for displaying Hijri dates in various formats and locales.
+- **`toHijri()` extension**: Convert any `DateTime` to `HijriDateTime` easily using the extension method.
+
+All date picker widgets (`SDGACalendarDatePicker`, `SDGAYearPicker`, `showSDGADatePicker`, `showSDGADateRangePicker`) support both Gregorian and Hijri calendars. To enable Hijri mode, pass `HijriDateTime` instances instead of `DateTime` and include a `HijriCalendarDelegate`.
 
 
 ## Usage
@@ -214,6 +227,20 @@ const SDGATextField(
   ),
 );
 ```
+
+**Example 5: Using SDGA Date Picker (Hijri)**
+```dart
+// Date picker dialog with Hijri calendar support
+final selectedDate = await showSDGADatePicker(
+  context: context,
+  firstDate: HijriDateTime(1440, 1, 1),
+  lastDate: HijriDateTime(1450, 12, 29),
+  initialDate: HijriDateTime.now(),
+  calendarDelegate: const HijriCalendarDelegate(),
+);
+```
+
+The date picker widgets support both Gregorian and Hijri calendars. The `HijriDateTime` class (located in `lib/src/hijri/`) provides full Hijri calendar functionality, including conversions between Gregorian and Hijri dates. Use `HijriCalendarDelegate` to enable Hijri calendar mode in any date picker component.
 
 
 By incorporating these widgets, your app will adhere to the SDGA design principles, ensuring a consistent and standardized user interface.

@@ -194,6 +194,6 @@ class _HomeDrawerState extends State<_HomeDrawer> {
                 rounded: true,
               )
             : null,
-        onTap: page.done ? () => widget.onPageSelected(context, page) : null,
+        onTap: () => widget.onPageSelected(context, page),
       );
 }

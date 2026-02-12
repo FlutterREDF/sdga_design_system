@@ -512,3 +512,200 @@ class SDGADashedBorder extends SDGACustomBorder {
     return dest;
   }
 }
+
+/// A custom border for the SDGA Cupertino picker selection overlay.
+///
+/// This border draws differently based on the cap settings:
+/// - If [capStart] is true: draws radius on start side and no border on end side
+/// - If [capEnd] is true: draws radius on end side and no border on start side
+/// - If both are false: only draws top and bottom border lines
+///
+/// ```dart
+/// SDGAPickerSelectionBorder(
+///   side: BorderSide(color: Colors.blue, width: 2),
+///   radius: Radius.circular(8),
+///   capStart: true,
+///   capEnd: false,
+/// )
+/// ```
+class SDGAPickerSelectionBorder extends ShapeBorder {
+  /// Creates a picker selection border.
+  const SDGAPickerSelectionBorder({
+    this.side = BorderSide.none,
+    this.radius = Radius.zero,
+    this.capStart = false,
+    this.capEnd = false,
+  });
+
+  /// The style of the border.
+  final BorderSide side;
+
+  /// The radius to use for rounded corners.
+  final Radius radius;
+
+  /// Whether to cap (round) the start edge.
+  final bool capStart;
+
+  /// Whether to cap (round) the end edge.
+  final bool capEnd;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+
+  @override
+  ShapeBorder scale(double t) {
+    return SDGAPickerSelectionBorder(
+      side: side.scale(t),
+      radius: radius * t,
+      capStart: capStart,
+      capEnd: capEnd,
+    );
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) {
+    return _getPath(rect.deflate(side.width), textDirection);
+  }
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    return _getPath(rect, textDirection);
+  }
+
+  Path _getPath(Rect rect, TextDirection? textDirection) {
+    final bool isLTR = textDirection == TextDirection.ltr;
+    final Path path = Path();
+
+    if (!capStart && !capEnd) {
+      // No caps: just a rectangle (for top/bottom only borders)
+      path.addRect(rect);
+    } else if (capStart && capEnd) {
+      // Both caps: fully rounded rectangle
+      path.addRRect(
+        RRect.fromRectAndRadius(rect, radius),
+      );
+    } else if (capStart) {
+      // Only start cap: rounded on start (left in LTR, right in RTL)
+      if (isLTR) {
+        path.addRRect(
+          RRect.fromRectAndCorners(
+            rect,
+            topLeft: radius,
+            bottomLeft: radius,
+          ),
+        );
+      } else {
+        path.addRRect(
+          RRect.fromRectAndCorners(
+            rect,
+            topRight: radius,
+            bottomRight: radius,
+          ),
+        );
+      }
+    } else {
+      // Only end cap: rounded on end (right in LTR, left in RTL)
+      if (isLTR) {
+        path.addRRect(
+          RRect.fromRectAndCorners(
+            rect,
+            topRight: radius,
+            bottomRight: radius,
+          ),
+        );
+      } else {
+        path.addRRect(
+          RRect.fromRectAndCorners(
+            rect,
+            topLeft: radius,
+            bottomLeft: radius,
+          ),
+        );
+      }
+    }
+
+    return path;
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width == 0) return;
+
+    final Paint paint = side.toPaint();
+    final bool isLTR = textDirection == TextDirection.ltr;
+
+    final bool capLeft = isLTR ? capStart : capEnd;
+    final bool capRight = isLTR ? capEnd : capStart;
+
+    final double rX = math.min(radius.x, rect.width / 2);
+    final double rY = math.min(radius.y, rect.height / 2);
+    final Radius cornerRadius = Radius.elliptical(rX, rY);
+
+    if (capLeft && capRight) {
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), paint);
+    } else if (!capLeft && !capRight) {
+      canvas.drawLine(rect.topLeft, rect.topRight, paint);
+      canvas.drawLine(rect.bottomLeft, rect.bottomRight, paint);
+    } else {
+      final Path path = Path();
+
+      if (capLeft) {
+        // Draw Left Cap (⊂ shape)
+        // Start at Top-Right -> Draw to Left -> Arc Left Corners -> Draw to Bottom-Right
+        path.moveTo(rect.right, rect.top);
+        path.lineTo(rect.left + rX, rect.top);
+        path.arcToPoint(
+          Offset(rect.left, rect.top + rY),
+          radius: cornerRadius,
+          clockwise: false,
+        );
+        path.lineTo(rect.left, rect.bottom - rY);
+        path.arcToPoint(
+          Offset(rect.left + rX, rect.bottom),
+          radius: cornerRadius,
+          clockwise: false,
+        );
+        path.lineTo(rect.right, rect.bottom);
+      } else {
+        // Draw Right Cap (⊃ shape)
+        // Start at Top-Left -> Draw to Right -> Arc Right Corners -> Draw to Bottom-Left
+        path.moveTo(rect.left, rect.top);
+        path.lineTo(rect.right - rX, rect.top);
+        path.arcToPoint(
+          Offset(rect.right, rect.top + rY),
+          radius: cornerRadius,
+          clockwise: true,
+        );
+        path.lineTo(rect.right, rect.bottom - rY);
+        path.arcToPoint(
+          Offset(rect.right - rX, rect.bottom),
+          radius: cornerRadius,
+          clockwise: true,
+        );
+        path.lineTo(rect.left, rect.bottom);
+      }
+
+      // Draw the continuous path
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other.runtimeType != runtimeType) return false;
+    return other is SDGAPickerSelectionBorder &&
+        other.side == side &&
+        other.radius == radius &&
+        other.capStart == capStart &&
+        other.capEnd == capEnd;
+  }
+
+  @override
+  int get hashCode => Object.hash(side, radius, capStart, capEnd);
+
+  @override
+  String toString() {
+    return 'SDGAPickerSelectionBorder($side, $radius, capStart: $capStart, capEnd: $capEnd)';
+  }
+}

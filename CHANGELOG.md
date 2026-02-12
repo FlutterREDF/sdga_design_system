@@ -1,3 +1,21 @@
+## 1.0.0
+* **Major Release**: First stable release of SDGA Design System
+* Added comprehensive **Date Picker** widgets with full Gregorian and Hijri calendar support:
+  * `SDGACalendarDatePicker` - Material-style calendar date picker
+  * `SDGAYearPicker` - Year selection picker
+  * `SDGACupertinoDatePicker` - iOS-style date picker with customizable mode (date, time, dateAndTime)
+  * `SDGACupertinoTimerPicker` - iOS-style timer/countdown picker
+  * `SDGAInputDatePickerFormField` - Form field with integrated date picker
+* Added **Hijri Calendar System** with complete Islamic calendar support:
+  * `HijriDateTime` - Full Hijri calendar implementation with Gregorian conversion
+  * `HijriCalendarDelegate` - Calendar delegate for Hijri mode in date pickers
+  * `HijriDateFormat` - Formatting utilities for Hijri dates with locale support
+  * `toHijri()` extension method for converting `DateTime` to `HijriDateTime`
+* Added utility functions:
+  * `showSDGADatePicker()` - Display date picker dialog (supports both Gregorian and Hijri)
+  * `showSDGADateRangePicker()` - Display date range picker dialog (supports both Gregorian and Hijri)
+* Added comprehensive example page demonstrating all date picker variants
+
 ## 0.0.9
 * Added `SDGABadge` widget for compact notification indicators and status badges
 * Added `SDGAContentDialog` widget for flexible dialog layouts with optional title, content, and custom action widgets

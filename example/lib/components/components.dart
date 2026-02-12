@@ -8,6 +8,7 @@ export 'buttons_page.dart';
 export 'cards_page.dart';
 export 'checkboxes_page.dart';
 export 'content_switchers_page.dart';
+export 'date_picker_page.dart';
 export 'drawer_page.dart';
 export 'dropdown_page.dart';
 export 'file_upload_page.dart';

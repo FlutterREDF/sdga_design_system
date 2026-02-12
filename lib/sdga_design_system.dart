@@ -9,4 +9,5 @@ export 'src/src.dart'
         SDGAToggleableStateMixin,
         SDGAInputAffixWrapper,
         SDGAInputDecoratorWrapper,
-        RenderDropdownItem;
+        RenderDropdownItem,
+        SDGADatePickerStyles;
