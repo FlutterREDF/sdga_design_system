@@ -6,6 +6,16 @@ part 'sdga_card_effect.dart';
 
 enum _SDGACardType { normal, selectable, expandable }
 
+class _SDGACardContent {
+  final List<Widget> mainContent;
+  final List<Widget> bottomActions;
+
+  const _SDGACardContent({
+    required this.mainContent,
+    required this.bottomActions,
+  });
+}
+
 /// A card serves as a container for information and actions related
 /// to a specific concept or object. It typically resembles a rectangular
 /// box that combines images, text, and potentially some interactive elements.
@@ -16,6 +26,7 @@ class SDGACard extends StatefulWidget {
   const SDGACard({
     super.key,
     this.effect = SDGACardEffect.shadow,
+    this.onTap,
     this.primaryAction,
     this.secondaryAction,
     this.image,
@@ -72,6 +83,7 @@ class SDGACard extends StatefulWidget {
         isExpanded = false,
         expandedChild = null,
         onExpandedChanged = null,
+        onTap = null,
         primaryAction = null,
         secondaryAction = null,
         enabled = onSelectionChanged != null;
@@ -106,6 +118,7 @@ class SDGACard extends StatefulWidget {
     required this.onExpandedChanged,
   })  : _type = _SDGACardType.expandable,
         isSelected = false,
+        onTap = null,
         primaryAction = null,
         secondaryAction = null,
         onSelectionChanged = null,
@@ -379,6 +392,9 @@ class SDGACard extends StatefulWidget {
   /// Whether the card is enabled or not.
   final bool enabled;
 
+  /// Called when the user taps this card.
+  final GestureTapCallback? onTap;
+
   /// Called when the user expands the card or collapse it.
   ///
   /// The card passes the new value to the callback but does not actually
@@ -474,7 +490,16 @@ class _SDGACardState extends State<SDGACard>
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final bool focusable = widget._type == _SDGACardType.selectable;
-
+    VoidCallback? onTap;
+    if (widget.enabled) {
+      if (widget._type == _SDGACardType.selectable) {
+        onTap = () {
+          widget.onSelectionChanged?.call(!widget.isSelected);
+        };
+      } else if (widget._type == _SDGACardType.normal) {
+        onTap = widget.onTap;
+      }
+    }
     return Semantics(
       container: widget.semanticContainer,
       explicitChildNodes: !widget.semanticContainer,
@@ -482,13 +507,7 @@ class _SDGACardState extends State<SDGACard>
         onFocusChange: widget.onFocusChange,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        onTap: widget.enabled
-            ? () {
-                if (widget._type == _SDGACardType.selectable) {
-                  widget.onSelectionChanged?.call(!widget.isSelected);
-                }
-              }
-            : null,
+        onTap: widget.enabled ? onTap ?? () {} : null,
         canRequestFocus: focusable,
         border: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState<Border?>(
@@ -509,15 +528,14 @@ class _SDGACardState extends State<SDGACard>
         boxShadow: widget.effect == SDGACardEffect.shadow
             ? SDGAShadows.shadowMedium
             : null,
-        mouseCursor: widget._type != _SDGACardType.selectable
-            ? SystemMouseCursors.basic
-            : null,
+        mouseCursor: onTap == null ? SystemMouseCursors.basic : null,
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback: colors.backgrounds.card,
             disabled: colors.globals.backgroundDisabled,
             hovered: colors.backgrounds.neutral50,
+            pressed: onTap != null ? colors.backgrounds.neutral100 : null,
           ),
         ),
         child: _buildContent(),
@@ -526,19 +544,45 @@ class _SDGACardState extends State<SDGACard>
   }
 
   Widget _buildContent() {
+    final contentData = _getChildren();
+    final bool hasBottomActions = contentData.bottomActions.isNotEmpty;
+
     Widget child = Padding(
       padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: widget._type != _SDGACardType.selectable
-              ? SDGANumbers.spacingXL
-              : 44,
+          minHeight: hasBottomActions
+              ? 0
+              : widget._type != _SDGACardType.selectable
+                  ? SDGANumbers.spacingXL
+                  : 44,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: _getChildren().toList(),
-        ),
+        child: hasBottomActions
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (contentData.mainContent.isNotEmpty)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: contentData.mainContent,
+                    ),
+                  if (contentData.mainContent.isNotEmpty && contentData.bottomActions.isNotEmpty)
+                    const SizedBox(height: SDGANumbers.spacingXL),
+                  if (contentData.bottomActions.isNotEmpty)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: contentData.bottomActions,
+                    ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: contentData.mainContent,
+              ),
       ),
     );
     if (widget._type == _SDGACardType.selectable) {
@@ -565,11 +609,12 @@ class _SDGACardState extends State<SDGACard>
     return child;
   }
 
-  Iterable<Widget> _getChildren() sync* {
+  _SDGACardContent _getChildren() {
     const EdgeInsets padding =
         EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL);
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final List<Widget> children = [];
+    final List<Widget> mainContent = [];
+    final List<Widget> bottomActions = [];
     final TextStyle defaultStyle = SDGATextStyles.textMediumRegular.copyWith(
       color: colors.texts.display,
     );
@@ -593,8 +638,10 @@ class _SDGACardState extends State<SDGACard>
             ),
           )
         : null;
+
+    // Add main content items
     if (widget.image != null) {
-      children.add(Padding(
+      mainContent.add(Padding(
         padding: padding,
         child: ClipRRect(
           borderRadius: const BorderRadius.all(
@@ -608,7 +655,7 @@ class _SDGACardState extends State<SDGACard>
       ));
     }
     if (widget.icon != null) {
-      children.add(Padding(
+      mainContent.add(Padding(
         padding: padding,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
@@ -620,7 +667,7 @@ class _SDGACardState extends State<SDGACard>
     }
 
     if (title != null && description != null) {
-      children.add(Column(
+      mainContent.add(Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           title,
@@ -629,33 +676,38 @@ class _SDGACardState extends State<SDGACard>
         ],
       ));
     } else if (title != null) {
-      children.add(title);
+      mainContent.add(title);
     } else if (description != null) {
-      children.add(description);
+      mainContent.add(description);
     }
     if (widget.child != null) {
-      children.add(Padding(
+      mainContent.add(Padding(
         padding: widget.padChildHorizontally ? padding : EdgeInsets.zero,
         child: DefaultTextStyle(style: defaultStyle, child: widget.child!),
       ));
     }
+
+    // Add bottom actions (primary/secondary actions and expandable button)
     if (widget.primaryAction != null || widget.secondaryAction != null) {
-      children.add(Padding(
+      bottomActions.add(Padding(
         padding: padding,
-        child: Row(
-          children: [
-            if (widget.secondaryAction != null) widget.secondaryAction!,
-            if (widget.primaryAction != null) ...[
-              if (widget.secondaryAction != null)
-                const SizedBox(width: SDGANumbers.spacingXL),
-              widget.primaryAction!
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              if (widget.secondaryAction != null) widget.secondaryAction!,
+              if (widget.primaryAction != null) ...[
+                if (widget.secondaryAction != null)
+                  const SizedBox(width: SDGANumbers.spacingXL),
+                widget.primaryAction!
+              ],
             ],
-          ],
+          ),
         ),
       ));
     }
     if (widget._type == _SDGACardType.expandable) {
-      children.add(Padding(
+      bottomActions.add(Padding(
         padding: padding,
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
@@ -673,22 +725,35 @@ class _SDGACardState extends State<SDGACard>
         ),
       ));
     }
+
+    // Add spacing between main content items
+    final List<Widget> spacedMainContent = [];
     bool isFirst = true;
-    for (final child in children) {
+    for (final child in mainContent) {
       if (!isFirst) {
-        yield const SizedBox(height: SDGANumbers.spacing3XL);
+        spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing3XL));
       }
       isFirst = false;
-      yield child;
+      spacedMainContent.add(child);
     }
-    if (children.isEmpty) {
-      // To enforce the minHeight to the card
-      yield const SizedBox();
+
+    // Add spacing between bottom actions
+    final List<Widget> spacedBottomActions = [];
+    bool isFirstAction = true;
+    for (final action in bottomActions) {
+      if (!isFirstAction) {
+        spacedBottomActions.add(const SizedBox(height: SDGANumbers.spacing3XL));
+      }
+      isFirstAction = false;
+      spacedBottomActions.add(action);
     }
+
+    // Handle expandedChild - this should go to main content, not bottom actions
     if (widget.expandedChild != null) {
       const EdgeInsets topPadding =
           EdgeInsets.only(top: SDGANumbers.spacing3XL);
-      yield SizeTransition(
+      spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing3XL));
+      spacedMainContent.add(SizeTransition(
         axisAlignment: 1.0,
         sizeFactor: _animationController,
         child: Padding(
@@ -698,7 +763,17 @@ class _SDGACardState extends State<SDGACard>
           child: DefaultTextStyle(
               style: defaultStyle, child: widget.expandedChild!),
         ),
-      );
+      ));
     }
+
+    // Ensure minimum content when empty
+    if (spacedMainContent.isEmpty && spacedBottomActions.isEmpty) {
+      spacedMainContent.add(const SizedBox());
+    }
+
+    return _SDGACardContent(
+      mainContent: spacedMainContent,
+      bottomActions: spacedBottomActions,
+    );
   }
 }

@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
+part 'home_app_bar.dart';
+part 'home_app_bar_options.dart';
 part 'home_drawer.dart';
 part 'home_drawer_options.dart';
 
 enum _Pages {
   accordions('Accordions'),
-  appBar('App Bar', false),
+  appBar('App Bar'),
   avatars('Avatars'),
+  badge('Badge'),
   banners('Banners'),
   buttons('Buttons'),
   cards('Cards'),
@@ -25,7 +28,7 @@ enum _Pages {
   list('List'),
   menu('Menu'),
   modals('Modals'),
-  navigationBar('Navigation Bar', false),
+  navigationBar('Navigation Bar'),
   notificationToast('Notification Toast'),
   pagination('Pagination'),
   radio('Radio'),
@@ -52,75 +55,55 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final HomeDrawerOptions _options = HomeDrawerOptions();
-  _Pages _currentPage = _Pages.dropdown;
+  final HomeDrawerOptions _drawerOptions = HomeDrawerOptions();
+  final HomeAppBarOptions _appBarOptions = HomeAppBarOptions();
+  _Pages _currentPage = _Pages.buttons;
+
+  void _onAppBarOptionsUpdated() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _appBarOptions.addListener(_onAppBarOptionsUpdated);
+  }
+
+  @override
+  void dispose() {
+    _appBarOptions.removeListener(_onAppBarOptionsUpdated);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = SDGAColorScheme.of(context);
-    final isLight = Theme.of(context).brightness == Brightness.light;
 
-    return HomeDrawerOptionsWrapper(
-      options: _options,
-      child: Scaffold(
-        backgroundColor: colors.backgrounds.white,
-        drawerScrimColor: SDGAColors.blackAlpha.alpha30,
-        drawer: _HomeDrawer(
-          options: _options,
-          currentPage: _currentPage,
-          onPageSelected: (context, page) {
-            Scaffold.of(context).closeDrawer();
-            setState(() {
-              _currentPage = page;
-            });
-          },
-        ),
-        appBar: AppBar(
+    return HomeAppBarOptionsWrapper(
+      options: _appBarOptions,
+      child: HomeDrawerOptionsWrapper(
+        options: _drawerOptions,
+        child: Scaffold(
           backgroundColor: colors.backgrounds.white,
-          title: Text(
-            _currentPage.text,
-            style: SDGATextStyles.textSmallSemiBold
-                .copyWith(color: colors.texts.defaultColor),
+          drawerScrimColor: SDGAColors.blackAlpha.alpha30,
+          drawer: _HomeDrawer(
+            options: _drawerOptions,
+            currentPage: _currentPage,
+            onPageSelected: (context, page) {
+              Scaffold.of(context).closeDrawer();
+              setState(() {
+                _currentPage = page;
+              });
+            },
           ),
-          elevation: 1,
-          scrolledUnderElevation: 1,
-          surfaceTintColor: colors.backgrounds.white,
-          shadowColor: colors.borders.neutralSecondary,
-          leading: Builder(builder: (context) {
-            return Center(
-              child: SDGATooltip(
-                inverted: true,
-                triggerMode: TooltipTriggerMode.tap,
-                semanticMessage: "Open Drawer",
-                body: const Text("Open Drawer"),
-                child: SDGAButton.icon(
-                  style: SDGAButtonStyle.secondary,
-                  icon: const SDGAIcon(SDGAIconsStroke.menu02),
-                  onPressed: () => Scaffold.of(context).openDrawer(),
-                ),
-              ),
-            );
-          }),
-          centerTitle: true,
-          actions: [
-            SDGATooltip(
-              inverted: true,
-              triggerMode: TooltipTriggerMode.tap,
-              semanticMessage: "Toggle Theme",
-              body: const Text("Toggle Theme"),
-              child: SDGAButton.icon(
-                style: SDGAButtonStyle.secondary,
-                icon: SDGAIcon(
-                    isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02),
-                onPressed: () => AppSettings.of(context).toggleTheme(),
-              ),
-            ),
-            const SizedBox(width: SDGANumbers.spacingMD),
-          ],
-        ),
-        body: Directionality(
-          textDirection: TextDirection.ltr,
-          child: _getPage(),
+          appBar: _HomeAppBar(
+            options: _appBarOptions,
+            currentPage: _currentPage,
+          ),
+          body: Directionality(
+            textDirection: TextDirection.ltr,
+            child: _getPage(),
+          ),
         ),
       ),
     );
@@ -131,12 +114,11 @@ class _HomePageState extends State<HomePage> {
       case _Pages.accordions:
         return const AccordionsPage();
       case _Pages.appBar:
-        return const Padding(
-          padding: EdgeInsets.all(SDGANumbers.spacingLG),
-          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
-        );
+        return const AppBarPage();
       case _Pages.avatars:
         return const AvatarsPage();
+      case _Pages.badge:
+        return const BadgePage();
       case _Pages.banners:
         return const BannersPage();
       case _Pages.buttons:
@@ -169,10 +151,7 @@ class _HomePageState extends State<HomePage> {
       case _Pages.modals:
         return const ModalsPage();
       case _Pages.navigationBar:
-        return const Padding(
-          padding: EdgeInsets.all(SDGANumbers.spacingLG),
-          child: Center(child: SDGAPlaceholder(message: 'Work in progress')),
-        );
+        return const NavigationBarPage();
       case _Pages.notificationToast:
         return const NotificationToastPage();
       case _Pages.pagination:

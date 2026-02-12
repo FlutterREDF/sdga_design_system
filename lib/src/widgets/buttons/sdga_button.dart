@@ -114,6 +114,7 @@ class SDGAButton extends StatelessWidget {
     this.trailingIcon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.button,
         closeSize = SDGACloseButtonSize.large,
         destructiveStyle = null,
@@ -140,6 +141,7 @@ class SDGAButton extends StatelessWidget {
     this.trailingIcon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.destructiveButton,
         closeSize = SDGACloseButtonSize.large,
         destructiveStyle = style,
@@ -165,6 +167,7 @@ class SDGAButton extends StatelessWidget {
     required Widget this.icon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.icon,
         closeSize = SDGACloseButtonSize.large,
         destructiveStyle = null,
@@ -191,6 +194,7 @@ class SDGAButton extends StatelessWidget {
     required Widget this.icon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.destructiveIcon,
         closeSize = SDGACloseButtonSize.large,
         destructiveStyle = style,
@@ -218,6 +222,7 @@ class SDGAButton extends StatelessWidget {
     required Widget this.icon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.fab,
         closeSize = SDGACloseButtonSize.large,
         size = SDGAWidgetSize.large,
@@ -244,6 +249,7 @@ class SDGAButton extends StatelessWidget {
     this.leadingIcon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.menu,
         closeSize = SDGACloseButtonSize.large,
         onColor = false,
@@ -270,6 +276,7 @@ class SDGAButton extends StatelessWidget {
     this.icon,
     this.statesController,
     this.isSemanticButton,
+    this.tooltip,
   })  : _type = _SDGAButtonType.close,
         size = SDGAWidgetSize.large,
         closeSize = size,
@@ -385,6 +392,15 @@ class SDGAButton extends StatelessWidget {
   /// Determines whether the background of the widget should be removed.
   final bool removeBackground;
 
+  /// Text that describes the action that will occur when the button is pressed or
+  /// hovered over.
+  ///
+  /// This text is displayed when the user long-presses or hovers over the button
+  /// in a tooltip. This string is also used for accessibility.
+  ///
+  /// If null, the button will not display a tooltip.
+  final String? tooltip;
+
   final _SDGAButtonType _type;
 
   @override
@@ -397,6 +413,76 @@ class SDGAButton extends StatelessWidget {
       onColor,
       colors,
     );
+    Widget child = SDGAAction(
+      onTap: onPressed,
+      onLongPress: onLongPress,
+      autofocus: autofocus,
+      onFocusChange: onFocusChange,
+      canRequestFocus: canRequestFocus,
+      onHover: onHover,
+      focusNode: focusNode,
+      statesController: statesController,
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: removeBackground
+              ? SDGAColorScheme.of(context).backgrounds.white.withAlpha(0)
+              : buttonStyle.background,
+          disabled: buttonStyle.backgroundDisabled,
+          pressed: buttonStyle.backgroundPressed,
+          selected: buttonStyle.backgroundSelected,
+          hovered: buttonStyle.backgroundHovered,
+          focused: buttonStyle.backgroundFocused,
+        ),
+      ),
+      border: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: buttonStyle.border,
+          disabled: buttonStyle.borderDisabled,
+          focused: buttonStyle.borderFocused,
+        ),
+      ),
+      textColor: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: buttonStyle.text,
+          disabled: buttonStyle.textDisabled,
+          hovered: buttonStyle.textHovered ?? buttonStyle.text,
+          pressed: buttonStyle.textPressed ?? buttonStyle.text,
+          selected: buttonStyle.textSelected ?? buttonStyle.text,
+        ),
+      ),
+      borderRadius: BorderRadius.all(
+        Radius.circular(
+          _type == _SDGAButtonType.fab || _type == _SDGAButtonType.close
+              ? SDGAConstants.radius9999
+              : SDGANumbers.radiusSmall,
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: _getButtonConstraints(
+          type: _type,
+          size: size,
+          closeSize: closeSize,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: _verticalPadding,
+            horizontal: _horizontalPadding,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: _buildContent(),
+          ),
+        ),
+      ),
+    );
+
+    if (tooltip != null) {
+      child = SDGATooltip(body: Text(tooltip!), semanticMessage: tooltip!, child: child);
+    }
 
     return MergeSemantics(
       child: Semantics(
@@ -406,77 +492,7 @@ class SDGAButton extends StatelessWidget {
         child: DefaultTextStyle(
           style: _textStyle,
           child: IconTheme.merge(
-            data: IconThemeData(size: _iconSize),
-            child: SDGAAction(
-              onTap: onPressed,
-              onLongPress: onLongPress,
-              autofocus: autofocus,
-              onFocusChange: onFocusChange,
-              canRequestFocus: canRequestFocus,
-              onHover: onHover,
-              focusNode: focusNode,
-              statesController: statesController,
-              backgroundColor: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetState(
-                  states,
-                  fallback: removeBackground
-                      ? SDGAColorScheme.of(context)
-                          .backgrounds
-                          .white
-                          .withAlpha(0)
-                      : buttonStyle.background,
-                  disabled: buttonStyle.backgroundDisabled,
-                  pressed: buttonStyle.backgroundPressed,
-                  selected: buttonStyle.backgroundSelected,
-                  hovered: buttonStyle.backgroundHovered,
-                  focused: buttonStyle.backgroundFocused,
-                ),
-              ),
-              border: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetState(
-                  states,
-                  fallback: buttonStyle.border,
-                  disabled: buttonStyle.borderDisabled,
-                  focused: buttonStyle.borderFocused,
-                ),
-              ),
-              textColor: WidgetStateProperty.resolveWith(
-                (states) => SDGAUtils.resolveWidgetState(
-                  states,
-                  fallback: buttonStyle.text,
-                  disabled: buttonStyle.textDisabled,
-                  hovered: buttonStyle.textHovered ?? buttonStyle.text,
-                  pressed: buttonStyle.textPressed ?? buttonStyle.text,
-                  selected: buttonStyle.textSelected ?? buttonStyle.text,
-                ),
-              ),
-              borderRadius: BorderRadius.all(
-                Radius.circular(
-                  _type == _SDGAButtonType.fab || _type == _SDGAButtonType.close
-                      ? SDGAConstants.radius9999
-                      : SDGANumbers.radiusSmall,
-                ),
-              ),
-              child: ConstrainedBox(
-                constraints: _getButtonConstraints(
-                  type: _type,
-                  size: size,
-                  closeSize: closeSize,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: _verticalPadding,
-                    horizontal: _horizontalPadding,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: _buildContent(),
-                  ),
-                ),
-              ),
-            ),
-          ),
+              data: IconThemeData(size: _iconSize), child: child),
         ),
       ),
     );

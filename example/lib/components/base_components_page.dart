@@ -26,6 +26,8 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
 
   bool get noProperties => false;
 
+  bool get placeContentAtBottom => false;
+
   @override
   void dispose() {
     focusNode.dispose();
@@ -67,6 +69,30 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
     if (noProperties) {
       return child;
     }
+
+    if (placeContentAtBottom) {
+      return Column(
+        children: [
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SDGANumbers.spacingLG,
+                    vertical: SDGANumbers.spacingMD,
+                  ),
+                  sliver: SliverList.list(
+                    children: buildProperties(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          buildContent(),
+        ],
+      );
+    }
+
     return SplitView(
       gripColor: SDGAColorScheme.of(context).buttons.backgroundNeutralDefault,
       gripColorActive:
@@ -100,7 +126,7 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
     required List<K> values,
     required String Function(K item) getText,
   }) async {
-    final result = await showDialog(
+    final result = await showSDGADialog(
       context: context,
       builder: (context) {
         return SimpleDialog(

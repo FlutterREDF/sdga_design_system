@@ -35,7 +35,11 @@ class SDGATag extends StatelessWidget {
   })  : _type = _SDGATagType.tag,
         status = SDGATagStatus.neutral,
         style = SDGATagStyle.inverted,
-        icon = null;
+        icon = null,
+        backgroundColor = null,
+        dotColor = null,
+        textColor = null,
+        hideDot = false;
 
   /// Creates an icon-only tag for compact visual indicators.
   ///
@@ -53,7 +57,11 @@ class SDGATag extends StatelessWidget {
         style = SDGATagStyle.inverted,
         label = null,
         leadingIcon = null,
-        trailingIcon = null;
+        trailingIcon = null,
+        backgroundColor = null,
+        dotColor = null,
+        textColor = null,
+        hideDot = false;
 
   /// Creates a status tag for indicating states or conditions.
   ///
@@ -65,6 +73,7 @@ class SDGATag extends StatelessWidget {
     this.status = SDGATagStatus.neutral,
     this.size = SDGATagSize.medium,
     this.style = SDGATagStyle.inverted,
+    this.hideDot = false,
     required Widget this.label,
   })  : _type = _SDGATagType.status,
         color = SDGATagColor.neutral,
@@ -72,7 +81,35 @@ class SDGATag extends StatelessWidget {
         rounded = false,
         icon = null,
         leadingIcon = null,
-        trailingIcon = null;
+        trailingIcon = null,
+        backgroundColor = null,
+        dotColor = null,
+        textColor = null;
+
+  /// Creates a custom status tag with user-defined colors.
+  ///
+  /// Custom status tags allow for personalized color schemes while maintaining
+  /// the design language of the tag system. This is useful for specialized
+  /// use cases where the predefined colors don't match the intended meaning.
+  /// 
+  /// Set [dotColor] to null to hide the dot indicator.
+  const SDGATag.customStatus({
+    super.key,
+    this.backgroundColor,
+    this.textColor,
+    this.dotColor,
+    this.size = SDGATagSize.medium,
+    this.style = SDGATagStyle.inverted,
+    required Widget this.label,
+  })  : _type = _SDGATagType.custom,
+        status = SDGATagStatus.neutral,
+        color = SDGATagColor.neutral,
+        outline = false,
+        rounded = false,
+        icon = null,
+        leadingIcon = null,
+        trailingIcon = null,
+        hideDot = false;
 
   /// The color scheme of the tag.
   ///
@@ -124,6 +161,27 @@ class SDGATag extends StatelessWidget {
 
   /// An optional icon displayed after the label.
   final Widget? trailingIcon;
+
+  /// Custom background color for the tag when using [SDGATag.customStatus] constructor.
+  ///
+  /// Allows for personalized color schemes outside the predefined design system colors.
+  final Color? backgroundColor;
+
+  /// Custom dot color for the tag when using [SDGATag.customStatus] constructor.
+  ///
+  /// Allows for personalized color schemes outside the predefined design system colors.
+  final Color? dotColor;
+
+  /// Custom text color for the tag when using [SDGATag.customStatus] constructor.
+  ///
+  /// Allows for personalized color schemes outside the predefined design system colors.
+  final Color? textColor;
+
+  /// Whether to hide the dot indicator in status tags.
+  ///
+  /// When true, the dot indicator will not be displayed in status and custom status tags.
+  /// Defaults to false.
+  final bool hideDot;
 
   final _SDGATagType _type;
 
@@ -199,7 +257,8 @@ class SDGATag extends StatelessWidget {
           if (trailingIcon != null || child != null)
             const SizedBox(width: SDGANumbers.spacingMD),
         ],
-        if (_type == _SDGATagType.status) ...[
+        if (_type == _SDGATagType.status && !hideDot ||
+            _type == _SDGATagType.custom && dotColor != null) ...[
           _buildDot(colors),
           const SizedBox(width: SDGANumbers.spacingMD),
         ],
@@ -213,8 +272,11 @@ class SDGATag extends StatelessWidget {
   }
 
   Color? _getBackgroundColor(SDGAColorScheme colors) {
-    if (_type == _SDGATagType.status) {
+    if (_type == _SDGATagType.custom) {
+      return backgroundColor;
+    } else if (_type == _SDGATagType.status) {
       if (style == SDGATagStyle.ghost) return null;
+      if (backgroundColor != null) return backgroundColor;
       final inverted = style == SDGATagStyle.inverted;
       switch (status) {
         case SDGATagStatus.neutral:
@@ -258,6 +320,11 @@ class SDGATag extends StatelessWidget {
   }
 
   Color _getDotColor(SDGAColorScheme colors) {
+    if (dotColor != null) return dotColor!;
+    if (_type == _SDGATagType.custom) {
+      // Fallback for custom tags with null dotColor
+      return colors.tags.backgroundNeutral;
+    }
     if (style == SDGATagStyle.inverted) return colors.tags.dot;
     switch (status) {
       case SDGATagStatus.neutral:
@@ -298,7 +365,9 @@ class SDGATag extends StatelessWidget {
   }
 
   Color? _getTextColor(SDGAColorScheme colors) {
-    if (_type == _SDGATagType.status) {
+    if (_type == _SDGATagType.custom) {
+      return textColor;
+    } else if (_type == _SDGATagType.status) {
       if (style == SDGATagStyle.inverted) {
         return colors.texts.onColorPrimary;
       } else if (style == SDGATagStyle.ghost) {

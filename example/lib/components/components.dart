@@ -1,5 +1,7 @@
 export 'accordions_page.dart';
+export 'app_bar_page.dart';
 export 'avatars_page.dart';
+export 'badge_page.dart';
 export 'banners_page.dart';
 export 'base_components_page.dart';
 export 'buttons_page.dart';
@@ -14,6 +16,7 @@ export 'link_page.dart';
 export 'list_page.dart';
 export 'menu_page.dart';
 export 'modals_page.dart';
+export 'navigation_bar_page.dart';
 export 'notification_toast_page.dart';
 export 'pagination_page.dart';
 export 'stepper_page.dart';

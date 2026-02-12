@@ -10,22 +10,99 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _BeakPosition { none, left, right, top, bottom }
 
+/// Defines the preferred position for the tooltip relative to the child widget.
+///
+/// The tooltip will attempt to position itself in the preferred location,
+/// falling back to automatic positioning if there isn't enough space.
+enum SDGATooltipPosition {
+  /// Position the tooltip to the left of the child widget
+  left,
+
+  /// Position the tooltip to the right of the child widget
+  right,
+
+  /// Position the tooltip above the child widget
+  top,
+
+  /// Position the tooltip below the child widget
+  bottom,
+}
+
 Offset _positionTooltip({
   required Size size,
   required Size tooltipSize,
   required Size childSize,
   required Offset childCenter,
+  required SDGATooltipPosition preferredPosition,
 }) {
   const double margin = 8.0;
   final double verticalOffset = childSize.height / 2;
   final double horizontalOffset = childSize.width / 2;
+
+  // Check if each position has enough space
   final bool fitsBelow = childCenter.dy + verticalOffset + tooltipSize.height <=
       size.height - margin;
+  final bool fitsAbove =
+      childCenter.dy - verticalOffset - tooltipSize.height >= margin;
   final bool fitsBefore =
       childCenter.dx - horizontalOffset - tooltipSize.width >= margin;
   final bool fitsAfter =
       childCenter.dx + horizontalOffset + tooltipSize.width <=
           size.width - margin;
+
+  // Try preferred position first
+  switch (preferredPosition) {
+    case SDGATooltipPosition.bottom:
+      if (fitsBelow) {
+        final double y =
+            math.min(childCenter.dy + verticalOffset, size.height - margin);
+        final double flexibleSpace = size.width - tooltipSize.width;
+        final double x = flexibleSpace <= 2 * margin
+            ? flexibleSpace / 2.0
+            : clampDouble(childCenter.dx - tooltipSize.width / 2, margin,
+                flexibleSpace - margin);
+        return Offset(x, y);
+      }
+      break;
+    case SDGATooltipPosition.top:
+      if (fitsAbove) {
+        final double y = math.max(
+            childCenter.dy - verticalOffset - tooltipSize.height, margin);
+        final double flexibleSpace = size.width - tooltipSize.width;
+        final double x = flexibleSpace <= 2 * margin
+            ? flexibleSpace / 2.0
+            : clampDouble(childCenter.dx - tooltipSize.width / 2, margin,
+                flexibleSpace - margin);
+        return Offset(x, y);
+      }
+      break;
+    case SDGATooltipPosition.right:
+      if (fitsAfter) {
+        final double x =
+            math.min(childCenter.dx + horizontalOffset, size.width - margin);
+        final double flexibleSpace = size.height - tooltipSize.height;
+        final double y = flexibleSpace <= 2 * margin
+            ? flexibleSpace / 2.0
+            : clampDouble(childCenter.dy - tooltipSize.height / 2, margin,
+                flexibleSpace - margin);
+        return Offset(x, y);
+      }
+      break;
+    case SDGATooltipPosition.left:
+      if (fitsBefore) {
+        final double x = math.max(
+            childCenter.dx - horizontalOffset - tooltipSize.width, margin);
+        final double flexibleSpace = size.height - tooltipSize.height;
+        final double y = flexibleSpace <= 2 * margin
+            ? flexibleSpace / 2.0
+            : clampDouble(childCenter.dy - tooltipSize.height / 2, margin,
+                flexibleSpace - margin);
+        return Offset(x, y);
+      }
+      break;
+  }
+
+  // Fallback to automatic positioning if preferred position doesn't fit
   final double dx = math.min(childCenter.dx, size.width - childCenter.dx);
   final double dy = math.min(childCenter.dy, size.height - childCenter.dy);
   if (dy > dx && (fitsAfter || fitsBefore)) {
@@ -130,12 +207,14 @@ class _RenderExclusiveMouseRegion extends RenderMouseRegion {
 /// This widget provides a flexible tooltip implementation that can show a title,
 /// body content, and an optional icon. The tooltip can be triggered through
 /// different interaction modes and includes customizable timing for showing
-/// and hiding.
+/// and hiding. The tooltip position can be customized using [preferredPosition],
+/// with automatic fallback if there isn't enough space.
 ///
 /// ```dart
 /// SDGATooltip(
 ///   title: Text('Tooltip Title'),
 ///   body: Text('Tooltip content goes here'),
+///   preferredPosition: SDGATooltipPosition.top,
 ///   child: IconButton(
 ///     icon: Icon(Icons.info),
 ///     onPressed: () {},
@@ -151,6 +230,7 @@ class SDGATooltip extends StatefulWidget {
     this.semanticMessage,
     this.showBeak = true,
     this.inverted = false,
+    this.preferredPosition = SDGATooltipPosition.bottom,
     this.waitDuration = Duration.zero,
     this.showDuration = const Duration(milliseconds: 1500),
     this.exitDuration = const Duration(milliseconds: 100),
@@ -205,6 +285,16 @@ class SDGATooltip extends StatefulWidget {
   ///
   /// Defaults to `false`
   final bool inverted;
+
+  /// The preferred position for the tooltip relative to the child widget.
+  ///
+  /// The tooltip will attempt to position itself in the specified location
+  /// (top, bottom, left, or right of the child widget). If there isn't enough
+  /// space in the preferred position, the tooltip will automatically fall back
+  /// to the best available position.
+  ///
+  /// Defaults to [SDGATooltipPosition.bottom].
+  final SDGATooltipPosition preferredPosition;
 
   /// The length of time that a pointer must hover over a tooltip's widget
   /// before the tooltip will be shown.
@@ -655,6 +745,7 @@ class SDGATooltipState extends State<SDGATooltip>
         child: _SDGATooltip(
           color: color,
           showBeak: widget.showBeak,
+          preferredPosition: widget.preferredPosition,
           target: target,
           targetSize: box.size,
           child: result,
@@ -710,6 +801,7 @@ class SDGATooltipState extends State<SDGATooltip>
 class _SDGATooltip extends SingleChildRenderObjectWidget {
   const _SDGATooltip({
     required this.showBeak,
+    required this.preferredPosition,
     required this.target,
     required this.targetSize,
     required this.color,
@@ -717,6 +809,7 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
   });
 
   final bool showBeak;
+  final SDGATooltipPosition preferredPosition;
   final Offset target;
   final Size targetSize;
   final Color color;
@@ -725,6 +818,7 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
   _RenderSDGATooltip createRenderObject(BuildContext context) {
     return _RenderSDGATooltip(
       showBeak: showBeak,
+      preferredPosition: preferredPosition,
       target: target,
       targetSize: targetSize,
       color: color,
@@ -736,6 +830,7 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
       BuildContext context, _RenderSDGATooltip renderObject) {
     renderObject
       ..showBeak = showBeak
+      ..preferredPosition = preferredPosition
       ..target = target
       ..color = color;
   }
@@ -748,11 +843,13 @@ class _RenderSDGATooltip extends RenderShiftedBox {
 
   _RenderSDGATooltip({
     required bool showBeak,
+    required SDGATooltipPosition preferredPosition,
     required Color color,
     required Offset target,
     required Size targetSize,
     RenderBox? child,
   })  : _showBeak = showBeak,
+        _preferredPosition = preferredPosition,
         _color = color,
         _target = target,
         _targetSize = targetSize,
@@ -767,6 +864,14 @@ class _RenderSDGATooltip extends RenderShiftedBox {
   set showBeak(bool value) {
     if (_showBeak == value) return;
     _showBeak = value;
+    markNeedsLayout();
+  }
+
+  SDGATooltipPosition get preferredPosition => _preferredPosition;
+  SDGATooltipPosition _preferredPosition;
+  set preferredPosition(SDGATooltipPosition value) {
+    if (_preferredPosition == value) return;
+    _preferredPosition = value;
     markNeedsLayout();
   }
 
@@ -880,6 +985,7 @@ class _RenderSDGATooltip extends RenderShiftedBox {
           tooltipSize: child!.size,
           childCenter: target,
           childSize: targetSize,
+          preferredPosition: preferredPosition,
         );
     final BoxConstraints constraints =
         this.constraints.enforce(const BoxConstraints(maxWidth: 240));
@@ -922,13 +1028,18 @@ class _RenderSDGATooltip extends RenderShiftedBox {
       for (final BoxShadow shadow in SDGAShadows.shadowLarge) {
         final Paint paint = shadow.toPaint();
         final Matrix4 shadowMatrix = Matrix4.identity()
-          ..translate(containerSize.width / 2, containerSize.height / 2)
-          ..scale(
+          ..translateByDouble(
+              containerSize.width / 2, containerSize.height / 2, 0, 1)
+          ..scaleByDouble(
               (containerSize.width + shadow.spreadRadius * 2) /
                   containerSize.width,
               (containerSize.height + shadow.spreadRadius * 2) /
-                  containerSize.height)
-          ..translate(-containerSize.width / 2, -containerSize.height / 2);
+                  containerSize.height,
+              (containerSize.width + shadow.spreadRadius * 2) /
+                  containerSize.width,
+              1)
+          ..translateByDouble(
+              -containerSize.width / 2, -containerSize.height / 2, 0, 1);
         final Path shadowPath = path
             .shift(Offset(
               shadow.offset.dx,

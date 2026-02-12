@@ -9,7 +9,7 @@ class SDGANavigationBarItem {
   const SDGANavigationBarItem({
     required this.title,
     required this.icon,
-    this.tag,
+    this.badge,
     this.onPressed,
     this.selected = false,
   });
@@ -31,10 +31,10 @@ class SDGANavigationBarItem {
   /// {@macro sdga.icon_style}
   final Widget icon;
 
-  /// The tag widget to be displayed on top right of the icon
+  /// The badge widget to be displayed on top right of the icon.
   ///
-  /// Typically a [SDGATag] widget
-  final Widget? tag;
+  /// Typically a [SDGABadge] widget for notification counts and indicators.
+  final Widget? badge;
 
   /// Called when the tab is tapped.
   ///
@@ -48,7 +48,7 @@ class SDGANavigationBarItem {
 /// A widget that implements a navigation bar with selectable items.
 ///
 /// This widget provides a standard bottom navigation bar that displays a list of
-/// [SDGANavigationBarItem]s. Each item can show a title, icon, and optional tag.
+/// [SDGANavigationBarItem]s. Each item can show a title, icon, and optional badge.
 ///
 /// ```dart
 /// SDGANavigationBar(
@@ -140,9 +140,19 @@ class SDGANavigationBar extends StatelessWidget {
         textColor: WidgetStateColor.resolveWith(
           (states) => SDGAUtils.resolveWidgetState(
             states,
-            fallback: onColor ? colors.alphas.white50 : colors.icons.default500,
+            fallback: onColor
+                ? colors.alphas.white70
+                : colors.links.iconNeutralVisited,
+            hovered: onColor
+                ? colors.links.iconOnColorHovered
+                : colors.links.iconNeutralHovered,
+            disabled: onColor
+                ? colors.links.iconOnColorDisabled
+                : colors.links.iconNeutralPressed,
             selected: onColor ? colors.icons.onColor : colors.icons.primary,
-            pressed: onColor ? colors.alphas.white70 : colors.icons.primary,
+            pressed: onColor
+                ? colors.links.iconOnColorPressed
+                : colors.icons.primary,
           ),
         ),
         border: WidgetStateProperty.resolveWith(
@@ -184,11 +194,11 @@ class SDGANavigationBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (item.tag != null)
+            if (item.badge != null)
               PositionedDirectional(
                 top: SDGANumbers.spacingMD,
                 start: SDGANumbers.spacingXS + constraints.maxWidth / 2,
-                child: item.tag!,
+                child: item.badge!,
               ),
           ],
         ),

@@ -12,12 +12,12 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// For dialogs that offer the user a choice between several options, consider
 /// using a [SDGASimpleDialog].
 ///
-/// Typically passed as the child widget to [showDialog], which displays the
+/// Typically passed as the child widget to [showSDGADialog], which displays the
 /// dialog.
 ///
 /// ```dart
 /// Future<bool?> _showMyDialog() async {
-///   return showDialog<bool>(
+///   return showSDGADialog<bool>(
 ///     context: context,
 ///     barrierDismissible: false, // user must tap button!
 ///     builder: (BuildContext context) {
@@ -72,11 +72,11 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 ///  * [SDGASimpleDialog], which handles the scrolling of the contents but has no [actions].
 ///  * [SDGADialog], on which [SDGAAlertDialog] and [SDGASimpleDialog] are based.
-///  * [showDialog], which actually displays the dialog and returns its result.
+///  * [showSDGADialog], which actually displays the dialog and returns its result.
 class SDGAAlertDialog extends StatelessWidget {
   /// Creates an alert dialog.
   ///
-  /// Typically used in conjunction with [showDialog].
+  /// Typically used in conjunction with [showSDGADialog].
   const SDGAAlertDialog({
     super.key,
     this.icon,
@@ -278,6 +278,7 @@ class SDGAAlertDialog extends StatelessWidget {
     }
 
     Widget dialogChild = Stack(
+      alignment: AlignmentDirectional.center,
       children: [
         Padding(
           padding: const EdgeInsets.all(SDGANumbers.spacing3XL),

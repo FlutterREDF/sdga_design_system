@@ -41,16 +41,22 @@ return MaterialApp(
 ### Widgets
 The design system provides a vast range of widgets, prefixed with SDGA. These include:
 
--  **Actions**: `SDGAButton`, `SDGALink`.
+-  **Actions**: `SDGAButton`, `SDGALink`, `SDGAAction`.
 -  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
--  **Data Display**: `SDGAAvatar`, `SDGAContentSwitcher`.
--  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGADropdownInput`.
--  **Navigational**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`.
+-  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`.
+-  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
+-  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`.
+-  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
 -  **Loading Indicators**: `SDGASpinner`.
--  **Search and Other Elements**: `SDGATag`, `SDGABanner`, `SDGAInlineAlert`.
+-  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
+-  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner`.
 
-> Note: Several widgets are still in progress, such as Date Picker, AppBar, and BottomNavigationBar.
+### Utilities
+Helper functions for showing dialogs, modals, and pickers:
+
+-  `showSDGADialog()` - Display SDGA-styled dialogs
+-  `showSDGAModal()` - Display SDGA-styled bottom sheet modals
 
 ### Colors
 The design system provides a light and dark palette of colors that adhere to the SDGA brand guidelines. These colors are designed to be accessible and visually appealing, ensuring a consistent look and feel across all applications.

@@ -117,4 +117,5 @@ enum _SDGATagType {
   tag,
   icon,
   status,
+  custom,
 }

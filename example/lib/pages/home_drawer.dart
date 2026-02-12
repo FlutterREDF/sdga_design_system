@@ -129,6 +129,7 @@ class _HomeDrawerState extends State<_HomeDrawer> {
           label: 'Search',
           icon: SDGAIconsStroke.searching,
           pages: [
+            _getSubItem(_Pages.badge),
             _getSubItem(_Pages.tags),
           ],
         ),

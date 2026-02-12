@@ -47,6 +47,7 @@ class SDGARadio<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style = SDGAToggleableStyle.brand,
+    this.disableFocusBorder = false,
   })  : label = null,
         labelText = null,
         alertMessage = null,
@@ -70,6 +71,7 @@ class SDGARadio<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style = SDGAToggleableStyle.brand,
+    this.disableFocusBorder = false,
     this.label,
     this.labelText,
     this.helperText,
@@ -177,6 +179,15 @@ class SDGARadio<T> extends StatefulWidget {
   /// color and style of the alert.
   final SDGAAlertType alertType;
 
+  /// Whether to disable the focus border around the radio button.
+  /// 
+  /// When set to true, the focus border will not be drawn even when
+  /// the radio button is focused. This is useful when the radio is
+  /// used within a layout that provides its own focus indication.
+  ///
+  /// The default is false.
+  final bool disableFocusBorder;
+
   bool get _selected => value == groupValue;
 
   @override
@@ -263,11 +274,11 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
         ..style = widget.style == SDGAToggleableStyle.brand
             ? _SDGARadioStyle.brand(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: hasLabel,
+                disableFocusBorder: widget.disableFocusBorder || hasLabel,
               )
             : _SDGARadioStyle.neutral(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: hasLabel,
+                disableFocusBorder: widget.disableFocusBorder || hasLabel,
               ),
     );
 

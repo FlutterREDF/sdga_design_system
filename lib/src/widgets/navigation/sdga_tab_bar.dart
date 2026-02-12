@@ -11,19 +11,31 @@ const double _kPadding = SDGANumbers.spacingSM;
 /// This class represents a single tab item that can be displayed in [SDGATabBar].
 class SDGATab {
   /// Creates a tab to be used with [SDGATabBar].
+  ///
+  /// Either [text] or [child] must be specified, but not both.
   const SDGATab({
-    required this.title,
+    this.text,
+    this.child,
     this.icon,
-    this.onPressed,
-    this.selected = false,
-  });
+    this.enabled = true,
+  }) : assert(
+          (text != null && child == null) || (text == null && child != null),
+          'Either text or child must be specified, but not both.',
+        );
 
-  /// The title of this tab.
+  /// The text label for this tab.
+  ///
+  /// If non-null, a [Text] widget will be created with this string.
+  /// Either [text] or [child] must be specified.
+  final String? text;
+
+  /// The widget to display as the tab's label.
   ///
   /// Typically a [Text] widget.
+  /// Either [text] or [child] must be specified.
   ///
   /// {@macro sdga.text_style}
-  final Widget title;
+  final Widget? child;
 
   /// The icon to be displayed before the title.
   ///
@@ -32,13 +44,10 @@ class SDGATab {
   /// {@macro sdga.icon_style}
   final Widget? icon;
 
-  /// Called when the tab is tapped.
+  /// Whether this tab is enabled or not.
   ///
-  /// If this callback is null, then the tab will be disabled.
-  final VoidCallback? onPressed;
-
-  /// Whether this tab is selected or not.
-  final bool selected;
+  /// If false, the tab will be disabled and cannot be selected.
+  final bool enabled;
 }
 
 /// A widget that displays a set of tabs for navigation or content organization.
@@ -54,49 +63,32 @@ class SDGATab {
 /// {@tool sample}
 /// ```dart
 ///  SDGATabBar(
+///    controller: _tabController,
 ///    tabs: List.generate(5, (index) {
 ///      return SDGATab(
-///        title: Text("Tab $index"),
-///        selected: _selectedItem == index,
+///        text: "Tab $index",
 ///        icon: const SDGAIcon(SDGAIconsStroke.home06),
-///        onPressed: () => setState(() => _selectedItem = index),
+///        enabled: index != 2, // Disable the third tab
 ///      );
 ///    }),
 ///  );
 /// ```
 /// {@end-tool}
-///
-///
-/// To use the [SDGATabBar] with [TabController] refer to the following example
-/// {@tool sample}
-/// ```dart
-///  ListenableBuilder(
-///    listenable: _controller,
-///    builder: (context, child) {
-///      return SDGATabBar(
-///        tabs: List.generate(5, (index) {
-///          return SDGATab(
-///            title: Text("Tab $index"),
-///            selected: _controller.index == index,
-///            icon: const SDGAIcon(SDGAIconsStroke.home06),
-///            onPressed: () => _controller.animateTo(index),
-///          );
-///        }),
-///      );
-///    },
-///  );
-/// ```
-/// {@end-tool}
-class SDGATabBar extends StatefulWidget {
+class SDGATabBar extends StatefulWidget implements PreferredSizeWidget {
   /// Creates an [SDGATabBar] widget
-  SDGATabBar({
+  const SDGATabBar({
     super.key,
+    this.controller,
     this.size = SDGAWidgetSize.large,
     required this.tabs,
     this.showBottomDivider = true,
     this.direction = Axis.horizontal,
-  }) : assert(tabs.where((tab) => tab.selected).length <= 1,
-            'Only one tab can be selected at a time.');
+  });
+
+  /// The controller that manages the tab selection state.
+  ///
+  /// If null, the tab bar will not respond to tab selection.
+  final TabController? controller;
 
   /// Defines the size of this tab bar.
   final SDGAWidgetSize size;
@@ -112,10 +104,111 @@ class SDGATabBar extends StatefulWidget {
 
   @override
   State<SDGATabBar> createState() => _SDGATabBarState();
+
+  @override
+  Size get preferredSize {
+    final double height;
+    switch (size) {
+      case SDGAWidgetSize.small:
+        height = 36.0;
+        break;
+      case SDGAWidgetSize.medium:
+        height = 44.0;
+        break;
+      case SDGAWidgetSize.large:
+        height = 52.0;
+        break;
+    }
+    return Size.fromHeight(height);
+  }
 }
 
 class _SDGATabBarState extends State<SDGATabBar> {
   Set<int> _invisibleTabs = {};
+  TabController? _controller;
+  int? _currentIndex;
+
+  bool get _controllerIsValid => _controller?.animation != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateTabController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateTabController();
+  }
+
+  @override
+  void didUpdateWidget(SDGATabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      _updateTabController();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_controllerIsValid) {
+      _controller!.animation!.removeListener(_handleTabControllerAnimationTick);
+      _controller!.removeListener(_handleTabControllerTick);
+    }
+    _controller = null;
+    super.dispose();
+  }
+
+  void _updateTabController() {
+    final TabController? newController =
+        widget.controller ?? DefaultTabController.maybeOf(context);
+    assert(() {
+      if (newController == null) {
+        throw FlutterError(
+          'No TabController for ${widget.runtimeType}.\n'
+          'When creating a ${widget.runtimeType}, you must either provide an explicit '
+          'TabController using the "controller" property, or you must ensure that there '
+          'is a DefaultTabController above the ${widget.runtimeType}.\n'
+          'In this case, there was neither an explicit controller nor a default controller.',
+        );
+      }
+      return true;
+    }());
+
+    if (newController == _controller) {
+      return;
+    }
+
+    if (_controllerIsValid) {
+      _controller!.animation!.removeListener(_handleTabControllerAnimationTick);
+      _controller!.removeListener(_handleTabControllerTick);
+    }
+    _controller = newController;
+    if (_controller != null) {
+      _controller!.animation!.addListener(_handleTabControllerAnimationTick);
+      _controller!.addListener(_handleTabControllerTick);
+      _currentIndex = _controller!.index;
+    }
+  }
+
+  void _handleTabControllerAnimationTick() {
+    // Animation tick handler - can be used for custom animation effects
+    if (!mounted) {
+      return;
+    }
+    // Currently not used, but available for future enhancements
+  }
+
+  void _handleTabControllerTick() {
+    if (_controller!.index != _currentIndex) {
+      _currentIndex = _controller!.index;
+    }
+    setState(() {
+      // Rebuild the tabs after a (potentially animated) index change
+      // has completed.
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +220,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
           height: _size,
           child: LayoutBuilder(builder: (context, _) {
             return _TabBarWrapper(
-              selectedIndex: widget.tabs.indexWhere((tab) => tab.selected),
+              selectedIndex: _controller?.index ?? -1,
               onVisibleIndicesChanged: (visibleIndices) {
                 Set<int> invisible = {};
                 for (var i = 0; i < widget.tabs.length; i++) {
@@ -200,6 +293,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
   Widget _buildTab(BuildContext context, int index) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final SDGATab tab = widget.tabs[index];
+    final bool isSelected = _controller?.index == index;
     final BoxBorder selectedBorder = _getBorder(colors.backgrounds.primary);
 
     Widget builder(bool visible) {
@@ -208,11 +302,13 @@ class _SDGATabBarState extends State<SDGATabBar> {
         child: Semantics(
           excludeSemantics: !visible,
           button: visible ? true : null,
-          enabled: visible ? tab.onPressed != null : null,
+          enabled: visible ? tab.enabled : null,
           child: SDGAAction(
             canRequestFocus: visible,
-            selected: tab.selected,
-            onTap: tab.onPressed,
+            selected: isSelected,
+            onTap: tab.enabled && _controller != null
+                ? () => _controller!.animateTo(index)
+                : null,
             borderRadius: const BorderRadius.all(
                 Radius.circular(SDGANumbers.radiusExtraSmall)),
             backgroundColor: WidgetStateProperty.resolveWith(
@@ -234,7 +330,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
               (states) => SDGAUtils.resolveWidgetState(
                 states,
                 fallback: null,
-                focused: tab.selected
+                focused: isSelected
                     ? SDGADoubleBorder(
                         firstBorder: Border.all(
                           color: colors.borders.black,
@@ -271,7 +367,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
                     ),
                     const SizedBox(width: SDGANumbers.spacingXS),
                   ],
-                  tab.title,
+                  tab.child ?? Text(tab.text!),
                 ],
               ),
             ),
@@ -294,13 +390,14 @@ class _SDGATabBarState extends State<SDGATabBar> {
           return List.generate(
             _invisibleTabs.length,
             (index) {
-              final SDGATab tab = widget.tabs[_invisibleTabs.elementAt(index)];
+              final int tabIndex = _invisibleTabs.elementAt(index);
+              final SDGATab tab = widget.tabs[tabIndex];
               return SDGAMenuItem(
-                label: tab.title,
+                label: tab.child ?? Text(tab.text!),
                 leading: tab.icon,
-                onTap: tab.onPressed != null
+                onTap: tab.enabled && _controller != null
                     ? () {
-                        tab.onPressed!();
+                        _controller!.animateTo(tabIndex);
                         controller.close();
                       }
                     : null,

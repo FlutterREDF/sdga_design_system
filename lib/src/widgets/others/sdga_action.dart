@@ -43,6 +43,7 @@ class SDGAAction extends StatefulWidget {
     this.boxShadow,
     this.border,
     this.backgroundColor,
+    this.gradient,
     this.textColor,
     this.textStyle,
     this.enableFeedback = true,
@@ -62,10 +63,10 @@ class SDGAAction extends StatefulWidget {
   /// {@macro flutter.widgets.ProxyWidget.child}
   final Widget? child;
 
-  /// Called when the user taps this part of the material.
+  /// Called when the user taps this action.
   final GestureTapCallback? onTap;
 
-  /// Called when the user taps down this part of the material.
+  /// Called when the user taps down this action.
   final GestureTapDownCallback? onTapDown;
 
   /// Called when the user releases a tap that was started on this part of the
@@ -76,32 +77,32 @@ class SDGAAction extends StatefulWidget {
   /// material.
   final GestureTapCallback? onTapCancel;
 
-  /// Called when the user double taps this part of the material.
+  /// Called when the user double taps this action.
   final GestureTapCallback? onDoubleTap;
 
-  /// Called when the user long-presses on this part of the material.
+  /// Called when the user long-presses on this action.
   final GestureLongPressCallback? onLongPress;
 
-  /// Called when the user taps this part of the material with a secondary button.
+  /// Called when the user taps this action with a secondary button.
   final GestureTapCallback? onSecondaryTap;
 
-  /// Called when the user taps down on this part of the material with a
+  /// Called when the user taps down on this action with a
   /// secondary button.
   final GestureTapDownCallback? onSecondaryTapDown;
 
   /// Called when the user releases a secondary button tap that was started on
-  /// this part of the material. [onSecondaryTap] is called immediately after.
+  /// this action. [onSecondaryTap] is called immediately after.
   final GestureTapUpCallback? onSecondaryTapUp;
 
   /// Called when the user cancels a secondary button tap that was started on
-  /// this part of the material.
+  /// this action.
   final GestureTapCallback? onSecondaryTapCancel;
 
-  /// Called when this part of the material either becomes highlighted or stops
+  /// Called when this action either becomes highlighted or stops
   /// being highlighted.
   ///
-  /// The value passed to the callback is true if this part of the material has
-  /// become highlighted and false if this part of the material has stopped
+  /// The value passed to the callback is true if this action has
+  /// become highlighted and false if this action has stopped
   /// being highlighted.
   ///
   /// If all of [onTap], [onDoubleTap], and [onLongPress] become null while a
@@ -114,7 +115,7 @@ class SDGAAction extends StatefulWidget {
   /// Called when a pointer enters or exits the ink response area.
   ///
   /// The value passed to the callback is true if a pointer has entered this
-  /// part of the material and false if a pointer has exited this part of the
+  /// action and false if a pointer has exited this part of the
   /// material.
   final ValueChanged<bool>? onHover;
 
@@ -129,16 +130,16 @@ class SDGAAction extends StatefulWidget {
   /// The border of the containing rectangle.
   final WidgetStateProperty<BoxBorder?>? border;
 
-  // /// The border of the containing rectangle when it's focused.
-  // final Border? focusedBorder;
-
-  // /// The border of the containing rectangle when it's disabled.
-  // final Border? disabledBorder;
-
   /// The background color based on different widget states.
   ///
   /// You can provide a `WidgetStateProperty` instance that maps each widget state to a specific [Color] value.
   final WidgetStateProperty<Color?>? backgroundColor;
+
+  /// The gradient based on different widget states.
+  ///
+  /// You can provide a `WidgetStateProperty` instance that maps each widget state to a specific [Gradient] value.
+  /// If both [backgroundColor] and [gradient] are provided, the gradient takes precedence.
+  final WidgetStateProperty<Gradient?>? gradient;
 
   /// The text color based on different widget states.
   ///
@@ -149,21 +150,6 @@ class SDGAAction extends StatefulWidget {
   ///
   /// You can provide a `WidgetStateProperty` instance that maps each widget state to a specific [TextStyle] value.
   final WidgetStateProperty<TextStyle?>? textStyle;
-
-  // /// The background color of the widget.
-  // final Color? color;
-
-  // /// The background color of the widget when it's focused.
-  // final Color? focusColor;
-
-  // /// The background color of the widget when a pointer is hovering over it.
-  // final Color? hoverColor;
-
-  // /// The background color of the widget when pressed.
-  // final Color? highlightColor;
-
-  // /// The background color of the widget when it's disabled.
-  // final Color? disabledColor;
 
   /// Whether detected gestures should provide acoustic and/or haptic feedback.
   ///
@@ -451,13 +437,15 @@ class _SDGAActionState extends State<SDGAAction> {
     final textColor = widget.textColor?.resolve(_statesController.value);
     final textStyle = widget.textStyle?.resolve(_statesController.value);
     final color = widget.backgroundColor?.resolve(_statesController.value);
+    final gradient = widget.gradient?.resolve(_statesController.value);
     final border = widget.border?.resolve(_statesController.value);
     final radius = widget.borderRadius;
     final shadows = widget.boxShadow;
     final BoxDecoration? decoration;
-    if (color != null || border != null || radius != null) {
+    if (color != null || gradient != null || border != null || radius != null) {
       decoration = BoxDecoration(
         color: color,
+        gradient: gradient,
         border: border,
         borderRadius: radius,
         boxShadow: shadows,

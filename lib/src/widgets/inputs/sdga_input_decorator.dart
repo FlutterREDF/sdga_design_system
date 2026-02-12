@@ -1495,8 +1495,11 @@ class _RenderDecoration extends RenderBox
       counterAscent = 0.0;
     }
 
-    final BoxConstraints helperErrorConstraints =
-        constraints.deflate(EdgeInsets.only(left: counterSize.width));
+    final BoxConstraints helperErrorConstraints = constraints.deflate(
+        EdgeInsets.only(
+            left: counterSize.width > 0
+                ? counterSize.width + SDGANumbers.spacingMD
+                : 0));
     final double helperErrorHeight =
         layoutChild(helperError, helperErrorConstraints).height;
 
@@ -1540,8 +1543,7 @@ class _RenderDecoration extends RenderBox
 
     // Layout all the widgets used by InputDecorator
     final BoxConstraints containerConstraints = boxConstraints;
-    BoxConstraints contentConstraints = containerConstraints
-        .deflate(const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL));
+    BoxConstraints contentConstraints = containerConstraints;
 
     // The helper or error text can occupy the full width less the space
     // occupied by the icon and counter.

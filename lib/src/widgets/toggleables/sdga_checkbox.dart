@@ -48,6 +48,7 @@ class SDGACheckbox extends StatefulWidget {
     this.size = SDGACheckBoxSize.medium,
     this.semanticLabel,
     this.disableRipple = false,
+    this.disableFocusBorder = false,
   })  : label = null,
         labelText = null,
         alertMessage = null,
@@ -76,12 +77,13 @@ class SDGACheckbox extends StatefulWidget {
     this.style = SDGAToggleableStyle.brand,
     this.size = SDGACheckBoxSize.medium,
     this.semanticLabel,
+    this.disableRipple = false,
+    this.disableFocusBorder = false,
     this.label,
     this.labelText,
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
-    this.disableRipple = false,
   })  : assert(tristate || value != null),
         assert(label != null || labelText != null,
             'You need to provide either label or labelText');
@@ -194,6 +196,15 @@ class SDGACheckbox extends StatefulWidget {
   /// The default is false.
   final bool disableRipple;
 
+  /// Whether to disable the focus border around the checkbox.
+  /// 
+  /// When set to true, the focus border will not be drawn even when
+  /// the checkbox is focused. This is useful when the checkbox is
+  /// used within a layout that provides its own focus indication.
+  ///
+  /// The default is false.
+  final bool disableFocusBorder;
+
   @override
   State<SDGACheckbox> createState() => _SDGACheckboxState();
 }
@@ -267,13 +278,13 @@ class _SDGACheckboxState extends State<SDGACheckbox>
         ..style = widget.style == SDGAToggleableStyle.brand
             ? _SDGACheckboxStyle.brand(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: hasLabel,
+                disableFocusBorder: widget.disableFocusBorder || hasLabel,
                 disableRipple: widget.disableRipple,
                 size: widget.size,
               )
             : _SDGACheckboxStyle.neutral(
                 colors: SDGAColorScheme.of(context),
-                disableFocusBorder: hasLabel,
+                disableFocusBorder: widget.disableFocusBorder || hasLabel,
                 disableRipple: widget.disableRipple,
                 size: widget.size,
               ),

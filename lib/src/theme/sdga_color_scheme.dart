@@ -29,6 +29,7 @@ class SDGAColorScheme {
     required this.tags,
     required this.texts,
     required this.tooltips,
+    required this.isDark,
   });
 
   /// Color scheme for alpha (transparency) values.
@@ -73,6 +74,11 @@ class SDGAColorScheme {
   /// Color scheme for tooltips and popovers.
   final TooltipColorScheme tooltips;
 
+  /// Indicates whether this is a dark theme color scheme.
+  ///
+  /// Returns `true` for dark theme, `false` for light theme.
+  final bool isDark;
+
   /// {@template sdga.color_scheme.light_constructor}
   /// Creates a color scheme with the light theme values.
   /// All colors are sourced from [SDGAColors] to maintain consistency.
@@ -91,7 +97,8 @@ class SDGAColorScheme {
         tables = TableColorScheme.light(),
         tags = TagColorScheme.light(),
         texts = TextColorScheme.light(),
-        tooltips = TooltipColorScheme.light();
+        tooltips = TooltipColorScheme.light(),
+        isDark = false;
 
   /// {@template sdga.color_scheme.dark_constructor}
   /// Creates a color scheme with the dark theme values.
@@ -111,7 +118,8 @@ class SDGAColorScheme {
         tables = TableColorScheme.dark(),
         tags = TagColorScheme.dark(),
         texts = TextColorScheme.dark(),
-        tooltips = TooltipColorScheme.dark();
+        tooltips = TooltipColorScheme.dark(),
+        isDark = true;
 
   /// {@template sdga.color_scheme.lerp}
   /// Linearly interpolates between two color schemes.
@@ -140,6 +148,7 @@ class SDGAColorScheme {
         tags: tags.lerp(other.tags, t),
         texts: texts.lerp(other.texts, t),
         tooltips: tooltips.lerp(other.tooltips, t),
+        isDark: t < 0.5 ? isDark : other.isDark,
       );
     }
   }

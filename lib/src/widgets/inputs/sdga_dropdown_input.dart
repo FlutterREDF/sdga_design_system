@@ -466,7 +466,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         if (widget.items == null || widget.items!.isEmpty) {
           _selectedItems.clear();
         } else {
-          final Iterable<T?> values = _selectedItems.map((item) => item.value);
+          final List<T?> values =
+              _selectedItems.map((item) => item.value).toList();
           _selectedItems.clear();
           _selectedItems.addAll(values.map(_getItem).whereType());
         }

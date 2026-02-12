@@ -98,7 +98,10 @@ const Map<ShortcutActivator, Intent> _kMenuTraversalShortcuts =
 ///   builder: (context, controller, child) {
 ///     return SDGAButton.icon(
 ///       icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
-///       onPressed: () => controller.open(),
+///       // You can use toggle() to open/close the menu
+///       onPressed: () => controller.toggle(),
+///       // Or use open() to explicitly open it
+///       // onPressed: () => controller.open(),
 ///     );
 ///   },
 /// );
@@ -714,6 +717,32 @@ class SDGAMenuController {
   void open({Offset? position}) {
     assert(_anchor != null);
     _anchor!._open(position: position);
+  }
+
+  /// Toggles the menu open or closed.
+  ///
+  /// If the menu is currently open, it will be closed. If it is closed,
+  /// it will be opened.
+  ///
+  /// This is equivalent to:
+  /// ```dart
+  /// if (controller.isOpen) {
+  ///   controller.close();
+  /// } else {
+  ///   controller.open();
+  /// }
+  /// ```
+  ///
+  /// If `position` is given and the menu is being opened, then the menu will
+  /// open at the position given, in the coordinate space of the [SDGAMenu]
+  /// this controller is attached to.
+  void toggle({Offset? position}) {
+    assert(_anchor != null);
+    if (isOpen) {
+      close();
+    } else {
+      open(position: position);
+    }
   }
 
   // ignore: use_setters_to_change_properties

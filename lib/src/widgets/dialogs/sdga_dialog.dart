@@ -11,7 +11,7 @@ const EdgeInsets _defaultInsetPadding =
 /// content above the main app interface.
 ///
 /// ```dart
-/// showDialog(
+/// showSDGADialog(
 ///   context: context,
 ///   builder: (context) => SDGADialog(
 ///     child: YourDialogContent(),
@@ -21,7 +21,7 @@ const EdgeInsets _defaultInsetPadding =
 class SDGADialog extends StatelessWidget {
   /// Creates a sdga dialog.
   ///
-  /// Typically used in conjunction with [showDialog].
+  /// Typically used in conjunction with [showSDGADialog].
   const SDGADialog({
     super.key,
     this.insetAnimationDuration = const Duration(milliseconds: 100),
@@ -107,7 +107,7 @@ class SDGADialog extends StatelessWidget {
         removeRight: true,
         removeBottom: true,
         context: context,
-        child: dialogChild,
+        child: Material(type: MaterialType.transparency, child: dialogChild),
       ),
     );
   }

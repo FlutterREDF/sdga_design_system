@@ -69,6 +69,7 @@ class SDGAPagination extends StatelessWidget {
       child: LayoutBuilder(builder: (context, constraints) {
         final items = _generateItems(constraints.maxWidth);
         return ListView.separated(
+          physics: ClampingScrollPhysics(),
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           scrollDirection: Axis.horizontal,

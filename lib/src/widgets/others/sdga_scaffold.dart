@@ -55,6 +55,7 @@ class SDGAScaffold extends StatelessWidget {
     this.onEndDrawerChanged,
     this.bottomNavigationBar,
     this.bottomSheet,
+    this.backgroundColor,
     this.resizeToAvoidBottomInset,
     this.primary = true,
     this.drawerDragStartBehavior = DragStartBehavior.start,
@@ -200,6 +201,11 @@ class SDGAScaffold extends StatelessWidget {
   /// Optional callback that is called when the [Scaffold.endDrawer] is opened or closed.
   final DrawerCallback? onEndDrawerChanged;
 
+  /// The color of the [Material] widget that underlies the entire Scaffold.
+  ///
+  /// The sdga theme's [BackgroundColorScheme.white] by default.
+  final Color? backgroundColor;
+
   /// A bottom navigation bar to display at the bottom of the scaffold.
   ///
   /// Snack bars slide from underneath the bottom navigation bar while bottom
@@ -310,7 +316,7 @@ class SDGAScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     return Scaffold(
-      backgroundColor: colors.backgrounds.white,
+      backgroundColor: backgroundColor ?? colors.backgrounds.white,
       drawerScrimColor: SDGAColors.blackAlpha.alpha30,
       appBar: appBar,
       body: body,

@@ -83,6 +83,7 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.actions,
     this.flexibleSpace,
     this.bottom,
+    this.backgroundColor,
     this.primary = true,
     this.excludeHeaderSemantics = false,
     this.systemOverlayStyle,
@@ -99,6 +100,7 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.actions,
     this.flexibleSpace,
     this.bottom,
+    this.backgroundColor,
     this.primary = true,
     this.excludeHeaderSemantics = false,
     this.systemOverlayStyle,
@@ -239,6 +241,11 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   ///
   ///  * [PreferredSize], which can be used to give an arbitrary widget a preferred size.
   final PreferredSizeWidget? bottom;
+
+  /// The fill color to use for an app bar's [Material].
+  ///
+  /// If null, then the [BackgroundColorScheme.white] is used.
+  final Color? backgroundColor;
 
   /// Whether this app bar is being displayed at the top of the screen.
   ///
@@ -436,6 +443,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       actions = Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: SDGANumbers.spacingLG,
         children: widget.actions!,
       );
     } else if (hasEndDrawer) {
@@ -547,7 +555,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
           explicitChildNodes: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.backgrounds.white,
+              color: widget.backgroundColor ?? colors.backgrounds.white,
               border: Border(
                 bottom: BorderSide(color: colors.borders.neutralSecondary),
               ),

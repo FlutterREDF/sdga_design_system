@@ -17,7 +17,7 @@ double _scalePadding(double textScaleFactor) {
 /// or simple content to the user.
 ///
 /// ```dart
-/// final int? result = await showDialog<int>(
+/// final int? result = await showSDGADialog<int>(
 ///   context: context,
 ///   builder: (context) => SDGASimpleDialog(
 ///     title: const Text('Select option'),
@@ -37,7 +37,7 @@ double _scalePadding(double textScaleFactor) {
 class SDGASimpleDialog extends StatelessWidget {
   /// Creates a simple dialog.
   ///
-  /// Typically used in conjunction with [showDialog].
+  /// Typically used in conjunction with [showSDGADialog].
   const SDGASimpleDialog({
     super.key,
     this.title,

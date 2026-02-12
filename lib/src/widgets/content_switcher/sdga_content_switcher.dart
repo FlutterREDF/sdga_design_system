@@ -123,6 +123,7 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
     final String text = getText(item);
     final bool startCorner = index == 0;
     final bool endCorner = index == items.length - 1;
+    final bool isSelected = selectedItem == item;
 
     return SDGAAction(
       key: ValueKey(item),
@@ -134,75 +135,15 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
         topEnd: endCorner ? radius : Radius.zero,
         bottomEnd: endCorner ? radius : Radius.zero,
       ),
-      selected: selectedItem == item,
+      selected: isSelected,
       border: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback: null,
-          focused: onColor
-              ? Border.all(
-                  color: colors.borders.white,
-                  width: 2,
-                )
-              : SDGADoubleBorder(
-                  firstBorder: Border.all(
-                    color: onColor
-                        ? colors.borders.black
-                        : colors.texts.onColorPrimary,
-                    width: 3,
-                  ),
-                  secondBorder: Border.all(
-                    color:
-                        onColor ? colors.borders.white : colors.borders.black,
-                    width: 2,
-                  ),
-                ),
-        ),
+        (states) => _getBorder(states, colors),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback: onColor
-              ? colors.buttons.backgroundTransparentHovered
-              : colors.buttons.backgroundNeutralDefault,
-          pressed: onColor
-              ? colors.buttons.backgroundTransparentPressed
-              : colors.buttons.backgroundNeutralPressed,
-          focused: selectedItem == item
-              ? onColor
-                  ? colors.buttons.backgroundPrimaryDefault
-                  : colors.buttons.backgroundBlackDefault
-              : onColor
-                  ? colors.buttons.backgroundTransparentFocused
-                  : colors.buttons.backgroundNeutralFocused,
-          hovered: onColor
-              ? colors.buttons.backgroundTransparentSelected
-              : colors.buttons.backgroundNeutralHovered,
-          /* Note
-            The selected color was changed to something that looks better on darker theme
-            The original colors are:
-              onColor
-              ? colors.buttons.backgroundPrimaryDefault
-              : colors.buttons.backgroundBlackDefault,
-          */
-          selected:
-              onColor ? colors.icons.primary : colors.controls.neutralChecked,
-        ),
+        (states) => _getBackgroundColor(states, colors, isSelected),
       ),
       textColor: WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback:
-              onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
-          hovered:
-              onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
-          focused: selectedItem == item
-              ? colors.texts.onColorPrimary
-              : onColor
-                  ? colors.texts.onColorPrimary
-                  : colors.texts.defaultColor,
-          selected: colors.texts.onColorPrimary,
-        ),
+        (states) => _getTextColor(states, colors, isSelected),
       ),
       onTap: onChanged != null ? () => onChanged?.call(item) : null,
       child: Center(
@@ -213,9 +154,87 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
             horizontal: SDGANumbers.spacingLG,
             vertical: SDGANumbers.spacingXS,
           ),
-          child: Text(text),
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
+    );
+  }
+
+  BoxBorder? _getBorder(Set<WidgetState> states, SDGAColorScheme colors) {
+    return SDGAUtils.resolveWidgetState(
+      states,
+      fallback: null,
+      focused: onColor
+          ? Border.all(
+              color: colors.borders.white,
+              width: 2,
+            )
+          : SDGADoubleBorder(
+              firstBorder: Border.all(
+                color: colors.texts.onColorPrimary,
+                width: 3,
+              ),
+              secondBorder: Border.all(
+                color: colors.borders.black,
+                width: 2,
+              ),
+            ),
+    );
+  }
+
+  Color? _getBackgroundColor(
+      Set<WidgetState> states, SDGAColorScheme colors, bool isSelected) {
+    return SDGAUtils.resolveWidgetState(
+      states,
+      fallback: onColor
+          ? colors.buttons.backgroundOnColorDefault
+          : colors.buttons.backgroundNeutralDefault,
+      selected: onColor
+          ? colors.buttons.backgroundPrimaryDefault
+          : colors.controls.neutralChecked,
+      pressed: isSelected
+          ? onColor
+              ? colors.buttons.backgroundPrimaryPressed
+              : colors.buttons.backgroundBlackPressed
+          : onColor
+              ? colors.buttons.backgroundTransparentPressed
+              : colors.buttons.backgroundNeutralPressed,
+      focused: isSelected
+          ? onColor
+              ? colors.buttons.backgroundPrimaryFocused
+              : colors.buttons.backgroundBlackFocused
+          : onColor
+              ? colors.buttons.backgroundOnColorFocused
+              : colors.buttons.backgroundNeutralFocused,
+      hovered: isSelected
+          ? onColor
+              ? colors.buttons.backgroundPrimaryHovered
+              : colors.buttons.backgroundBlackHovered
+          : onColor
+              ? colors.buttons.backgroundOnColorHovered
+              : colors.buttons.backgroundNeutralHovered,
+    );
+  }
+
+  Color? _getTextColor(
+      Set<WidgetState> states, SDGAColorScheme colors, bool isSelected) {
+    return SDGAUtils.resolveWidgetState(
+      states,
+      fallback:
+          onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
+      pressed: (isSelected || onColor)
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
+      hovered: (isSelected || onColor)
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
+      focused: (isSelected || onColor)
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
+      selected: colors.texts.onColorPrimary,
+      disabled: !isSelected && onColor
+          ? colors.globals.textDefaultOnColorDisabled
+          : colors.globals.textDefaultDisabled,
     );
   }
 }

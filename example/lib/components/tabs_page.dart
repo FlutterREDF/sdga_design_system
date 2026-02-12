@@ -18,19 +18,33 @@ class TabsPage extends BaseComponentsPage {
   State<TabsPage> createState() => _TabsPageState();
 }
 
-class _TabsPageState extends BaseComponentsPageState<TabsPage> {
+class _TabsPageState extends BaseComponentsPageState<TabsPage>
+    with SingleTickerProviderStateMixin {
   SDGAWidgetSize _size = SDGAWidgetSize.large;
   Axis _axis = Axis.horizontal;
   bool _showDivider = true;
   bool _showIcons = true;
   bool _disabled = false;
-  int _selectedItem = 0;
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: _titles.length, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget buildContent() {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: SDGATabBar(
+        controller: _tabController,
         size: _size,
         direction: _axis,
         showBottomDivider: _showDivider,
@@ -38,12 +52,9 @@ class _TabsPageState extends BaseComponentsPageState<TabsPage> {
           _titles.length,
           (index) {
             return SDGATab(
-              title: Text(_titles[index]),
-              selected: _selectedItem == index,
+              text: _titles[index],
               icon: _showIcons ? const SDGAIcon(SDGAIconsStroke.home06) : null,
-              onPressed: _disabled
-                  ? null
-                  : () => setState(() => _selectedItem = index),
+              enabled: !_disabled,
             );
           },
         ),

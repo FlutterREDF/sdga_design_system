@@ -112,8 +112,6 @@ class _MenuDirectionalFocusAction extends DirectionalFocusAction {
               : _moveToParent;
         }
         break;
-      default:
-        throw ArgumentError('Invalid intent.direction: ${intent.direction}');
     }
 
     if (!traversal(anchor)) {

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:example/example.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -29,8 +31,16 @@ class _MainAppState extends State<MainApp> {
       toggleTheme: _toggleTheme,
       changeLocale: (locale) => setState(() => _locale = locale),
       child: MaterialApp(
-        debugShowCheckedModeBanner: false,
         locale: _locale,
+        debugShowCheckedModeBanner: false,
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          dragDevices: {
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.touch,
+            PointerDeviceKind.stylus,
+            PointerDeviceKind.unknown,
+          },
+        ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData.from(

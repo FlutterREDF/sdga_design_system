@@ -1,3 +1,17 @@
+## 0.0.9
+* Added `SDGABadge` widget for compact notification indicators and status badges
+* Added `SDGAContentDialog` widget for flexible dialog layouts with optional title, content, and custom action widgets
+* Added `SDGATag.customStatus` constructor for custom color status tags with user-defined `backgroundColor`, `textColor`, and optional `dotColor`
+* Added `hideDot` property to status tags for hiding the status dot indicator
+* Enhanced `SDGATabBar` with TabController support and improved API: replaced `title` with `text`/`child` properties, replaced `selected`/`onPressed` with `enabled` property
+* Enhanced `SDGATooltip` with `SDGATooltipPosition` enum for preferred positioning (left, right, top, bottom) with automatic fallback
+* Enhanced `SDGACard` with `onTap` callback for normal cards (non-selectable/non-expandable)
+* Enhanced `SDGAButton` with improved internal structure and layout
+* Enhanced `SDGAContentSwitcher` with better state management
+* Enhanced `SDGAMenu` with improved positioning and scroll behavior
+* Added `showSDGADialog()` utility function for displaying SDGA-styled dialogs
+* Updated minimum SDK requirements to Dart >=3.0.0 and Flutter >=3.10.0
+
 ## 0.0.8
 * Added `customSuffixIcon` property in `SDGADropdownInput`
 * Some style enhancements
