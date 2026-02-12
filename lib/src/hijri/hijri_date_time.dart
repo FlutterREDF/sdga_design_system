@@ -5,7 +5,7 @@ part 'hijri_date_time_collection.dart';
 String _convertWesternNumberToEastern(int? easternNumber) {
   String englishNumber = easternNumber.toString();
   StringBuffer stringBuffer = StringBuffer();
-  for (var rune in englishNumber.runes) {
+  for (int rune in englishNumber.runes) {
     String character = String.fromCharCode(rune);
     stringBuffer.write(_easternArabicNumerals[int.parse(character)]);
   }
@@ -646,7 +646,7 @@ abstract class _HijriLocalization {
 // cSpell: disable
 class _HijriLocalizationEnglish extends _HijriLocalization {
   @override
-  Map<int, String> get longMonths => const {
+  Map<int, String> get longMonths => const <int, String>{
         1: 'Muharram',
         2: 'Safar',
         3: 'Rabi\' Al-Awwal',
@@ -662,7 +662,7 @@ class _HijriLocalizationEnglish extends _HijriLocalization {
       };
 
   @override
-  Map<int, String> get shortMonths => const {
+  Map<int, String> get shortMonths => const <int, String>{
         1: 'Muh',
         2: 'Saf',
         3: 'Rab1',
@@ -677,7 +677,7 @@ class _HijriLocalizationEnglish extends _HijriLocalization {
         12: 'DhuH'
       };
   @override
-  Map<int, String> get longDays => const {
+  Map<int, String> get longDays => const <int, String>{
         7: "Sunday",
         1: "Monday",
         2: "Tuesday",
@@ -688,7 +688,7 @@ class _HijriLocalizationEnglish extends _HijriLocalization {
       };
 
   @override
-  Map<int, String> get shortDays => const {
+  Map<int, String> get shortDays => const <int, String>{
         7: "Sun",
         1: "Mon",
         2: "Tue",
@@ -701,7 +701,7 @@ class _HijriLocalizationEnglish extends _HijriLocalization {
 
 class _HijriLocalizationArabic extends _HijriLocalization {
   @override
-  Map<int, String> get longMonths => const {
+  Map<int, String> get longMonths => const <int, String>{
         1: 'محرم',
         2: 'صفر',
         3: 'ربيع الاول',
@@ -717,7 +717,7 @@ class _HijriLocalizationArabic extends _HijriLocalization {
       };
 
   @override
-  Map<int, String> get shortMonths => const {
+  Map<int, String> get shortMonths => const <int, String>{
         1: 'محرم',
         2: 'صفر',
         3: 'ربيع١',
@@ -732,7 +732,7 @@ class _HijriLocalizationArabic extends _HijriLocalization {
         12: 'الحجة'
       };
   @override
-  Map<int, String> get longDays => const {
+  Map<int, String> get longDays => const <int, String>{
         7: "الأحد",
         1: "الإثنين",
         2: "الثلاثاء",
@@ -743,7 +743,7 @@ class _HijriLocalizationArabic extends _HijriLocalization {
       };
 
   @override
-  Map<int, String> get shortDays => const {
+  Map<int, String> get shortDays => const <int, String>{
         7: "أحد",
         1: "إثنين",
         2: "ثلاثاء",

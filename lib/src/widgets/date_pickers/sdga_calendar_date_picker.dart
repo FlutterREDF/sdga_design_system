@@ -1,4 +1,3 @@
-/// @docImport 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';

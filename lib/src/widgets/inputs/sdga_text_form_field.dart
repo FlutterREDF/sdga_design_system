@@ -126,7 +126,6 @@ class SDGATextFormField extends FormField<String> {
     ContentInsertionConfiguration? contentInsertionConfiguration,
     WidgetStatesController? statesController,
     Clip clipBehavior = Clip.hardEdge,
-    bool scribbleEnabled = true,
     bool canRequestFocus = true,
   })  : assert(initialValue == null || controller == null),
         assert(obscuringCharacter.length == 1),
@@ -220,7 +219,6 @@ class SDGATextFormField extends FormField<String> {
                 dragStartBehavior: dragStartBehavior,
                 contentInsertionConfiguration: contentInsertionConfiguration,
                 clipBehavior: clipBehavior,
-                scribbleEnabled: scribbleEnabled,
                 canRequestFocus: canRequestFocus,
               ),
             );

@@ -219,10 +219,10 @@ class _FeedbackIconPainter extends CustomPainter {
           type != SDGAFeedbackIconType.info) {
         const scaleBy = 0.75;
         final matrix = Matrix4.identity()
-          ..translate(12.0, 12.0)
-          ..scale(scaleBy, scaleBy)
-          ..translate(-12.0, -12.0)
-          ..translate(0.0, 1.5);
+          ..translateByDouble(12.0, 12.0, 0.0, 1.0)
+          ..scaleByDouble(scaleBy, scaleBy, scaleBy, 1.0)
+          ..translateByDouble(-12.0, -12.0, 0.0, 1.0)
+          ..translateByDouble(0.0, 1.5, 0.0, 1.0);
         path = path.transform(matrix.storage);
       }
       path = path.transform(Matrix4.translationValues(0, 1.5, 0).storage);

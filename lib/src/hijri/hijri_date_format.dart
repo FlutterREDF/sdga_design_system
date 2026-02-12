@@ -68,7 +68,7 @@ class _DateFormatQuotedField extends _DateFormatField {
       : _fullPattern = pattern,
         super(_patchQuotes(pattern), parent);
 
-  static final _twoEscapedQuotes = RegExp(r"''");
+  static final RegExp _twoEscapedQuotes = RegExp(r"''");
 
   static String _patchQuotes(String pattern) {
     if (pattern == "''") {
@@ -82,7 +82,8 @@ class _DateFormatQuotedField extends _DateFormatField {
 }
 
 class _DateFormatPatternField extends _DateFormatField {
-  _DateFormatPatternField(pattern, parent) : super(pattern, parent);
+  _DateFormatPatternField(String pattern, HijriDateFormat parent)
+      : super(pattern, parent);
 
   @override
   String format(HijriDateTime date) {
@@ -144,12 +145,12 @@ class _DateFormatPatternField extends _DateFormatField {
   DateSymbols get symbols => parent.dateSymbols;
 
   String formatEra(HijriDateTime date) {
-    var era = date.hYear > 0 ? 1 : 0;
+    int era = date.hYear > 0 ? 1 : 0;
     return width >= 4 ? symbols.ERANAMES[era] : symbols.ERAS[era];
   }
 
   String formatYear(HijriDateTime date) {
-    var year = date.hYear;
+    int year = date.hYear;
     if (year < 0) {
       year = -year;
     }
@@ -170,15 +171,15 @@ class _DateFormatPatternField extends _DateFormatField {
   }
 
   String format24Hours(HijriDateTime date) {
-    var hour = date.hour == 0 ? 24 : date.hour;
+    int hour = date.hour == 0 ? 24 : date.hour;
     return padTo(width, hour);
   }
 
   String formatFractionalSeconds(HijriDateTime date) {
     // Always print at least 3 digits. If the width is greater, append 0s
-    var basic = padTo(3, date.millisecond);
+    String basic = padTo(3, date.millisecond);
     if (width - 3 > 0) {
-      var extra = padTo(width - 3, 0);
+      String extra = padTo(width - 3, 0);
       return basic + extra;
     } else {
       return basic;
@@ -186,14 +187,14 @@ class _DateFormatPatternField extends _DateFormatField {
   }
 
   String formatAmPm(HijriDateTime date) {
-    var hours = date.hour;
-    var index = (hours >= 12) && (hours < 24) ? 1 : 0;
-    var ampm = symbols.AMPMS;
+    int hours = date.hour;
+    int index = (hours >= 12) && (hours < 24) ? 1 : 0;
+    List<String> ampm = symbols.AMPMS;
     return ampm[index];
   }
 
   String format1To12Hours(HijriDateTime date) {
-    var hours = date.hour;
+    int hours = date.hour;
     if (date.hour > 12) hours = hours - 12;
     if (hours == 0) hours = 12;
     return padTo(width, hours);
@@ -234,7 +235,7 @@ class _DateFormatPatternField extends _DateFormatField {
   }
 
   String formatQuarter(HijriDateTime date) {
-    var quarter = ((date.hMonth - 1) / 3).truncate();
+    int quarter = ((date.hMonth - 1) / 3).truncate();
     switch (width) {
       case 4:
         return symbols.QUARTERS[quarter];
@@ -342,8 +343,8 @@ class HijriDateFormat {
   /// print(format.format(date)); // "15/08/1446"
   /// ```
   String format(HijriDateTime date) {
-    var result = StringBuffer();
-    for (var field in _formatFields) {
+    StringBuffer result = StringBuffer();
+    for (_DateFormatField field in _formatFields) {
       result.write(field.format(date));
     }
     return result.toString();
@@ -355,7 +356,8 @@ class HijriDateFormat {
   /// components like hours, minutes, or seconds.
   bool get dateOnly => _dateOnly ??= _checkDateOnly;
   bool? _dateOnly;
-  bool get _checkDateOnly => _formatFields.every((each) => each.forDate);
+  bool get _checkDateOnly =>
+      _formatFields.every((_DateFormatField each) => each.forDate);
 
   /// The locale code used for formatting (e.g., "en" or "ar").
   ///
@@ -372,7 +374,7 @@ class HijriDateFormat {
   final String pattern;
   late final List<_DateFormatField> _formatFields;
 
-  static final List<RegExp> _matchers = [
+  static final List<RegExp> _matchers = <RegExp>[
     RegExp('^\'(?:[^\']|\'\')*\''),
     RegExp('^(?:G+|y+|M+|k+|S+|E+|a+|h+|K+|H+|c+|L+|Q+|d+|D+|m+|s+|v+|z+|Z+)'),
     RegExp('^[^\'GyMkSEahKHcLQdDmsvzZ]+')
@@ -408,7 +410,7 @@ class HijriDateFormat {
     _localeZero = null;
   }
 
-  static final Map<String, RegExp> _digitMatchers = {};
+  static final Map<String, RegExp> _digitMatchers = <String, RegExp>{};
 
   RegExp? _digitMatcher;
 
@@ -455,9 +457,9 @@ class HijriDateFormat {
 
   String _localizeDigits(String numberString) {
     if (usesAsciiDigits) return numberString;
-    var newDigits = List<int>.filled(numberString.length, 0);
-    var oldDigits = numberString.codeUnits;
-    for (var i = 0; i < numberString.length; i++) {
+    List<int> newDigits = List<int>.filled(numberString.length, 0);
+    List<int> oldDigits = numberString.codeUnits;
+    for (int i = 0; i < numberString.length; i++) {
       newDigits[i] = oldDigits[i] + localeZeroCodeUnit - _asciiZeroCodeUnit;
     }
     return String.fromCharCodes(newDigits);
@@ -465,15 +467,16 @@ class HijriDateFormat {
 
   RegExp _initDigitMatcher() {
     if (usesAsciiDigits) return _asciiDigitMatcher;
-    var localeDigits = Iterable.generate(10, (i) => i)
-        .map((i) => localeZeroCodeUnit + i)
+    List<int> localeDigits = Iterable<int>.generate(10, (int i) => i)
+        .map((int i) => localeZeroCodeUnit + i)
         .toList();
-    var localeDigitsString = String.fromCharCodes(localeDigits);
+    String localeDigitsString = String.fromCharCodes(localeDigits);
     return RegExp('^[$localeDigitsString]+');
   }
 
   static List<_DateFormatField Function(String, HijriDateFormat)>
-      get _fieldConstructors => [
+      get _fieldConstructors =>
+          <_DateFormatField Function(String, HijriDateFormat)>[
             _DateFormatQuotedField.new,
             _DateFormatPatternField.new,
             _DateFormatLiteralField.new
@@ -484,21 +487,21 @@ class HijriDateFormat {
   }
 
   List<_DateFormatField> _parsePatternHelper(String pattern) {
-    if (pattern.isEmpty) return [];
+    if (pattern.isEmpty) return <_DateFormatField>[];
 
-    var matched = _match(pattern);
-    if (matched == null) return [];
+    _DateFormatField? matched = _match(pattern);
+    if (matched == null) return <_DateFormatField>[];
 
-    var parsed =
+    List<_DateFormatField> parsed =
         _parsePatternHelper(pattern.substring(matched.fullPattern().length));
     parsed.add(matched);
     return parsed;
   }
 
   _DateFormatField? _match(String pattern) {
-    for (var i = 0; i < _matchers.length; i++) {
-      var regex = _matchers[i];
-      var match = regex.firstMatch(pattern);
+    for (int i = 0; i < _matchers.length; i++) {
+      RegExp regex = _matchers[i];
+      RegExpMatch? match = regex.firstMatch(pattern);
       if (match != null) {
         return _fieldConstructors[i](match.group(0)!, this);
       }
@@ -507,11 +510,11 @@ class HijriDateFormat {
   }
 }
 
-final _hijriEnSymbols = DateSymbols(
+final DateSymbols _hijriEnSymbols = DateSymbols(
     NAME: 'en_US',
-    ERAS: const ['BC', 'AD'],
-    ERANAMES: const ['Before Christ', 'Anno Domini'],
-    NARROWMONTHS: const [
+    ERAS: const <String>['BC', 'AD'],
+    ERANAMES: const <String>['Before Christ', 'Anno Domini'],
+    NARROWMONTHS: const <String>[
       'M',
       'S',
       'R',
@@ -525,7 +528,7 @@ final _hijriEnSymbols = DateSymbols(
       'D',
       'D'
     ],
-    STANDALONENARROWMONTHS: const [
+    STANDALONENARROWMONTHS: const <String>[
       'M',
       'S',
       'R',
@@ -539,7 +542,7 @@ final _hijriEnSymbols = DateSymbols(
       'D',
       'D'
     ],
-    MONTHS: const [
+    MONTHS: const <String>[
       'Muharram',
       'Safar',
       'Rabi\' al-awwal',
@@ -553,7 +556,7 @@ final _hijriEnSymbols = DateSymbols(
       'Dhu al-Qi\'dah',
       'Dhu al-Hijjah'
     ],
-    STANDALONEMONTHS: const [
+    STANDALONEMONTHS: const <String>[
       'Muharram',
       'Safar',
       'Rabi\' al-awwal',
@@ -567,7 +570,7 @@ final _hijriEnSymbols = DateSymbols(
       'Dhu al-Qi\'dah',
       'Dhu al-Hijjah'
     ],
-    SHORTMONTHS: const [
+    SHORTMONTHS: const <String>[
       'Muh.',
       'Saf.',
       'Rabi. I',
@@ -581,7 +584,7 @@ final _hijriEnSymbols = DateSymbols(
       'Dhu\'l-Q',
       'Dhu\'l-H'
     ],
-    STANDALONESHORTMONTHS: const [
+    STANDALONESHORTMONTHS: const <String>[
       'Muh.',
       'Saf.',
       'Rabi. I',
@@ -595,7 +598,7 @@ final _hijriEnSymbols = DateSymbols(
       'Dhu\'l-Q',
       'Dhu\'l-H'
     ],
-    WEEKDAYS: const [
+    WEEKDAYS: const <String>[
       'Sunday',
       'Monday',
       'Tuesday',
@@ -604,7 +607,7 @@ final _hijriEnSymbols = DateSymbols(
       'Friday',
       'Saturday'
     ],
-    STANDALONEWEEKDAYS: const [
+    STANDALONEWEEKDAYS: const <String>[
       'Sunday',
       'Monday',
       'Tuesday',
@@ -613,8 +616,7 @@ final _hijriEnSymbols = DateSymbols(
       'Friday',
       'Saturday'
     ],
-    SHORTWEEKDAYS: const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    STANDALONESHORTWEEKDAYS: const [
+    SHORTWEEKDAYS: const <String>[
       'Sun',
       'Mon',
       'Tue',
@@ -623,33 +625,65 @@ final _hijriEnSymbols = DateSymbols(
       'Fri',
       'Sat'
     ],
-    NARROWWEEKDAYS: const ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    STANDALONENARROWWEEKDAYS: const ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    SHORTQUARTERS: const ['Q1', 'Q2', 'Q3', 'Q4'],
-    QUARTERS: const [
+    STANDALONESHORTWEEKDAYS: const <String>[
+      'Sun',
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat'
+    ],
+    NARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    STANDALONENARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    SHORTQUARTERS: const <String>['Q1', 'Q2', 'Q3', 'Q4'],
+    QUARTERS: const <String>[
       '1st quarter',
       '2nd quarter',
       '3rd quarter',
       '4th quarter'
     ],
-    AMPMS: const ['AM', 'PM'],
-    DATEFORMATS: const ['EEEE, MMMM d, y', 'MMMM d, y', 'MMM d, y', 'M/d/yy'],
-    TIMEFORMATS: const ['h:mm:ss a zzzz', 'h:mm:ss a z', 'h:mm:ss a', 'h:mm a'],
+    AMPMS: const <String>['AM', 'PM'],
+    DATEFORMATS: const <String>[
+      'EEEE, MMMM d, y',
+      'MMMM d, y',
+      'MMM d, y',
+      'M/d/yy'
+    ],
+    TIMEFORMATS: const <String>[
+      'h:mm:ss a zzzz',
+      'h:mm:ss a z',
+      'h:mm:ss a',
+      'h:mm a'
+    ],
     FIRSTDAYOFWEEK: 6,
-    WEEKENDRANGE: const [5, 6],
+    WEEKENDRANGE: const <int>[5, 6],
     FIRSTWEEKCUTOFFDAY: 5,
-    DATETIMEFORMATS: const [
+    DATETIMEFORMATS: const <String>[
       '{1} \'at\' {0}',
       '{1} \'at\' {0}',
       '{1}, {0}',
       '{1}, {0}'
     ]);
-final _hijriArSymbols = DateSymbols(
+final DateSymbols _hijriArSymbols = DateSymbols(
   NAME: "ar",
-  ERAS: ["ق.م", "م"],
-  ERANAMES: ["قبل الميلاد", "ميلادي"],
-  NARROWMONTHS: ["ي", "ف", "م", "أ", "و", "ن", "ل", "غ", "س", "ك", "ب", "د"],
-  STANDALONENARROWMONTHS: [
+  ERAS: <String>["ق.م", "م"],
+  ERANAMES: <String>["قبل الميلاد", "ميلادي"],
+  NARROWMONTHS: <String>[
+    "ي",
+    "ف",
+    "م",
+    "أ",
+    "و",
+    "ن",
+    "ل",
+    "غ",
+    "س",
+    "ك",
+    "ب",
+    "د"
+  ],
+  STANDALONENARROWMONTHS: <String>[
     "م",
     "ص",
     "ر",
@@ -663,7 +697,7 @@ final _hijriArSymbols = DateSymbols(
     "ذ",
     "ذ"
   ],
-  MONTHS: [
+  MONTHS: <String>[
     "محرم",
     "صفر",
     "ربيع الأول",
@@ -677,7 +711,7 @@ final _hijriArSymbols = DateSymbols(
     "ذو القعدة",
     "ذو الحجة"
   ],
-  STANDALONEMONTHS: [
+  STANDALONEMONTHS: <String>[
     "محرم",
     "صفر",
     "ربيع الأول",
@@ -691,7 +725,7 @@ final _hijriArSymbols = DateSymbols(
     "ذو القعدة",
     "ذو الحجة"
   ],
-  SHORTMONTHS: [
+  SHORTMONTHS: <String>[
     "محرم",
     "صفر",
     "ربيع الأول",
@@ -705,7 +739,7 @@ final _hijriArSymbols = DateSymbols(
     "ذو القعدة",
     "ذو الحجة"
   ],
-  STANDALONESHORTMONTHS: [
+  STANDALONESHORTMONTHS: <String>[
     "محرم",
     "صفر",
     "ربيع الأول",
@@ -719,7 +753,7 @@ final _hijriArSymbols = DateSymbols(
     "ذو القعدة",
     "ذو الحجة"
   ],
-  WEEKDAYS: [
+  WEEKDAYS: <String>[
     "الأحد",
     "الاثنين",
     "الثلاثاء",
@@ -728,7 +762,7 @@ final _hijriArSymbols = DateSymbols(
     "الجمعة",
     "السبت"
   ],
-  STANDALONEWEEKDAYS: [
+  STANDALONEWEEKDAYS: <String>[
     "الأحد",
     "الاثنين",
     "الثلاثاء",
@@ -737,7 +771,7 @@ final _hijriArSymbols = DateSymbols(
     "الجمعة",
     "السبت"
   ],
-  SHORTWEEKDAYS: [
+  SHORTWEEKDAYS: <String>[
     "الأحد",
     "الاثنين",
     "الثلاثاء",
@@ -746,7 +780,7 @@ final _hijriArSymbols = DateSymbols(
     "الجمعة",
     "السبت"
   ],
-  STANDALONESHORTWEEKDAYS: [
+  STANDALONESHORTWEEKDAYS: <String>[
     "الأحد",
     "الاثنين",
     "الثلاثاء",
@@ -755,23 +789,28 @@ final _hijriArSymbols = DateSymbols(
     "الجمعة",
     "السبت"
   ],
-  NARROWWEEKDAYS: ["ح", "ن", "ث", "ر", "خ", "ج", "س"],
-  STANDALONENARROWWEEKDAYS: ["ح", "ن", "ث", "ر", "خ", "ج", "س"],
-  SHORTQUARTERS: [
+  NARROWWEEKDAYS: <String>["ح", "ن", "ث", "ر", "خ", "ج", "س"],
+  STANDALONENARROWWEEKDAYS: <String>["ح", "ن", "ث", "ر", "خ", "ج", "س"],
+  SHORTQUARTERS: <String>[
     "الربع الأول",
     "الربع الثاني",
     "الربع الثالث",
     "الربع الرابع"
   ],
-  QUARTERS: ["الربع الأول", "الربع الثاني", "الربع الثالث", "الربع الرابع"],
-  AMPMS: ["ص", "م"],
-  DATEFORMATS: ["EEEE، d MMMM y", "d MMMM y", "dd‏/MM‏/y", "d‏/M‏/y"],
-  TIMEFORMATS: ["h:mm:ss a zzzz", "h:mm:ss a z", "h:mm:ss a", "h:mm a"],
+  QUARTERS: <String>[
+    "الربع الأول",
+    "الربع الثاني",
+    "الربع الثالث",
+    "الربع الرابع"
+  ],
+  AMPMS: <String>["ص", "م"],
+  DATEFORMATS: <String>["EEEE، d MMMM y", "d MMMM y", "dd‏/MM‏/y", "d‏/M‏/y"],
+  TIMEFORMATS: <String>["h:mm:ss a zzzz", "h:mm:ss a z", "h:mm:ss a", "h:mm a"],
   AVAILABLEFORMATS: null,
   FIRSTDAYOFWEEK: 5,
-  WEEKENDRANGE: [4, 5],
+  WEEKENDRANGE: <int>[4, 5],
   FIRSTWEEKCUTOFFDAY: 4,
-  DATETIMEFORMATS: ["{1} {0}", "{1} {0}", "{1} {0}", "{1} {0}"],
+  DATETIMEFORMATS: <String>["{1} {0}", "{1} {0}", "{1} {0}", "{1} {0}"],
   ZERODIGIT: "٠",
 );
 
@@ -784,7 +823,7 @@ int _dayOfYear(int month, int day, bool leapYear) {
 bool _isLeapYear(DateTime date) {
   // Use Gregorian year for leap year calculation
   final int gregorianYear = date is HijriDateTime ? date.gYear : date.year;
-  var feb29 = DateTime(gregorianYear, 2, 29);
+  DateTime feb29 = DateTime(gregorianYear, 2, 29);
   return feb29.month == 2;
 }
 
