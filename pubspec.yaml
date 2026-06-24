@@ -1,6 +1,6 @@
 name: sdga_design_system
 description: "A comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines."
-version: 1.0.0
+version: 1.1.0
 maintainer: OGhareeb
 homepage: https://design.dga.gov.sa/
 repository: https://github.com/FlutterREDF/sdga_design_system
@@ -20,7 +20,7 @@ dependencies:
   flutter:
     sdk: flutter
   intl: ^0.20.2
-  sdga_icons: ^0.0.2
+  sdga_icons: ^0.1.0
 
 dev_dependencies:
   flutter_test:

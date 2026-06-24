@@ -197,7 +197,7 @@ class SDGACheckbox extends StatefulWidget {
   final bool disableRipple;
 
   /// Whether to disable the focus border around the checkbox.
-  /// 
+  ///
   /// When set to true, the focus border will not be drawn even when
   /// the checkbox is focused. This is useful when the checkbox is
   /// used within a layout that provides its own focus indication.

@@ -188,13 +188,13 @@ class SDGAInlineAlert extends StatelessWidget {
             Radius.circular(SDGANumbers.radiusMedium),
           ),
           border: SDGADoubleBorder(
-          firstBorder  : BorderDirectional(
+            firstBorder: BorderDirectional(
               start: BorderSide(
                 width: 8,
                 color: _getColor(colors),
               ),
             ),
-           secondBorder : Border.all(
+            secondBorder: Border.all(
               width: 1,
               color: _getBorderColor(colors),
             ),

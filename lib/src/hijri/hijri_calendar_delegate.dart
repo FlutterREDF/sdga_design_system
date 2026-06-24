@@ -55,7 +55,9 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
 
   @override
   int monthDelta(HijriDateTime startDate, HijriDateTime endDate) {
-    return (endDate.year - startDate.year) * 12 + endDate.month - startDate.month;
+    return (endDate.year - startDate.year) * 12 +
+        endDate.month -
+        startDate.month;
   }
 
   @override
@@ -85,7 +87,8 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
   @override
   int firstDayOffset(int year, int month, MaterialLocalizations localizations) {
     // Get the first day of the Hijri month
-    final HijriDateTime firstDayOfMonth = HijriDateTime.fromHijri(year, month, 1);
+    final HijriDateTime firstDayOfMonth =
+        HijriDateTime.fromHijri(year, month, 1);
 
     // Convert Flutter's weekday (1 = Monday, 7 = Sunday) to calendar offset
     // firstDayOfWeek is 0 for Sunday, 1 for Monday, etc.
@@ -127,7 +130,8 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
   }
 
   @override
-  String formatMonthYear(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatMonthYear(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "Month Year" (e.g., "Ramadan 1446")
     return date.formatHijri('MMMM yyyy', locale, useArabicNumerals);
   }
@@ -140,37 +144,43 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
   }
 
   @override
-  String formatMediumDate(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatMediumDate(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "DayOfWeek, Month Day" (e.g., "Wed, Ramadan 15")
     return date.formatHijri('DD, MMMM dd', locale, useArabicNumerals);
   }
 
   @override
-  String formatShortMonthDay(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatShortMonthDay(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "Month Day" (e.g., "Ramadan 15" or "Ram 15")
     return date.formatHijri('MMMM dd', locale, useArabicNumerals);
   }
 
   @override
-  String formatShortDate(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatShortDate(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "Month Day, Year" (e.g., "Ramadan 15, 1446")
     return date.formatHijri('MMMM dd, yyyy', locale, useArabicNumerals);
   }
 
   @override
-  String formatFullDate(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatFullDate(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "DayOfWeek, Month Day, Year" (e.g., "Wednesday, Ramadan 15, 1446")
     return date.formatHijri('DDDD, MMMM dd, yyyy', locale, useArabicNumerals);
   }
 
   @override
-  String formatCompactDate(HijriDateTime date, MaterialLocalizations localizations) {
+  String formatCompactDate(
+      HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "DD/MM/YYYY" for Hijri dates
     return date.formatHijri('dd/mm/yyyy', locale, useArabicNumerals);
   }
 
   @override
-  HijriDateTime? parseCompactDate(String? inputString, MaterialLocalizations localizations) {
+  HijriDateTime? parseCompactDate(
+      String? inputString, MaterialLocalizations localizations) {
     if (inputString == null || inputString.isEmpty) {
       return null;
     }

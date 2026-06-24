@@ -12,57 +12,33 @@ class SDGATextStyle extends TextStyle {
   /// The font family is automatically set to 'IBMPlexSansArabic' to maintain
   /// design system consistency.
   const SDGATextStyle({
-    bool inherit = true,
-    Color? color,
-    Color? backgroundColor,
-    double? fontSize,
-    FontWeight? fontWeight,
-    FontStyle? fontStyle,
-    double? letterSpacing,
-    double? wordSpacing,
-    TextBaseline? textBaseline,
-    double? height,
-    TextLeadingDistribution? leadingDistribution,
-    Locale? locale,
-    Paint? foreground,
-    Paint? background,
-    List<Shadow>? shadows,
-    List<FontFeature>? fontFeatures,
-    List<FontVariation>? fontVariations,
-    TextDecoration? decoration,
-    Color? decorationColor,
-    TextDecorationStyle? decorationStyle,
-    double? decorationThickness,
-    String? debugLabel,
-    List<String>? fontFamilyFallback,
-    TextOverflow? overflow,
+    super.inherit,
+    super.color,
+    super.backgroundColor,
+    super.fontSize,
+    super.fontWeight,
+    super.fontStyle,
+    super.letterSpacing,
+    super.wordSpacing,
+    super.textBaseline,
+    super.height,
+    super.leadingDistribution,
+    super.locale,
+    super.foreground,
+    super.background,
+    super.shadows,
+    super.fontFeatures,
+    super.fontVariations,
+    super.decoration,
+    super.decorationColor,
+    super.decorationStyle,
+    super.decorationThickness,
+    super.debugLabel,
+    super.fontFamilyFallback,
+    super.overflow,
   }) : super(
           fontFamily: 'IBMPlexSansArabic',
           package: 'sdga_design_system',
-          inherit: inherit,
-          color: color,
-          backgroundColor: backgroundColor,
-          fontSize: fontSize,
-          fontWeight: fontWeight,
-          fontStyle: fontStyle,
-          letterSpacing: letterSpacing,
-          wordSpacing: wordSpacing,
-          textBaseline: textBaseline,
-          height: height,
-          leadingDistribution: leadingDistribution,
-          locale: locale,
-          foreground: foreground,
-          background: background,
-          shadows: shadows,
-          fontFeatures: fontFeatures,
-          fontVariations: fontVariations,
-          decoration: decoration,
-          decorationColor: decorationColor,
-          decorationStyle: decorationStyle,
-          decorationThickness: decorationThickness,
-          debugLabel: debugLabel,
-          fontFamilyFallback: fontFamilyFallback,
-          overflow: overflow,
         );
 }
 
@@ -485,83 +461,82 @@ class SDGATextStyles {
   );
 }
 
+// static const TextStyle displaySmallMediumItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w500,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 30,
+//   height: 38 / 30,
+// );
 
-  // static const TextStyle displaySmallMediumItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w500,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 30,
-  //   height: 38 / 30,
-  // );
+// static const TextStyle displayExtraSmallMediumItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w500,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 24,
+//   height: 32 / 24,
+// );
 
-  // static const TextStyle displayExtraSmallMediumItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w500,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 24,
-  //   height: 32 / 24,
-  // );
+// static const TextStyle textExtraLargeRegularItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w400,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 20,
+//   height: 30 / 20,
+// );
 
-  // static const TextStyle textExtraLargeRegularItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w400,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 20,
-  //   height: 30 / 20,
-  // );
+// static const TextStyle textExtraLargeMediumItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w500,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 20,
+//   height: 30 / 20,
+// );
 
-  // static const TextStyle textExtraLargeMediumItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w500,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 20,
-  //   height: 30 / 20,
-  // );
+// static const TextStyle textExtraLargeSemiBoldItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w600,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 20,
+//   height: 30 / 20,
+// );
 
-  // static const TextStyle textExtraLargeSemiBoldItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w600,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 20,
-  //   height: 30 / 20,
-  // );
+// static const TextStyle textExtraLargeBoldItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w700,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 20,
+//   height: 30 / 20,
+// );
 
-  // static const TextStyle textExtraLargeBoldItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w700,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 20,
-  //   height: 30 / 20,
-  // );
+// static const TextStyle textLargeRegularItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w400,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 18,
+//   height: 28 / 18,
+// );
 
-  // static const TextStyle textLargeRegularItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w400,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 18,
-  //   height: 28 / 18,
-  // );
+// static const TextStyle textLargeMediumItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w500,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 18,
+//   height: 28 / 18,
+// );
 
-  // static const TextStyle textLargeMediumItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w500,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 18,
-  //   height: 28 / 18,
-  // );
+// static const TextStyle textLargeSemiBoldItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w600,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 18,
+//   height: 28 / 18,
+// );
 
-  // static const TextStyle textLargeSemiBoldItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w600,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 18,
-  //   height: 28 / 18,
-  // );
-
-  // static const TextStyle textLargeBoldItalic = SDGATextStyle(
-  //   fontFamily: 'IBM Plex Sans',
-  //   fontWeight: FontWeight.w700,
-  //   fontStyle: FontStyle.italic,
-  //   fontSize: 18,
-  //   height: 28 / 18,
-  // );
+// static const TextStyle textLargeBoldItalic = SDGATextStyle(
+//   fontFamily: 'IBM Plex Sans',
+//   fontWeight: FontWeight.w700,
+//   fontStyle: FontStyle.italic,
+//   fontSize: 18,
+//   height: 28 / 18,
+// );

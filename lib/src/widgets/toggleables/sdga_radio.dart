@@ -180,7 +180,7 @@ class SDGARadio<T> extends StatefulWidget {
   final SDGAAlertType alertType;
 
   /// Whether to disable the focus border around the radio button.
-  /// 
+  ///
   /// When set to true, the focus border will not be drawn even when
   /// the radio button is focused. This is useful when the radio is
   /// used within a layout that provides its own focus indication.

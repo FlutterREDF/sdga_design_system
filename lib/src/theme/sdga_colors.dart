@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 /// with predefined transparency levels of 10% and 20%.
 class BasicAlphaColor extends Color {
   /// Creates a new BasicAlphaColor with the given primary color value.
-  const BasicAlphaColor(int primary) : super(primary);
+  const BasicAlphaColor(super.primary);
 
   /// Returns the color with 10% opacity (0x19 alpha).
   /// Useful for very subtle overlay effects and backgrounds.
@@ -22,7 +22,7 @@ class BasicAlphaColor extends Color {
 /// and varied transparency effects.
 class AlphaColor extends BasicAlphaColor {
   /// Creates a new AlphaColor with the given primary color value.
-  const AlphaColor(int primary) : super(primary);
+  const AlphaColor(super.primary);
 
   /// Returns the color with 0% opacity (fully transparent).
   Color get alpha0 => withAlpha(0x00);
@@ -61,7 +61,7 @@ class SDGAColor extends ColorSwatch<int> {
   /// Creates a new SDGAColor with the given primary color and swatch map.
   /// [primary] is the base color value
   /// [swatch] is a map of shade values (25-950) to their corresponding colors
-  const SDGAColor(int primary, Map<int, Color> swatch) : super(primary, swatch);
+  const SDGAColor(super.primary, super.swatch);
 
   /// Lightest shade - used for subtle backgrounds and hover states
   Color get shade25 => this[25]!;

@@ -107,16 +107,14 @@ class HijriDateTime extends DateTime {
   /// print('Gregorian: ${date.year}-${date.month}-${date.day}');
   /// print('Hijri: ${date.hYear}-${date.hMonth}-${date.hDay}');
   /// ```
-  HijriDateTime(int year,
-      [int month = 1,
-      int day = 1,
-      int hour = 0,
-      int minute = 0,
-      int second = 0,
-      int millisecond = 0,
-      int microsecond = 0])
-      : super(
-            year, month, day, hour, minute, second, millisecond, microsecond) {
+  HijriDateTime(super.year,
+      [super.month,
+      super.day,
+      super.hour,
+      super.minute,
+      super.second,
+      super.millisecond,
+      super.microsecond]) {
     _updateHijriDate();
   }
 
@@ -130,16 +128,15 @@ class HijriDateTime extends DateTime {
   /// final utcDate = HijriDateTime.utc(2024, 2, 15, 14, 30);
   /// print('UTC: ${utcDate.toIso8601String()}');
   /// ```
-  HijriDateTime.utc(int year,
-      [int month = 1,
-      int day = 1,
-      int hour = 0,
-      int minute = 0,
-      int second = 0,
-      int millisecond = 0,
-      int microsecond = 0])
-      : super.utc(
-            year, month, day, hour, minute, second, millisecond, microsecond) {
+  HijriDateTime.utc(super.year,
+      [super.month,
+      super.day,
+      super.hour,
+      super.minute,
+      super.second,
+      super.millisecond,
+      super.microsecond])
+      : super.utc() {
     _updateHijriDate();
   }
 
@@ -158,8 +155,8 @@ class HijriDateTime extends DateTime {
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [millisecondsSinceEpoch] ms
   /// in the given time zone (local or UTC).
-  HijriDateTime.fromMillisecondsSinceEpoch(int millisecondsSinceEpoch)
-      : super.fromMillisecondsSinceEpoch(millisecondsSinceEpoch) {
+  HijriDateTime.fromMillisecondsSinceEpoch(super.millisecondsSinceEpoch)
+      : super.fromMillisecondsSinceEpoch() {
     _updateHijriDate();
   }
 
@@ -168,8 +165,8 @@ class HijriDateTime extends DateTime {
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [microsecondsSinceEpoch] us
   /// in the given time zone (local or UTC).
-  HijriDateTime.fromMicrosecondsSinceEpoch(int microsecondsSinceEpoch)
-      : super.fromMicrosecondsSinceEpoch(microsecondsSinceEpoch) {
+  HijriDateTime.fromMicrosecondsSinceEpoch(super.microsecondsSinceEpoch)
+      : super.fromMicrosecondsSinceEpoch() {
     _updateHijriDate();
   }
 
@@ -199,8 +196,26 @@ class HijriDateTime extends DateTime {
     int ii = iy - 1;
     int iln = (ii * 12) + 1 + (im - 1);
     int i = iln - 16104;
-    int mcjdn = id + _kDateCollection[i - 1] - 1;
-    int julianDate = mcjdn + 2400000;
+
+    int julianDate;
+    final int minI = 1;
+    final int maxI = _kDateCollection.length;
+
+    if (i >= minI && i <= maxI) {
+      int mcjdn = id + _kDateCollection[i - 1] - 1;
+      julianDate = mcjdn + 2400000;
+    } else {
+      // Astronomical fallback
+      const double iYear = 10631.0 / 30.0;
+      int cyc = iy ~/ 30;
+      int j = iy - 30 * cyc;
+      int z = cyc * 10631 +
+          (j * iYear + 0.1335).floor() +
+          (29.5001 * im - 29).floor() +
+          id; // <-- id directly, not id-1
+      julianDate = z + 1948084;
+    }
+
     int z = (julianDate + 0.5).floor();
     int a = ((z - 1867216.25) / 36524.25).floor();
     a = z + 1 + a - (a / 4).floor();
@@ -279,8 +294,11 @@ class HijriDateTime extends DateTime {
   static HijriDateTime parse(String formattedString) {
     // Regular expression matching ISO 8601 format for Hijri dates
     final RegExp parseFormat = RegExp(
-      r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)' // Hijri date part (year-month-day)
-      r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?' // Time part
+      r'^(?:'
+      r'([+-]?\d{4,6})-?(\d\d)-?(\d\d)|' // Pattern 1: YYYY-MM-DD
+      r'(\d\d)-?(\d\d)-?([+-]?\d{4,6})' // Pattern 2: DD-MM-YYYY
+      r')'
+      r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?' // Time part (starts at group 7)
       r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$', // Timezone part
     );
 
@@ -289,10 +307,8 @@ class HijriDateTime extends DateTime {
       throw FormatException("Invalid Hijri date format", formattedString);
     }
 
-    int parseIntOrZero(String? matched) {
-      if (matched == null) return 0;
-      return int.parse(matched);
-    }
+    int parseIntOrZero(String? matched) =>
+        matched == null ? 0 : int.parse(matched);
 
     // Parse fractional second digits into microseconds
     int parseMilliAndMicroseconds(String? matched) {
@@ -310,31 +326,39 @@ class HijriDateTime extends DateTime {
     }
 
     // Parse Hijri date components
-    int hYear = int.parse(match[1]!);
-    int hMonth = int.parse(match[2]!);
-    int hDay = int.parse(match[3]!);
+    int hYear, hMonth, hDay;
+
+    // Check which date pattern matched
+    if (match[1] != null) {
+      // It matched YYYY-MM-DD
+      hYear = int.parse(match[1]!);
+      hMonth = int.parse(match[2]!);
+      hDay = int.parse(match[3]!);
+    } else {
+      // It matched DD-MM-YYYY
+      hDay = int.parse(match[4]!);
+      hMonth = int.parse(match[5]!);
+      hYear = int.parse(match[6]!);
+    }
 
     // Parse time components
-    int hour = parseIntOrZero(match[4]);
-    int minute = parseIntOrZero(match[5]);
-    int second = parseIntOrZero(match[6]);
-    int milliAndMicroseconds = parseMilliAndMicroseconds(match[7]);
-    int millisecond =
-        milliAndMicroseconds ~/ Duration.microsecondsPerMillisecond;
-    int microsecond =
-        milliAndMicroseconds.remainder(Duration.microsecondsPerMillisecond);
+    int hour = parseIntOrZero(match[7]);
+    int minute = parseIntOrZero(match[8]);
+    int second = parseIntOrZero(match[9]);
+    int milliAndMicroseconds = parseMilliAndMicroseconds(match[10]);
+    int millisecond = milliAndMicroseconds ~/ 1000;
+    int microsecond = milliAndMicroseconds.remainder(1000);
 
     // Parse timezone
     bool isUtc = false;
-    if (match[8] != null) {
+    if (match[11] != null) {
       isUtc = true;
-      String? tzSign = match[9];
+      String? tzSign = match[12];
       if (tzSign != null) {
-        // Timezone offset (not Z/z)
         int sign = (tzSign == '-') ? -1 : 1;
-        int hourDifference = int.parse(match[10]!);
-        int minuteDifference = parseIntOrZero(match[11]);
-        minuteDifference += 60 * hourDifference;
+        int hourDifference = int.parse(match[13]!);
+        int minuteDifference =
+            parseIntOrZero(match[14]) + (60 * hourDifference);
         minute -= sign * minuteDifference;
       }
     }

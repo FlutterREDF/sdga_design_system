@@ -568,7 +568,8 @@ class _SDGACardState extends State<SDGACard>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: contentData.mainContent,
                     ),
-                  if (contentData.mainContent.isNotEmpty && contentData.bottomActions.isNotEmpty)
+                  if (contentData.mainContent.isNotEmpty &&
+                      contentData.bottomActions.isNotEmpty)
                     const SizedBox(height: SDGANumbers.spacingXL),
                   if (contentData.bottomActions.isNotEmpty)
                     Column(
@@ -731,7 +732,7 @@ class _SDGACardState extends State<SDGACard>
     bool isFirst = true;
     for (final child in mainContent) {
       if (!isFirst) {
-        spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing3XL));
+        spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing2XL));
       }
       isFirst = false;
       spacedMainContent.add(child);
@@ -754,7 +755,7 @@ class _SDGACardState extends State<SDGACard>
           EdgeInsets.only(top: SDGANumbers.spacing3XL);
       spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing3XL));
       spacedMainContent.add(SizeTransition(
-        axisAlignment: 1.0,
+        alignment: Alignment.bottomCenter,
         sizeFactor: _animationController,
         child: Padding(
           padding: widget.padExpandedChildHorizontally

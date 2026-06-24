@@ -6,7 +6,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// This widget provides a standard expand/collapse icon that animates between
 /// its expanded and collapsed states. It's typically used in expandable widgets
 /// like accordions
-/// 
+///
 /// ```dart
 /// SDGAExpandIcon(isExpanded: true)
 /// ```

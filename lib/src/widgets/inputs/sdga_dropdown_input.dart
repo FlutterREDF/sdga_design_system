@@ -5,25 +5,63 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 part 'sdga_dropdown_item.dart';
+part 'sdga_dropdown_scope.dart';
 
 /// A customizable dropdown input widget for single or multi selections.
 ///
-/// This widget provides a an input field that, when tapped, displays a dropdown
-/// menu for selecting a single/multiple items from a list of options.
+/// This widget provides an input field that, when tapped, displays a dropdown
+/// menu for selecting single or multiple items from a list of options.
+///
+/// ### State Management Modes
+///
+/// This widget supports both **Uncontrolled** and **Controlled** state modes:
+///
+/// 1. **Uncontrolled (Stateful)**: Let the widget manage its own state internally.
+///    Pass an optional initial value using [initialSelection] (or [initialSelections]
+///    for multi-select). Use the callbacks [onSelected] or [onMultiSelected] to respond
+///    to user changes.
+///
+/// 2. **Controlled**: Explicitly drive the selection state from an external parent widget.
+///    Pass the current selection using [value] (or [values] for multi-select). When the state
+///    is controlled, the dropdown ignores internal selection changes and strictly displays the
+///    provided property value. You must handle updates manually within the callbacks to rebuild
+///    the parent with the new state.
 ///
 /// {@tool sample}
+/// **Uncontrolled Single Selection Example:**
 /// ```dart
-/// SDGADropdownInput.multiselect(
-///   labelText: 'Label',
+/// SDGADropdownInput<int>(
+///   labelText: 'Choose Option',
 ///   hintText: 'Select',
-///   addClearButton: true,
-///   customizeSelectionsText: (selectedItems) =>
-///       '${selectedItems.length} items selected',
+///   initialSelection: 1, // Controlled internally after initiation
+///   onSelected: (value) => print('Selected item value: $value'),
+///   items: [
+///     SDGADropdownItem(value: 1, label: 'Option 1'),
+///     SDGADropdownItem(value: 2, label: 'Option 2'),
+///   ],
+/// );
+/// ```
+/// {@end-tool}
+///
+/// {@tool sample}
+/// **Controlled Multi-Selection Example:**
+/// ```dart
+/// // Driven by an external parent widget's state variable (e.g. `List<int> currentSelections`)
+/// SDGADropdownInput<int>.multiselect(
+///   labelText: 'Select Features',
+///   hintText: 'Select multiple',
+///   values: currentSelections, // Driven strictly by parent state
+///   onMultiSelected: (nextValues) {
+///     setState(() {
+///       currentSelections = nextValues;
+///     });
+///   },
+///   customizeSelectionsText: (selectedItems) => '${selectedItems.length} items active',
 ///   items: List.generate(
-///     10,
+///     5,
 ///     (index) => SDGADropdownItem(
 ///       value: index,
-///       label: 'Option ${index + 1}',
+///       label: 'Feature ${index + 1}',
 ///     ),
 ///   ),
 /// );
@@ -55,13 +93,18 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.errorMaxLines,
     this.items,
     this.initialSelection,
+    this.value,
     this.onSelected,
     this.onFilter,
     this.customizeSelectionText,
     this.useBuilder = false,
     this.customSuffixIcon,
+    this.overflow = TextOverflow.ellipsis,
+    this.maxLines = 1,
+    this.wrapMenuItems = false,
   })  : _multiselect = false,
         initialSelections = null,
+        values = null,
         onMultiSelected = null,
         customizeSelectionsText = null,
         assert(
@@ -102,13 +145,18 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.errorMaxLines,
     this.items,
     this.initialSelections,
+    this.values,
     this.onMultiSelected,
     this.onFilter,
     this.customizeSelectionsText,
     this.useBuilder = false,
     this.customSuffixIcon,
+    this.overflow = TextOverflow.ellipsis,
+    this.maxLines = 1,
+    this.wrapMenuItems = false,
   })  : _multiselect = true,
         initialSelection = null,
+        value = null,
         onSelected = null,
         customizeSelectionText = null,
         assert(
@@ -291,15 +339,19 @@ class SDGADropdownInput<T> extends StatefulWidget {
   /// will be disabled.
   final List<SDGADropdownItem<T>>? items;
 
-  /// The value used for an initial selection.
-  ///
-  /// Defaults to null.
+  /// (Uncontrolled) The value used for an initial selection.
+  /// The widget manages its own state after initialization.
   final T? initialSelection;
 
-  /// The values used for an initial selection.
-  ///
-  /// Defaults to null.
+  /// (Controlled) The current selection. If provided, the widget
+  /// will always display this value, ignoring internal state.
+  final T? value;
+
+  /// (Uncontrolled) The values used for initial multi-selection.
   final List<T>? initialSelections;
+
+  /// (Controlled) The current multi-selection list.
+  final List<T>? values;
 
   /// The callback is called when a selection is made.
   ///
@@ -343,6 +395,28 @@ class SDGADropdownInput<T> extends StatefulWidget {
   /// A widget that replaces the default down arrow in the dropdown input
   final Widget? customSuffixIcon;
 
+  /// How visual overflow of the selected value text should be handled.
+  ///
+  /// Typically used alongside [maxLines] to truncate long selection text nicely
+  /// within the dropdown field button.
+  final TextOverflow? overflow;
+
+  /// The maximum number of lines for the selected value text to span, wrapping if necessary.
+  ///
+  /// If the text exceeds this limit, it will be truncated according to [overflow].
+  ///
+  /// Defaults to 1, which forces the selected text onto a single line. If null,
+  /// the text will wrap indefinitely to fit the input's visual constraints.
+  final int? maxLines;
+
+  /// Whether the items inside the expanded dropdown menu list should wrap onto multiple
+  /// lines or truncate when they exceed the width of the menu.
+  ///
+  /// * When `true` (default), text wraps dynamically, allowing long item names to display fully.
+  /// * When `false`, text is restricted to a single line and will truncate according
+  ///   to the [overflow] property.
+  final bool wrapMenuItems;
+
   final bool _multiselect;
 
   @override
@@ -352,14 +426,17 @@ class SDGADropdownInput<T> extends StatefulWidget {
 class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   final SDGAMenuController _controller = SDGAMenuController();
   final TextEditingController _searchController = TextEditingController();
-  final List<SDGADropdownItem<T>> _selectedItems = List.empty(growable: true);
+  final List<SDGADropdownItem<T>> _internalSelectedItems =
+      List.empty(growable: true);
   List<SDGADropdownItem<T>>? _filteredItems;
-  SDGADropdownItem<T>? _selectedItem;
+  SDGADropdownItem<T>? _internalSelectedItem;
   late List<GlobalKey> _buttonItemKeys;
 
   FocusNode? _focusNode;
   FocusNode get _effectiveFocusNode =>
       widget.focusNode ?? (_focusNode ??= FocusNode());
+  bool get _isControlled =>
+      widget._multiselect ? widget.values != null : widget.value != null;
 
   bool _menuHasEnabledItem = false;
   bool _isOpen = false;
@@ -374,19 +451,36 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   bool get _searchable => widget.onFilter != null;
   bool get _hasError => widget.errorText != null || widget.error != null;
   bool get _isEnabled => _menuHasEnabledItem && widget.enabled;
-  bool get _isEmpty =>
-      widget._multiselect ? _selectedItems.isEmpty : _selectedItem == null;
+  bool get _isEmpty => widget._multiselect
+      ? _effectiveSelectedItems.isEmpty
+      : _effectiveSelectedItem == null;
+
+  SDGADropdownItem<T>? get _effectiveSelectedItem {
+    if (widget._multiselect) return null;
+    return _isControlled ? _getItem(widget.value) : _internalSelectedItem;
+  }
+
+  List<SDGADropdownItem<T>> get _effectiveSelectedItems {
+    if (!widget._multiselect) return const [];
+    return _isControlled
+        ? (widget.values
+                ?.map(_getItem)
+                .whereType<SDGADropdownItem<T>>()
+                .toList() ??
+            [])
+        : _internalSelectedItems;
+  }
 
   int? get _selectedIndex {
     if (widget._multiselect) {
-      return _selectedItems.isNotEmpty
-          ? widget.items
-              ?.indexWhere((item) => item.value == _selectedItems.first.value)
+      return _effectiveSelectedItems.isNotEmpty
+          ? widget.items?.indexWhere(
+              (item) => item.value == _effectiveSelectedItems.first.value)
           : null;
     } else {
-      return _selectedItem != null
-          ? widget.items
-              ?.indexWhere((item) => item.value == _selectedItem!.value)
+      return _effectiveSelectedItem != null
+          ? widget.items?.indexWhere(
+              (item) => item.value == _effectiveSelectedItem!.value)
           : null;
     }
   }
@@ -438,11 +532,13 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         widget.items?.length ?? 0, (int index) => GlobalKey());
     _menuHasEnabledItem = widget.items?.any((item) => item.enabled) == true;
 
-    if (widget._multiselect && widget.initialSelections != null) {
-      _selectedItems
-          .addAll(widget.initialSelections!.map(_getItem).whereType());
-    } else if (!widget._multiselect && widget.initialSelection != null) {
-      _selectedItem = _getItem(widget.initialSelection);
+    if (!_isControlled) {
+      if (widget._multiselect && widget.initialSelections != null) {
+        _internalSelectedItems
+            .addAll(widget.initialSelections!.map(_getItem).whereType());
+      } else if (!widget._multiselect && widget.initialSelection != null) {
+        _internalSelectedItem = _getItem(widget.initialSelection);
+      }
     }
     _initStatesController();
   }
@@ -456,35 +552,23 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
       (widget.focusNode ?? _focusNode)?.addListener(_handleFocusChanged);
     }
 
-    _effectiveFocusNode.canRequestFocus = widget.canRequestFocus;
     if (oldWidget.items != widget.items) {
       _buttonItemKeys = List<GlobalKey>.generate(
           widget.items?.length ?? 0, (_) => GlobalKey());
       _menuHasEnabledItem = widget.items?.any((item) => item.enabled) == true;
 
-      if (widget._multiselect && _selectedItems.isNotEmpty) {
-        if (widget.items == null || widget.items!.isEmpty) {
-          _selectedItems.clear();
-        } else {
+      if (!_isControlled) {
+        if (widget._multiselect) {
           final List<T?> values =
-              _selectedItems.map((item) => item.value).toList();
-          _selectedItems.clear();
-          _selectedItems.addAll(values.map(_getItem).whereType());
+              _internalSelectedItems.map((item) => item.value).toList();
+          _internalSelectedItems.clear();
+          _internalSelectedItems.addAll(values.map(_getItem).whereType());
+        } else {
+          _internalSelectedItem = _getItem(_internalSelectedItem?.value);
         }
-      } else if (!widget._multiselect) {
-        _selectedItem = _getItem(_selectedItem?.value);
       }
     }
-    if (oldWidget._multiselect != widget._multiselect) {
-      _selectedItems.clear();
-      _selectedItem = null;
-      if (widget._multiselect && widget.initialSelections != null) {
-        _selectedItems
-            .addAll(widget.initialSelections!.map(_getItem).whereType());
-      } else if (!widget._multiselect && widget.initialSelection != null) {
-        _selectedItem = _getItem(widget.initialSelection);
-      }
-    }
+
     if (widget.statesController == oldWidget.statesController) {
       _statesController.update(WidgetState.disabled, !_isEnabled);
       _statesController.update(WidgetState.hovered, _isHovering);
@@ -588,7 +672,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
           );
           if (widget.useBuilder) {
             return SDGAMenu.builder(
-              itemExtent: 36,
+              itemExtent: widget.wrapMenuItems ? null : 36.0,
               controller: _controller,
               consumeOutsideTap: true,
               constraints:
@@ -610,8 +694,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                   multiselect: widget._multiselect,
                   onTap: () => _onItemSelected(item),
                   selected: widget._multiselect
-                      ? _selectedItems.contains(item)
-                      : _selectedItem == item,
+                      ? _effectiveSelectedItems.contains(item)
+                      : _effectiveSelectedItem == item,
                 );
               },
               builder: _builder,
@@ -642,8 +726,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                       multiselect: widget._multiselect,
                       onTap: () => _onItemSelected(item),
                       selected: widget._multiselect
-                          ? _selectedItems.contains(item)
-                          : _selectedItem == item,
+                          ? _effectiveSelectedItems.contains(item)
+                          : _effectiveSelectedItem == item,
                     );
                   },
                 );
@@ -710,7 +794,11 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
 
     return IgnorePointer(
       ignoring: !_isEnabled || widget.readOnly,
-      child: child,
+      child: _SDGADropdownScope(
+        wrapMenuItems: widget.wrapMenuItems,
+        overflow: widget.overflow,
+        child: child,
+      ),
     );
   }
 
@@ -718,27 +806,23 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     if (_isEmpty || (_searchable && _controller.isOpen)) {
       return const SizedBox();
     }
+
     String text;
     if (widget._multiselect) {
-      if (widget.customizeSelectionsText != null) {
-        text = widget.customizeSelectionsText!(
-          _selectedItems.map((item) => item.value).whereType<T>().toList(),
-        );
-      } else {
-        text = _selectedItems.map((item) => item.label!).join(', ');
-      }
+      final items = _effectiveSelectedItems;
+      text = widget.customizeSelectionsText
+              ?.call(items.map((i) => i.value).whereType<T>().toList()) ??
+          items.map((item) => item.label!).join(', ');
     } else {
-      if (widget.customizeSelectionText != null) {
-        text = widget.customizeSelectionText!(_selectedItem!.value);
-      } else {
-        text = _selectedItem!.label!;
-      }
+      final item = _effectiveSelectedItem!;
+      text = widget.customizeSelectionText?.call(item.value) ?? item.label!;
     }
+
     return Text(
       text,
       style: SDGATextStyles.textMediumRegular,
-      overflow: TextOverflow.ellipsis,
-      maxLines: 1,
+      overflow: widget.overflow,
+      maxLines: widget.maxLines,
     );
   }
 
@@ -792,11 +876,6 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     }
   }
 
-  int _getIndex(SDGADropdownItem<T> item) {
-    if (widget.items == null || widget.items!.isEmpty) return -1;
-    return widget.items!.indexOf(item);
-  }
-
   void _toggleDropdown() {
     if (_controller.isOpen) {
       _controller.close();
@@ -807,34 +886,53 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
 
   void _onItemSelected(SDGADropdownItem<T> item) {
     if (widget._multiselect) {
-      if (_selectedItems.contains(item)) {
-        _selectedItems.remove(item);
+      final List<T> nextValues =
+          _effectiveSelectedItems.map((e) => e.value).whereType<T>().toList();
+
+      if (nextValues.contains(item.value)) {
+        nextValues.remove(item.value);
       } else {
-        _selectedItems.add(item);
-        _selectedItems.sort((a, b) => _getIndex(a).compareTo(_getIndex(b)));
+        nextValues.add(item.value as T);
+
+        if (widget.items != null) {
+          nextValues.sort((a, b) => widget.items!
+              .indexWhere((i) => i.value == a)
+              .compareTo(widget.items!.indexWhere((i) => i.value == b)));
+        }
       }
-      if (widget.onMultiSelected != null) {
-        widget.onMultiSelected!(
-            _selectedItems.map((item) => item.value).whereType<T>().toList());
+
+      if (!_isControlled) {
+        setState(() {
+          _internalSelectedItems.clear();
+          _internalSelectedItems.addAll(nextValues
+              .map((v) => _getItem(v))
+              .whereType<SDGADropdownItem<T>>());
+        });
       }
-      setState(() {});
-    } else if (_selectedItem != item) {
+
+      widget.onMultiSelected?.call(nextValues);
+    } else if (_effectiveSelectedItem != item) {
       _controller.close();
+      if (!_isControlled) {
+        setState(() => _internalSelectedItem = item);
+      }
       widget.onSelected?.call(item.value);
-      setState(() => _selectedItem = item);
     }
   }
 
   void _clear() {
     _controller.close();
+
     if (widget._multiselect) {
-      _selectedItems.clear();
+      if (!_isControlled) {
+        setState(() => _internalSelectedItems.clear());
+      }
       widget.onMultiSelected?.call(List.empty());
-      setState(() {});
     } else {
-      _selectedItem = null;
+      if (!_isControlled) {
+        setState(() => _internalSelectedItem = null);
+      }
       widget.onSelected?.call(null);
-      setState(() {});
     }
   }
 }

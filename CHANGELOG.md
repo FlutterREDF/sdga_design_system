@@ -1,3 +1,19 @@
+## 1.1.0
+* **Dependencies**: Upgraded `sdga_icons` dependency to `^0.1.0` to accommodate the icon package's new architecture refactor.
+* **Dropdowns (`SDGADropdownInput`)**:
+  * Added `value` and `values` properties to fully support controlled component states.
+  * Added `wrapMenuItems`, `overflow`, and `maxLines` properties to give developers control over text wrapping and truncation constraints within the menu list and field wrapper.
+* **Dialogs**:
+  * Added `SDGASimpleDialogOption` widget built on `SDGAAction` to provide standard SDGA styling and interaction properties for simple dialog choices.
+  * Adjusted trailing padding in `SDGAAlertDialog` title when `showCloseButton` is enabled to improve multi-line title layouts.
+* **Hijri Calendar Support**:
+  * Fixed an issue in `HijriDateTime` where parsing dates using the `DD-MM-YYYY` format failed; added a multi-pattern regex fallback to safely handle both ISO and alternate localized text inputs.
+  * Enhanced calendar astronomical math with an optimized fallback calculation if days fall outside the predefined array spectrum.
+* **Menus**:
+  * Removed viewport auto-closure behavior inside `SDGAMenu` triggered by view resize listeners to prevent unwanted menu dismissals on layout recalculations.
+* **Modals**:
+  * Exposed a `minExtent` property option inside the `showSDGAModal` utility layer.
+
 ## 1.0.0
 * **Major Release**: First stable release of SDGA Design System
 * Added comprehensive **Date Picker** widgets with full Gregorian and Hijri calendar support:

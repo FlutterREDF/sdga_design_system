@@ -51,9 +51,10 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
     this.acceptEmptyDate = false,
     this.focusNode,
     this.calendarDelegate = const GregorianCalendarDelegate(),
-  }) : initialDate = initialDate != null ? calendarDelegate.dateOnly(initialDate) : null,
-       firstDate = calendarDelegate.dateOnly(firstDate),
-       lastDate = calendarDelegate.dateOnly(lastDate) {
+  })  : initialDate =
+            initialDate != null ? calendarDelegate.dateOnly(initialDate) : null,
+        firstDate = calendarDelegate.dateOnly(firstDate),
+        lastDate = calendarDelegate.dateOnly(lastDate) {
     assert(
       !this.lastDate.isBefore(this.firstDate),
       'lastDate ${this.lastDate} must be on or after firstDate ${this.firstDate}.',
@@ -139,10 +140,12 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
-  State<SDGAInputDatePickerFormField> createState() => _SDGAInputDatePickerFormFieldState();
+  State<SDGAInputDatePickerFormField> createState() =>
+      _SDGAInputDatePickerFormFieldState();
 }
 
-class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormField> {
+class _SDGAInputDatePickerFormFieldState
+    extends State<SDGAInputDatePickerFormField> {
   final TextEditingController _controller = TextEditingController();
   DateTime? _selectedDate;
   String? _inputText;
@@ -182,13 +185,16 @@ class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormFi
 
   void _updateValueForSelectedDate() {
     if (_selectedDate != null) {
-      final MaterialLocalizations localizations = MaterialLocalizations.of(context);
-      _inputText = widget.calendarDelegate.formatCompactDate(_selectedDate!, localizations);
+      final MaterialLocalizations localizations =
+          MaterialLocalizations.of(context);
+      _inputText = widget.calendarDelegate
+          .formatCompactDate(_selectedDate!, localizations);
       TextEditingValue textEditingValue = TextEditingValue(text: _inputText!);
       // Select the new text if we are auto focused and haven't selected the text before.
       if (widget.autofocus && !_autoSelected) {
         textEditingValue = textEditingValue.copyWith(
-          selection: TextSelection(baseOffset: 0, extentOffset: _inputText!.length),
+          selection:
+              TextSelection(baseOffset: 0, extentOffset: _inputText!.length),
         );
         _autoSelected = true;
       }
@@ -200,7 +206,8 @@ class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormFi
   }
 
   DateTime? _parseDate(String? text) {
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations =
+        MaterialLocalizations.of(context);
     return widget.calendarDelegate.parseCompactDate(text, localizations);
   }
 
@@ -208,7 +215,8 @@ class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormFi
     return date != null &&
         !date.isBefore(widget.firstDate) &&
         !date.isAfter(widget.lastDate) &&
-        (widget.selectableDayPredicate == null || widget.selectableDayPredicate!(date));
+        (widget.selectableDayPredicate == null ||
+            widget.selectableDayPredicate!(date));
   }
 
   String? _validateDate(String? text) {
@@ -217,9 +225,11 @@ class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormFi
     }
     final DateTime? date = _parseDate(text);
     if (date == null) {
-      return widget.errorFormatText ?? MaterialLocalizations.of(context).invalidDateFormatLabel;
+      return widget.errorFormatText ??
+          MaterialLocalizations.of(context).invalidDateFormatLabel;
     } else if (!_isValidAcceptableDate(date)) {
-      return widget.errorInvalidText ?? MaterialLocalizations.of(context).dateOutOfRangeLabel;
+      return widget.errorInvalidText ??
+          MaterialLocalizations.of(context).dateOutOfRangeLabel;
     }
     return null;
   }
@@ -243,16 +253,17 @@ class _SDGAInputDatePickerFormFieldState extends State<SDGAInputDatePickerFormFi
 
   @override
   Widget build(BuildContext context) {
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations =
+        MaterialLocalizations.of(context);
 
     return Semantics(
       container: true,
       child: SDGATextFormField(
-        decoration:
-            SDGAInputDecoration(
-              hintText: widget.fieldHintText ?? widget.calendarDelegate.dateHelpText(localizations),
-              labelText: widget.fieldLabelText ?? localizations.dateInputLabel,
-            ),
+        decoration: SDGAInputDecoration(
+          hintText: widget.fieldHintText ??
+              widget.calendarDelegate.dateHelpText(localizations),
+          labelText: widget.fieldLabelText ?? localizations.dateInputLabel,
+        ),
         validator: _validateDate,
         keyboardType: widget.keyboardType ?? TextInputType.datetime,
         onSaved: _handleSaved,

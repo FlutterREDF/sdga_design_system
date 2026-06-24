@@ -234,7 +234,6 @@ class SDGATextFormField extends FormField<String> {
   /// {@macro flutter.widgets.editableText.groupId}
   final Object groupId;
 
-  
   /// Called when the user initiates a change to the SDGATextField's
   /// value: when they have inserted or deleted text or reset the form.
   final ValueChanged<String>? onChanged;

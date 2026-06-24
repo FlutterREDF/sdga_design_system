@@ -85,7 +85,7 @@ class RenderDropdownItem<T> extends StatelessWidget {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     switch (item._type) {
       case _SDGADropdownItemType.item:
-        return _buildItem(colors);
+        return _buildItem(context, colors);
       case _SDGADropdownItemType.title:
         return AnimatedDefaultTextStyle(
           style: SDGATextStyles.textSmallSemiBold
@@ -111,7 +111,8 @@ class RenderDropdownItem<T> extends StatelessWidget {
     }
   }
 
-  Widget _buildItem(SDGAColorScheme colors) {
+  Widget _buildItem(BuildContext context, SDGAColorScheme colors) {
+    final _SDGADropdownScope? scope = _SDGADropdownScope.maybeOf(context);
     final TextStyle mainStyle = SDGATextStyles.textMediumRegular.copyWith(
       color: item.enabled
           ? colors.texts.defaultColor
@@ -121,7 +122,16 @@ class RenderDropdownItem<T> extends StatelessWidget {
     final Widget titleText = AnimatedDefaultTextStyle(
       style: mainStyle,
       duration: kThemeChangeDuration,
-      child: Text(item.label!, maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Padding(
+        padding: scope?.wrapMenuItems == true
+            ? const EdgeInsets.symmetric(vertical: 6)
+            : EdgeInsets.zero,
+        child: Text(
+          item.label!,
+          maxLines: scope?.wrapMenuItems == true ? 3 : 1,
+          overflow: scope?.overflow ?? TextOverflow.ellipsis,
+        ),
+      ),
     );
 
     return Padding(
@@ -152,8 +162,9 @@ class RenderDropdownItem<T> extends StatelessWidget {
           child: SafeArea(
             top: false,
             bottom: false,
-            minimum:
-                const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+            minimum: const EdgeInsets.symmetric(
+              horizontal: SDGANumbers.spacingMD,
+            ),
             child: SDGAAnimatedWidget<IconThemeData>(
               duration: kThemeChangeDuration,
               value: IconThemeData(

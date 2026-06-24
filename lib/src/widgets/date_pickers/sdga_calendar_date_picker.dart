@@ -1002,7 +1002,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                   const Spacer(),
                   SDGAButton.icon(
                     style: SDGAButtonStyle.subtle,
-                    icon: Icon(
+                    icon: SDGAIcon(
                       SDGAIconsStroke.arrowLeft02,
                       semanticLabel: _isDisplayingFirstMonth
                           ? _localizations.previousMonthTooltip
@@ -1016,7 +1016,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                   ),
                   SDGAButton.icon(
                     style: SDGAButtonStyle.subtle,
-                    icon: Icon(
+                    icon: SDGAIcon(
                       SDGAIconsStroke.arrowRight02,
                       semanticLabel: _isDisplayingLastMonth
                           ? _localizations.nextMonthTooltip

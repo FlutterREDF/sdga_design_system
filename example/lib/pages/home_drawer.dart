@@ -173,7 +173,7 @@ class _HomeDrawerState extends State<_HomeDrawer> {
 
   SDGADrawerItem _getExpandable({
     required String label,
-    required IconData icon,
+    required SDGAIconData icon,
     required List<SDGADrawerSubItem> pages,
   }) =>
       SDGADrawerItem.expandable(

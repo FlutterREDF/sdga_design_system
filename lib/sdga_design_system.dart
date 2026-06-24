@@ -1,4 +1,4 @@
-library sdga_design_system;
+library;
 
 export 'src/src.dart'
     hide

@@ -91,7 +91,7 @@ class SDGATag extends StatelessWidget {
   /// Custom status tags allow for personalized color schemes while maintaining
   /// the design language of the tag system. This is useful for specialized
   /// use cases where the predefined colors don't match the intended meaning.
-  /// 
+  ///
   /// Set [dotColor] to null to hide the dot indicator.
   const SDGATag.customStatus({
     super.key,

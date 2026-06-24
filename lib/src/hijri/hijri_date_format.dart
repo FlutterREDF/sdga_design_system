@@ -54,8 +54,7 @@ abstract class _DateFormatField {
 }
 
 class _DateFormatLiteralField extends _DateFormatField {
-  _DateFormatLiteralField(String pattern, HijriDateFormat parent)
-      : super(pattern, parent);
+  _DateFormatLiteralField(super.pattern, super.parent);
 }
 
 class _DateFormatQuotedField extends _DateFormatField {
@@ -82,8 +81,7 @@ class _DateFormatQuotedField extends _DateFormatField {
 }
 
 class _DateFormatPatternField extends _DateFormatField {
-  _DateFormatPatternField(String pattern, HijriDateFormat parent)
-      : super(pattern, parent);
+  _DateFormatPatternField(super.pattern, super.parent);
 
   @override
   String format(HijriDateTime date) {

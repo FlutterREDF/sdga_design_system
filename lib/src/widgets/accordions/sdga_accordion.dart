@@ -95,6 +95,7 @@ class SDGAAccordionList<T> extends StatefulWidget {
     this.expansionCallback,
     this.animationDuration = kThemeAnimationDuration,
     this.flushPadding = false,
+    this.flushEndPadding = false,
   });
 
   /// Defines the size of this accordion's header.
@@ -127,6 +128,9 @@ class SDGAAccordionList<T> extends StatefulWidget {
 
   /// Determines whether to remove the horizontal padding or not.
   final bool flushPadding;
+
+  /// Determines whether to remove the trailing padding from the expanded body.
+  final bool flushEndPadding;
 
   @override
   State<SDGAAccordionList<T>> createState() => _SDGAAccordionListState<T>();
@@ -283,9 +287,11 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
                 top: SDGANumbers.spacingMD,
                 bottom: SDGANumbers.spacing3XL,
                 start: widget.flushPadding ? 0 : SDGANumbers.spacingXL,
-                end: widget.flushPadding
-                    ? SDGANumbers.spacing4XL
-                    : SDGANumbers.spacing6XL,
+                end: widget.flushEndPadding
+                    ? SDGANumbers.spacingXL
+                    : (widget.flushPadding
+                        ? SDGANumbers.spacing4XL
+                        : SDGANumbers.spacing6XL),
               ),
               child: child.body,
             ),

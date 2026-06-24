@@ -173,3 +173,74 @@ class SDGASimpleDialog extends StatelessWidget {
     );
   }
 }
+
+/// An option used in a [SDGASimpleDialog] styled with SDGA components.
+///
+/// This widget replaces the standard [InkWell] with [SDGAAction] to provide
+/// consistent SDGA interaction states and styling.
+class SDGASimpleDialogOption extends StatelessWidget {
+  /// Creates an option for a [SimpleDialog].
+  const SDGASimpleDialogOption({
+    super.key,
+    this.onPressed,
+    this.padding,
+    this.child,
+  });
+
+  /// The callback that is called when this option is selected.
+  final VoidCallback? onPressed;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+
+  /// The amount of space to surround the [child] with.
+  ///
+  /// Defaults to EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0).
+  final EdgeInsets? padding;
+  @override
+  Widget build(BuildContext context) {
+    final colors = SDGAColorScheme.of(context);
+    final Color transparent = colors.backgrounds.white.withAlpha(0);
+
+    return SDGAAction(
+      onTap: onPressed,
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: transparent,
+          disabled: transparent,
+          pressed: colors.buttons.backgroundNeutralPressed,
+          selected: colors.buttons.backgroundNeutralSelected,
+          hovered: colors.buttons.backgroundNeutralHovered,
+          focused: transparent,
+        ),
+      ),
+      border: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: null,
+          focused: Border.all(color: colors.borders.black, width: 2),
+        ),
+      ),
+      textColor: WidgetStateProperty.resolveWith(
+        (states) => SDGAUtils.resolveWidgetState(
+          states,
+          fallback: colors.texts.defaultColor,
+          disabled: colors.globals.textDefaultDisabled,
+        ),
+      ),
+      borderRadius:
+          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      child: Padding(
+        padding: padding ??
+            const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
+        child: DefaultTextStyle(
+          style: SDGATextStyles.textSmallMedium.copyWith(
+            color: colors.texts.defaultColor,
+          ),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+}

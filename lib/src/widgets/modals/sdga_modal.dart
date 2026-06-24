@@ -151,7 +151,6 @@ class SDGAModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     Widget? effectiveHeaderTrailing = headerTrailingAction;
     if (effectiveHeaderTrailing == null && showCloseButton) {
       effectiveHeaderTrailing = SDGAButton.close(

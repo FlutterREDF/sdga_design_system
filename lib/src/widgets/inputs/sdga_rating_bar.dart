@@ -577,14 +577,12 @@ class _RenderRatingBar extends RenderBox
 
 class _RateItem extends SingleChildRenderObjectWidget {
   const _RateItem({
-    Key? key,
-    required Widget child,
+    required Widget super.child,
     required this.index,
     required this.percent,
     required this.selectedColor,
     required this.unselectedColor,
-  })  : assert(percent >= 0 && percent <= 1),
-        super(key: key, child: child);
+  })  : assert(percent >= 0 && percent <= 1);
 
   final int index;
   final double percent;

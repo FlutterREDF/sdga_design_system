@@ -216,7 +216,8 @@ class SDGAAlertDialog extends StatelessWidget {
       );
       if (showCloseButton) {
         titleWidget = Padding(
-          padding: const EdgeInsetsDirectional.only(end: SDGANumbers.spacingXL),
+          padding:
+              const EdgeInsetsDirectional.only(end: SDGANumbers.spacing4XL),
           child: titleWidget,
         );
       }

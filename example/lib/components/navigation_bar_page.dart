@@ -68,7 +68,7 @@ class _NavigationBarPageState
     }
   }
 
-  IconData _getItemIcon(int index) {
+  SDGAIconData _getItemIcon(int index) {
     switch (index) {
       case 0:
         return SDGAIconsStroke.home01;

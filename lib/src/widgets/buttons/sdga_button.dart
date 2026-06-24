@@ -97,7 +97,7 @@ enum SDGACloseButtonSize {
 class SDGAButton extends StatelessWidget {
   /// Creates a regular [SDGAButton] widget.
   const SDGAButton({
-    Key? key,
+    super.key,
     this.size = SDGAWidgetSize.large,
     SDGAButtonStyle this.style = SDGAButtonStyle.primaryBrand,
     this.onPressed,
@@ -119,12 +119,11 @@ class SDGAButton extends StatelessWidget {
         closeSize = SDGACloseButtonSize.large,
         destructiveStyle = null,
         fabStyle = null,
-        icon = null,
-        super(key: key);
+        icon = null;
 
   /// Creates a destructive [SDGAButton] widget.
   const SDGAButton.destructive({
-    Key? key,
+    super.key,
     this.size = SDGAWidgetSize.large,
     SDGADestructiveButtonStyle style = SDGADestructiveButtonStyle.primary,
     this.onPressed,
@@ -147,12 +146,11 @@ class SDGAButton extends StatelessWidget {
         destructiveStyle = style,
         style = null,
         fabStyle = null,
-        icon = null,
-        super(key: key);
+        icon = null;
 
   /// Creates an icon [SDGAButton] widget.
   const SDGAButton.icon({
-    Key? key,
+    super.key,
     this.size = SDGAWidgetSize.large,
     SDGAButtonStyle this.style = SDGAButtonStyle.primaryBrand,
     this.onPressed,
@@ -174,12 +172,11 @@ class SDGAButton extends StatelessWidget {
         fabStyle = null,
         child = null,
         trailingIcon = null,
-        leadingIcon = null,
-        super(key: key);
+        leadingIcon = null;
 
   /// Creates a destructive icon [SDGAButton] widget.
   const SDGAButton.destructiveIcon({
-    Key? key,
+    super.key,
     this.size = SDGAWidgetSize.large,
     SDGADestructiveButtonStyle style = SDGADestructiveButtonStyle.primary,
     this.onPressed,
@@ -202,12 +199,11 @@ class SDGAButton extends StatelessWidget {
         fabStyle = null,
         child = null,
         trailingIcon = null,
-        leadingIcon = null,
-        super(key: key);
+        leadingIcon = null;
 
   /// Creates a floating action button (FAB) [SDGAButton] widget.
   const SDGAButton.fab({
-    Key? key,
+    super.key,
     SDGAFabButtonStyle style = SDGAFabButtonStyle.primaryBrand,
     this.onPressed,
     this.onLongPress,
@@ -230,12 +226,11 @@ class SDGAButton extends StatelessWidget {
         destructiveStyle = null,
         style = null,
         trailingIcon = null,
-        leadingIcon = null,
-        super(key: key);
+        leadingIcon = null;
 
   /// Creates a menu [SDGAButton] widget.
   const SDGAButton.menu({
-    Key? key,
+    super.key,
     this.size = SDGAWidgetSize.large,
     SDGAButtonStyle this.style = SDGAButtonStyle.primaryBrand,
     this.onPressed,
@@ -257,12 +252,11 @@ class SDGAButton extends StatelessWidget {
         destructiveStyle = null,
         fabStyle = null,
         icon = null,
-        trailingIcon = null,
-        super(key: key);
+        trailingIcon = null;
 
   /// Creates a close [SDGAButton] widget.
   const SDGAButton.close({
-    Key? key,
+    super.key,
     SDGACloseButtonSize size = SDGACloseButtonSize.large,
     this.onPressed,
     this.onLongPress,
@@ -285,8 +279,7 @@ class SDGAButton extends StatelessWidget {
         fabStyle = null,
         child = null,
         trailingIcon = null,
-        leadingIcon = null,
-        super(key: key);
+        leadingIcon = null;
 
   /// Called when the button is tapped or otherwise activated.
   ///
@@ -481,7 +474,8 @@ class SDGAButton extends StatelessWidget {
     );
 
     if (tooltip != null) {
-      child = SDGATooltip(body: Text(tooltip!), semanticMessage: tooltip!, child: child);
+      child = SDGATooltip(
+          body: Text(tooltip!), semanticMessage: tooltip!, child: child);
     }
 
     return MergeSemantics(

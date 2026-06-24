@@ -299,7 +299,6 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   SDGAMenuController? _internalMenuController;
   ScrollPosition? _scrollPosition;
   Offset? _menuPosition;
-  Size? _viewSize;
   _SDGAMenuState? _parent;
 
   bool get _isOpen => _overlayController.isShowing;
@@ -357,12 +356,6 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     _scrollPosition?.removeListener(_handleScroll);
     _scrollPosition = Scrollable.maybeOf(context)?.position;
     _scrollPosition?.addListener(_handleScroll);
-    final Size newSize = MediaQuery.sizeOf(context);
-    if (_viewSize != null && newSize != _viewSize) {
-      // Close the menus if the view changes size.
-      _root._close();
-    }
-    _viewSize = newSize;
   }
 
   @override

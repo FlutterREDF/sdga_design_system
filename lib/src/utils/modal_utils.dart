@@ -9,6 +9,7 @@ Future<T?> showSDGAModal<T>({
   bool isDismissible = true,
   bool shouldCloseOnMinExtent = true,
   bool snap = true,
+  double? minExtent,
 }) {
   return showModalBottomSheet<T>(
     isDismissible: isDismissible,
@@ -20,6 +21,7 @@ Future<T?> showSDGAModal<T>({
     context: context,
     builder: (context) => SDGADraggableScrollable(
       snap: snap,
+      minExtent: minExtent,
       shouldCloseOnMinExtent: shouldCloseOnMinExtent,
       builder: builder,
     ),
