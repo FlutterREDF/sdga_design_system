@@ -68,6 +68,7 @@ class SDGAContentDialog extends StatelessWidget {
     this.centerTitle = false,
     this.showCloseButton = false,
     this.constrainWidth = true,
+    this.constraints,
   });
 
   /// The (optional) title of the dialog is displayed in a large font at the top
@@ -133,7 +134,15 @@ class SDGAContentDialog extends StatelessWidget {
   /// of 560 pixels to maintain readability and follow design best practices.
   /// When false, the dialog width will only be constrained by its content
   /// and the screen size.
+  ///
+  /// Ignored when [constraints] is non-null.
   final bool constrainWidth;
+
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the dialog is at least 280 logical pixels wide and, when
+  /// [constrainWidth] is true, at most 560 logical pixels wide.
+  final BoxConstraints? constraints;
 
   @override
   Widget build(BuildContext context) {
@@ -220,24 +229,27 @@ class SDGAContentDialog extends StatelessWidget {
       );
     }
 
-    Widget dialogChild = IntrinsicWidth(
-      stepWidth: 56.0,
-      child: ConstrainedBox(
+    Widget dialogChild = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (title != null) titleWidget!,
+        if (child != null) contentWidget!,
+        if (actions != null) actionsWidget!,
+      ],
+    );
+    // Custom constraints are applied by [SDGADialog]; otherwise keep the SDGA
+    // default width range.
+    if (constraints == null) {
+      dialogChild = ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: 280.0,
           maxWidth: constrainWidth ? 560.0 : double.infinity,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title != null) titleWidget!,
-            if (child != null) contentWidget!,
-            if (actions != null) actionsWidget!,
-          ],
-        ),
-      ),
-    );
+        child: dialogChild,
+      );
+    }
+    dialogChild = IntrinsicWidth(stepWidth: 56.0, child: dialogChild);
 
     if (showCloseButton) {
       dialogChild = Stack(
@@ -274,6 +286,7 @@ class SDGAContentDialog extends StatelessWidget {
     return SDGADialog(
       insetPadding: insetPadding,
       alignment: alignment,
+      constraints: constraints,
       child: dialogChild,
     );
   }

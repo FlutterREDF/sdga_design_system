@@ -49,6 +49,7 @@ class SDGASimpleDialog extends StatelessWidget {
     this.semanticLabel,
     this.insetPadding,
     this.alignment,
+    this.constraints,
   });
 
   /// The (optional) title of the dialog is displayed in a large font at the top
@@ -82,6 +83,11 @@ class SDGASimpleDialog extends StatelessWidget {
 
   /// {@macro sdga.dialog.alignment}
   final AlignmentGeometry? alignment;
+
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the default is `const BoxConstraints(minWidth: 280.0)`.
+  final BoxConstraints? constraints;
 
   @override
   Widget build(BuildContext context) {
@@ -146,18 +152,16 @@ class SDGASimpleDialog extends StatelessWidget {
       );
     }
 
+    // The minimum width comes from [SDGADialog.constraints].
     Widget dialogChild = IntrinsicWidth(
       stepWidth: 56.0,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 280.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title != null) titleWidget!,
-            if (children != null) contentWidget!,
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (title != null) titleWidget!,
+          if (children != null) contentWidget!,
+        ],
       ),
     );
 
@@ -173,6 +177,7 @@ class SDGASimpleDialog extends StatelessWidget {
     return SDGADialog(
       insetPadding: insetPadding,
       alignment: alignment,
+      constraints: constraints,
       child: dialogChild,
     );
   }

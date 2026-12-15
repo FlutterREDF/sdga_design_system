@@ -43,6 +43,7 @@ class SDGACheckboxListTile extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
+    this.statesController,
     this.tristate = false,
     this.checkboxSemanticLabel,
     this.style = SDGAToggleableStyle.brand,
@@ -127,6 +128,11 @@ class SDGACheckboxListTile extends StatelessWidget {
   ///  * [Feedback] for providing platform-specific feedback to certain actions.
   final bool? enableFeedback;
 
+  /// Controls the interactive states of the backing [SDGAListTile].
+  ///
+  /// See [SDGAListTile.statesController].
+  final WidgetStatesController? statesController;
+
   /// {@macro flutter.material.checkbox.semanticLabel}
   final String? checkboxSemanticLabel;
 
@@ -160,6 +166,7 @@ class SDGACheckboxListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         enableFeedback: enableFeedback,
+        statesController: statesController,
         internalAddSemanticForOnTap: false,
         enabled: onChanged != null,
         onTap: onChanged != null ? _handleValueChange : null,

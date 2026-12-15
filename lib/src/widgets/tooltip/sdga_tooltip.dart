@@ -241,6 +241,9 @@ class SDGATooltip extends StatefulWidget {
     this.triggerMode = TooltipTriggerMode.longPress,
     this.enableFeedback = true,
     this.onTriggered,
+    this.constraints,
+    this.ignorePointer = false,
+    this.positionDelegate,
     required this.body,
     required this.child,
   });
@@ -362,6 +365,68 @@ class SDGATooltip extends StatefulWidget {
   /// The tooltip is triggered after a tap when [triggerMode] is [TooltipTriggerMode.tap]
   /// or after a long press when [triggerMode] is [TooltipTriggerMode.longPress].
   final TooltipTriggeredCallback? onTriggered;
+
+  /// Constrains the size of the tooltip's bubble.
+  ///
+  /// The constraints apply to the bubble including its inner padding, but not
+  /// to the beak. They are further limited by the size of the overlay.
+  ///
+  /// If null, the bubble is at most 240 logical pixels wide, beak included.
+  final BoxConstraints? constraints;
+
+  /// Whether the tooltip's bubble should be invisible to hit testing.
+  ///
+  /// When true, pointer events pass through the bubble to the widgets below
+  /// it. Hovering the bubble with a mouse then no longer keeps the tooltip
+  /// open.
+  ///
+  /// Defaults to false.
+  ///
+  /// See also:
+  ///
+  /// * [IgnorePointer], for more information about how pointer events are
+  /// handled or ignored.
+  final bool ignorePointer;
+
+  /// A custom position delegate function for computing where the tooltip
+  /// should be positioned.
+  ///
+  /// If provided, this function is called with a [TooltipPositionContext] and
+  /// must return the offset from the top left of the overlay to the top left
+  /// of the tooltip's bubble. [preferredPosition] and its automatic fallback
+  /// are then not used.
+  ///
+  /// The context passed to the delegate contains:
+  ///
+  ///  * [TooltipPositionContext.target], the center of the child in the
+  ///    overlay's coordinate system.
+  ///  * [TooltipPositionContext.targetSize], the size of the child.
+  ///  * [TooltipPositionContext.tooltipSize], the size of the bubble, without
+  ///    the beak.
+  ///  * [TooltipPositionContext.verticalOffset], the distance from
+  ///    [TooltipPositionContext.target] to the edge of the bubble when the
+  ///    tooltip is placed directly above or below the child, leaving room for
+  ///    the beak when [showBeak] is true.
+  ///  * [TooltipPositionContext.preferBelow], false only when
+  ///    [preferredPosition] is [SDGATooltipPosition.top].
+  ///  * [TooltipPositionContext.overlaySize], the size of the overlay.
+  ///
+  /// When [showBeak] is true, the beak is drawn on the side of the bubble that
+  /// faces [TooltipPositionContext.target], as long as the target is outside
+  /// the bubble.
+  ///
+  /// ```dart
+  /// positionDelegate: (TooltipPositionContext context) {
+  ///   // Position the tooltip to the right of the target.
+  ///   return Offset(
+  ///     context.target.dx + context.targetSize.width / 2 + 6,
+  ///     context.target.dy - context.tooltipSize.height / 2,
+  ///   );
+  /// }
+  /// ```
+  ///
+  /// If null, the tooltip is positioned using [preferredPosition].
+  final TooltipPositionDelegate? positionDelegate;
 
   static final List<SDGATooltipState> _openedTooltips = <SDGATooltipState>[];
 
@@ -771,10 +836,13 @@ class SDGATooltipState extends State<SDGATooltip>
       layoutInfo.childSize.center(Offset.zero),
     );
 
-    Widget result = _ExclusiveMouseRegion(
-      onEnter: _handleMouseEnter,
-      onExit: _handleMouseExit,
-      child: _buildContent(target),
+    final Widget result = IgnorePointer(
+      ignoring: widget.ignorePointer,
+      child: _ExclusiveMouseRegion(
+        onEnter: _handleMouseEnter,
+        onExit: _handleMouseExit,
+        child: _buildContent(target),
+      ),
     );
 
     final colors = SDGAColorScheme.of(context);
@@ -792,6 +860,8 @@ class SDGATooltipState extends State<SDGATooltip>
           preferredPosition: widget.preferredPosition,
           target: target,
           targetSize: layoutInfo.childSize,
+          tooltipConstraints: widget.constraints,
+          positionDelegate: widget.positionDelegate,
           child: result,
         ),
       ),
@@ -849,6 +919,8 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
     required this.target,
     required this.targetSize,
     required this.color,
+    this.tooltipConstraints,
+    this.positionDelegate,
     super.child,
   });
 
@@ -857,6 +929,8 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
   final Offset target;
   final Size targetSize;
   final Color color;
+  final BoxConstraints? tooltipConstraints;
+  final TooltipPositionDelegate? positionDelegate;
 
   @override
   _RenderSDGATooltip createRenderObject(BuildContext context) {
@@ -866,6 +940,8 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
       target: target,
       targetSize: targetSize,
       color: color,
+      tooltipConstraints: tooltipConstraints,
+      positionDelegate: positionDelegate,
     );
   }
 
@@ -877,14 +953,21 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
       ..preferredPosition = preferredPosition
       ..target = target
       ..targetSize = targetSize
-      ..color = color;
+      ..color = color
+      ..tooltipConstraints = tooltipConstraints
+      ..positionDelegate = positionDelegate;
   }
 }
+
+// The size of the beak, measured from the bubble's edge to its tip.
+const double _kBeakSize = 6.0;
 
 class _RenderSDGATooltip extends RenderShiftedBox {
   Offset _containerOffset = Offset.zero;
   Offset _childOffset = Offset.zero;
   _BeakPosition _beak = _BeakPosition.none;
+  // The point, in the overlay's coordinate system, that the beak points at.
+  Offset _beakAnchor = Offset.zero;
 
   _RenderSDGATooltip({
     required bool showBeak,
@@ -892,13 +975,33 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     required Color color,
     required Offset target,
     required Size targetSize,
+    BoxConstraints? tooltipConstraints,
+    TooltipPositionDelegate? positionDelegate,
     RenderBox? child,
   })  : _showBeak = showBeak,
         _preferredPosition = preferredPosition,
         _color = color,
         _target = target,
         _targetSize = targetSize,
+        _tooltipConstraints = tooltipConstraints,
+        _positionDelegate = positionDelegate,
         super(child);
+
+  BoxConstraints? get tooltipConstraints => _tooltipConstraints;
+  BoxConstraints? _tooltipConstraints;
+  set tooltipConstraints(BoxConstraints? value) {
+    if (_tooltipConstraints == value) return;
+    _tooltipConstraints = value;
+    markNeedsLayout();
+  }
+
+  TooltipPositionDelegate? get positionDelegate => _positionDelegate;
+  TooltipPositionDelegate? _positionDelegate;
+  set positionDelegate(TooltipPositionDelegate? value) {
+    if (_positionDelegate == value) return;
+    _positionDelegate = value;
+    markNeedsLayout();
+  }
 
   EdgeInsets get _resolvedPadding {
     return const EdgeInsets.all(SDGANumbers.spacingMD);
@@ -1039,20 +1142,35 @@ class _RenderSDGATooltip extends RenderShiftedBox {
       size = constraints.constrain(Size(padding.horizontal, padding.vertical));
       return;
     }
-    BoxConstraints innerConstraints = constraints.deflate(padding);
-    child!.layout(innerConstraints.loosen(), parentUsesSize: true);
-    Offset tooltipPosition = getPosition();
-    if (target.dy < tooltipPosition.dy ||
-        target.dy > tooltipPosition.dy + child!.size.height) {
-      innerConstraints =
-          innerConstraints.deflate(const EdgeInsets.only(top: 6));
+    final BoxConstraints? custom = tooltipConstraints;
+    // Custom constraints apply to the bubble (padding included, beak
+    // excluded), and never exceed the overlay.
+    BoxConstraints innerConstraints = custom == null
+        ? constraints.deflate(padding).loosen()
+        : custom
+            .deflate(padding)
+            .enforce(this.constraints.loosen().deflate(padding));
+    child!.layout(innerConstraints, parentUsesSize: true);
+    if (positionDelegate != null) {
+      _layoutWithDelegate(padding);
     } else {
-      innerConstraints =
-          innerConstraints.deflate(const EdgeInsets.only(left: 6));
+      Offset tooltipPosition = getPosition();
+      if (custom == null) {
+        // Leave room for the beak within the default maximum width.
+        if (target.dy < tooltipPosition.dy ||
+            target.dy > tooltipPosition.dy + child!.size.height) {
+          innerConstraints =
+              innerConstraints.deflate(const EdgeInsets.only(top: 6));
+        } else {
+          innerConstraints =
+              innerConstraints.deflate(const EdgeInsets.only(left: 6));
+        }
+        child!.layout(innerConstraints, parentUsesSize: true);
+        tooltipPosition = getPosition();
+      }
+      _calculatePositions(tooltipPosition);
+      _beakAnchor = target;
     }
-    child!.layout(innerConstraints.loosen(), parentUsesSize: true);
-    tooltipPosition = getPosition();
-    _calculatePositions(tooltipPosition);
     final BoxParentData childParentData = child!.parentData! as BoxParentData;
     childParentData.offset = Offset(_childOffset.dx, _childOffset.dy);
     size = this.constraints.biggest;
@@ -1068,7 +1186,7 @@ class _RenderSDGATooltip extends RenderShiftedBox {
       final Matrix4 matrix = Matrix4.translationValues(
           _containerOffset.dx, _containerOffset.dy, 0);
       final Path path =
-          _getPath(containerSize, _beak, target - _containerOffset);
+          _getPath(containerSize, _beak, _beakAnchor - _containerOffset);
 
       for (final BoxShadow shadow in SDGAShadows.shadowLarge) {
         final Paint paint = shadow.toPaint();
@@ -1110,6 +1228,60 @@ class _RenderSDGATooltip extends RenderShiftedBox {
           .drawPath(path.transform(matrix.storage), Paint()..color = color);
       context.paintChild(child!, _childOffset);
     }
+  }
+
+  // Positions the bubble where [positionDelegate] says, and points the beak
+  // at [target] from the side of the bubble that faces it.
+  void _layoutWithDelegate(EdgeInsets padding) {
+    final Size bubbleSize = Size(
+      child!.size.width + padding.horizontal,
+      child!.size.height + padding.vertical,
+    );
+    final Offset bubbleOffset = positionDelegate!(
+      TooltipPositionContext(
+        target: target,
+        targetSize: targetSize,
+        tooltipSize: bubbleSize,
+        verticalOffset: targetSize.height / 2 + (showBeak ? _kBeakSize : 0),
+        preferBelow: preferredPosition != SDGATooltipPosition.top,
+        overlaySize: constraints.biggest,
+      ),
+    );
+    _containerOffset = bubbleOffset;
+    _childOffset = bubbleOffset.translate(padding.left, padding.top);
+
+    final Rect bubble = bubbleOffset & bubbleSize;
+    if (!showBeak) {
+      _beak = _BeakPosition.none;
+    } else if (target.dy <= bubble.top) {
+      _beak = _BeakPosition.top;
+    } else if (target.dy >= bubble.bottom) {
+      _beak = _BeakPosition.bottom;
+    } else if (target.dx <= bubble.left) {
+      _beak = _BeakPosition.left;
+    } else if (target.dx >= bubble.right) {
+      _beak = _BeakPosition.right;
+    } else {
+      _beak = _BeakPosition.none;
+    }
+
+    // Keep the beak on a straight part of the bubble's edge.
+    const double inset = SDGANumbers.radiusSmall + _kBeakSize;
+    double clampAlong(double value, double start, double end) =>
+        end - start < 2 * inset
+            ? (start + end) / 2
+            : clampDouble(value, start + inset, end - inset);
+    _beakAnchor = switch (_beak) {
+      _BeakPosition.top || _BeakPosition.bottom => Offset(
+          clampAlong(target.dx, bubble.left, bubble.right),
+          target.dy,
+        ),
+      _BeakPosition.left || _BeakPosition.right => Offset(
+          target.dx,
+          clampAlong(target.dy, bubble.top, bubble.bottom),
+        ),
+      _BeakPosition.none => target,
+    };
   }
 
   void _calculatePositions(Offset tooltipPosition) {

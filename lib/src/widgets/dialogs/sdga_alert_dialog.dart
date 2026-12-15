@@ -93,6 +93,7 @@ class SDGAAlertDialog extends StatelessWidget {
     this.scrollable = false,
     this.centerTitle = false,
     this.showCloseButton = true,
+    this.constraints,
   });
 
   /// An optional icon to display at the top of the dialog.
@@ -170,6 +171,11 @@ class SDGAAlertDialog extends StatelessWidget {
   /// It's preferred to only show the close button when the [icon] is not null, to avoid
   /// obscuring the [title].
   final bool showCloseButton;
+
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the default is `const BoxConstraints(minWidth: 280.0)`.
+  final BoxConstraints? constraints;
 
   @override
   Widget build(BuildContext context) {
@@ -329,6 +335,7 @@ class SDGAAlertDialog extends StatelessWidget {
       insetPadding: insetPadding,
       alignment: alignment,
       semanticsRole: SemanticsRole.alertDialog,
+      constraints: constraints,
       child: dialogChild,
     );
   }

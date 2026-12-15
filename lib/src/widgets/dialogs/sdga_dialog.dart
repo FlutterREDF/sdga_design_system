@@ -36,6 +36,7 @@ class SDGADialog extends StatelessWidget {
     this.alignment,
     this.child,
     this.semanticsRole = SemanticsRole.dialog,
+    this.constraints,
   });
 
   /// The duration of the animation to show when the system keyboard intrudes
@@ -81,6 +82,13 @@ class SDGADialog extends StatelessWidget {
   /// Defaults to [SemanticsRole.dialog].
   final SemanticsRole semanticsRole;
 
+  /// {@template sdga.dialog.constraints}
+  /// Constrains the size of the dialog.
+  /// {@endtemplate}
+  ///
+  /// If null, the default is `const BoxConstraints(minWidth: 280.0)`.
+  final BoxConstraints? constraints;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -90,7 +98,7 @@ class SDGADialog extends StatelessWidget {
     final Widget dialogChild = Align(
       alignment: alignment ?? Alignment.center,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 280.0),
+        constraints: constraints ?? const BoxConstraints(minWidth: 280.0),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.backgrounds.card,

@@ -29,6 +29,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///   ),
 /// );
 /// ```
+///
+/// {@macro flutter.material.dialog.requestFocus}
+/// {@macro flutter.widgets.navigator.Route.requestFocus}
 Future<T?> showSDGADialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -38,6 +41,7 @@ Future<T?> showSDGADialog<T>({
   String? barrierLabel,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
+  bool? requestFocus,
 }) {
   return showDialog<T>(
     context: context,
@@ -49,5 +53,6 @@ Future<T?> showSDGADialog<T>({
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     anchorPoint: anchorPoint,
+    requestFocus: requestFocus,
   );
 }

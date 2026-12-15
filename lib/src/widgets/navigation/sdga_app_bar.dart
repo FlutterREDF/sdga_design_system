@@ -91,6 +91,8 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.primary = true,
     this.excludeHeaderSemantics = false,
     this.systemOverlayStyle,
+    this.automaticallyImplyActions = true,
+    this.useDefaultSemanticsOrder = true,
   })  : _isMain = false,
         preferredSize =
             _PreferredAppBarSize(_kToolbarHeight, bottom?.preferredSize.height);
@@ -108,6 +110,8 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.primary = true,
     this.excludeHeaderSemantics = false,
     this.systemOverlayStyle,
+    this.automaticallyImplyActions = true,
+    this.useDefaultSemanticsOrder = true,
   })  : _isMain = true,
         leadingWidth = null,
         leading = null,
@@ -200,6 +204,11 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// by this widget. The height of each action is constrained to be no bigger
   /// than the toolbar height.
   ///
+  /// If this is null or empty and [automaticallyImplyActions] is set to true,
+  /// the [SDGAAppBar] will imply an appropriate widget. For example, if the
+  /// [SDGAAppBar] is in a [SDGAScaffold] that also has an end drawer, it will
+  /// fill this with an [SDGAAppBarAction] that opens the end drawer.
+  ///
   /// To avoid having the last action covered by the debug banner, you may want
   /// to set the [MaterialApp.debugShowCheckedModeBanner] to false.
   ///
@@ -220,6 +229,36 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// )
   /// ```
   final List<Widget>? actions;
+
+  /// Controls whether we should try to imply the actions widget if null.
+  ///
+  /// If true and [SDGAAppBar.actions] is null or empty, automatically try to
+  /// deduce what the actions widget should be. If false and
+  /// [SDGAAppBar.actions] is null or empty, the actions widget list is kept
+  /// empty. If [SDGAAppBar.actions] is not empty, this parameter has no
+  /// effect.
+  ///
+  /// Defaults to true.
+  final bool automaticallyImplyActions;
+
+  /// Whether to use the default semantic ordering for the app bar's children
+  /// for accessibility traversal order.
+  ///
+  /// If this is set to true, the app bar will use the default semantic
+  /// ordering, which places the [flexibleSpace] after the main content in the
+  /// semantics tree. This affects how screen readers and other assistive
+  /// technologies navigate the app bar's content.
+  ///
+  /// Set this to false if you want to customize semantics traversal order in
+  /// the app bar. You can then assign [SemanticsSortKey]s to app bar's
+  /// children to control the order.
+  ///
+  /// Defaults to true.
+  ///
+  /// See also:
+  ///  * [SemanticsSortKey], which are keys used to define the accessibility
+  ///    traversal order.
+  final bool useDefaultSemanticsOrder;
 
   /// This widget is stacked behind the toolbar and the tab bar. Its height will
   /// be the same as the app bar's overall height.
@@ -446,7 +485,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
         spacing: SDGANumbers.spacingLG,
         children: widget.actions!,
       );
-    } else if (hasEndDrawer) {
+    } else if (hasEndDrawer && widget.automaticallyImplyActions) {
       actions = SDGAAppBarAction.icon(
         tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
         icon: const SDGAIcon(SDGAIconsStroke.menu01),
@@ -523,12 +562,16 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
         fit: StackFit.passthrough,
         children: <Widget>[
           Semantics(
-            sortKey: const OrdinalSortKey(1.0),
+            sortKey: widget.useDefaultSemanticsOrder
+                ? const OrdinalSortKey(1.0)
+                : null,
             explicitChildNodes: true,
             child: widget.flexibleSpace,
           ),
           Semantics(
-            sortKey: const OrdinalSortKey(0.0),
+            sortKey: widget.useDefaultSemanticsOrder
+                ? const OrdinalSortKey(0.0)
+                : null,
             explicitChildNodes: true,
             // Creates a material widget to prevent the flexibleSpace from
             // obscuring the ink splashes produced by appBar children.

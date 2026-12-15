@@ -34,6 +34,7 @@ class SDGAListTile extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
+    this.statesController,
     this.internalAddSemanticForOnTap = true,
   });
 
@@ -107,6 +108,23 @@ class SDGAListTile extends StatelessWidget {
   ///
   ///  * [Feedback] for providing platform-specific feedback to certain actions.
   final bool? enableFeedback;
+
+  /// Represents the interactive "state" of this widget in terms of a set of
+  /// [WidgetState]s, including [WidgetState.pressed], [WidgetState.hovered],
+  /// [WidgetState.focused], [WidgetState.selected] and
+  /// [WidgetState.disabled].
+  ///
+  /// The list tile updates the controller as the user interacts with it, and
+  /// rebuilds its background and border when the controller changes, so
+  /// adding [WidgetState.hovered], [WidgetState.pressed] or
+  /// [WidgetState.focused] to the controller shows the matching SDGA styling.
+  ///
+  /// [WidgetState.disabled] is kept in sync with whether the tile is
+  /// interactive: it is set when [enabled] is false or when both [onTap] and
+  /// [onLongPress] are null.
+  ///
+  /// If null, the list tile creates and manages its own controller.
+  final WidgetStatesController? statesController;
 
   /// Whether to add `button: true` to the semantics when [onTap] or
   /// [onLongPress] is provided.
@@ -188,6 +206,7 @@ class SDGAListTile extends StatelessWidget {
       ),
       autofocus: autofocus,
       enableFeedback: enableFeedback ?? true,
+      statesController: statesController,
       child: Semantics(
         button: internalAddSemanticForOnTap &&
             (onTap != null || onLongPress != null),
