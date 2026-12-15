@@ -55,33 +55,28 @@ class SDGAStep {
 /// {@tool sample}
 ///
 /// ```dart
-/// SDGAStepper<int>(
+/// SDGAStepper(
 ///   direction: Axis.horizontal,
 ///   steps: [
-///     SDGAStep<int>(
-///       value: 1,
+///     SDGAStep(
 ///       title: 'Step 1',
 ///       description: 'Description for Step 1',
-///       state: SDGAStepperState.completed,
 ///     ),
-///     SDGAStep<int>(
-///       value: 2,
+///     SDGAStep(
 ///       title: 'Step 2',
 ///       description: 'Description for Step 2',
-///       state: SDGAStepperState.current,
 ///     ),
-///     SDGAStep<int>(
-///       value: 3,
+///     SDGAStep(
 ///       title: 'Step 3',
 ///       description: 'Description for Step 3',
-///       state: SDGAStepperState.upcoming,
 ///     ),
 ///   ],
 ///   style: SDGAStepperStyle.circle,
 ///   canPressCompletedSteps: true,
 ///   canPressUpcomingSteps: false,
-///   currentStep: 2,
-///   onStepSelected: (step) {
+///   // Steps before index 1 are completed, steps after it are upcoming.
+///   currentStepIndex: 1,
+///   onStepSelected: (index) {
 ///     // Handle step selection
 ///   },
 /// )
@@ -212,6 +207,14 @@ class _SDGAStepperState extends State<SDGAStepper>
           widget.enableAnimations ? _kSelectedStepDuration : Duration.zero;
     }
     if (widget.steps.length != oldWidget.steps.length) {
+      // Rescale the controller's value, which is normalized to the old number
+      // of steps, so the indicator keeps its position before animating.
+      if (widget.steps.isNotEmpty) {
+        _currentStepController.value = (_currentStepController.value *
+                oldWidget.steps.length /
+                widget.steps.length)
+            .clamp(0.0, 1.0);
+      }
       _currentStep = Tween<double>(
         begin: 0,
         end: widget.steps.length.toDouble(),

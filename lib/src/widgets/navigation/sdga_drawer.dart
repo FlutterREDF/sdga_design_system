@@ -108,7 +108,10 @@ class SDGADrawer extends StatelessWidget {
 
     Widget child = SingleChildScrollView(
       padding: EdgeInsets.only(
-        top: SDGANumbers.spacingXL,
+        // Without a header, nothing else keeps the items clear of the status
+        // bar or notch (SDGADrawerHeader adds this inset itself).
+        top: SDGANumbers.spacingXL +
+            (header == null ? MediaQuery.viewPaddingOf(context).top : 0),
         left: SDGANumbers.spacingXL,
         right: SDGANumbers.spacingXL,
         bottom: max(
@@ -174,7 +177,7 @@ class _SDGADrawerOptions extends InheritedWidget {
 
   @override
   bool updateShouldNotify(covariant _SDGADrawerOptions oldWidget) {
-    return false;
+    return onColor != oldWidget.onColor;
   }
 
   static _SDGADrawerOptions? maybeOf(BuildContext context) =>

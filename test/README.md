@@ -69,4 +69,5 @@ flutter test --dart-define=SDGA_RUN_OPEN_REVIEW=true
 
 `Dates H1` and `Dates L4` are DST bugs and only fail in a timezone with
 daylight saving, so run them with `TZ=America/New_York flutter test ...`.
-`Navigation M7` was found by the gallery and is not in REVIEW.md yet.
+`Navigation M7` was found by the gallery test and has since been added to
+REVIEW.md.

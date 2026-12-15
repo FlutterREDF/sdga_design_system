@@ -38,7 +38,7 @@ void main() {
     // Like Material's TabBar, the mismatch must be reported at build time,
     // not only when the user taps the extra tab.
     expect(tester.takeException(), isNotNull);
-  }, skip: 'REVIEW Navigation M1');
+  });
 
   testWidgets('SDGATabBar: more button opens a menu of hidden tabs',
       (tester) async {
@@ -89,7 +89,7 @@ void main() {
     // A black bar needs light status-bar icons and must not paint a white strip.
     expect(region.value.statusBarIconBrightness, Brightness.light);
     expect(region.value.statusBarColor, isNot(const Color(0xFFFFFFFF)));
-  }, skip: 'REVIEW Navigation M4');
+  });
 
   reviewTestWidgets(
       'Navigation M5: SDGADrawer without header clears the status bar',
@@ -113,7 +113,7 @@ void main() {
     s.openDrawer();
     await tester.pumpAndSettle();
     expect(tester.getRect(find.text('Home')).top, greaterThanOrEqualTo(47));
-  }, skip: 'REVIEW Navigation M5');
+  });
 
   reviewTestWidgets(
       'Navigation M6: dot-style stepper draws the completed tick inside the dot',
@@ -148,7 +148,7 @@ void main() {
       expect(nearest, lessThan(2.0),
           reason: 'tick at $glyphCenter, dots at $dotCenters');
     }
-  }, skip: 'REVIEW Navigation M6');
+  });
 
   reviewTestWidgets(
       'Navigation L1: const drawer divider follows SDGADrawer.onColor changes',
@@ -174,7 +174,7 @@ void main() {
     on.value = true;
     await tester.pump();
     expect(dividerColor(), colors.alphas.white30);
-  }, skip: 'REVIEW Navigation L1');
+  });
 
   reviewTestWidgets(
       'Navigation L3: adding a step does not repaint the current step as completed',
@@ -206,7 +206,7 @@ void main() {
       expect(circles(), 5, reason: 'frame $i after adding a step');
     }
     await tester.pumpAndSettle();
-  }, skip: 'REVIEW Navigation L3');
+  });
 
   testWidgets('SDGAScaffold drawer: open, select item, close', (tester) async {
     var selected = 'Home';

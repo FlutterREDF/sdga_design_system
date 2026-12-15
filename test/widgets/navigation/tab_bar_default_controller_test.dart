@@ -5,12 +5,10 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import '../../helpers/helpers.dart';
 
 void main() {
-  // Found by the gallery test; not yet in REVIEW.md.
-  // lib/src/widgets/navigation/sdga_tab_bar.dart:139 calls
-  // _updateTabController() from initState, which calls
-  // DefaultTabController.maybeOf(context) (:168). Depending on an inherited
-  // widget in initState asserts, so SDGATabBar without an explicit controller
-  // (the documented fallback) throws in debug.
+  // REVIEW Navigation M7 (found by the gallery test): SDGATabBar used to
+  // look up DefaultTabController.maybeOf(context) from initState. Depending
+  // on an inherited widget in initState asserts, so SDGATabBar without an
+  // explicit controller (the documented fallback) threw in debug.
   reviewTestWidgets('Navigation M7: SDGATabBar works under a DefaultTabController', (tester) async {
     await pumpSDGA(
       tester,
@@ -23,5 +21,5 @@ void main() {
     await tester.tap(find.text('T2'));
     await tester.pumpAndSettle();
     expect(DefaultTabController.of(tester.element(find.text('T2'))).index, 2);
-  }, skip: 'REVIEW Navigation M7 (new finding, not yet in REVIEW.md)');
+  });
 }

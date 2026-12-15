@@ -90,7 +90,11 @@ class SDGATabBar extends StatefulWidget implements PreferredSizeWidget {
 
   /// The controller that manages the tab selection state.
   ///
-  /// If null, the tab bar will not respond to tab selection.
+  /// Its [TabController.length] must equal the number of [tabs].
+  ///
+  /// If null, the nearest [DefaultTabController] ancestor's controller is
+  /// used. If there is neither a [controller] nor a [DefaultTabController],
+  /// the tab bar throws a [FlutterError] in debug builds.
   final TabController? controller;
 
   /// Defines the size of this tab bar.
@@ -131,13 +135,13 @@ class _SDGATabBarState extends State<SDGATabBar> {
   TabController? _controller;
   int? _currentIndex;
 
+  bool _debugHasScheduledValidTabsCountCheck = false;
+
   bool get _controllerIsValid => _controller?.animation != null;
 
-  @override
-  void initState() {
-    super.initState();
-    _updateTabController();
-  }
+  // The controller is resolved in didChangeDependencies, which runs right
+  // after initState: looking up the DefaultTabController in initState is not
+  // allowed.
 
   @override
   void didChangeDependencies() {
@@ -195,6 +199,32 @@ class _SDGATabBarState extends State<SDGATabBar> {
     }
   }
 
+  // Mirrors Material's TabBar: the controller's length must match the number
+  // of tabs. Checked after the frame so a controller and its tabs can be
+  // updated in the same frame.
+  bool _debugScheduleCheckHasValidTabsCount() {
+    if (_debugHasScheduledValidTabsCountCheck) {
+      return true;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
+      _debugHasScheduledValidTabsCountCheck = false;
+      if (!mounted) {
+        return;
+      }
+      assert(() {
+        if (_controller != null && _controller!.length != widget.tabs.length) {
+          throw FlutterError(
+            "Controller's length property (${_controller!.length}) does not match the "
+            "number of tabs (${widget.tabs.length}) present in SDGATabBar's tabs property.",
+          );
+        }
+        return true;
+      }());
+    }, debugLabel: 'SDGATabBar.tabsCountCheck');
+    _debugHasScheduledValidTabsCountCheck = true;
+    return true;
+  }
+
   void _handleTabControllerAnimationTick() {
     // Animation tick handler - can be used for custom animation effects
     if (!mounted) {
@@ -215,6 +245,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
 
   @override
   Widget build(BuildContext context) {
+    assert(_debugScheduleCheckHasValidTabsCount());
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     Widget child;
     switch (widget.direction) {

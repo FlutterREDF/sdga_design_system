@@ -14,6 +14,10 @@ part 'sdga_menu_actions.dart';
 // How close to the edge of the safe area the menu will be placed.
 const double _kMenuViewPadding = 8;
 
+// The width of a [SDGAMenu.builder] menu whose constraints don't have a tight
+// width (its lazily built items can't be measured).
+const double _kBuilderMenuWidth = 240;
+
 /// The type of builder function used by [SDGAMenu.builder] to build the
 /// widget that the [SDGAMenu] surrounds.
 ///
@@ -197,6 +201,12 @@ class SDGAMenu extends StatefulWidget {
   /// appear on the other side of the button. If there isn't enough space there
   /// either, then the menu will be pushed as far over as necessary to display
   /// as much of itself as possible, possibly overlapping the parent button.
+  ///
+  /// In a [TextDirection.rtl] [Directionality] the menu's top-right corner is
+  /// placed at the alignment point, so the menu grows toward the start (left)
+  /// side, like [MenuAnchor].
+  ///
+  /// Defaults to [AlignmentDirectional.bottomStart].
   final AlignmentGeometry? alignment;
 
   /// Whether or not a tap event that closes the menu will be permitted to
@@ -217,6 +227,12 @@ class SDGAMenu extends StatefulWidget {
   final VoidCallback? onClose;
 
   /// The constraints to impose on the menu
+  ///
+  /// The menu created by the default constructor sizes itself to its widest
+  /// item within these constraints. The items of a [SDGAMenu.builder] menu are
+  /// built lazily and can't be measured up front, so unless these constraints
+  /// have a tight width, that menu is 240 pixels wide, clamped to these
+  /// constraints (for example, [BoxConstraints.minWidth] if it is larger).
   ///
   /// Defaults to `BoxConstraints(minWidth: 240)`
   final BoxConstraints constraints;
@@ -314,7 +330,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   void didChangeMetrics() {
     if (_isOpen) {
       SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
-        setState(() {});
+        if (mounted) {
+          setState(() {});
+        }
       });
     }
     super.didChangeMetrics();
@@ -393,6 +411,12 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
           layoutInfo.childPaintTransform,
           Offset.zero & layoutInfo.childSize,
         );
+        // On web, the menu prefers to open above its anchor, but only when
+        // nothing else determines its vertical position.
+        final bool preferAbove = kIsWeb &&
+            _menuPosition == null &&
+            widget.alignment == null &&
+            widget.alignmentOffset == null;
         if (widget.buildItems != null) {
           final List<Widget> children =
               widget.buildItems!(context, _menuController);
@@ -404,6 +428,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
+            preferAbove: preferAbove,
             menuChildren: children,
             constraints: widget.constraints,
             decoration: widget.decoration,
@@ -417,6 +442,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
+            preferAbove: preferAbove,
             itemExtent: widget.itemExtent,
             itemCount: widget.itemCount,
             itemBuilder: widget.itemBuilder!,
@@ -542,6 +568,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
       });
     } else {
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+        if (!mounted) {
+          return;
+        }
         setState(() {
           // Mark dirty after this frame, but only if in a build.
         });
@@ -714,8 +743,9 @@ class SDGAMenuController {
   /// [SDGAMenu]. A [SDGAMenuController] is also be received by the
   /// [SDGAMenu.builder] when invoked.
   ///
-  /// If the menu's anchor point is scrolled by an ancestor, or the
-  /// view changes size, then any open menu will automatically close.
+  /// An open menu closes automatically only when its anchor is scrolled out
+  /// of view by an ancestor [Scrollable]. Other scrolling, and changes to the
+  /// view's size, reposition the open menu instead of closing it.
   void close() {
     _anchor?._close();
   }
@@ -728,8 +758,9 @@ class SDGAMenuController {
   /// If given, the `position` will override the [SDGAMenu.alignmentOffset]
   /// given to the [SDGAMenu].
   ///
-  /// If the menu's anchor point is scrolled by an ancestor, or the view
-  /// changes size, then any open menu will automatically close.
+  /// The open menu closes automatically only when its anchor is scrolled out
+  /// of view by an ancestor [Scrollable]. Other scrolling, and changes to the
+  /// view's size, reposition the open menu instead of closing it.
   void open({Offset? position}) {
     assert(_anchor != null);
     _anchor!._open(position: position);
@@ -801,6 +832,7 @@ class _Submenu extends StatelessWidget {
     required this.overlaySize,
     required this.alignment,
     required this.menuPosition,
+    required this.preferAbove,
     required this.alignmentOffset,
     required List<Widget> this.menuChildren,
     required this.constraints,
@@ -815,6 +847,7 @@ class _Submenu extends StatelessWidget {
     required this.overlaySize,
     required this.alignment,
     required this.menuPosition,
+    required this.preferAbove,
     required this.alignmentOffset,
     required this.constraints,
     required this.decoration,
@@ -828,6 +861,7 @@ class _Submenu extends StatelessWidget {
   final Size overlaySize;
   final AlignmentGeometry? alignment;
   final Offset? menuPosition;
+  final bool preferAbove;
   final Offset alignmentOffset;
   final List<Widget>? menuChildren;
   final BoxConstraints constraints;
@@ -864,9 +898,10 @@ class _Submenu extends StatelessWidget {
         delegate: _MenuLayout(
           anchorRect: anchorRect,
           textDirection: textDirection,
-          alignment: alignment ?? Alignment.bottomLeft,
+          alignment: alignment ?? AlignmentDirectional.bottomStart,
           alignmentOffset: alignmentOffset,
           menuPosition: menuPosition,
+          preferAbove: preferAbove,
           avoidBounds: DisplayFeatureSubScreen.avoidBounds(mediaQuery).toSet(),
           mediaQueryData: mediaQuery,
         ),
@@ -911,6 +946,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     required this.alignment,
     required this.alignmentOffset,
     required this.menuPosition,
+    required this.preferAbove,
     required this.avoidBounds,
     required this.mediaQueryData,
   });
@@ -929,6 +965,10 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 
   // The position passed to the open method, if any.
   final Offset? menuPosition;
+
+  // Whether to try placing the menu above the anchor first (the web default
+  // when no position, alignment or alignment offset is given).
+  final bool preferAbove;
 
   // List of rectangles that we should avoid overlapping. Unusable screen area.
   final Set<Rect> avoidBounds;
@@ -975,6 +1015,13 @@ class _MenuLayout extends SingleChildLayoutDelegate {
       desiredPosition += directionalOffset;
       x = desiredPosition.dx;
       y = desiredPosition.dy;
+      switch (textDirection) {
+        case TextDirection.rtl:
+          x -= childSize.width;
+          break;
+        case TextDirection.ltr:
+          break;
+      }
     } else {
       final Offset adjustedPosition = menuPosition! + anchorRect.topLeft;
       x = adjustedPosition.dx + _kMenuViewPadding;
@@ -1005,7 +1052,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     }
 
     // Handle vertical positioning with web platform consideration
-    if (kIsWeb) {
+    if (preferAbove) {
       // For web, try to position above the anchor first
       final double aboveY =
           anchorRect.top - childSize.height - _kMenuViewPadding;
@@ -1050,6 +1097,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
         alignment != oldDelegate.alignment ||
         alignmentOffset != oldDelegate.alignmentOffset ||
         menuPosition != oldDelegate.menuPosition ||
+        preferAbove != oldDelegate.preferAbove ||
         mediaQueryData.padding != oldDelegate.mediaQueryData.padding ||
         mediaQueryData.viewInsets != oldDelegate.mediaQueryData.viewInsets ||
         !setEquals(avoidBounds, oldDelegate.avoidBounds);
@@ -1102,6 +1150,23 @@ class _MenuPanel extends StatefulWidget {
 class _MenuPanelState extends State<_MenuPanel> {
   ScrollController scrollController = ScrollController();
 
+  // Sizes the menu horizontally. A list of children is measured with
+  // [IntrinsicWidth] so the menu is as wide as its widest item. A lazily built
+  // [ListView] can't report intrinsic dimensions, so a builder menu without a
+  // tight width uses [_kBuilderMenuWidth], clamped to the constraints.
+  Widget _sizeToWidth(Widget child) {
+    if (widget.children != null) {
+      return IntrinsicWidth(child: child);
+    }
+    if (widget.constraints.hasTightWidth) {
+      return child;
+    }
+    return SizedBox(
+      width: widget.constraints.constrainWidth(_kBuilderMenuWidth),
+      child: child,
+    );
+  }
+
   @override
   void dispose() {
     scrollController.dispose();
@@ -1151,8 +1216,8 @@ class _MenuPanelState extends State<_MenuPanel> {
         context: context,
         removeBottom: true,
         removeTop: true,
-        child: IntrinsicWidth(
-          child: DecoratedBox(
+        child: _sizeToWidth(
+          DecoratedBox(
             decoration: widget.decoration ??
                 BoxDecoration(
                   color: colors.backgrounds.white,

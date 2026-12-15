@@ -544,12 +544,14 @@ class _RenderStep extends RenderBox {
     final Paragraph? paragraph = tick ? _tickParagraph : _paragraph;
     if (paragraph == null) return;
 
-    final double dx = (_kCircleDimension - paragraph.width) / 2;
-    final double dy = (_kCircleDimension - paragraph.height) / 2;
+    // Center the glyph in the indicator, which is smaller for the dot style.
+    final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
+    final double dx = (dimension - paragraph.width) / 2;
+    final double dy = (dimension - paragraph.height) / 2;
 
     // Adjust the offset for RTL when in horizontal mode
     final Offset adjustedOffset = isRTL && data.direction == Axis.horizontal
-        ? offset + Offset(size.width - _kCircleDimension, 0)
+        ? offset + Offset(size.width - dimension, 0)
         : offset;
 
     handle.layer ??= ColorFilterLayer();

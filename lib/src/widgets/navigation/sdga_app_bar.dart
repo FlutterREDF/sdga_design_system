@@ -42,7 +42,7 @@ class _PreferredAppBarSize extends Size {
 ///     ),
 ///     title: Text('Settings'),
 ///     actions: [
-///       SDGAAppBarAction(
+///       SDGAAppBarAction.icon(
 ///         icon: SDGAIcon(SDGAIconsStroke.search01),
 ///         onPressed: () {
 ///           // Handle search action
@@ -57,13 +57,13 @@ class _PreferredAppBarSize extends Size {
 ///   appBar: SDGAAppBar.main(
 ///     title: Text('Dashboard'),
 ///     actions: [
-///       SDGAAppBarAction(
+///       SDGAAppBarAction.icon(
 ///         icon: SDGAIcon(SDGAIconsStroke.notification01),
 ///         onPressed: () {
 ///           // Handle notification action
 ///         },
 ///       ),
-///       SDGAAppBarAction(
+///       SDGAAppBarAction.icon(
 ///         icon: SDGAIcon(SDGAIconsStroke.userCircle),
 ///         onPressed: () {
 ///           // Handle profile action
@@ -205,23 +205,18 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   ///
   /// ```dart
   /// SDGAScaffold(
-  ///   body: CustomScrollView(
-  ///     primary: true,
-  ///     slivers: <Widget>[
-  ///       SDGASliverAppBar(
-  ///         title: const Text('Hello World'),
-  ///         actions: <Widget>[
-  ///           SDGAAppBarAction.icon(
-  ///             icon: SDGAIcon(SDGAIconsStroke.shoppingBasket01),
-  ///             onPressed: () {
-  ///               // handle the press
-  ///             },
-  ///           ),
-  ///         ],
+  ///   appBar: SDGAAppBar(
+  ///     title: const Text('Hello World'),
+  ///     actions: <Widget>[
+  ///       SDGAAppBarAction.icon(
+  ///         icon: SDGAIcon(SDGAIconsStroke.shoppingBasket01),
+  ///         onPressed: () {
+  ///           // handle the press
+  ///         },
   ///       ),
-  ///       // ...rest of body...
   ///     ],
   ///   ),
+  ///   // ...rest of the page...
   /// )
   /// ```
   final List<Widget>? actions;
@@ -230,8 +225,7 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// be the same as the app bar's overall height.
   ///
   /// A flexible space isn't actually flexible unless the [SDGAAppBar]'s container
-  /// changes the [SDGAAppBar]'s size. A [SDGASliverAppBar] in a [CustomScrollView]
-  /// changes the [SDGAAppBar]'s height when scrolled.
+  /// changes the [SDGAAppBar]'s size.
   ///
   /// Typically a [FlexibleSpaceBar]. See [FlexibleSpaceBar] for details.
   final Widget? flexibleSpace;
@@ -258,7 +252,9 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// of the [flexibleSpace] is not affected by the [primary] property.
   final bool primary;
 
-  /// Whether the title should be wrapped with header [Semantics].
+  /// Whether the title should be excluded from header [Semantics].
+  ///
+  /// If false, the title is wrapped with header [Semantics].
   ///
   /// Defaults to false.
   final bool excludeHeaderSemantics;
@@ -274,7 +270,9 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// Android or iOS, the system navigation bar on Android).
   ///
   /// If this property is null, then [AppBarTheme.systemOverlayStyle] of
-  /// [ThemeData.appBarTheme] is used.
+  /// [ThemeData.appBarTheme] is used. If that is also null, the status bar is
+  /// painted with the app bar's background color (see [backgroundColor]) and
+  /// its icons get a brightness that contrasts with it.
   ///
   /// The AppBar's descendants are built within a
   /// `AnnotatedRegion<SystemUiOverlayStyle>` widget, which causes
@@ -543,10 +541,13 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       );
     }
 
+    final Color backgroundColor =
+        widget.backgroundColor ?? colors.backgrounds.white;
     final SystemUiOverlayStyle overlayStyle = widget.systemOverlayStyle ??
+        AppBarTheme.of(context).systemOverlayStyle ??
         _systemOverlayStyleForBrightness(
-          ThemeData.estimateBrightnessForColor(colors.backgrounds.white),
-          colors.backgrounds.white,
+          ThemeData.estimateBrightnessForColor(backgroundColor),
+          backgroundColor,
         );
 
     return Semantics(
@@ -557,7 +558,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
           explicitChildNodes: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: widget.backgroundColor ?? colors.backgrounds.white,
+              color: backgroundColor,
               border: Border(
                 bottom: BorderSide(color: colors.borders.neutralSecondary),
               ),

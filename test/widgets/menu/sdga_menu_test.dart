@@ -55,7 +55,7 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('i0'), findsOneWidget);
-  }, skip: 'REVIEW Navigation H1');
+  });
 
   testWidgets('SDGAMenu.builder with a tight width renders lazily',
       (tester) async {
@@ -105,7 +105,7 @@ void main() {
     // The menu's start (right) edge is at the anchor's start (right) edge.
     expect(item.right, lessThanOrEqualTo(anchor.right));
     expect(item.top, greaterThanOrEqualTo(anchor.bottom));
-  }, skip: 'REVIEW Navigation M2');
+  });
 
   reviewTestWidgets(
       'Navigation M2: SDGAMenu default alignment in RTL grows toward the start (left)',
@@ -130,7 +130,7 @@ void main() {
     final item = tester.getRect(find.text('item'));
     expect(item.right, lessThanOrEqualTo(anchor.right));
     expect(item.left, lessThan(anchor.left));
-  }, skip: 'REVIEW Navigation M2');
+  });
 
   testWidgets('Navigation H2: SDGAMenu removes its scroll listener on dispose',
       (tester) async {
@@ -261,5 +261,5 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Navigation L2');
+  });
 }

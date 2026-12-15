@@ -336,9 +336,8 @@ class SDGATooltip extends StatefulWidget {
 
   /// The [TooltipTriggerMode] that will show the tooltip.
   ///
-  /// If this property is null, then [TooltipThemeData.triggerMode] is used.
-  /// If [TooltipThemeData.triggerMode] is also null, the default mode is
-  /// [TooltipTriggerMode.longPress].
+  /// Defaults to [TooltipTriggerMode.longPress]. [TooltipThemeData.triggerMode]
+  /// is not used by [SDGATooltip].
   ///
   /// This property does not affect mouse devices. Setting [triggerMode] to
   /// [TooltipTriggerMode.manual] will not prevent the tooltip from showing when
@@ -350,7 +349,8 @@ class SDGATooltip extends StatefulWidget {
   /// For example, on Android a tap will produce a clicking sound and a
   /// long-press will produce a short vibration, when feedback is enabled.
   ///
-  /// When null, the default value is true.
+  /// Defaults to true. [TooltipThemeData.enableFeedback] is not used by
+  /// [SDGATooltip].
   ///
   /// See also:
   ///
