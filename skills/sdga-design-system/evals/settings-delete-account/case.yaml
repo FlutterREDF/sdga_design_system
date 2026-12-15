@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: settings-delete-account
+expected_outcome: |
+  A runnable settings app built with SDGA navigation, list tiles, tag, destructive button, dialog and toast, with working theme switching.

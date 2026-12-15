@@ -252,6 +252,21 @@ All widgets in this library begin with `SDGA`, facilitating a smooth transition 
 -   `TextField` becomes `SDGATextField`
 -   `Button` becomes `SDGAButton`
 
+## AI coding assistant skill
+
+This repo ships an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) in [`skills/sdga-design-system/`](skills/sdga-design-system/). It teaches Claude, and other assistants that support skills, how to use this package: theme setup, the right widget and constructor for each job, tokens instead of hard-coded values, RTL, Hijri dates and the known pitfalls. Its reference files were written from the source, so they won't invent APIs.
+
+Install it in Claude Code:
+
+```bash
+# for one project
+mkdir -p .claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-system .claude/skills/
+# or for every project
+mkdir -p ~/.claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-system ~/.claude/skills/
+```
+
+After `flutter pub get`, the package source (including `skills/`) is in your pub cache under `hosted/pub.dev/sdga_design_system-<version>/`. On claude.ai, upload the zipped `sdga-design-system` folder in **Settings → Capabilities → Skills**.
+
 ## Example App
 Explore the full range of widgets and their variations in our interactive example app. This serves as a live storybook where you can edit properties and instantly see the results.
 

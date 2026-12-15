@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hijri-appointment-modal
+expected_outcome: |
+  Hijri date picker with correct bounds, an SDGA modal returning a bool, an inline success alert, and the Gregorian DateTime kept.
