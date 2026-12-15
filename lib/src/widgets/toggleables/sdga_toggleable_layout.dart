@@ -92,17 +92,19 @@ class SDGAToggleableLayout extends StatelessWidget {
       children: [
         if (!trailToggleable) ...[
           toggleable,
-          const SizedBox(width: SDGAConstants.spacing4),
+          const SizedBox(width: SDGANumbers.spacingMD),
         ],
         Expanded(
           child: DefaultTextStyle.merge(
-            style: SDGATextStyles.textMediumMedium
-                .copyWith(color: colors.texts.display),
+            style: SDGATextStyles.textMediumMedium.copyWith(
+                color: states.contains(WidgetState.disabled)
+                    ? colors.globals.textDefaultDisabled
+                    : colors.texts.display),
             child: label ?? Text(labelText!),
           ),
         ),
         if (trailToggleable) ...[
-          const SizedBox(width: SDGAConstants.spacing4),
+          const SizedBox(width: SDGANumbers.spacingMD),
           toggleable,
         ],
       ],
@@ -118,7 +120,7 @@ class SDGAToggleableLayout extends StatelessWidget {
               padding: trailToggleable
                   ? EdgeInsets.zero
                   : EdgeInsetsDirectional.only(
-                      start: SDGAConstants.spacing4 + toggleableWidth),
+                      start: SDGANumbers.spacingXL + toggleableWidth),
               child: Text(
                 helperText!,
                 style: SDGATextStyles.textSmallRegular
@@ -139,7 +141,7 @@ class SDGAToggleableLayout extends StatelessWidget {
                         ),
                   child: _buildIcon(),
                 ),
-                const SizedBox(width: SDGAConstants.spacing4),
+                const SizedBox(width: SDGANumbers.spacingXL),
                 Text(
                   alertMessage!,
                   style: SDGATextStyles.textSmallMedium.copyWith(
