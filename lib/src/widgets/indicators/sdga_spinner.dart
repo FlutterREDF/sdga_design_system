@@ -1,4 +1,9 @@
+// Derived from Flutter 3.50.3: `CircularProgressIndicator` and `_CircularProgressIndicatorPainter`
+// (packages/flutter/lib/src/material/progress_indicator.dart).
+
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -64,6 +69,7 @@ class SDGASpinner extends StatefulWidget {
   }) {
     return Semantics(
       label: semanticsLabel,
+      role: SemanticsRole.loadingSpinner,
       value: semanticsValue,
       child: child,
     );

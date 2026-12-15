@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `InkResponse`
+// (packages/flutter/lib/src/material/ink_well.dart).
+
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
