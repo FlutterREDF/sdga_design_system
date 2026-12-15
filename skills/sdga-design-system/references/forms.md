@@ -37,7 +37,7 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIcon, SDGAIconsStroke, ...
 - **Errors:** `errorText` (or `error`) turns on the red border and the error colours, and it replaces the helper text. In forms, let `validator` supply it.
 - **Disabled vs readOnly:**
   - Text field: `enabled: false` shows the field as disabled. `readOnly: true` keeps it focusable and selectable but not editable.
-  - Toggleables: `onChanged: null` means disabled. Checkbox and radio also accept `readonly: true`, spelled with a lowercase "o".
+  - Checkbox and switch: `onChanged: null` means disabled. Radios get their value and callback from a `RadioGroup<T>` ancestor and are disabled with `enabled: false` (§12). Checkbox and radio also accept `readonly: true`, spelled with a lowercase "o".
 - **Hidden from the public API:** `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`. Do not import them.
 - **Shared enums:**
   - `SDGAAlertType { neutral, success, info, warning, error }`
@@ -54,6 +54,8 @@ const SDGAInputDecoration({
   Widget? label, String? labelText,          // only one of the two
   Widget? helper, String? helperText, int? helperMaxLines,   // only one of helper/helperText
   String? hintText, TextDirection? hintTextDirection, int? hintMaxLines, Duration? hintFadeDuration,
+  bool maintainHintSize = true,    // false: a hidden hint (field has text) doesn't size the field
+  bool maintainLabelSize = false,  // true: intrinsic width is at least the label's width
   Widget? error, String? errorText, int? errorMaxLines,      // only one of error/errorText
   Widget? prefixIcon, Widget? prefix, String? prefixText,    // only one of prefix/prefixText
   Widget? suffixIcon, Widget? suffix, String? suffixText,    // only one of suffix/suffixText
@@ -74,6 +76,7 @@ SDGAInputDecoration copyWith({...same params...})
 - When there is an error, the helper is hidden. The label shakes each time a new non-null `errorText` appears.
 - `prefix` and `suffix` are attached boxes (see §6). `prefixIcon` and `suffixIcon` are 24px icons inside the field.
 - `prefixIcon`/`suffixIcon` turn grey when the field is disabled and keep their normal colour in error. Each gets its own semantics node.
+- `maintainHintSize`/`maintainLabelSize` only matter when the field is sized by its content (e.g. inside `IntrinsicWidth`) or has a long/multi-line hint. The defaults keep the existing layout.
 - A custom `error:` widget takes precedence over a validator message or a `maxLength` overflow (no assert). In forms, `errorText` via `validator` is still simpler.
 
 ## 3. SDGALabel and SDGAInputHelper
@@ -111,6 +114,10 @@ Key parameters from `const SDGATextField({...})`. Everything else mirrors Flutte
 | `maxLength` | null | Shows an `n/max` counter. Going over the limit sets an error state with an empty `errorText`. `SDGATextField.noMaxLength` (-1) shows only the count. |
 | `onChanged`, `onEditingComplete`, `onSubmitted`, `onTap`, `onTapOutside` | | |
 | `onFocusChanged` (ValueChanged<bool>) | | Package-specific. Fires on every focus change. |
+| `onTapUpOutside` (TapRegionUpCallback) | null | Called when a tap that started outside the focused field ends. |
+| `selectAllOnFocus` (bool?) | null | null keeps the platform default (true on web/desktop, false on mobile). |
+| `hintLocales` (List<Locale>?) | null | Asks the keyboard to open in these languages, e.g. `const [Locale('ar', 'SA')]` in bilingual forms. |
+| `stylusHandwritingEnabled` | `EditableText.defaultStylusHandwritingEnabled` (true) | false turns off Android Scribe / iOS Scribble. |
 | `inputFormatters`, `autofillHints` (default `const []`), `statesController`, `canRequestFocus` = true | | |
 | `buildCounter`, `scrollController`, `restorationId`, `contextMenuBuilder`, `spellCheckConfiguration` | | |
 
@@ -129,7 +136,7 @@ SDGATextField(
 
 **Gotchas**
 - The field has no own validation. Set `decoration.errorText` from your own state.
-- Dispose any controller or focus node you pass in. Swapping `focusNode` from a supplied node to null at runtime stops the focus styling from updating, because no listener is attached to the internal node.
+- Dispose any controller or focus node you pass in. Swapping `focusNode` at runtime (node to null, null to node, or A to B) is safe.
 - `enabled: false` blocks pointer input (`IgnorePointer`) and makes the field non-focusable. `readOnly` still allows focus and text selection.
 - For multi-line input, set `maxLines: 4` and do not use `prefixIcon`/`suffixIcon`. The example app hides affixes in multi-line mode.
 
@@ -148,11 +155,14 @@ SDGATextFormField({
   bool autofocus = false, bool readOnly = false, bool obscureText = false, bool autocorrect = true,
   int? maxLines = 1, int? minLines, bool expands = false, int? maxLength,
   ValueChanged<String>? onChanged, GestureTapCallback? onTap, TapRegionCallback? onTapOutside,
-  VoidCallback? onEditingComplete, ValueChanged<String>? onFieldSubmitted,
+  TapRegionUpCallback? onTapUpOutside, VoidCallback? onEditingComplete, ValueChanged<String>? onFieldSubmitted,
   ValueChanged<bool>? onFocusChanged,
   FormFieldSetter<String>? onSaved, FormFieldValidator<String>? validator,
   List<TextInputFormatter>? inputFormatters, bool? enabled,
   AutovalidateMode? autovalidateMode,     // null -> AutovalidateMode.disabled
+  FormFieldErrorBuilder? errorBuilder,    // Widget Function(BuildContext, String errorText)
+  bool? selectAllOnFocus, List<Locale>? hintLocales,
+  bool stylusHandwritingEnabled = EditableText.defaultStylusHandwritingEnabled,
   Iterable<String>? autofillHints, String? restorationId, ... // the remaining TextField passthroughs
 })
 ```
@@ -161,6 +171,7 @@ SDGATextFormField({
 - `reset()` (and `FormState.reset()`) restores `initialValue`, or the controller's text from construction time (also when a `controller` is passed), and then calls `onChanged`.
 - `forceErrorText` shows an error without running the validator, for example a server-side error.
 - In a lazily built `ListView`, pass a `controller` so the text survives scrolling.
+- `errorBuilder` replaces the validator's error widget (it goes into `decoration.error`). The field keeps its red border and error colours, an `SDGAInputHelper` you return turns red by itself, and the error is still announced. It asserts if combined with `decoration.errorText`.
 
 ```dart
 SDGATextFormField(
@@ -173,6 +184,15 @@ SDGATextFormField(
   autovalidateMode: AutovalidateMode.onUserInteraction,
   validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
   onSaved: (v) => _email = v,
+)
+```
+
+```dart
+SDGATextFormField(
+  hintLocales: const [Locale('en')],        // keyboard opens in English in an Arabic app
+  decoration: const SDGAInputDecoration(label: SDGALabel('Email', required: true)),
+  validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+  errorBuilder: (context, errorText) => SDGAInputHelper('$errorText. See the guide.'),
 )
 ```
 
@@ -260,6 +280,8 @@ SDGADropdownInput<String>(
   items: _cities,
 )
 ```
+
+**Keyboard** (no parameters): with the field focused and the menu open, Up/Down move a highlight that skips group titles, dividers and disabled items and wraps; the first press lands on the current selection if there is one. Enter selects the highlighted item (multiselect toggles it and keeps the menu open), Escape closes the menu. With `onFilter`, typing filters and highlights the first match. Focus stays in the field, so typing keeps working. Screen readers announce items as menu items with enabled/selected state (multiselect: checkbox menu items with checked state).
 
 **Modes**
 - Uncontrolled: pass `initialSelection` or `initialSelections`. The example app uses this together with `onSelected: (v) => _selection = v`.
@@ -407,30 +429,45 @@ SDGACheckbox.layout(
 
 ## 12. SDGARadio
 
-Use it for one choice from a small set (2–5 options). Render one `SDGARadio.layout` per option.
+Use it for one choice from a small set (2–5 options). Put the radios inside Flutter's `RadioGroup<T>`, which holds the selected value and the callback; render one `SDGARadio.layout` per option.
 
 ```dart
-const SDGARadio<T>({Key? key, required T value, required T? groupValue,
-  required ValueChanged<T?>? onChanged, bool readonly = false, bool toggleable = false,
-  FocusNode? focusNode, bool autofocus = false,
-  SDGAToggleableStyle style = SDGAToggleableStyle.brand, bool disableFocusBorder = false})
+const SDGARadio<T>({Key? key, required T value,
+  bool readonly = false, bool toggleable = false, FocusNode? focusNode, bool autofocus = false,
+  SDGAToggleableStyle style = SDGAToggleableStyle.brand, bool disableFocusBorder = false,
+  RadioGroupRegistry<T>? groupRegistry,   // instead of a RadioGroup ancestor
+  bool? enabled,                           // null: enabled when a group (or groupRegistry) exists
+  /* deprecated since 1.2.0: T? groupValue, ValueChanged<T?>? onChanged */})
 const SDGARadio<T>.layout({...same, Widget? label, String? labelText, String? helperText,
   String? alertMessage, SDGAAlertType alertType = SDGAAlertType.error})
+
+// from Flutter (package:flutter/widgets.dart):
+const RadioGroup<T>({Key? key, T? groupValue, required ValueChanged<T?> onChanged, required Widget child})
 ```
 
 ```dart
-for (final g in Gender.values)
-  SDGARadio<Gender>.layout(
-    value: g, groupValue: _gender, labelText: g.label,
-    onChanged: (v) => setState(() => _gender = v),
+RadioGroup<Gender>(
+  groupValue: _gender,
+  onChanged: (g) => setState(() => _gender = g),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final g in Gender.values)
+        SDGARadio<Gender>.layout(value: g, labelText: g.label),
+    ],
   ),
+)
 ```
 
+**Keyboard and semantics** (from `RadioGroup`): Tab enters the group on the selected radio (the first one if none) and Tab/Shift+Tab leave it. The arrow keys move selection and focus in reading order, wrap around, and skip disabled and read-only radios. Space selects the focused radio (or clears a `toggleable` one). The group is announced with the radio-group role.
+
 **Gotchas**
-- It is selected when `value == groupValue`.
-- `onChanged` is not called when the radio is already selected, unless `toggleable: true`. In that case a second tap calls `onChanged(null)`.
-- The radio is a fixed 32px.
-- It has no `semanticLabel` parameter.
+- **Deprecated since 1.2.0:** `SDGARadio.groupValue`/`onChanged`, and `SDGARadioListTile.groupValue`/`onChanged`/`checked`. They still work without a group, but don't use them in new code. When a `RadioGroup<T>` ancestor exists, `SDGARadio` ignores them; `SDGARadioListTile` uses `RadioGroup.groupValue ?? groupValue` and calls both callbacks.
+- The group's `T` must match the radio's `T` exactly (`RadioGroup<Gender>` + `SDGARadio<Gender>`), or the radio doesn't find the group and renders disabled.
+- `enabled: false` disables one option. `enabled: true` without a group, `groupRegistry` or `onChanged` asserts. `readonly: true` is never interactive.
+- `groupRegistry` takes the place of a `RadioGroup` ancestor, for custom group logic (a `RadioGroupRegistry<T>`).
+- The group's `onChanged` is not called when the radio is already selected, unless `toggleable: true`; then a second tap calls it with `null`.
+- The radio is a fixed 32px. It has no `semanticLabel` parameter.
 
 ## 13. SDGASwitch
 
@@ -477,17 +514,36 @@ Use these for settings lists or option lists where the whole row is the tap targ
 const SDGAListTile({Key? key, Widget? leading, Widget? title, Widget? subtitle, Widget? trailing,
   bool enabled = true, GestureTapCallback? onTap, GestureLongPressCallback? onLongPress,
   ValueChanged<bool>? onFocusChange, FocusNode? focusNode, bool autofocus = false,
-  bool? enableFeedback,
+  bool? enableFeedback, WidgetStatesController? statesController,
   bool internalAddSemanticForOnTap = true})   // false: don't announce the tappable tile as a button
 const SDGACheckboxListTile({Key? key, required bool? value, required ValueChanged<bool?>? onChanged,
   Widget? leading, Widget? title, Widget? subtitle, ValueChanged<bool>? onFocusChange,
   FocusNode? focusNode, bool autofocus = false, bool? enableFeedback, bool tristate = false,
-  String? checkboxSemanticLabel, SDGAToggleableStyle style = SDGAToggleableStyle.brand})
-const SDGARadioListTile<T>({Key? key, required T value, required T? groupValue,
-  required ValueChanged<T?>? onChanged, bool toggleable = false, Widget? leading, Widget? title,
-  Widget? subtitle, ...focus params, SDGAToggleableStyle style = SDGAToggleableStyle.brand})
+  String? checkboxSemanticLabel, SDGAToggleableStyle style = SDGAToggleableStyle.brand,
+  WidgetStatesController? statesController})
+const SDGARadioListTile<T>({Key? key, required T value, bool toggleable = false,
+  Widget? leading, Widget? title, Widget? subtitle, ...focus params,
+  SDGAToggleableStyle style = SDGAToggleableStyle.brand,
+  bool? enabled,                     // null: enabled inside a RadioGroup<T>
+  /* deprecated since 1.2.0: T? groupValue, ValueChanged<T?>? onChanged, bool get checked */})
 const SDGASwitchListTile({Key? key, required bool value, required ValueChanged<bool>? onChanged,
-  Widget? leading, Widget? title, Widget? subtitle, ...focus params})
+  Widget? leading, Widget? title, Widget? subtitle, ...focus params,
+  WidgetStatesController? statesController})
+```
+
+Radio tiles go in a `RadioGroup<T>` exactly like `SDGARadio` (§12), with the same arrow-key navigation:
+
+```dart
+RadioGroup<Gender>(
+  groupValue: _gender,
+  onChanged: (g) => setState(() => _gender = g),
+  child: Column(
+    children: [
+      for (final g in Gender.values)
+        SDGARadioListTile<Gender>(value: g, title: Text(g.label)),
+    ],
+  ),
+)
 ```
 
 ```dart
@@ -501,10 +557,11 @@ SDGASwitchListTile(
 ```
 
 **Gotchas**
-- `onChanged: null` disables the tile (`enabled: false`) and greys the text and icons. For a plain `SDGAListTile`, use `enabled:`.
+- `onChanged: null` disables a checkbox or switch tile and greys the text and icons. For a radio tile use `enabled: false`; for a plain `SDGAListTile`, use `enabled:`.
 - `title`, `subtitle` and `leading` take **widgets**.
 - Tiles merge their semantics (`MergeSemantics`). The inner control is excluded from focus, so the tile is the only focus stop. An `SDGAListTile` with `onTap`/`onLongPress` is announced as a button; the checkbox, radio and switch tiles pass `internalAddSemanticForOnTap: false` because they already announce their control. Set it to false yourself only when the merged child already describes the role.
 - The minimum row height is 44.
+- `statesController` (on `SDGAListTile`, `SDGACheckboxListTile`, `SDGASwitchListTile`; not the radio tile) reports hovered, pressed, focused and disabled, and states you set on it drive the tile's styling. There is no selected styling.
 - The list tiles have no `.layout`-style helper or alert row. For per-option errors, use `SDGACheckbox.layout`.
 
 ## 16. SDGAInputDecorator (advanced)

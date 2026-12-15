@@ -48,11 +48,22 @@ Future<T?> showSDGADialog<T>({
   String? barrierLabel,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
+  bool? requestFocus,   // null = route default: the dialog takes focus
 })
 ```
 - A thin wrapper over Flutter's `showDialog` that fixes `barrierColor` to `SDGAColors.blackAlpha.alpha30`. The barrier colour can't be overridden.
 - It resolves to the value passed to `Navigator.pop(context, value)`. It resolves to `null` when the user taps the barrier, presses back, or taps the built-in close button.
 - `useRootNavigator` defaults to `true`, but `showSDGAModal` defaults to `false`. Pop with the `context` that the **builder** receives, not an outer context.
+- `requestFocus: false` leaves keyboard focus on the page behind, for a non-blocking status dialog (mirrors `showDialog`).
+
+```dart
+showSDGADialog<void>(
+  context: context,
+  requestFocus: false, // keep focus on the page behind the dialog
+  barrierDismissible: false,
+  builder: (_) => const SDGAAlertDialog(title: Text('Uploading…'), showCloseButton: false),
+);
+```
 
 ```dart
 final bool? confirmed = await showSDGADialog<bool>(
@@ -101,9 +112,10 @@ const SDGADialog({
   AlignmentGeometry? alignment, // default Alignment.center
   Widget? child,
   SemanticsRole semanticsRole = SemanticsRole.dialog, // import 'dart:ui' show SemanticsRole;
+  BoxConstraints? constraints, // null = BoxConstraints(minWidth: 280)
 })
 ```
-- Draws a card with `colors.backgrounds.card` (theme-aware), radius 16, `SDGAShadows.shadow3XL`, and `minWidth: 280`. There is **no max width**.
+- Draws a card with `colors.backgrounds.card` (theme-aware), radius 16, `SDGAShadows.shadow3XL`, and `minWidth: 280`. There is **no max width** by default; pass `constraints` to set one (it replaces the 280 minimum).
 - Handles the keyboard: the outer padding is `MediaQuery.viewInsets + insetPadding`, animated, and view insets are removed for descendants.
 - It is wrapped in a transparent `Material`, so `InkWell` and `TextField` work inside it.
 - Use it only when none of the specialised dialogs fit. It has no title, actions, close button or semantics label. It reports `semanticsRole` to assistive technologies; `SDGAAlertDialog` passes `SemanticsRole.alertDialog`, the others keep `dialog`.
@@ -125,8 +137,10 @@ const SDGAAlertDialog({
   bool scrollable = false,      // wrap icon+title+content in SingleChildScrollView
   bool centerTitle = false,     // centres icon and title
   bool showCloseButton = true,  // close X at top-end; pops with null
+  BoxConstraints? constraints,  // passed to SDGADialog; null = minWidth 280
 })
 ```
+- `constraints: const BoxConstraints(maxWidth: 400)` caps the width on tablets and web; without it there is only the 280 minimum.
 - Inner padding is 24 (`spacing3XL`) on every side. Actions are **always stacked vertically** at full width, so put the primary action first.
 - `IntrinsicWidth` is used, so `content` must report intrinsic sizes. `ListView`, `GridView` and `CustomScrollView` need a fixed-size `SizedBox` around them. For long text, set `scrollable: true` or use a `SingleChildScrollView`.
 - `showCloseButton` defaults to **true**. The docs suggest showing it only when `icon != null`, so pass `showCloseButton: false` for text-only alerts if you want no X. The X pops with `null`, so treat `null` as "cancel".
@@ -149,6 +163,7 @@ const SDGAContentDialog({
   bool centerTitle = false,
   bool showCloseButton = false, // note: default differs from SDGAAlertDialog
   bool constrainWidth = true,   // max width 560 when true
+  BoxConstraints? constraints,  // null = 280..560 (or no max if !constrainWidth); set = replaces that range
 })
 ```
 ```dart
@@ -182,6 +197,7 @@ Gotchas:
 - `actions` is a single `Widget?`, not a `List`. Lay it out yourself.
 - There is no vertical gap between the body and `actions`. Add one yourself, for example by wrapping actions in `Padding(padding: EdgeInsets.only(top: 16))`.
 - With `showCloseButton: true`, the title reserves room for the close button at the end (both sides when `centerTitle`), so long titles wrap instead of running under it.
+- When `constraints` is set, `constrainWidth` is ignored.
 - Horizontal padding (16) shrinks to as little as 1/3 of that size as text scale rises from 1.0 to 2.0.
 
 ---
@@ -196,6 +212,7 @@ const SDGASimpleDialog({
   String? semanticLabel,
   EdgeInsets? insetPadding,
   AlignmentGeometry? alignment,
+  BoxConstraints? constraints,  // passed to SDGADialog; null = minWidth 280
 })
 
 const SDGASimpleDialogOption({

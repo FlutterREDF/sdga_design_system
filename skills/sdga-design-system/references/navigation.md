@@ -50,6 +50,8 @@ SDGAAppBar({
   bool primary = true,                  // SafeArea on top
   bool excludeHeaderSemantics = false,
   SystemUiOverlayStyle? systemOverlayStyle,
+  bool automaticallyImplyActions = true, // false: no implied end-drawer button
+  bool useDefaultSemanticsOrder = true,  // false: flexibleSpace children's sort keys decide
 })
 
 SDGAAppBar.main({
@@ -57,6 +59,7 @@ SDGAAppBar.main({
   List<Widget>? actions, Widget? flexibleSpace, PreferredSizeWidget? bottom,
   Color? backgroundColor, bool primary = true,
   bool excludeHeaderSemantics = false, SystemUiOverlayStyle? systemOverlayStyle,
+  bool automaticallyImplyActions = true, bool useDefaultSemanticsOrder = true,
 })   // no leading, leadingWidth or subtitle; automaticallyImplyLeading is false
 ```
 
@@ -64,7 +67,9 @@ SDGAAppBar.main({
 - If the scaffold has a `drawer`, you get a `menu01` icon that calls `Scaffold.of(context).openDrawer()`.
 - Otherwise, if the route can pop, you get `arrowLeft01`, or `cancel01` for a `fullscreenDialog`, which calls `Navigator.maybePop`.
 
-If `actions` is null or empty and the scaffold has an `endDrawer`, a menu button that opens the end drawer is added.
+If `actions` is null or empty and the scaffold has an `endDrawer`, a menu button that opens the end drawer is added (both constructors). Pass `automaticallyImplyActions: false` to keep the actions empty, e.g. when the end drawer opens from elsewhere.
+
+By default the screen reader reads `flexibleSpace` after the toolbar. With `useDefaultSemanticsOrder: false` the app bar sets no `OrdinalSortKey`s, so you order its children yourself with `Semantics(sortKey: ...)`.
 
 ```dart
 SDGAScaffold(
@@ -427,6 +432,9 @@ const SDGATooltip({
   TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress, // longPress | tap | manual
   bool enableFeedback = true,
   TooltipTriggeredCallback? onTriggered,
+  BoxConstraints? constraints,     // bubble size (padding in, beak out); null = max 240 wide
+  bool ignorePointer = false,      // true: taps pass through the bubble
+  TooltipPositionDelegate? positionDelegate, // Flutter's type; null = preferredPosition + fallback
   required Widget body,            // textExtraSmallRegular
   required Widget child,
 })
@@ -451,17 +459,33 @@ SDGATooltip(
 // programmatically: _tip.currentState?.ensureTooltipVisible();
 ```
 
+`positionDelegate` receives Flutter's `TooltipPositionContext` (`target` = centre of the child, `targetSize`, `tooltipSize` = bubble without beak, `verticalOffset` = half the child height plus 6 when `showBeak`, `preferBelow` = false only for `top`, `overlaySize`) and returns the top-left of the **bubble**. The beak is drawn on the side facing the target. There is no automatic fallback with a delegate.
+
+```dart
+SDGATooltip(
+  body: const Text('Saved to drafts'),
+  constraints: const BoxConstraints(maxWidth: 320),
+  ignorePointer: true,
+  positionDelegate: (TooltipPositionContext c) => Offset(
+    c.target.dx + c.targetSize.width / 2 + 6, // to the right of the child, room for the beak
+    c.target.dy - c.tooltipSize.height / 2,
+  ),
+  child: const SDGAIcon(SDGAIconsStroke.informationCircle),
+)
+```
+
 **Gotchas**
 - `triggerMode` (default `longPress`) and `enableFeedback` (default `true`) do **not** read `TooltipThemeData`. Set them on each tooltip.
 - Long press is the default, so a tooltip wrapping a button does not interfere with taps. Use `tap` mode only for non-interactive children.
 - `ensureTooltipVisible` keeps the tooltip open until the user taps elsewhere, presses Escape, or `dismissAllToolTips()` is called.
-- `left` and `right` are physical sides. In RTL, pick the side yourself.
+- `left` and `right` are physical sides. In RTL, pick the side yourself (or compute it in a `positionDelegate`).
+- With `ignorePointer: true`, hovering the bubble no longer keeps it open.
 
 ## 10. Recipe: app shell
 
 `SDGAScaffold` (lib/src/widgets/others/sdga_scaffold.dart) is a `StatelessWidget` that builds a Material `Scaffold` with `backgroundColor` defaulting to `colors.backgrounds.white` and `drawerScrimColor` fixed to `SDGAColors.blackAlpha.alpha30`. Its constructor mirrors `Scaffold`: `appBar`, `body`, `floatingActionButton`, `floatingActionButtonLocation`, `floatingActionButtonAnimator`, `persistentFooterButtons`, `persistentFooterAlignment = AlignmentDirectional.centerEnd`, `drawer`, `onDrawerChanged`, `endDrawer`, `onEndDrawerChanged`, `bottomNavigationBar`, `bottomSheet`, `backgroundColor`, `resizeToAvoidBottomInset`, `primary = true`, `drawerDragStartBehavior = DragStartBehavior.start`, `extendBody = false`, `extendBodyBehindAppBar = false`, `drawerEdgeDragWidth`, `drawerEnableOpenDragGesture = true`, `endDrawerEnableOpenDragGesture = true` and `restorationId`.
 
-**Key fact:** `SDGAScaffold`'s `key` is **not** forwarded to the inner `Scaffold`, so a `GlobalKey<ScaffoldState>` on it gives `currentState == null`. Reach the scaffold with `Scaffold.of(context)` from a context **below** it: inside the drawer's own `build`, through a `Builder`, or from `SDGADrawerHeader.onClosePressed(context)`.
+**Reaching the scaffold:** a `GlobalKey<ScaffoldState>` passed as `SDGAScaffold(key: ...)` is forwarded to the inner `Scaffold`, so `_scaffoldKey.currentState?.openDrawer()` works (any other key type stays on `SDGAScaffold`). Without a key, use `Scaffold.of(context)` from a context **below** it: inside the drawer's own `build`, through a `Builder`, or from `SDGADrawerHeader.onClosePressed(context)`.
 
 ```dart
 import 'package:flutter/material.dart';
@@ -549,7 +573,7 @@ class _ShellDrawer extends StatelessWidget {
 }
 ```
 Variations:
-- **Landing-page title (`SDGAAppBar.main`) with a drawer:** `.main` has no leading, so put the menu button in `actions`, wrapped in a `Builder`: `Builder(builder: (c) => SDGAAppBarAction.icon(icon: const SDGAIcon(SDGAIconsStroke.menu01), onPressed: () => Scaffold.of(c).openDrawer()))`.
+- **Landing-page title (`SDGAAppBar.main`) with a drawer:** `.main` has no leading, so put the menu button in `actions`. Either give the scaffold a `GlobalKey<ScaffoldState>` and call `_scaffoldKey.currentState?.openDrawer()`, or wrap the button in a `Builder`: `Builder(builder: (c) => SDGAAppBarAction.icon(icon: const SDGAIcon(SDGAIconsStroke.menu01), onPressed: () => Scaffold.of(c).openDrawer()))`.
 - **Drawer without a header:** just omit `header`; the drawer keeps the first item out of the status bar itself.
 - **Tabs under the title:** add `bottom: SDGATabBar(controller: ..., tabs: ...)` to the app bar, and keep the controller length equal to the number of tabs (§6).
 - **RTL apps:** wrap the app in `Directionality(textDirection: TextDirection.rtl)`, or use an Arabic locale. The drawer slides in from the right. Indicators drawn with `BorderDirectional`, as on drawer items and tabs, mirror automatically, and so do menus with the default alignment (§8). Tooltip `left`/`right` sides do not (§9).

@@ -200,6 +200,7 @@ Future<T?> showSDGADialog<T>({
   String? barrierLabel,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
+  bool? requestFocus,   // null = route default (takes focus); false keeps focus on the page
 });
 ```
 This wraps `showDialog` with `barrierColor: SDGAColors.blackAlpha.alpha30`. Return an `SDGAAlertDialog`, `SDGAContentDialog`, `SDGADialog` or `SDGASimpleDialog`.

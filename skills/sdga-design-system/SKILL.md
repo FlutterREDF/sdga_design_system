@@ -41,7 +41,7 @@ MaterialApp(
 ```
 
 - `applySDGATheme()` picks light or dark tokens from `ThemeData.brightness`, so always call it on a ThemeData with the right brightness.
-- Requires Flutter 3.41.0+ / Dart 3.11.0+.
+- Minimum SDK: Flutter 3.41.0 / Dart 3.11.0 (`flutter: ">=3.41.0"`, `sdk: ">=3.11.0 <4.0.0"`).
 - `SDGATheme` and `SDGAColorScheme` have value equality, so an inline `applySDGATheme()` no longer re-animates the theme on rebuild; building `ThemeData` once is still cheaper. `SDGATheme.copyWith({colorScheme})` returns a new `SDGATheme`.
 - The font is bundled; SDGA widgets use it automatically. To make plain `Text`/Material widgets match, set `fontFamily: 'packages/sdga_design_system/IBMPlexSansArabic'` on ThemeData.
 
@@ -56,7 +56,7 @@ Full details: `references/foundations.md`.
 | Tags, badges, avatars, icons, spinner | `SDGATag`, `SDGABadge`, `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAFeaturedIcon`, `SDGAFeedbackIcon`, `SDGASpinner` | `actions-and-display.md` |
 | Content containers | `SDGACard`, `SDGAAccordionList`, `SDGABanner`, `SDGAContentSwitcher`, `SDGAPagination`, `SDGADivider`, `SDGAScaffold` | `actions-and-display.md` |
 | Text / form inputs | `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGAFileInput`, `SDGARatingBar` | `forms.md` |
-| Checkbox / radio / switch and list tiles | `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile` | `forms.md` |
+| Checkbox / radio / switch and list tiles | `SDGACheckbox`, `SDGARadio` (inside Flutter's `RadioGroup<T>`), `SDGASwitch`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile` | `forms.md` |
 | App shell & navigation | `SDGAAppBar`, `SDGADrawer`, `SDGANavigationBar`, `SDGATabBar`, `SDGAStepper` | `navigation.md` |
 | Menus & tooltips | `SDGAMenu`, `SDGATooltip` | `navigation.md` |
 | Dialogs, bottom-sheet modals, alerts, toasts | `showSDGADialog` + `SDGAAlertDialog`/`SDGAContentDialog`/`SDGASimpleDialog`, `showSDGAModal` + `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast` | `overlays-and-feedback.md` |
@@ -70,7 +70,8 @@ All reference files live in `references/` next to this file. Each has a table of
 - **Widgets, not strings.** `title: const Text('…')`, `child: const Text('…')`. Check the reference when unsure; a few params (e.g. `labelText`, `helperText` on toggleable `.layout` constructors) do take strings.
 - **Text inputs are configured through `decoration: SDGAInputDecoration(...)`** (label via `SDGALabel('…', required: true)`, `hintText`, `helperText`, `errorText`), not top-level params. Only `SDGATextFormField` is a `FormField`; to validate a dropdown or checkbox, wrap it in `FormField<T>` (recipe in `forms.md` §17).
 - **Text fields and toggleables need a `Material` ancestor** (any `Scaffold`/`SDGAScaffold` is enough).
-- **Disabled = null callback.** Like Material, passing `onPressed: null` / `onChanged: null` renders the disabled state.
+- **Disabled = null callback.** Like Material, passing `onPressed: null` / `onChanged: null` renders the disabled state. Radios are the exception: disable one with `enabled: false`.
+- **Radios go in a `RadioGroup<T>`.** Wrap `SDGARadio`/`SDGARadioListTile` in Flutter's `RadioGroup<T>(groupValue:, onChanged:, child:)`; it gives arrow-key navigation and radio-group semantics. `groupValue`/`onChanged` on the radio widgets are deprecated since 1.2.0, so never write them in new code (`forms.md` §12).
 - **Stateless controls are controlled.** `SDGAContentSwitcher`, `SDGAPagination`, toggleables etc. don't hold selection; update your state in the callback and pass the new value back.
 - **Bounded width.** A horizontal `SDGATabBar`, `SDGAInlineAlert`, `SDGANotificationToast` and `SDGAContentSwitcher(scrollable: false)` need bounded width (wrap in `Expanded` inside a `Row`). `SDGAPagination` and `SDGAAvatarGroup` now cope with unbounded width.
 - **Modals need the scroll controller.** `showSDGAModal`'s builder receives a `ScrollController`; attach it to a scrollable that wraps the `SDGAModal`, or dragging won't work. The sheet handles the keyboard and safe areas itself; don't add `viewInsets` padding.
@@ -85,9 +86,7 @@ All reference files live in `references/` next to this file. Each has a table of
 Still true in the current source; mention the relevant one if a user's bug report matches:
 
 - `DateUtils.dateOnly(h)` and the `DateTime.copyWith` extension, called on a `HijriDateTime` whose static type is `DateTime`, rebuild from the **Hijri** y/m/d (a date in ~1446 CE). Call `.toDateTime()` first, or cast and use `HijriDateTime.copyWith` (Hijri-aware).
-- `SDGAScaffold` doesn't forward its `key` to the inner `Scaffold`, so a `GlobalKey<ScaffoldState>` returns null. Use `Scaffold.of(context)` from a descendant `Builder`.
 - A controlled `SDGADropdownInput` that starts at `value: null` behaves as uncontrolled until it first receives a non-null `value`; after that, `null` clears it.
-- `SDGATextField`: swapping `focusNode` from a supplied node to `null` at runtime stops the focus styling from updating. Keep the same node (or none) for the field's lifetime.
 - Hijri dates outside 1343–1500 AH (1924–2077) use the arithmetic calendar and can differ from official Umm al-Qura dates by a day or two.
 
 ## Example: a small form screen

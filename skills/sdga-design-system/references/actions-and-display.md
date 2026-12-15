@@ -487,7 +487,7 @@ SDGAScaffold(
 )
 ```
 
-Gotchas: `drawerScrimColor` cannot be overridden. `Scaffold.of(context)` and `ScaffoldMessenger` work as usual, because the widget builds a real `Scaffold`. Not every `Scaffold` param is forwarded, for example `drawerBarrierDismissible` and `bottomSheetScrimBuilder`.
+Gotchas: `drawerScrimColor` cannot be overridden. `Scaffold.of(context)` and `ScaffoldMessenger` work as usual, because the widget builds a real `Scaffold`. A `GlobalKey<ScaffoldState>` passed as `key` is forwarded to that inner `Scaffold`, so `key.currentState?.openDrawer()` works. Not every `Scaffold` param is forwarded, for example `drawerBarrierDismissible` and `bottomSheetScrimBuilder`.
 
 ---
 
