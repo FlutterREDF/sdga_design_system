@@ -244,6 +244,9 @@ class _RenderModalContainer extends RenderShiftedBox {
       final double height = maxHeight * heightFactor;
       minHeight = height;
       maxHeight = height;
+    } else {
+      final EdgeInsets resolvedPadding = padding.resolve(textDirection);
+      maxHeight = (maxHeight - resolvedPadding.top).clamp(0.0, maxHeight);
     }
     return BoxConstraints(
       minWidth: constraints.minWidth,
