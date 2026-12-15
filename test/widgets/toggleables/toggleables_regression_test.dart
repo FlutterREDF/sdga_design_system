@@ -207,4 +207,51 @@ void main() {
     expect(fills.last.a, lessThan(0.9),
         reason: 'fill should be mid-fade, not fully opaque');
   });
+
+  testWidgets(
+      'Forms: after a drag, a later switch value change animates with the '
+      'normal curve', (tester) async {
+    final value = ValueNotifier(false);
+    addTearDown(value.dispose);
+    await pumpSDGA(
+      tester,
+      Center(
+        child: ValueListenableBuilder<bool>(
+          valueListenable: value,
+          builder: (_, v, _) =>
+              SDGASwitch(value: v, onChanged: (v) => value.value = v),
+        ),
+      ),
+    );
+    // The switch's painter is a (library-private) SDGAToggleablePainter.
+    CurvedAnimation position() => (tester
+            .widget<CustomPaint>(find.descendant(
+                of: find.byType(SDGASwitch),
+                matching: find.byWidgetPredicate((w) =>
+                    w is CustomPaint && w.size == const Size(52, 32))))
+            .painter as dynamic)
+        .position as CurvedAnimation;
+
+    // Drag part of the way, so the drag switches the curve to linear.
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.byType(SDGASwitch)));
+    for (var i = 0; i < 9; i++) {
+      await gesture.moveBy(const Offset(4, 0));
+      await tester.pump();
+    }
+    expect(position().value, inExclusiveRange(0.5, 1.0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(value.value, isTrue);
+
+    value.value = false; // a later change, not a drag
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final pos = position();
+    final t = pos.parent.value;
+    expect(t, inExclusiveRange(0.0, 1.0));
+    expect(pos.value, closeTo(Curves.easeOut.transform(t), 1e-9),
+        reason: 'expected the easeIn/easeOut curve, not linear');
+    expect(pos.value, isNot(closeTo(t, 1e-3)));
+  });
 }

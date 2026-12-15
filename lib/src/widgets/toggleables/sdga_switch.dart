@@ -172,6 +172,13 @@ class _SDGASwitchState extends State<SDGASwitch>
   void didUpdateWidget(SDGASwitch oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
+      // During a drag we may have modified the curve, reset it if its possible
+      // to do without visual discontinuation.
+      if (position.value == 0.0 || position.value == 1.0) {
+        position
+          ..curve = Curves.easeIn
+          ..reverseCurve = Curves.easeOut;
+      }
       animateToValue();
     }
   }
