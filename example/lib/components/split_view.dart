@@ -1,8 +1,9 @@
 library split_view;
 
+import 'dart:collection';
 import 'dart:math';
 
-import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 /// A SplitView class.
@@ -339,7 +340,7 @@ class SplitViewController extends ChangeNotifier {
   /// Specifies the weight of each views.
   UnmodifiableListView<double?> get weights => UnmodifiableListView(_weights);
   set weights(List<double?> weights) {
-    if (const ListEquality().equals(_weights, weights)) return;
+    if (listEquals(_weights, weights)) return;
     _weights = weights;
     notifyListeners();
   }
