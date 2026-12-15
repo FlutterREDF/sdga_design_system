@@ -87,6 +87,46 @@ class RenderDropdownItem<T> extends StatelessWidget {
   /// stays on the dropdown field.
   final bool highlighted;
 
+  // Keyboard navigation helpers shared by [SDGADropdownInput] and
+  // [SDGAInputDropdownAffix]. This class is hidden from the public API.
+
+  /// Whether the keyboard highlight can land on [item]: an enabled item that
+  /// is not a group title or a divider.
+  static bool isSelectable<T>(SDGADropdownItem<T> item) =>
+      item._type == _SDGADropdownItemType.item && item.enabled;
+
+  /// The index of the next item in [items] that [isSelectable], moving by
+  /// [step] (1 or -1) from [from] and wrapping around at either end.
+  ///
+  /// When [from] is null, a step of 1 starts at the first item and a step of
+  /// -1 at the last one. [items] must contain a selectable item.
+  static int nextSelectableIndex<T>(
+    List<SDGADropdownItem<T>> items,
+    int? from,
+    int step,
+  ) {
+    int index = from ?? (step > 0 ? -1 : 0);
+    do {
+      index = (index + step) % items.length;
+    } while (!isSelectable(items[index]));
+    return index;
+  }
+
+  /// Scrolls the menu that contains [itemContext], and only that menu, just
+  /// enough for the item to be fully visible.
+  static void revealInMenu(BuildContext itemContext) {
+    final RenderObject object = itemContext.findRenderObject()!;
+    final ScrollPosition position = Scrollable.of(itemContext).position;
+    position.ensureVisible(
+      object,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+    position.ensureVisible(
+      object,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);

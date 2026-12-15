@@ -555,7 +555,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   static bool _isSelectable<T>(SDGADropdownItem<T> item) =>
-      item._type == _SDGADropdownItemType.item && item.enabled;
+      RenderDropdownItem.isSelectable(item);
 
   bool get _canNavigate =>
       _controller.isOpen &&
@@ -592,12 +592,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
           return;
         }
       }
-      index = step > 0 ? -1 : 0;
     }
-    do {
-      index = (index! + step) % items.length;
-    } while (!_isSelectable(items[index]));
-    _setHighlight(index);
+    _setHighlight(RenderDropdownItem.nextSelectableIndex(items, index, step));
   }
 
   void _setHighlight(int index) {
@@ -636,16 +632,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
       if (index >= _buttonItemKeys.length) return;
       final BuildContext? itemContext = _buttonItemKeys[index].currentContext;
       if (itemContext != null) {
-        final RenderObject object = itemContext.findRenderObject()!;
-        final ScrollPosition position = Scrollable.of(itemContext).position;
-        position.ensureVisible(
-          object,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-        );
-        position.ensureVisible(
-          object,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        );
+        RenderDropdownItem.revealInMenu(itemContext);
         return;
       }
       // A lazily built item (useBuilder) may not exist yet: jump close to it
