@@ -1,3 +1,55 @@
+## 1.2.0
+* **Requirements**: The package now declares its real minimum, **Flutter 3.44.0 / Dart 3.12.0**. Version 1.1.0 already needed Flutter 3.44 but declared `>=3.10.0`. Nothing in this release needs a newer Flutter, and imports still use `package:flutter/material.dart`.
+* **Upstream Flutter sync**: widgets derived from Flutter framework widgets were reviewed against upstream changes through Flutter 3.50.3, and 29 bug fixes were ported. Each derived file now starts with a `// Derived from Flutter 3.50.3: ...` header.
+  * Text fields: no double long-press haptic or force-press toolbar, no selection handles for mouse input, `Form.reset()` works with a `controller`, prefix and suffix icons have their own semantics, and error text is announced.
+  * Tooltip: Escape dismisses open tooltips, and the "RenderBox was not laid out" crash during route transitions is fixed.
+  * Menus: the scroll listener no longer leaks, menus follow a moving anchor and avoid the keyboard and safe area, and `close()` no longer asserts when detached.
+  * Modals: no collapse after an overscroll bounce, and snapping sheets close reliably.
+  * Date range dialog: no longer crashes in input-only mode without `currentDate`.
+  * Accessibility: dialogs, tappable list tiles, the spinner and disabled Cupertino picker items now report the right semantics.
+* **New APIs**:
+  * `SDGATheme.copyWith({colorScheme})`. It used to throw. `SDGATheme`, `SDGAColorScheme` and every sub-scheme now have value equality, so rebuilding `MaterialApp` no longer re-animates the theme.
+  * `SDGACard()` accepts `focusNode`, `autofocus` and `onFocusChange`. Cards with `onTap` can be focused with the keyboard.
+  * `SDGADialog.semanticsRole` (defaults to `SemanticsRole.dialog`; `SDGAAlertDialog` uses `alertDialog`).
+  * `SDGAListTile.internalAddSemanticForOnTap`.
+  * `HijriDateTime.copyWith`, and an `isUtc` option on `HijriDateTime.fromMillisecondsSinceEpoch` and `fromMicrosecondsSinceEpoch`.
+  * `SDGACalendarDatePicker.hijri(locale:)`. When omitted, it uses the app locale.
+* **Behaviour changes**:
+  * Checkbox, radio and switch layouts use an 8px gap between the control and the label, helper and alert text, all aligned.
+  * Read-only checkboxes and radios keep the normal label colour, and screen readers announce them as read-only, not disabled.
+  * `SDGAMenu` defaults to `AlignmentDirectional.bottomStart` and mirrors in RTL. On web it honours `position`, `alignment` and `alignmentOffset`, so dropdowns open below the field.
+  * `SDGAMenu.builder` without a tight width is 240px wide. It used to throw.
+  * A controlled `SDGADropdownInput` can be cleared by setting `value` back to `null`.
+  * `showSDGAModal` keeps clear of the status bar (the default top gap is the toolbar height plus the status bar), rises above the keyboard, and mirrors its header in RTL. Drag tracks the finger 1:1 on all platforms.
+  * `SDGAAppBar` derives the status-bar style from `AppBarTheme.systemOverlayStyle` or `backgroundColor`, and shows a close button on `fullscreenDialog` routes.
+  * `SDGAAvatarGroup` applies its `size` and `square` to the avatars it shows. `type` is documented as having no effect.
+  * Destructive buttons honour `onColor`.
+  * Display text styles use -2% (em) letter spacing, so large headings render slightly tighter, as in the design spec.
+  * Compact Hijri dates are zero-padded (`05/08/1446`). `HijriDateTime.toString()` and `toIso8601String()` return the Gregorian ISO string, and `HijriDateFormat('G')` prints AH / هـ.
+* **Dark mode**: corrected token values that were copy-paste errors: `tags.borderWarning` (was red), `tags.backgroundNeutral` (was brand green), `links.disabled` (was white), `globals.iconDefaultOnColorDisabled`, the `tables.*` row backgrounds, `alphas.black0` / `white0`, `steppers.buttonCompleted` / `buttonCurrent` and `borders.primaryLight`.
+* **Hijri calendar**:
+  * Fixed months showing a day short in time zones with daylight saving (e.g. the US and Europe).
+  * Fixed 12 Umm al-Qura table entries (1343–1364 AH) that produced 28- or 31-day months.
+  * Dates outside 1343–1500 AH now use the arithmetic Islamic calendar instead of producing invalid days.
+  * UTC is preserved through conversions and arithmetic.
+  * Input mode accepts Eastern Arabic and Persian digits, and rejects impossible dates.
+  * Hijri ranges can be passed back to the range picker.
+  * Hijri selections survive state restoration.
+* **Bug fixes**:
+  * `SDGAAutocomplete` no longer drops the keyboard when its parent rebuilds.
+  * `SDGATabBar` works under a `DefaultTabController`, and checks that the controller length matches the tabs.
+  * No crash in `SDGAPagination` and `SDGAAvatarGroup` under unbounded width or with an empty list.
+  * Fixed a negative-padding crash in small checkboxes with an alert.
+  * `SDGARatingBar` no longer changes the rating at the end of a scroll.
+  * `SDGADrawer` without a header no longer sits under the status bar.
+  * The dot-style stepper tick is centred.
+  * The `SDGAContentDialog` close button no longer overlaps the title.
+  * Disabled simple-dialog options, input icons and placeholders render correctly.
+  * `SDGADashedBorder` no longer hangs on zero-length intervals.
+  * Many doc examples that didn't compile are fixed.
+* **Tests**: added a test suite of more than 2,600 tests. It covers every widget in light and dark and LTR and RTL, Hijri conversion across the whole table, and a regression test for each fixed issue.
+* **AI assistant skill**: added an Agent Skill (`skills/sdga-design-system/`) that teaches AI coding assistants to use this package correctly. See the README.
+
 ## 1.1.0
 * **Dependencies**: Upgraded `sdga_icons` dependency to `^0.1.0` to accommodate the icon package's new architecture refactor.
 * **Dropdowns (`SDGADropdownInput`)**:
