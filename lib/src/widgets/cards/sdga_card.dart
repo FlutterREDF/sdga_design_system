@@ -770,14 +770,22 @@ class _SDGACardState extends State<SDGACard>
     if (widget.expandedChild != null) {
       // The gap that separates the expanded content from the content above
       // it (or, when it is the only main content, from the expand button
-      // below it) lives inside the SizeTransition, so it collapses with it.
+      // below it) lives inside the size transition, so it collapses with it.
       final EdgeInsets gap = spacedMainContent.isNotEmpty
           ? const EdgeInsets.only(top: SDGANumbers.spacing2XL)
           : const EdgeInsets.only(bottom: SDGANumbers.spacingXL);
       collapsesMainContent = spacedMainContent.isEmpty;
-      spacedMainContent.add(SizeTransition(
-        alignment: Alignment.bottomCenter,
-        sizeFactor: _animationController,
+      // Equivalent to SizeTransition(alignment: Alignment.bottomCenter), which
+      // needs Flutter 3.44; built by hand to keep supporting Flutter 3.41.
+      spacedMainContent.add(AnimatedBuilder(
+        animation: _animationController,
+        builder: (context, child) => ClipRect(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: _animationController.value,
+            child: child,
+          ),
+        ),
         // Keep the collapsed content out of the focus and semantics trees.
         child: ExcludeFocus(
           excluding: !widget.isExpanded,

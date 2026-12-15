@@ -875,7 +875,14 @@ class _Submenu extends StatelessWidget {
     // Use the text direction of the context where the button is.
     final TextDirection textDirection = Directionality.of(context);
 
-    final MediaQueryData mediaQuery = MediaQuery.of(context);
+    // Read the MediaQuery of the Overlay the menu is shown in, not of the
+    // anchor: an anchor inside a Scaffold body has the keyboard inset removed.
+    // Flutter 3.44+ propagates the Overlay's MediaQuery to OverlayPortal
+    // children automatically; this keeps keyboard avoidance working on
+    // Flutter 3.41. The menu rebuilds on metric changes (didChangeMetrics).
+    final BuildContext overlayContext = Overlay.maybeOf(context)?.context ?? context;
+    final MediaQueryData mediaQuery =
+        MediaQuery.maybeOf(overlayContext) ?? MediaQuery.of(context);
     final Widget child;
     if (menuChildren != null) {
       child = _MenuPanel(
