@@ -10,9 +10,14 @@ class _SDGACardContent {
   final List<Widget> mainContent;
   final List<Widget> bottomActions;
 
+  /// Whether [mainContent] is only the collapsible expanded content, which
+  /// already carries its own gap to [bottomActions].
+  final bool collapsesMainContent;
+
   const _SDGACardContent({
     required this.mainContent,
     required this.bottomActions,
+    this.collapsesMainContent = false,
   });
 }
 
@@ -38,16 +43,16 @@ class SDGACard extends StatefulWidget {
     this.semanticContainer = true,
     this.padChildHorizontally = true,
     this.enabled = true,
+    this.onFocusChange,
+    this.focusNode,
+    this.autofocus = false,
   })  : _type = _SDGACardType.normal,
         padExpandedChildHorizontally = true,
         isSelected = false,
         isExpanded = false,
         expandedChild = null,
         onSelectionChanged = null,
-        onExpandedChanged = null,
-        onFocusChange = null,
-        focusNode = null,
-        autofocus = false;
+        onExpandedChanged = null;
 
   /// Creates a selectable card.
   ///
@@ -122,7 +127,7 @@ class SDGACard extends StatefulWidget {
         primaryAction = null,
         secondaryAction = null,
         onSelectionChanged = null,
-        enabled = onExpandedChanged != null,
+        enabled = true,
         onFocusChange = null,
         focusNode = null,
         autofocus = false;
@@ -187,7 +192,7 @@ class SDGACard extends StatefulWidget {
   ///
   /// To lay out multiple children you can use a [Column] with
   /// [Column.mainAxisSize] set to [MainAxisSize.min] and use
-  /// `const SizedBox(width: SDGANumbers.spacing3XL);` as a separator
+  /// `const SizedBox(height: SDGANumbers.spacing3XL)` as a separator
   /// between the widgets; for example:
   ///
   /// {@template sdga.card_example_code}
@@ -301,11 +306,12 @@ class SDGACard extends StatefulWidget {
   /// gets rebuilt; for example:
   ///
   /// ```dart
-  /// SDGACard(
+  /// SDGACard.selectable(
+  ///   title: Text('Card Title'),
   ///   isSelected: _cardSelected,
-  ///   onSelectionChanged: (bool? newValue) {
+  ///   onSelectionChanged: (bool newValue) {
   ///     setState(() {
-  ///       _cardSelected = newValue!;
+  ///       _cardSelected = newValue;
   ///     });
   ///   },
   /// )
@@ -319,7 +325,7 @@ class SDGACard extends StatefulWidget {
   ///
   /// To lay out multiple children you can use a [Column] with
   /// [Column.mainAxisSize] set to [MainAxisSize.min] and use
-  /// `const SizedBox(width: SDGANumbers.spacing3XL);` as a separator
+  /// `const SizedBox(height: SDGANumbers.spacing3XL)` as a separator
   /// between the widgets; for example:
   ///
   /// {@template sdga.card_example_code2}
@@ -351,10 +357,10 @@ class SDGACard extends StatefulWidget {
   ///         padding: const EdgeInsets.symmetric(
   ///           horizontal: SDGANumbers.spacingXL,
   ///         ),
-  ///         child: SDGARating(
+  ///         child: const SDGARatingBar(
   ///           size: SDGAWidgetSize.small,
-  ///           brand: false,
-  ///           rating: 3.5,
+  ///           useBrandColors: false,
+  ///           value: 3.5,
   ///         ),
   ///       ),
   ///     ],
@@ -393,6 +399,11 @@ class SDGACard extends StatefulWidget {
   final bool enabled;
 
   /// Called when the user taps this card.
+  ///
+  /// When this is non-null (and [enabled] is true) the card can be focused
+  /// with the keyboard and activated with Enter or Space. When it is null the
+  /// card is not interactive: it is not focusable, shows no hover or pressed
+  /// feedback and exposes no tap action to assistive technologies.
   final GestureTapCallback? onTap;
 
   /// Called when the user expands the card or collapse it.
@@ -401,7 +412,8 @@ class SDGACard extends StatefulWidget {
   /// change state until the parent widget rebuilds the card with the new
   /// [isExpanded].
   ///
-  /// If null, the card's expand button will be displayed as disabled.
+  /// If null, the card's expand button will be displayed as disabled; the
+  /// rest of the card keeps its normal appearance.
   ///
   /// The callback provided to [onExpandedChanged] should update the state of the parent
   /// [StatefulWidget] using the [State.setState] method, so that the parent
@@ -409,8 +421,10 @@ class SDGACard extends StatefulWidget {
   ///
   /// ```dart
   /// SDGACard.expandable(
-  ///   onExpandedChanged: _isExpanded,
-  ///   onChanged: (bool newValue) {
+  ///   title: Text('Card Title'),
+  ///   isExpanded: _isExpanded,
+  ///   expandedChild: Text('More details'),
+  ///   onExpandedChanged: (bool newValue) {
   ///     setState(() {
   ///       _isExpanded = newValue;
   ///     });
@@ -489,7 +503,6 @@ class _SDGACardState extends State<SDGACard>
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final bool focusable = widget._type == _SDGACardType.selectable;
     VoidCallback? onTap;
     if (widget.enabled) {
       if (widget._type == _SDGACardType.selectable) {
@@ -507,8 +520,10 @@ class _SDGACardState extends State<SDGACard>
         onFocusChange: widget.onFocusChange,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        onTap: widget.enabled ? onTap ?? () {} : null,
-        canRequestFocus: focusable,
+        // Only pass a real callback, so that a card without a tap action is
+        // not announced as tappable and gets no hover or pressed feedback.
+        onTap: onTap,
+        canRequestFocus: onTap != null,
         border: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState<Border?>(
             states,
@@ -517,9 +532,7 @@ class _SDGACardState extends State<SDGACard>
                     color: colors.borders.neutralPrimary,
                   )
                 : null,
-            focused: focusable
-                ? Border.all(color: colors.borders.black, width: 2)
-                : null,
+            focused: Border.all(color: colors.borders.black, width: 2),
           ),
         ),
         borderRadius: const BorderRadius.all(
@@ -533,8 +546,10 @@ class _SDGACardState extends State<SDGACard>
           (states) => SDGAUtils.resolveWidgetState(
             states,
             fallback: colors.backgrounds.card,
-            disabled: colors.globals.backgroundDisabled,
-            hovered: colors.backgrounds.neutral50,
+            // SDGAAction reports a card without a tap action as disabled, so
+            // the disabled colour follows [SDGACard.enabled] instead.
+            disabled: widget.enabled ? null : colors.globals.backgroundDisabled,
+            hovered: onTap != null ? colors.backgrounds.neutral50 : null,
             pressed: onTap != null ? colors.backgrounds.neutral100 : null,
           ),
         ),
@@ -569,6 +584,7 @@ class _SDGACardState extends State<SDGACard>
                       children: contentData.mainContent,
                     ),
                   if (contentData.mainContent.isNotEmpty &&
+                      !contentData.collapsesMainContent &&
                       contentData.bottomActions.isNotEmpty)
                     const SizedBox(height: SDGANumbers.spacingXL),
                   if (contentData.bottomActions.isNotEmpty)
@@ -750,19 +766,30 @@ class _SDGACardState extends State<SDGACard>
     }
 
     // Handle expandedChild - this should go to main content, not bottom actions
+    bool collapsesMainContent = false;
     if (widget.expandedChild != null) {
-      const EdgeInsets topPadding =
-          EdgeInsets.only(top: SDGANumbers.spacing3XL);
-      spacedMainContent.add(const SizedBox(height: SDGANumbers.spacing3XL));
+      // The gap that separates the expanded content from the content above
+      // it (or, when it is the only main content, from the expand button
+      // below it) lives inside the SizeTransition, so it collapses with it.
+      final EdgeInsets gap = spacedMainContent.isNotEmpty
+          ? const EdgeInsets.only(top: SDGANumbers.spacing2XL)
+          : const EdgeInsets.only(bottom: SDGANumbers.spacingXL);
+      collapsesMainContent = spacedMainContent.isEmpty;
       spacedMainContent.add(SizeTransition(
         alignment: Alignment.bottomCenter,
         sizeFactor: _animationController,
-        child: Padding(
-          padding: widget.padExpandedChildHorizontally
-              ? padding + topPadding
-              : topPadding,
-          child: DefaultTextStyle(
-              style: defaultStyle, child: widget.expandedChild!),
+        // Keep the collapsed content out of the focus and semantics trees.
+        child: ExcludeFocus(
+          excluding: !widget.isExpanded,
+          child: ExcludeSemantics(
+            excluding: !widget.isExpanded,
+            child: Padding(
+              padding:
+                  widget.padExpandedChildHorizontally ? padding + gap : gap,
+              child: DefaultTextStyle(
+                  style: defaultStyle, child: widget.expandedChild!),
+            ),
+          ),
         ),
       ));
     }
@@ -775,6 +802,7 @@ class _SDGACardState extends State<SDGACard>
     return _SDGACardContent(
       mainContent: spacedMainContent,
       bottomActions: spacedBottomActions,
+      collapsesMainContent: collapsesMainContent,
     );
   }
 }

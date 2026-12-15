@@ -46,5 +46,5 @@ void main() {
         }),
     );
     expect(arcs, greaterThan(0));
-  }, skip: 'REVIEW Actions L3');
+  });
 }

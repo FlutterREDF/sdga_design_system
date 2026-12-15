@@ -47,5 +47,5 @@ void main() {
     final body = tester.getRect(find.byKey(const Key('body')));
     expect(body.left, moreOrLessEquals(list.left));
     expect(body.right, moreOrLessEquals(list.right));
-  }, skip: 'REVIEW Actions L7');
+  });
 }

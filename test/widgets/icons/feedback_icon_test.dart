@@ -23,12 +23,13 @@ void main() {
       (tester) async {
     await pumpSDGA(tester, const SDGAFeedbackIcon(addRing: true));
     final Color? lightRing = _painter(tester).ringColor;
+    // settle: MaterialApp animates the theme change.
     await pumpSDGA(tester, const SDGAFeedbackIcon(addRing: true),
-        brightness: Brightness.dark);
+        brightness: Brightness.dark, settle: true);
     final Color? darkRing = _painter(tester).ringColor;
     expect(lightRing, isNotNull);
     expect(darkRing, isNot(lightRing));
-  }, skip: 'REVIEW Actions M9');
+  });
 
   reviewTestWidgets('Actions L2: changing iconFillColor repaints',
       (tester) async {
@@ -39,5 +40,5 @@ void main() {
         tester, const SDGAFeedbackIcon(iconFillColor: Color(0xFF0000FF)));
     final current = _painter(tester);
     expect(current.shouldRepaint(old), isTrue);
-  }, skip: 'REVIEW Actions L2');
+  });
 }

@@ -10,14 +10,16 @@ part of 'sdga_featured_icon.dart';
 /// SDGAFeaturedIcon(style: SDGAFeaturedIconStyle.outline)
 /// ```
 enum SDGAFeaturedIconStyle {
-  /// A style optimized for dark backgrounds.
+  /// A high-emphasis style with a dark (solid) background.
   ///
-  /// Uses lighter colors for the icon and background to ensure visibility.
+  /// Uses the solid, saturated color as the background and an on-color
+  /// (light) icon.
   dark,
 
-  /// A style optimized for light backgrounds.
+  /// A subtle style with a light background.
   ///
-  /// Uses darker colors for the icon and background to ensure visibility.
+  /// Uses the pale tint of the color as the background and the saturated
+  /// color for the icon.
   light,
 
   /// A style that uses outline treatment.

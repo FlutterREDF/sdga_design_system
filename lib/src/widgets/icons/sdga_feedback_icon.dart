@@ -131,17 +131,18 @@ class SDGAFeedbackIcon extends StatelessWidget {
 
   Color? _getRingColor(SDGAColorScheme colors) {
     if (!addRing || outlineBorder) return null;
+    // Theme tokens, so that the ring follows the dark (and any custom) scheme.
     switch (color) {
       case SDGAWidgetColor.neutral:
-        return SDGAColors.neutral.shade100;
+        return colors.backgrounds.neutral100;
       case SDGAWidgetColor.info:
-        return SDGAColors.blue.shade100;
+        return colors.backgrounds.info50;
       case SDGAWidgetColor.success:
-        return SDGAColors.primary.shade100;
+        return colors.backgrounds.success50;
       case SDGAWidgetColor.warning:
-        return SDGAColors.yellow.shade100;
+        return colors.backgrounds.warning50;
       case SDGAWidgetColor.error:
-        return SDGAColors.red.shade100;
+        return colors.backgrounds.error50;
     }
   }
 
@@ -189,12 +190,9 @@ class _FeedbackIconPainter extends CustomPainter {
     if (ringColor != null) {
       final ring = triangle ? _getTriangleRing() : _getCircleRing();
 
-      canvas.drawPath(
-        ring.transform(scale),
-        Paint()
-          ..color = ringColor!
-          ..blendMode = BlendMode.multiply,
-      );
+      // Painted with the normal blend mode: multiplying onto a dark surface
+      // made the ring disappear.
+      canvas.drawPath(ring.transform(scale), Paint()..color = ringColor!);
     }
     Path path;
     switch (type) {
@@ -263,6 +261,7 @@ class _FeedbackIconPainter extends CustomPainter {
   bool shouldRepaint(_FeedbackIconPainter oldPainter) {
     return oldPainter.ringColor != ringColor ||
         oldPainter.color != color ||
+        oldPainter.fillColor != fillColor ||
         oldPainter.type != type ||
         oldPainter.outline != outline ||
         oldPainter.triangle != triangle;

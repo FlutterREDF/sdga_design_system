@@ -40,5 +40,5 @@ void main() {
     expect(d.border, isNull, reason: 'status tags have no border');
     expect(d.borderRadius,
         const BorderRadius.all(Radius.circular(SDGANumbers.radiusFull)));
-  }, skip: 'REVIEW Actions L1');
+  });
 }

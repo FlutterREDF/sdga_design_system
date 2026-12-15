@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -61,7 +62,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(taps, 1);
-  }, skip: 'REVIEW Actions M5');
+  });
 
   reviewTestWidgets('Actions M6: a card without onTap exposes no tap action',
       (tester) async {
@@ -72,7 +73,7 @@ void main() {
         .where((n) => n.getSemanticsData().hasAction(SemanticsAction.tap));
     expect(tappable, isEmpty);
     handle.dispose();
-  }, skip: 'REVIEW Actions M6');
+  });
 
   reviewTestWidgets(
       'Actions M7: collapsed expandedChild is hidden from semantics',
@@ -88,7 +89,7 @@ void main() {
         settle: true);
     expect(find.bySemanticsLabel(RegExp('Hidden body')), findsNothing);
     handle.dispose();
-  }, skip: 'REVIEW Actions M7');
+  });
 
   reviewTestWidgets(
       'Actions L4: expandable card with null onExpandedChanged is not greyed out',
@@ -112,7 +113,7 @@ void main() {
         settle: true);
     expect(_cardBackground(tester, find.byKey(const Key('locked'))),
         _cardBackground(tester, find.byKey(const Key('normal'))));
-  }, skip: 'REVIEW Actions L4');
+  });
 
   reviewTestWidgets(
       'Actions L5: expanded content is not preceded by a double gap',
@@ -129,5 +130,73 @@ void main() {
     final gap = tester.getRect(find.text('Body')).top -
         tester.getRect(find.text('Desc')).bottom;
     expect(gap, lessThanOrEqualTo(SDGANumbers.spacing3XL));
-  }, skip: 'REVIEW Actions L5');
+  });
+
+  testWidgets('Actions M5: a tappable card shows a focus border',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pumpSDGA(tester,
+        SDGACard(title: const Text('T'), focusNode: node, onTap: () {}));
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    expect(node.hasFocus, isTrue);
+  });
+
+  testWidgets('Actions M5: a card without onTap is not focusable',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pumpSDGA(
+        tester, SDGACard(title: const Text('Info'), focusNode: node));
+    node.requestFocus();
+    await tester.pump();
+    expect(node.hasFocus, isFalse);
+  });
+
+  testWidgets('Actions M6: a card without onTap shows no hover feedback',
+      (tester) async {
+    await pumpSDGA(tester, const SDGACard(title: Text('Info')), settle: true);
+    final card = find.byType(SDGACard);
+    final before = _cardBackground(tester, card);
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(gesture.removePointer);
+    await gesture.addPointer(location: tester.getCenter(card));
+    await tester.pumpAndSettle();
+    expect(_cardBackground(tester, card), before);
+  });
+
+  testWidgets('Actions M7: collapsed expandedChild cannot take focus',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pumpSDGA(
+        tester,
+        SDGACard.expandable(
+            title: const Text('Exp'),
+            isExpanded: false,
+            expandedChild: Focus(focusNode: node, child: const Text('Body')),
+            onExpandedChanged: (_) {}),
+        settle: true);
+    node.requestFocus();
+    await tester.pump();
+    expect(node.hasFocus, isFalse);
+  });
+
+  testWidgets('Actions L5: a collapsed card has no stray gap above the button',
+      (tester) async {
+    await pumpSDGA(
+        tester,
+        SingleChildScrollView(
+          child: SDGACard.expandable(
+              title: const Text('Title'),
+              isExpanded: false,
+              expandedChild: const Text('Body'),
+              onExpandedChanged: (_) {}),
+        ),
+        settle: true);
+    final gap = tester.getRect(find.byType(SDGAButton)).top -
+        tester.getRect(find.text('Title')).bottom;
+    expect(gap, moreOrLessEquals(SDGANumbers.spacingXL));
+  });
 }

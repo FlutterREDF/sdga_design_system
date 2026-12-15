@@ -425,45 +425,81 @@ class _SDGAButtonStyle {
         }
       case _SDGAButtonType.destructiveButton:
       case _SDGAButtonType.destructiveIcon:
+        // On a coloured surface the label switches to the light "danger on
+        // colour" tokens, and the disabled colours and focus rings switch to
+        // the on-colour variants used by the standard buttons.
+        final Color dangerText = onColor
+            ? colors.buttons.labelDangerPrimaryDefaultOnColor
+            : colors.texts.error;
+        final Color textDisabled = onColor
+            ? colors.globals.textDefaultOnColorDisabled
+            : colors.globals.textDefaultDisabled;
+        final Color backgroundDisabled = onColor
+            ? colors.buttons.backgroundDisabledOnColor
+            : colors.globals.backgroundDisabled;
+        final Color backgroundPressed = onColor
+            ? colors.buttons.backgroundTransparentPressed
+            : colors.buttons.backgroundDangerSecondaryPressed;
+        final Color backgroundSelected = onColor
+            ? colors.buttons.backgroundTransparentSelected
+            : colors.buttons.backgroundDangerSecondarySelected;
+        final Color backgroundHovered = onColor
+            ? colors.buttons.backgroundTransparentHovered
+            : colors.buttons.backgroundDangerSecondaryHovered;
+        final Color focusColor =
+            onColor ? colors.borders.white40 : colors.borders.black;
         switch (destructiveStyle) {
           case SDGADestructiveButtonStyle.primary:
+            // Mirrors the on-colour primary buttons: a white fill with the
+            // error colour as the label.
             return _SDGAButtonStyle(
-              background: colors.buttons.backgroundDangerPrimaryDefault,
-              backgroundDisabled: colors.globals.backgroundDisabled,
-              backgroundPressed: colors.buttons.backgroundDangerPrimaryPressed,
-              backgroundSelected:
-                  colors.buttons.backgroundDangerPrimarySelected,
-              backgroundHovered: colors.buttons.backgroundDangerPrimaryHovered,
-              backgroundFocused: colors.buttons.backgroundDangerPrimaryFocused,
-              text: colors.texts.onColorPrimary,
-              textDisabled: colors.globals.textDefaultDisabled,
+              background: onColor
+                  ? colors.buttons.backgroundOnColorDefault
+                  : colors.buttons.backgroundDangerPrimaryDefault,
+              backgroundDisabled: backgroundDisabled,
+              backgroundPressed: onColor
+                  ? colors.buttons.backgroundOnColorPressed
+                  : colors.buttons.backgroundDangerPrimaryPressed,
+              backgroundSelected: onColor
+                  ? colors.buttons.backgroundOnColorSelected
+                  : colors.buttons.backgroundDangerPrimarySelected,
+              backgroundHovered: onColor
+                  ? colors.buttons.backgroundOnColorHovered
+                  : colors.buttons.backgroundDangerPrimaryHovered,
+              backgroundFocused: onColor
+                  ? colors.buttons.backgroundOnColorFocused
+                  : colors.buttons.backgroundDangerPrimaryFocused,
+              text: onColor ? colors.texts.error : colors.texts.onColorPrimary,
+              textDisabled: textDisabled,
               borderFocused: SDGADoubleBorder(
                 firstBorder: Border.all(
-                  color: colors.texts.onColorPrimary,
+                  color: onColor
+                      ? colors.borders.black
+                      : colors.texts.onColorPrimary,
                   width: 3,
                 ),
                 secondBorder: Border.all(
-                  color: colors.borders.black,
+                  color: onColor ? colors.borders.white : colors.borders.black,
                   width: 2,
                 ),
               ),
             );
           case SDGADestructiveButtonStyle.secondary:
             return _SDGAButtonStyle(
-              background: colors.buttons.backgroundDangerSecondaryDefault,
-              backgroundDisabled: colors.globals.backgroundDisabled,
-              backgroundPressed:
-                  colors.buttons.backgroundDangerSecondaryPressed,
-              backgroundSelected:
-                  colors.buttons.backgroundDangerSecondarySelected,
-              backgroundHovered:
-                  colors.buttons.backgroundDangerSecondaryHovered,
-              backgroundFocused:
-                  colors.buttons.backgroundDangerSecondaryFocused,
-              text: colors.texts.error,
-              textDisabled: colors.globals.textDefaultDisabled,
+              background: onColor
+                  ? colors.buttons.backgroundTransparentDefault
+                  : colors.buttons.backgroundDangerSecondaryDefault,
+              backgroundDisabled: backgroundDisabled,
+              backgroundPressed: backgroundPressed,
+              backgroundSelected: backgroundSelected,
+              backgroundHovered: backgroundHovered,
+              backgroundFocused: onColor
+                  ? colors.buttons.backgroundTransparentSelected
+                  : colors.buttons.backgroundDangerSecondaryFocused,
+              text: dangerText,
+              textDisabled: textDisabled,
               borderFocused: Border.all(
-                color: colors.borders.black,
+                color: onColor ? colors.borders.white : colors.borders.black,
                 width: 2,
               ),
             );
@@ -472,56 +508,51 @@ class _SDGAButtonStyle {
               background: transparent,
               backgroundFocused: transparent,
               backgroundDisabled: transparent,
-              backgroundPressed:
-                  colors.buttons.backgroundDangerSecondaryPressed,
-              backgroundSelected:
-                  colors.buttons.backgroundDangerSecondarySelected,
-              backgroundHovered:
-                  colors.buttons.backgroundDangerSecondaryHovered,
-              text: colors.texts.error,
-              textDisabled: colors.globals.textDefaultDisabled,
+              backgroundPressed: backgroundPressed,
+              backgroundSelected: backgroundSelected,
+              backgroundHovered: backgroundHovered,
+              text: dangerText,
+              textDisabled: textDisabled,
               border: Border.all(
-                color: colors.borders.error,
+                color: onColor
+                    ? colors.buttons.labelDangerPrimaryDefaultOnColor
+                    : colors.borders.error,
                 width: 1,
               ),
               borderDisabled: Border.all(
-                color: colors.borders.neutralSecondary,
+                color: onColor
+                    ? colors.globals.iconDefaultOnColorDisabled
+                    : colors.borders.neutralSecondary,
                 width: 1,
               ),
-              borderFocused: Border.all(
-                color: colors.borders.black,
-                width: 2,
-              ),
+              borderFocused: Border.all(color: focusColor, width: 2),
             );
           case SDGADestructiveButtonStyle.subtle:
             return _SDGAButtonStyle(
               background: transparent,
               backgroundFocused: transparent,
               backgroundDisabled: transparent,
-              backgroundPressed:
-                  colors.buttons.backgroundDangerSecondaryPressed,
-              backgroundSelected:
-                  colors.buttons.backgroundDangerSecondarySelected,
-              backgroundHovered:
-                  colors.buttons.backgroundDangerSecondaryHovered,
-              text: colors.texts.error,
-              textDisabled: colors.globals.textDefaultDisabled,
-              borderFocused: Border.all(
-                color: colors.borders.black,
-                width: 2,
-              ),
+              backgroundPressed: backgroundPressed,
+              backgroundSelected: backgroundSelected,
+              backgroundHovered: backgroundHovered,
+              text: dangerText,
+              textDisabled: textDisabled,
+              borderFocused: Border.all(color: focusColor, width: 2),
             );
           case SDGADestructiveButtonStyle.transparent:
             return _SDGAButtonStyle(
-              text: colors.texts.error,
-              textDisabled: colors.globals.textDefaultDisabled,
-              textHovered: colors.buttons.backgroundDangerPrimaryHovered,
-              textPressed: colors.buttons.backgroundDangerPrimaryPressed,
-              textSelected: colors.buttons.backgroundDangerPrimarySelected,
-              borderFocused: Border.all(
-                color: colors.borders.black,
-                width: 2,
-              ),
+              text: dangerText,
+              textDisabled: textDisabled,
+              textHovered: onColor
+                  ? colors.buttons.labelDangerPrimaryHoveredOnColor
+                  : colors.buttons.backgroundDangerPrimaryHovered,
+              textPressed: onColor
+                  ? colors.buttons.labelDangerPrimaryPressedOnColor
+                  : colors.buttons.backgroundDangerPrimaryPressed,
+              textSelected: onColor
+                  ? colors.buttons.labelDangerPrimaryPressedOnColor
+                  : colors.buttons.backgroundDangerPrimarySelected,
+              borderFocused: Border.all(color: focusColor, width: 2),
             );
         }
       case _SDGAButtonType.close:

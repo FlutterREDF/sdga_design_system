@@ -58,6 +58,20 @@ void main() {
           ]),
           settle: true);
       expect(_textColor(tester, 'B'), isNot(_textColor(tester, 'A')));
-    }, skip: 'REVIEW Actions M1');
+    });
   }
+
+  testWidgets('Actions M1: disabled destructive onColor uses on-colour disabled text',
+      (tester) async {
+    await pumpSDGA(
+        tester,
+        const SDGAButton.destructive(
+            style: SDGADestructiveButtonStyle.transparent,
+            onColor: true,
+            onPressed: null,
+            child: Text('B')),
+        settle: true);
+    expect(_textColor(tester, 'B'),
+        colorsOf(tester).globals.textDefaultOnColorDisabled);
+  });
 }

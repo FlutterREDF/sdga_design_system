@@ -174,8 +174,11 @@ class _SpinnerPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
 
+    // Inset by half the stroke so the stroke is painted inside the box.
+    final Rect arcRect = (Offset.zero & size).deflate(strokeWidth / 2);
+
     canvas.drawArc(
-      Offset.zero & size,
+      arcRect,
       0,
       _sweep,
       false,
@@ -183,7 +186,7 @@ class _SpinnerPainter extends CustomPainter {
     );
 
     canvas.drawArc(
-      Offset.zero & size,
+      arcRect,
       _startAngle + (value * math.pi * 2),
       math.pi / 2.0,
       false,

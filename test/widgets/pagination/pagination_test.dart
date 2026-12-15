@@ -30,7 +30,7 @@ void main() {
               currentPage: 1, totalPageCount: 5, onPageChange: (_) {}),
         ]));
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Actions M8');
+  });
 
   reviewTestWidgets('Actions L8: every pagination control is a labelled button',
       (tester) async {
@@ -52,5 +52,20 @@ void main() {
       expect(d.flagsCollection.isButton, isTrue, reason: d.label);
     }
     handle.dispose();
-  }, skip: 'REVIEW Actions L8');
+  });
+
+  testWidgets('Actions L8: arrows use the localized previous/next page labels',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpSDGA(
+        tester,
+        SizedBox(
+            width: 400,
+            child: SDGAPagination(
+                currentPage: 2, totalPageCount: 5, onPageChange: (_) {})));
+    final l10n = MaterialLocalizations.of(scaffoldContext(tester));
+    expect(find.bySemanticsLabel(l10n.previousPageTooltip), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.nextPageTooltip), findsOneWidget);
+    handle.dispose();
+  });
 }

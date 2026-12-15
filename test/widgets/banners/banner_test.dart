@@ -38,6 +38,5 @@ void main() {
           banner.bottom - tester.getRect(find.text('Content')).bottom;
       expect(bottom, moreOrLessEquals(top, epsilon: 4));
     },
-    skip: 'REVIEW Actions L11',
   );
 }

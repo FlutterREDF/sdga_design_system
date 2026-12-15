@@ -44,7 +44,7 @@ void main() {
     await pumpSDGA(tester,
         const SDGAAvatarGroup(type: SDGAAvatarType.initials, avatars: []));
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Actions M2');
+  });
 
   reviewTestWidgets(
       'Actions M2: avatar group in a Row (unbounded width) builds',
@@ -56,7 +56,7 @@ void main() {
           SDGAAvatarGroup(type: SDGAAvatarType.initials, avatars: _avatars(3)),
         ]));
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Actions M2');
+  });
 
   reviewTestWidgets(
       'Actions M3: RTL centerStart aligns the group to the right edge',
@@ -65,7 +65,7 @@ void main() {
         textDirection: TextDirection.rtl);
     final box = tester.getRect(find.byType(SDGAAvatarGroup));
     expect(_avatarsRect(tester).right, moreOrLessEquals(box.right, epsilon: 1));
-  }, skip: 'REVIEW Actions M3');
+  });
 
   reviewTestWidgets('Actions M3: RTL Alignment.centerRight stays on the right',
       (tester) async {
@@ -73,7 +73,7 @@ void main() {
         textDirection: TextDirection.rtl);
     final box = tester.getRect(find.byType(SDGAAvatarGroup));
     expect(_avatarsRect(tester).right, moreOrLessEquals(box.right, epsilon: 1));
-  }, skip: 'REVIEW Actions M3');
+  });
 
   reviewTestWidgets('Actions M4: group size applies to its avatars',
       (tester) async {
@@ -89,5 +89,20 @@ void main() {
       expect(
           tester.getSize(find.byWidget(w)).height, SDGAAvatarSizes.large.size);
     }
-  }, skip: 'REVIEW Actions M4');
+  });
+
+  testWidgets('Actions M4: group square applies to its avatars',
+      (tester) async {
+    await pumpSDGA(
+        tester,
+        SizedBox(
+            width: 400,
+            child: SDGAAvatarGroup(
+                type: SDGAAvatarType.initials,
+                square: true,
+                avatars: _avatars(2))));
+    for (final w in tester.widgetList<SDGAAvatar>(find.byType(SDGAAvatar))) {
+      expect(w.square, isTrue);
+    }
+  });
 }

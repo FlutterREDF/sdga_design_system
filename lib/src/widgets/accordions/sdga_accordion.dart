@@ -132,7 +132,13 @@ class SDGAAccordionList<T> extends StatefulWidget {
   /// Determines whether to remove the horizontal padding or not.
   final bool flushPadding;
 
-  /// Determines whether to remove the trailing padding from the expanded body.
+  /// Determines whether to remove the extra trailing padding from the
+  /// expanded body.
+  ///
+  /// By default the body's end padding is wider than its start padding, to
+  /// keep it clear of the expand icon column. When true, the end padding
+  /// matches the start padding instead: [SDGANumbers.spacingXL], or none when
+  /// [flushPadding] is also true.
   final bool flushEndPadding;
 
   @override
@@ -291,7 +297,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
                 bottom: SDGANumbers.spacing3XL,
                 start: widget.flushPadding ? 0 : SDGANumbers.spacingXL,
                 end: widget.flushEndPadding
-                    ? SDGANumbers.spacingXL
+                    ? (widget.flushPadding ? 0 : SDGANumbers.spacingXL)
                     : (widget.flushPadding
                         ? SDGANumbers.spacing4XL
                         : SDGANumbers.spacing6XL),

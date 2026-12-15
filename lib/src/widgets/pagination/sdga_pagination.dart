@@ -100,12 +100,15 @@ class SDGAPagination extends StatelessWidget {
     required SDGAColorScheme colors,
   }) {
     Widget child;
+    String? semanticLabel;
     bool enabled = pageIndex != null && onPageChange != null;
     if (pageIndex == 0) {
       child = const SDGAIcon(SDGAIconsStroke.arrowLeft01, size: 16);
+      semanticLabel = MaterialLocalizations.of(context).previousPageTooltip;
       enabled = enabled && currentPage > 1;
     } else if (pageIndex == -1) {
       child = const SDGAIcon(SDGAIconsStroke.arrowRight01, size: 16);
+      semanticLabel = MaterialLocalizations.of(context).nextPageTooltip;
       enabled = enabled && currentPage < totalPageCount;
     } else if (pageIndex != null) {
       child = Text("$pageIndex");
@@ -113,7 +116,10 @@ class SDGAPagination extends StatelessWidget {
       child = const Text("...");
     }
 
-    return SDGAAction(
+    // Each control is its own button node. The arrows get the localized
+    // "previous/next page" labels; page numbers are labelled by their text.
+    // The "..." gap is not a control.
+    final Widget action = SDGAAction(
       selected: currentPage == pageIndex,
       textColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Color?>(
@@ -175,14 +181,23 @@ class SDGAPagination extends StatelessWidget {
         ),
       ),
     );
+    return Semantics(
+      container: true,
+      button: pageIndex != null,
+      enabled: pageIndex != null ? enabled : null,
+      label: semanticLabel,
+      child: action,
+    );
   }
 
   /// A function that generates the page numbers depending on the available width
   List<int?> _generateItems(double width) {
     // Subtract the arrow buttons width and the padding
     final double availableWidth = width - _size * 2 - SDGANumbers.spacingMD;
-    final int totalAvailable =
-        (availableWidth / (_size + SDGANumbers.spacingMD)).floor().clamp(0, 7);
+    // An unbounded width (e.g. inside a Row) fits the maximum number of items.
+    final int totalAvailable = width.isFinite
+        ? (availableWidth / (_size + SDGANumbers.spacingMD)).floor().clamp(0, 7)
+        : 7;
     if (totalPageCount <= totalAvailable) {
       return List.generate(totalPageCount, (index) => index + 1);
     }

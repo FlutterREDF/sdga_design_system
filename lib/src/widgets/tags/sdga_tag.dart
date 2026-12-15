@@ -93,6 +93,10 @@ class SDGATag extends StatelessWidget {
   /// use cases where the predefined colors don't match the intended meaning.
   ///
   /// Set [dotColor] to null to hide the dot indicator.
+  ///
+  /// Like [SDGATag.status], the tag is pill-shaped and has no border. The
+  /// [style] [SDGATagStyle.ghost] removes the [backgroundColor]; the other
+  /// styles use [backgroundColor] as given.
   const SDGATag.customStatus({
     super.key,
     this.backgroundColor,
@@ -205,7 +209,9 @@ class SDGATag extends StatelessWidget {
         color: _getBackgroundColor(colors),
         borderRadius: BorderRadius.all(
           Radius.circular(
-            rounded || _type == _SDGATagType.status
+            rounded ||
+                    _type == _SDGATagType.status ||
+                    _type == _SDGATagType.custom
                 ? SDGANumbers.radiusFull
                 : SDGANumbers.radiusSmall,
           ),
@@ -273,6 +279,7 @@ class SDGATag extends StatelessWidget {
 
   Color? _getBackgroundColor(SDGAColorScheme colors) {
     if (_type == _SDGATagType.custom) {
+      if (style == SDGATagStyle.ghost) return null;
       return backgroundColor;
     } else if (_type == _SDGATagType.status) {
       if (style == SDGATagStyle.ghost) return null;
@@ -341,7 +348,9 @@ class SDGATag extends StatelessWidget {
   }
 
   Color? _getBorderColor(SDGAColorScheme colors) {
-    if (_type == _SDGATagType.status) return null;
+    if (_type == _SDGATagType.status || _type == _SDGATagType.custom) {
+      return null;
+    }
     switch (color) {
       case SDGATagColor.neutral:
         return outline
