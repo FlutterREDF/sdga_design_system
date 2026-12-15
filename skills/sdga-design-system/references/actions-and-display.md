@@ -193,11 +193,10 @@ Gotchas: there is no positioning helper, so overlay it yourself. Text is always 
 `SDGAAvatarType`: `initials`, `icon`, `image`.
 `SDGAAvatarSizes` (outer size / icon size): `tiny` 24/16, `extraSmall` 32/24, `small` 40/32, `medium` 48/32, `large` 64/40, `extraLarge` 80/56, `huge` 120/80. All sizes draw a white border of 2px, or 4px for `huge`.
 
-`SDGAAvatarGroup({required List<SDGAAvatar> avatars, required SDGAAvatarType type, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N". Under unbounded width (e.g. in a `Row`) it sizes itself to fit all avatars.
+`SDGAAvatarGroup({required List<SDGAAvatar> avatars, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N". (`type` is deprecated since 1.2.0 and has no effect; don't pass it.) Under unbounded width (e.g. in a `Row`) it sizes itself to fit all avatars.
 
 ```dart
 SDGAAvatarGroup(
-  type: SDGAAvatarType.image,
   size: SDGAAvatarSizes.small,
   avatars: [
     for (final u in users)

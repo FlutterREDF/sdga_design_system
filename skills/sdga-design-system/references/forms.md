@@ -227,6 +227,7 @@ SDGATextField(decoration: SDGAInputDecoration(
 
 **Gotchas**
 - `SDGAInputDropdownAffix` is **controlled only**. It shows `selectedItem`, so you must `setState` inside `onSelected`.
+- Keyboard: with the menu open, Up/Down move a highlight (skipping titles, dividers and disabled items, wrapping), Enter selects and Escape closes; the text field keeps focus.
 - It is disabled when every item is disabled or when the field is disabled.
 - Its menu width follows the size of the field container.
 - Item values must be unique (assert). Only real items are compared, so any number of `groupTitle`/`divider` entries is fine.
