@@ -36,6 +36,14 @@ export 'package:flutter/services.dart' show SmartDashesType, SmartQuotesType;
 ///
 /// For a documentation about the various parameters, see [SDGATextField].
 ///
+/// By default the [validator]'s error string is shown with the standard SDGA
+/// error styling (an [SDGAInputHelper] below the field). To show a custom
+/// widget instead, provide [errorBuilder]; its result is passed to
+/// [SDGAInputDecoration.error], so the field keeps its error state (border,
+/// label and helper colors) and the error is still announced to assistive
+/// technologies. An [SDGAInputHelper] returned by the builder picks up the
+/// error colors automatically.
+///
 /// ```dart
 /// SDGATextFormField(
 ///   decoration: const SDGAInputDecoration(
@@ -101,16 +109,19 @@ class SDGATextFormField extends FormField<String> {
     GestureTapCallback? onTap,
     bool onTapAlwaysCalled = false,
     TapRegionCallback? onTapOutside,
+    TapRegionUpCallback? onTapUpOutside,
     VoidCallback? onEditingComplete,
     ValueChanged<String>? onFieldSubmitted,
     ValueChanged<bool>? onFocusChanged,
     super.onSaved,
     super.validator,
+    super.errorBuilder,
     List<TextInputFormatter>? inputFormatters,
     bool? enabled,
     bool? ignorePointers,
     Brightness? keyboardAppearance,
     bool? enableInteractiveSelection,
+    bool? selectAllOnFocus,
     TextSelectionControls? selectionControls,
     InputCounterWidgetBuilder? buildCounter,
     ScrollPhysics? scrollPhysics,
@@ -129,7 +140,10 @@ class SDGATextFormField extends FormField<String> {
     ContentInsertionConfiguration? contentInsertionConfiguration,
     WidgetStatesController? statesController,
     Clip clipBehavior = Clip.hardEdge,
+    bool stylusHandwritingEnabled =
+        EditableText.defaultStylusHandwritingEnabled,
     bool canRequestFocus = true,
+    List<Locale>? hintLocales,
   })  : assert(initialValue == null || controller == null),
         assert(obscuringCharacter.length == 1),
         assert(maxLines == null || maxLines > 0),
@@ -142,11 +156,19 @@ class SDGATextFormField extends FormField<String> {
           !expands || (maxLines == null && minLines == null),
           'minLines and maxLines must be null when expands is true.',
         ),
-        assert(!obscureText || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        assert(maxLength == null ||
-            maxLength == SDGATextField.noMaxLength ||
-            maxLength > 0),
+        assert(
+          !obscureText || maxLines == 1,
+          'Obscured fields cannot be multiline.',
+        ),
+        assert(
+          maxLength == null ||
+              maxLength == SDGATextField.noMaxLength ||
+              maxLength > 0,
+        ),
+        assert(
+          errorBuilder == null || decoration.errorText == null,
+          'Declaring both errorBuilder and decoration.errorText is not supported.',
+        ),
         super(
           initialValue:
               controller != null ? controller.text : (initialValue ?? ''),
@@ -154,6 +176,18 @@ class SDGATextFormField extends FormField<String> {
           autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
           builder: (FormFieldState<String> field) {
             final _TextFormFieldState state = field as _TextFormFieldState;
+            SDGAInputDecoration effectiveDecoration = decoration;
+            final String? errorText = field.errorText;
+            // A custom error widget on the decoration already puts the field
+            // in its error state and cannot be combined with errorText, so it
+            // wins.
+            if (errorText != null && decoration.error == null) {
+              effectiveDecoration = errorBuilder != null
+                  ? decoration.copyWith(
+                      error: errorBuilder(state.context, errorText),
+                    )
+                  : decoration.copyWith(errorText: errorText);
+            }
             void onChangedHandler(String value) {
               field.didChange(value);
               onChanged?.call(value);
@@ -166,11 +200,7 @@ class SDGATextFormField extends FormField<String> {
                 restorationId: restorationId,
                 controller: state._effectiveController,
                 focusNode: focusNode,
-                // A custom error widget already puts the field in its error
-                // state and cannot be combined with errorText, so it wins.
-                decoration: decoration.error != null
-                    ? decoration
-                    : decoration.copyWith(errorText: field.errorText),
+                decoration: effectiveDecoration,
                 keyboardType: keyboardType,
                 textInputAction: textInputAction,
                 textAlign: textAlign,
@@ -202,6 +232,7 @@ class SDGATextFormField extends FormField<String> {
                 onTap: onTap,
                 onTapAlwaysCalled: onTapAlwaysCalled,
                 onTapOutside: onTapOutside,
+                onTapUpOutside: onTapUpOutside,
                 onEditingComplete: onEditingComplete,
                 onSubmitted: onFieldSubmitted,
                 onFocusChanged: onFocusChanged,
@@ -212,6 +243,7 @@ class SDGATextFormField extends FormField<String> {
                 keyboardAppearance: keyboardAppearance,
                 enableInteractiveSelection:
                     enableInteractiveSelection ?? (!obscureText || !readOnly),
+                selectAllOnFocus: selectAllOnFocus,
                 selectionControls: selectionControls,
                 buildCounter: buildCounter,
                 autofillHints: autofillHints,
@@ -226,7 +258,9 @@ class SDGATextFormField extends FormField<String> {
                 dragStartBehavior: dragStartBehavior,
                 contentInsertionConfiguration: contentInsertionConfiguration,
                 clipBehavior: clipBehavior,
+                stylusHandwritingEnabled: stylusHandwritingEnabled,
                 canRequestFocus: canRequestFocus,
+                hintLocales: hintLocales,
               ),
             );
           },
