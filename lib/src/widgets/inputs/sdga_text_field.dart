@@ -1,9 +1,13 @@
 // Derived from Flutter 3.50.3: `TextField`
 // (packages/flutter/lib/src/material/text_field.dart).
 
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';

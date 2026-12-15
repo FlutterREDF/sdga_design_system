@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// A utility class that defines the standard shadow configurations for the SDGA design system.
