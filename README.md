@@ -37,6 +37,20 @@ return MaterialApp(
 );
 ```
 
+### Icons
+The DGA icons live in the separate [sdga_icons](https://pub.dev/packages/sdga_icons) package, which this package uses for its own default icons. To use them in your app, add `sdga_icons: ^1.0.0` to your dependencies. The constants are plain `IconData`, so use them with Flutter's `Icon` widget:
+
+```dart
+import 'package:sdga_icons/sdga_icons.dart';
+
+SDGAButton.icon(
+  icon: Icon(SDGAIconsStroke.add01),
+  onPressed: () {},
+)
+```
+
+Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist. `SDGAIcon` was removed in sdga_icons 1.0.0; see its [migration guide](https://pub.dev/packages/sdga_icons#migrating-from-0x).
+
 
 ## Key Features
 
@@ -270,6 +284,26 @@ mkdir -p ~/.claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design
 ```
 
 After `flutter pub get`, the package source (including `skills/`) is in your pub cache under `hosted/pub.dev/sdga_design_system-<version>/`. On claude.ai, upload the zipped `sdga-design-system` folder in **Settings → Capabilities → Skills**.
+
+### Migration scanner agent
+
+[`agents/sdga-migration-scanner.md`](agents/sdga-migration-scanner.md) is a read-only Claude Code subagent that audits an existing Flutter app and reports what can move to this package:
+
+- setup gaps
+- Material/Cupertino widgets with SDGA equivalents
+- hard-coded colours, text styles and spacing that should use tokens
+- `Icons.*` to replace with `sdga_icons`
+- RTL and Hijri risks
+
+The report includes effort estimates and a suggested migration order.
+
+To install it, copy the file into `.claude/agents/` in your project, or into `~/.claude/agents/` to use it in every project:
+
+```bash
+mkdir -p .claude/agents && cp path/to/sdga_design_system/agents/sdga-migration-scanner.md .claude/agents/
+```
+
+Then ask Claude Code to *"use the sdga-migration-scanner agent to scan this project"*. It never edits files. Install the skill above as well, so that it suggests the exact replacement APIs.
 
 ## Example App
 Explore the full range of widgets and their variations in our interactive example app. This serves as a live storybook where you can edit properties and instantly see the results.
