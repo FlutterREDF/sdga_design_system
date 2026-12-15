@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `CupertinoTimerPicker`
+// (packages/flutter/lib/src/cupertino/date_picker.dart).
+
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';

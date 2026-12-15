@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `DatePickerDialog` and `_DatePickerHeader`
+// (packages/flutter/lib/src/material/date_picker.dart).
+
 import 'dart:math' as math;
 import 'dart:ui';
 

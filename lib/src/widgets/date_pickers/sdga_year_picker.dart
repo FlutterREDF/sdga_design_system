@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `YearPicker`
+// (packages/flutter/lib/src/material/calendar_date_picker.dart).
+
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';

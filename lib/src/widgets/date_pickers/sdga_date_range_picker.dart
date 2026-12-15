@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `DateRangePickerDialog`, `_CalendarDateRangePicker`, `_MonthItem` and `_InputDateRangePicker`
+// (packages/flutter/lib/src/material/date_picker.dart).
+
 part of 'sdga_date_picker.dart';
 
 const Duration _monthScrollDuration = Duration(milliseconds: 200);
@@ -290,7 +293,7 @@ class SDGADateRangePickerDialog extends StatefulWidget {
     this.initialDateRange,
     required this.firstDate,
     required this.lastDate,
-    this.currentDate,
+    DateTime? currentDate,
     this.initialEntryMode = DatePickerEntryMode.calendar,
     this.helpText,
     this.cancelText,
@@ -309,7 +312,7 @@ class SDGADateRangePickerDialog extends StatefulWidget {
     this.switchToCalendarEntryModeIcon,
     this.selectableDayPredicate,
     this.calendarDelegate = const GregorianCalendarDelegate(),
-  });
+  }) : _currentDate = currentDate;
 
   /// The initial date range to display in the picker.
   ///
@@ -331,8 +334,12 @@ class SDGADateRangePickerDialog extends StatefulWidget {
   /// The current date highlighted in the calendar.
   ///
   /// Typically represents today's date. Appears highlighted in the month grid.
-  /// Defaults to the current system date if not specified.
-  final DateTime? currentDate;
+  /// Defaults to `calendarDelegate.now()` if not specified.
+  DateTime get currentDate {
+    return calendarDelegate.dateOnly(_currentDate ?? calendarDelegate.now());
+  }
+
+  final DateTime? _currentDate;
 
   /// The initial entry mode for date range selection.
   ///
