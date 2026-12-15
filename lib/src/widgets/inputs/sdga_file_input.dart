@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -126,7 +125,7 @@ class SDGAFile<T> {
   /// The actual file data or reference.
   ///
   /// The type [T] allows for flexibility in how the file is represented:
-  /// - It could be a [File] from 'dart:io'
+  /// - It could be a `File` from 'dart:io' (on platforms that support it)
   /// - It could be a [Uint8List] for raw bytes
   /// - It could be any other file representation needed by the application
   final T file;
