@@ -1,0 +1,246 @@
+// Regression tests for REVIEW.md "Forms" findings in lib/src/widgets/inputs.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sdga_design_system/sdga_design_system.dart';
+
+import '../../helpers/helpers.dart';
+
+const _cities = [
+  SDGADropdownItem(value: 'RUH', label: 'Riyadh'),
+  SDGADropdownItem(value: 'JED', label: 'Jeddah'),
+];
+
+Widget _field(Widget child) =>
+    Center(child: SizedBox(width: 300, child: child));
+
+void main() {
+  reviewTestWidgets(
+      'Forms H1: autocomplete keeps its text field when the parent rebuilds',
+      (tester) async {
+    final rebuild = ValueNotifier(0);
+    await pumpSDGA(
+      tester,
+      _field(ValueListenableBuilder<int>(
+        valueListenable: rebuild,
+        builder: (_, _, _) => SDGAAutocomplete<String>(
+          optionsBuilder: (v) => const ['Riyadh', 'Jeddah']
+              .where((c) => c.toLowerCase().contains(v.text.toLowerCase())),
+        ),
+      )),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pump();
+    final before = tester.state<EditableTextState>(find.byType(EditableText));
+    rebuild.value++;
+    await tester.pump();
+    final after = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(identical(before, after), isTrue,
+        reason: 'the EditableText was torn down and recreated');
+  }, skip: 'REVIEW Forms H1');
+
+  reviewTestWidgets(
+      'Forms H2: controlled dropdown clears when value goes back to null',
+      (tester) async {
+    final city = ValueNotifier<String?>(null);
+    await pumpSDGA(
+      tester,
+      _field(ValueListenableBuilder<String?>(
+        valueListenable: city,
+        builder: (_, v, _) => SDGADropdownInput<String>(
+          hintText: 'Select',
+          value: v,
+          items: _cities,
+          onSelected: (s) => city.value = s,
+        ),
+      )),
+    );
+    await tester.tap(find.byType(SDGADropdownInput<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Riyadh').last);
+    await tester.pumpAndSettle();
+    expect(city.value, 'RUH');
+    // Close the menu if it is still open.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Riyadh'), findsOneWidget);
+
+    city.value = null; // e.g. a form reset in the parent
+    await tester.pumpAndSettle();
+    expect(find.text('Riyadh'), findsNothing,
+        reason: 'value: null must show the empty field, not stale state');
+    expect(find.text('Select'), findsOneWidget);
+  }, skip: 'REVIEW Forms H2');
+
+  reviewTestWidgets(
+      'Forms M3: read-only dropdown does not open its menu on keyboard focus',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    String? selected;
+    await pumpSDGA(
+      tester,
+      _field(SDGADropdownInput<String>(
+        readOnly: true,
+        focusNode: node,
+        initialSelection: 'RUH',
+        items: _cities,
+        onSelected: (s) => selected = s,
+      )),
+    );
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    expect(find.text('Jeddah'), findsNothing, reason: 'menu opened');
+    expect(selected, isNull);
+  }, skip: 'REVIEW Forms M3');
+
+  reviewTestWidgets(
+      'Forms M4: several group titles and dividers in dropdown items are allowed',
+      (tester) async {
+    final items = <SDGADropdownItem<int>>[
+      const SDGADropdownItem.groupTitle(label: 'A'),
+      const SDGADropdownItem(value: 1, label: 'One'),
+      const SDGADropdownItem.divider(),
+      const SDGADropdownItem.groupTitle(label: 'B'),
+      const SDGADropdownItem(value: 2, label: 'Two'),
+    ];
+    await pumpSDGA(
+      tester,
+      _field(Column(children: [
+        SDGADropdownInput<int>(items: items, onSelected: (_) {}),
+        SDGATextField(
+          decoration: SDGAInputDecoration(
+            prefix: SDGAInputDropdownAffix<int>(
+                hint: 'x', items: items, onSelected: (_) {}),
+          ),
+        ),
+      ])),
+    );
+    expect(tester.takeException(), isNull);
+  }, skip: 'REVIEW Forms M4');
+
+  reviewTestWidgets(
+      'Forms M5: prefix icon is greyed when disabled, not when in error',
+      (tester) async {
+    await pumpSDGA(
+      tester,
+      _field(const Column(children: [
+        SDGATextField(
+          enabled: false,
+          decoration: SDGAInputDecoration(
+              prefixIcon: Icon(Icons.search, key: Key('disabled'))),
+        ),
+        SDGATextField(
+          decoration: SDGAInputDecoration(
+              errorText: 'Bad',
+              prefixIcon: Icon(Icons.search, key: Key('error'))),
+        ),
+      ])),
+    );
+    final colors = colorsOf(tester);
+    Color? iconColor(String key) =>
+        IconTheme.of(tester.element(find.byKey(Key(key)))).color;
+    expect(iconColor('disabled'), colors.globals.iconDefaultDisabled);
+    expect(iconColor('error'), isNot(colors.globals.iconDefaultDisabled));
+  }, skip: 'REVIEW Forms M5');
+
+  reviewTestWidgets(
+      'Forms M7: a scroll that starts on the rating bar does not change the rating',
+      (tester) async {
+    final changes = <double>[];
+    await pumpSDGA(
+      tester,
+      ListView(children: [
+        const SizedBox(height: 100),
+        Center(child: SDGARatingBar(value: 0, onChanged: changes.add)),
+        const SizedBox(height: 2000),
+      ]),
+    );
+    await tester.drag(find.byType(SDGARatingBar), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+  }, skip: 'REVIEW Forms M7');
+
+  reviewTestWidgets(
+      'Forms M8: rating bar survives switching focusNode from a node to null',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    final useNode = ValueNotifier(true);
+    await pumpSDGA(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: useNode,
+        builder: (_, v, _) => SDGARatingBar(
+            value: 2, focusNode: v ? node : null, onChanged: (_) {}),
+      ),
+    );
+    useNode.value = false;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  }, skip: 'REVIEW Forms M8');
+
+  reviewTestWidgets(
+      'Forms L1: duplicate option instances in autocomplete do not collide',
+      (tester) async {
+    await pumpSDGA(
+      tester,
+      _field(SDGAAutocomplete<String>(
+        optionsBuilder: (_) => const ['Jeddah', 'Jeddah'],
+      )),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.enterText(find.byType(EditableText), 'J');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Jeddah'), findsNWidgets(2));
+  }, skip: 'REVIEW Forms L1');
+
+  reviewTestWidgets(
+      'Forms L2: an error widget plus a failing validator does not assert',
+      (tester) async {
+    final key = GlobalKey<FormState>();
+    await pumpSDGA(
+      tester,
+      _field(Form(
+        key: key,
+        child: SDGATextFormField(
+          decoration: const SDGAInputDecoration(error: Text('custom')),
+          validator: (_) => 'bad',
+        ),
+      )),
+    );
+    key.currentState!.validate();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  }, skip: 'REVIEW Forms L2');
+
+  reviewTestWidgets(
+      'Forms L3: dropdown affix removed in onSelected does not setState after dispose',
+      (tester) async {
+    final show = ValueNotifier(true);
+    await pumpSDGA(
+      tester,
+      _field(ValueListenableBuilder<bool>(
+        valueListenable: show,
+        builder: (_, v, _) => v
+            ? SDGATextField(
+                decoration: SDGAInputDecoration(
+                  prefix: SDGAInputDropdownAffix<String>(
+                    hint: 'Code',
+                    items: _cities,
+                    onSelected: (_) => show.value = false,
+                  ),
+                ),
+              )
+            : const Text('gone'),
+      )),
+    );
+    await tester.tap(find.text('Code'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jeddah').last);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('gone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, skip: 'REVIEW Forms L3');
+}
