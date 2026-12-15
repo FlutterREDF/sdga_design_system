@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `_MenuDismissAction` and `_MenuDirectionalFocusAction`
+// (packages/flutter/lib/src/material/menu_anchor.dart).
+
 part of 'sdga_menu.dart';
 
 class _MenuDismissAction extends DismissAction {

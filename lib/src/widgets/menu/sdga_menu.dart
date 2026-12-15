@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `MenuAnchor`, `MenuController`, `_Submenu`, `_MenuLayout` and `_MenuPanel`
+// (packages/flutter/lib/src/material/menu_anchor.dart).
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -335,6 +338,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
       _close(inDispose: true);
     }
 
+    _scrollPosition?.removeListener(_handleScroll);
+    _scrollPosition = null;
+
     _parent?._removeChild(this);
     _parent = null;
     _anchorChildren.clear();
@@ -377,15 +383,24 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    Widget child = OverlayPortal(
+    Widget child = OverlayPortal.overlayChildLayoutBuilder(
       controller: _overlayController,
-      overlayChildBuilder: (BuildContext context) {
+      overlayChildBuilder:
+          (BuildContext context, OverlayChildLayoutInfo layoutInfo) {
+        // Transform the anchor rectangle using the full transform matrix so
+        // the menu follows the anchor when it moves.
+        final Rect anchorRect = MatrixUtils.transformRect(
+          layoutInfo.childPaintTransform,
+          Offset.zero & layoutInfo.childSize,
+        );
         if (widget.buildItems != null) {
           final List<Widget> children =
               widget.buildItems!(context, _menuController);
           if (children.isEmpty) return const SizedBox();
           return _Submenu(
             anchor: this,
+            anchorRect: anchorRect,
+            overlaySize: layoutInfo.overlaySize,
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
@@ -397,6 +412,8 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
           if (widget.itemCount == 0) return const SizedBox();
           return _Submenu.builder(
             anchor: this,
+            anchorRect: anchorRect,
+            overlaySize: layoutInfo.overlaySize,
             alignment: widget.alignment,
             alignmentOffset: widget.alignmentOffset ?? Offset.zero,
             menuPosition: _menuPosition,
@@ -614,6 +631,13 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     _overlayController.show();
 
     widget.onOpen?.call();
+    if (mounted &&
+        SchedulerBinding.instance.schedulerPhase !=
+            SchedulerPhase.persistentCallbacks) {
+      setState(() {
+        // Mark dirty to ensure UI updates
+      });
+    }
   }
 
   /// Close the menu.
@@ -693,8 +717,7 @@ class SDGAMenuController {
   /// If the menu's anchor point is scrolled by an ancestor, or the
   /// view changes size, then any open menu will automatically close.
   void close() {
-    assert(_anchor != null);
-    _anchor!._close();
+    _anchor?._close();
   }
 
   /// Opens the menu that this menu controller is associated with.
@@ -774,6 +797,8 @@ class _SDGAMenuScope extends InheritedWidget {
 class _Submenu extends StatelessWidget {
   const _Submenu({
     required this.anchor,
+    required this.anchorRect,
+    required this.overlaySize,
     required this.alignment,
     required this.menuPosition,
     required this.alignmentOffset,
@@ -786,6 +811,8 @@ class _Submenu extends StatelessWidget {
 
   const _Submenu.builder({
     required this.anchor,
+    required this.anchorRect,
+    required this.overlaySize,
     required this.alignment,
     required this.menuPosition,
     required this.alignmentOffset,
@@ -797,6 +824,8 @@ class _Submenu extends StatelessWidget {
   }) : menuChildren = null;
 
   final _SDGAMenuState anchor;
+  final Rect anchorRect;
+  final Size overlaySize;
   final AlignmentGeometry? alignment;
   final Offset? menuPosition;
   final Offset alignmentOffset;
@@ -812,15 +841,7 @@ class _Submenu extends StatelessWidget {
     // Use the text direction of the context where the button is.
     final TextDirection textDirection = Directionality.of(context);
 
-    final BuildContext anchorContext = anchor._anchorKey.currentContext!;
-    final RenderBox overlay =
-        Overlay.of(anchorContext).context.findRenderObject()! as RenderBox;
-    final RenderBox anchorBox = anchorContext.findRenderObject()! as RenderBox;
-    final Offset upperLeft =
-        anchorBox.localToGlobal(Offset.zero, ancestor: overlay);
-    final Offset bottomRight = anchorBox
-        .localToGlobal(anchorBox.paintBounds.bottomRight, ancestor: overlay);
-    final Rect anchorRect = Rect.fromPoints(upperLeft, bottomRight);
+    final MediaQueryData mediaQuery = MediaQuery.of(context);
     final Widget child;
     if (menuChildren != null) {
       child = _MenuPanel(
@@ -838,7 +859,7 @@ class _Submenu extends StatelessWidget {
       );
     }
     return ConstrainedBox(
-      constraints: BoxConstraints.loose(overlay.paintBounds.size),
+      constraints: BoxConstraints.loose(overlaySize),
       child: CustomSingleChildLayout(
         delegate: _MenuLayout(
           anchorRect: anchorRect,
@@ -846,9 +867,8 @@ class _Submenu extends StatelessWidget {
           alignment: alignment ?? Alignment.bottomLeft,
           alignmentOffset: alignmentOffset,
           menuPosition: menuPosition,
-          avoidBounds:
-              DisplayFeatureSubScreen.avoidBounds(MediaQuery.of(context))
-                  .toSet(),
+          avoidBounds: DisplayFeatureSubScreen.avoidBounds(mediaQuery).toSet(),
+          mediaQueryData: mediaQuery,
         ),
         child: TapRegion(
           groupId: anchor._root,
@@ -892,6 +912,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     required this.alignmentOffset,
     required this.menuPosition,
     required this.avoidBounds,
+    required this.mediaQueryData,
   });
 
   // Rectangle of underlying button, relative to the overlay's dimensions.
@@ -912,6 +933,10 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   // List of rectangles that we should avoid overlapping. Unusable screen area.
   final Set<Rect> avoidBounds;
 
+  // Used to ensure the menu is positioned within the safe area and respects
+  // view insets such as the software keyboard.
+  final MediaQueryData mediaQueryData;
+
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     // The menu can be at most the size of the overlay minus _kMenuViewPadding
@@ -926,7 +951,9 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     // size: The size of the overlay.
     // childSize: The size of the menu, when fully open, as determined by
     // getConstraintsForChild.
-    final Rect overlayRect = Offset.zero & size;
+    final Rect overlayRect = mediaQueryData.padding.deflateRect(
+      mediaQueryData.viewInsets.deflateRect(Offset.zero & size),
+    );
     double x;
     double y;
 
@@ -1023,6 +1050,8 @@ class _MenuLayout extends SingleChildLayoutDelegate {
         alignment != oldDelegate.alignment ||
         alignmentOffset != oldDelegate.alignmentOffset ||
         menuPosition != oldDelegate.menuPosition ||
+        mediaQueryData.padding != oldDelegate.mediaQueryData.padding ||
+        mediaQueryData.viewInsets != oldDelegate.mediaQueryData.viewInsets ||
         !setEquals(avoidBounds, oldDelegate.avoidBounds);
   }
 

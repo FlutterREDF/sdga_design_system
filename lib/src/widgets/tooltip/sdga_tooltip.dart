@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `Tooltip`
+// (packages/flutter/lib/src/material/tooltip.dart).
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -425,16 +428,55 @@ class SDGATooltipState extends State<SDGATooltip>
   void _handleStatusChanged(AnimationStatus status) {
     assert(mounted);
     if (!_animationStatus.isDismissed && status.isDismissed) {
-      SDGATooltip._openedTooltips.remove(this);
+      _removeFromOpenedTooltips();
       _overlayController.hide();
     } else if (_animationStatus.isDismissed && !status.isDismissed) {
       _overlayController.show();
+      if (SDGATooltip._openedTooltips.isEmpty) {
+        // Register an early FocusManager key handler (plus a HardwareKeyboard
+        // fallback when primaryFocus is null) while at least one tooltip is
+        // open, so Escape dismisses the tooltip (WCAG 1.4.13) without also
+        // reaching focused widgets or an enclosing route's DismissIntent.
+        FocusManager.instance.addEarlyKeyEventHandler(_handleEarlyKeyEvent);
+        HardwareKeyboard.instance.addHandler(_handleHardwareKeyEvent);
+      }
       SDGATooltip._openedTooltips.add(this);
       if (widget.semanticMessage != null) {
         SemanticsService.tooltip(widget.semanticMessage!);
       }
     }
     _animationStatus = status;
+  }
+
+  void _removeFromOpenedTooltips() {
+    if (SDGATooltip._openedTooltips.remove(this) &&
+        SDGATooltip._openedTooltips.isEmpty) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_handleEarlyKeyEvent);
+      HardwareKeyboard.instance.removeHandler(_handleHardwareKeyEvent);
+    }
+  }
+
+  static KeyEventResult _handleEarlyKeyEvent(KeyEvent event) {
+    if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        SDGATooltip._openedTooltips.isNotEmpty) {
+      return SDGATooltip.dismissAllToolTips()
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  static bool _handleHardwareKeyEvent(KeyEvent event) {
+    if (FocusManager.instance.primaryFocus != null) {
+      return false;
+    }
+    if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        SDGATooltip._openedTooltips.isNotEmpty) {
+      return SDGATooltip.dismissAllToolTips();
+    }
+    return false;
   }
 
   void _scheduleShowTooltip(
@@ -668,7 +710,7 @@ class SDGATooltipState extends State<SDGATooltip>
   void dispose() {
     GestureBinding.instance.pointerRouter
         .removeGlobalRoute(_handleGlobalPointerEvent);
-    SDGATooltip._openedTooltips.remove(this);
+    _removeFromOpenedTooltips();
     // _longPressRecognizer.dispose() and _tapRecognizer.dispose() may call
     // their registered onCancel callbacks if there's a gesture in progress.
     // Remove the onCancel callbacks to prevent the registered callbacks from
@@ -711,20 +753,22 @@ class SDGATooltipState extends State<SDGATooltip>
       );
     }
 
-    return OverlayPortal(
+    return OverlayPortal.overlayChildLayoutBuilder(
       controller: _overlayController,
       overlayChildBuilder: _buildTooltipOverlay,
       child: result,
     );
   }
 
-  Widget _buildTooltipOverlay(BuildContext context) {
-    final OverlayState overlayState =
-        Overlay.of(context, debugRequiredFor: widget);
-    final RenderBox box = this.context.findRenderObject()! as RenderBox;
-    final Offset target = box.localToGlobal(
-      box.size.center(Offset.zero),
-      ancestor: overlayState.context.findRenderObject(),
+  Widget _buildTooltipOverlay(
+      BuildContext context, OverlayChildLayoutInfo layoutInfo) {
+    if (layoutInfo.childPaintTransform.determinant() == 0.0) {
+      // The child is not visible.
+      return const SizedBox.shrink();
+    }
+    final Offset target = MatrixUtils.transformPoint(
+      layoutInfo.childPaintTransform,
+      layoutInfo.childSize.center(Offset.zero),
     );
 
     Widget result = _ExclusiveMouseRegion(
@@ -747,7 +791,7 @@ class SDGATooltipState extends State<SDGATooltip>
           showBeak: widget.showBeak,
           preferredPosition: widget.preferredPosition,
           target: target,
-          targetSize: box.size,
+          targetSize: layoutInfo.childSize,
           child: result,
         ),
       ),
@@ -832,6 +876,7 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
       ..showBeak = showBeak
       ..preferredPosition = preferredPosition
       ..target = target
+      ..targetSize = targetSize
       ..color = color;
   }
 }
