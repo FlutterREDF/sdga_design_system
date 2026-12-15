@@ -1,3 +1,7 @@
+// Derived from Flutter 3.50.3: `AppBar`
+// (packages/flutter/lib/src/material/app_bar.dart).
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -310,7 +314,6 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
   Widget build(BuildContext context) {
     assert(!widget.primary || debugCheckHasMediaQuery(context));
     assert(debugCheckHasMaterialLocalizations(context));
-    final ThemeData theme = Theme.of(context);
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
 
     final ScaffoldState? scaffold = Scaffold.maybeOf(context);
@@ -318,8 +321,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
 
     final bool hasDrawer = scaffold?.hasDrawer ?? false;
     final bool hasEndDrawer = scaffold?.hasEndDrawer ?? false;
-    final bool useCloseButton =
-        parentRoute is PageRoute<dynamic> && parentRoute.fullscreenDialog;
+    final bool useCloseButton = parentRoute?.fullscreenDialog ?? false;
 
     const double toolbarHeight = _kToolbarHeight;
 
@@ -364,8 +366,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       title = _AppBarTitleBox(child: title);
       if (!widget.excludeHeaderSemantics) {
         title = Semantics(
-          namesRoute: theme.platform == TargetPlatform.iOS ||
-                  theme.platform == TargetPlatform.macOS
+          namesRoute: defaultTargetPlatform == TargetPlatform.iOS ||
+                  defaultTargetPlatform == TargetPlatform.macOS
               ? null
               : true,
           header: true,
@@ -425,8 +427,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       if (!widget.excludeHeaderSemantics) {
         title = MergeSemantics(
           child: Semantics(
-            namesRoute: theme.platform == TargetPlatform.iOS ||
-                    theme.platform == TargetPlatform.macOS
+            namesRoute: defaultTargetPlatform == TargetPlatform.iOS ||
+                    defaultTargetPlatform == TargetPlatform.macOS
                 ? null
                 : true,
             header: true,

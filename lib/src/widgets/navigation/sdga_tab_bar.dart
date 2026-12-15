@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `TabBar`
+// (packages/flutter/lib/src/material/tabs.dart).
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';

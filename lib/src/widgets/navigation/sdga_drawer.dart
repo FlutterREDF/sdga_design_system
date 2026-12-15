@@ -1,6 +1,10 @@
+// Derived from Flutter 3.50.3: `Drawer`
+// (packages/flutter/lib/src/material/drawer.dart).
+
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
@@ -91,7 +95,7 @@ class SDGADrawer extends StatelessWidget {
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     String? label = semanticLabel;
-    switch (Theme.of(context).platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
         break;

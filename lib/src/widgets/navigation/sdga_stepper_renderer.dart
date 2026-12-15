@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `RenderFlex`
+// (packages/flutter/lib/src/rendering/flex.dart).
+
 part of 'sdga_stepper.dart';
 
 class _StepperParentData extends ContainerBoxParentData<RenderBox> {}
