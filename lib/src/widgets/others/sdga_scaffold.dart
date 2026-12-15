@@ -40,8 +40,12 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// ```
 class SDGAScaffold extends StatelessWidget {
   /// Creates a visual scaffold for Material Design widgets.
+  ///
+  /// A [GlobalKey<ScaffoldState>] passed as [key] is forwarded to the inner
+  /// [Scaffold], so `key.currentState` is the [ScaffoldState] (for example to
+  /// call [ScaffoldState.openDrawer]). Any other key stays on this widget.
   const SDGAScaffold({
-    super.key,
+    Key? key,
     this.appBar,
     this.body,
     this.floatingActionButton,
@@ -65,7 +69,12 @@ class SDGAScaffold extends StatelessWidget {
     this.drawerEnableOpenDragGesture = true,
     this.endDrawerEnableOpenDragGesture = true,
     this.restorationId,
-  });
+  })  : _scaffoldKey = key is GlobalKey<ScaffoldState> ? key : null,
+        super(key: key is GlobalKey<ScaffoldState> ? null : key);
+
+  /// The [key] passed to the constructor when it is a
+  /// [GlobalKey<ScaffoldState>]; it is given to the inner [Scaffold].
+  final GlobalKey<ScaffoldState>? _scaffoldKey;
 
   /// If true, and [bottomNavigationBar] or [persistentFooterButtons]
   /// is specified, then the [body] extends to the bottom of the Scaffold,
@@ -316,6 +325,7 @@ class SDGAScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: backgroundColor ?? colors.backgrounds.white,
       drawerScrimColor: SDGAColors.blackAlpha.alpha30,
       appBar: appBar,
