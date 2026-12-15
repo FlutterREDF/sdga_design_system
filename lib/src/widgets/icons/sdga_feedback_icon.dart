@@ -147,7 +147,7 @@ class SDGAFeedbackIcon extends StatelessWidget {
   }
 
   double _getDimension() {
-    if (_dimension != null) return _dimension!;
+    if (_dimension != null) return _dimension;
     switch (size) {
       case SDGAWidgetSize.small:
         return 16.0;
