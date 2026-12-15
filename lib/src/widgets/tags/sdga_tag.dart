@@ -268,7 +268,7 @@ class SDGATag extends StatelessWidget {
           _buildDot(colors),
           const SizedBox(width: SDGANumbers.spacingMD),
         ],
-        if (child != null) child,
+        ?child,
         if (trailingIcon != null) ...[
           if (child != null) const SizedBox(width: SDGANumbers.spacingMD),
           trailingIcon!,

@@ -76,10 +76,10 @@ class _RenderModalHeader extends RenderBox
   @override
   Iterable<RenderBox> get children {
     return <RenderBox>[
-      if (_notch != null) _notch!,
-      if (_leading != null) _leading!,
-      if (_trailing != null) _trailing!,
-      if (_title != null) _title!,
+      ?_notch,
+      ?_leading,
+      ?_trailing,
+      ?_title,
     ];
   }
 

@@ -509,7 +509,7 @@ class SDGAButton extends StatelessWidget {
             if (trailingIcon != null || child != null)
               const SizedBox(width: _kGap),
           ],
-          if (child != null) child!,
+          ?child,
           if (trailingIcon != null || _type == _SDGAButtonType.menu) ...[
             if (child != null) const SizedBox(width: _kGap),
             trailingIcon ?? const SDGAIcon(SDGAIconsStroke.arrowDown01),

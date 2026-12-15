@@ -166,7 +166,7 @@ class SDGALink extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (child != null) child!,
+        ?child,
         if (icon != null) ...[
           if (child != null) const SizedBox(width: SDGANumbers.spacingMD),
           icon!,

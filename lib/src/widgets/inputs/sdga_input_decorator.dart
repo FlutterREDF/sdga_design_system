@@ -1012,7 +1012,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       alignment: AlignmentDirectional.topStart,
       children: <Widget>[
         ...previousChildren,
-        if (currentChild != null) currentChild,
+        ?currentChild,
       ],
     );
   }
@@ -1426,16 +1426,16 @@ class _RenderDecoration extends RenderBox
   Iterable<RenderBox> get children {
     final RenderBox? helperError = childForSlot(_DecorationSlot.helperError);
     return <RenderBox>[
-      if (input != null) input!,
-      if (prefixIcon != null) prefixIcon!,
-      if (suffixIcon != null) suffixIcon!,
-      if (prefix != null) prefix!,
-      if (suffix != null) suffix!,
-      if (container != null) container!,
-      if (label != null) label!,
-      if (hint != null) hint!,
-      if (helperError != null) helperError,
-      if (counter != null) counter!,
+      ?input,
+      ?prefixIcon,
+      ?suffixIcon,
+      ?prefix,
+      ?suffix,
+      ?container,
+      ?label,
+      ?hint,
+      ?helperError,
+      ?counter,
     ];
   }
 

@@ -248,7 +248,7 @@ class SDGAListTile extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         titleText,
-                        if (subtitleText != null) subtitleText,
+                        ?subtitleText,
                       ],
                     ),
                   ),
