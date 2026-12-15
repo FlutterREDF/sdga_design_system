@@ -1,6 +1,8 @@
 // Derived from Flutter 3.50.3: `DropdownMenu`
 // (packages/flutter/lib/src/material/dropdown_menu.dart).
 
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +36,18 @@ part 'sdga_dropdown_scope.dart';
 ///    [values]), and stays controlled from then on, so setting [value] back to `null` clears
 ///    the field. Until then a `null` [value] behaves like the uncontrolled mode, which keeps
 ///    existing [initialSelection] usage working.
+///
+/// ### Keyboard navigation
+///
+/// While the menu is open, the focus stays on the field, like
+/// [DropdownMenu]. The up and down arrow keys move a highlight through the
+/// items, skipping group titles, dividers and disabled items, and wrapping
+/// around at either end. The first press highlights the current selection if
+/// there is one. Enter (or submitting the search field) selects the
+/// highlighted item, toggling it in [SDGADropdownInput.multiselect], and Escape
+/// closes the menu. In a searchable dropdown ([onFilter] is not null), typing
+/// highlights the first enabled item whose label contains the text, or else
+/// the first enabled item that [onFilter] returned.
 ///
 /// {@tool sample}
 /// **Uncontrolled Single Selection Example:**
@@ -462,6 +476,41 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   bool _isOpen = false;
   bool _isHovering = false;
 
+  // The index in [_items] of the item that the arrow keys highlighted, like
+  // `_DropdownMenuState.currentHighlight`.
+  int? _highlightedIndex;
+
+  static const Map<ShortcutActivator, Intent> _searchShortcuts =
+      <ShortcutActivator, Intent>{
+    SingleActivator(LogicalKeyboardKey.arrowUp): _ArrowUpIntent(),
+    SingleActivator(LogicalKeyboardKey.arrowDown): _ArrowDownIntent(),
+    SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+  };
+
+  // The non-searchable field is not a text field, so Enter needs a shortcut
+  // of its own (like `DropdownMenu._selectOnlyShortcuts`).
+  static const Map<ShortcutActivator, Intent> _buttonShortcuts =
+      <ShortcutActivator, Intent>{
+    ..._searchShortcuts,
+    SingleActivator(LogicalKeyboardKey.enter): _EnterIntent(),
+  };
+
+  late final Map<Type, Action<Intent>> _keyboardActions =
+      <Type, Action<Intent>>{
+    _ArrowUpIntent: _DropdownKeyAction<_ArrowUpIntent>(
+      isEnabled: () => _canNavigate,
+      onInvoke: () => _moveHighlight(-1),
+    ),
+    _ArrowDownIntent: _DropdownKeyAction<_ArrowDownIntent>(
+      isEnabled: () => _canNavigate,
+      onInvoke: () => _moveHighlight(1),
+    ),
+    _EnterIntent: _DropdownKeyAction<_EnterIntent>(
+      isEnabled: () => _highlightedItem != null,
+      onInvoke: _selectHighlighted,
+    ),
+  };
+
   // Material states controller.
   WidgetStatesController? _internalStatesController;
 
@@ -503,6 +552,123 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
               (item) => item.value == _effectiveSelectedItem!.value)
           : null;
     }
+  }
+
+  static bool _isSelectable<T>(SDGADropdownItem<T> item) =>
+      item._type == _SDGADropdownItemType.item && item.enabled;
+
+  bool get _canNavigate =>
+      _controller.isOpen &&
+      _isEnabled &&
+      !widget.readOnly &&
+      (_items?.any(_isSelectable) ?? false);
+
+  // The highlighted item, if it is still a selectable item of an open menu.
+  SDGADropdownItem<T>? get _highlightedItem {
+    final int? index = _highlightedIndex;
+    final List<SDGADropdownItem<T>>? items = _items;
+    if (index == null || items == null || index >= items.length) return null;
+    if (!_controller.isOpen || widget.readOnly) return null;
+    final SDGADropdownItem<T> item = items[index];
+    return _isSelectable(item) ? item : null;
+  }
+
+  // Moves the highlight by [step] (1 or -1), wrapping around and skipping
+  // group titles, dividers and disabled items. Mirrors
+  // `_DropdownMenuState.handleDownKey` and `handleUpKey`.
+  void _moveHighlight(int step) {
+    final List<SDGADropdownItem<T>> items = _items!;
+    int? index = _highlightedItem != null ? _highlightedIndex : null;
+    if (index == null) {
+      // Start on the current selection, so the first press shows it.
+      if (!widget._multiselect && _effectiveSelectedItem != null) {
+        final int selected = items.indexWhere(
+          (item) =>
+              item._type == _SDGADropdownItemType.item &&
+              item.value == _effectiveSelectedItem!.value,
+        );
+        if (selected != -1 && _isSelectable(items[selected])) {
+          _setHighlight(selected);
+          return;
+        }
+      }
+      index = step > 0 ? -1 : 0;
+    }
+    do {
+      index = (index! + step) % items.length;
+    } while (!_isSelectable(items[index]));
+    _setHighlight(index);
+  }
+
+  void _setHighlight(int index) {
+    setState(() => _highlightedIndex = index);
+    _scrollHighlightIntoView(index);
+  }
+
+  void _selectHighlighted() {
+    final SDGADropdownItem<T>? item = _highlightedItem;
+    if (item != null) _onItemSelected(item);
+  }
+
+  // Highlights the first match for the search text, like
+  // `_DropdownMenuState.search`: the first enabled item whose label contains
+  // the text, or else the first enabled item that `onFilter` returned.
+  void _highlightFirstMatch(String text) {
+    final List<SDGADropdownItem<T>>? items = _items;
+    if (text.isEmpty || items == null) {
+      _highlightedIndex = null;
+      return;
+    }
+    final String query = text.toLowerCase();
+    int index = items.indexWhere(
+      (item) =>
+          _isSelectable(item) && item.label!.toLowerCase().contains(query),
+    );
+    if (index == -1) index = items.indexWhere(_isSelectable);
+    _highlightedIndex = index == -1 ? null : index;
+    if (_highlightedIndex != null) _scrollHighlightIntoView(_highlightedIndex!);
+  }
+
+  // Scrolls the menu, and only the menu, so the highlighted item is visible.
+  void _scrollHighlightIntoView(int index, {bool retry = true}) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _highlightedIndex != index) return;
+      if (index >= _buttonItemKeys.length) return;
+      final BuildContext? itemContext = _buttonItemKeys[index].currentContext;
+      if (itemContext != null) {
+        final RenderObject object = itemContext.findRenderObject()!;
+        final ScrollPosition position = Scrollable.of(itemContext).position;
+        position.ensureVisible(
+          object,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+        position.ensureVisible(
+          object,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+        return;
+      }
+      // A lazily built item (useBuilder) may not exist yet: jump close to it
+      // using the item extent, then reveal it once it has been built.
+      if (!retry) return;
+      for (final GlobalKey key in _buttonItemKeys) {
+        final BuildContext? builtContext = key.currentContext;
+        if (builtContext == null) continue;
+        final ScrollableState? scrollable = Scrollable.maybeOf(builtContext);
+        if (scrollable == null) return;
+        final ScrollPosition position = scrollable.position;
+        const double extent = 36.0;
+        final double offset = SDGANumbers.spacingMD +
+            index * extent +
+            extent / 2 -
+            position.viewportDimension / 2;
+        position.jumpTo(
+          offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+        );
+        _scrollHighlightIntoView(index, retry: false);
+        return;
+      }
+    }, debugLabel: 'SDGADropdownInput.scrollHighlightIntoView');
   }
 
   void _scrollToHighlight() {
@@ -633,6 +799,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   void _handleOpen(bool open) {
+    _highlightedIndex = null;
     if (open != _isOpen) {
       _isOpen = open;
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
@@ -719,6 +886,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                 return RenderDropdownItem(
                   key: _buttonItemKeys[index],
                   item: item,
+                  highlighted: index == _highlightedIndex,
                   multiselect: widget._multiselect,
                   onTap: () => _onItemSelected(item),
                   selected: widget._multiselect
@@ -751,6 +919,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                     return RenderDropdownItem(
                       key: _buttonItemKeys[index],
                       item: item,
+                      highlighted: index == _highlightedIndex,
                       multiselect: widget._multiselect,
                       onTap: () => _onItemSelected(item),
                       selected: widget._multiselect
@@ -855,9 +1024,13 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   Widget _builder(
-      BuildContext context, SDGAMenuController controller, Widget? child) {
+    BuildContext context,
+    SDGAMenuController controller,
+    Widget? child,
+  ) {
+    final Widget field;
     if (_searchable) {
-      return SDGATextField(
+      field = SDGATextField(
         enabled: _isEnabled,
         readOnly: widget.readOnly,
         controller: _searchController,
@@ -868,9 +1041,18 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         onTap: _isEnabled && !widget.readOnly ? _controller.open : null,
         onChanged: (value) {
           _filteredItems = widget.onFilter!(value);
+          _highlightFirstMatch(value);
           setState(() {});
         },
+        // Keep the focus (and the keyboard navigation) in the field while
+        // toggling items of an open multiselect menu.
+        onEditingComplete:
+            widget._multiselect && _controller.isOpen ? () {} : null,
         onSubmitted: (value) {
+          if (_highlightedItem != null) {
+            _selectHighlighted();
+            return;
+          }
           final List<SDGADropdownItem<T>>? items = _filteredItems;
           if (items != null && items.length == 1) {
             _onItemSelected(items[0]);
@@ -886,7 +1068,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         ),
       );
     } else {
-      return SDGAAction(
+      field = SDGAAction(
         focusNode: _effectiveFocusNode,
         canRequestFocus: widget.canRequestFocus,
         autofocus: widget.autofocus,
@@ -903,6 +1085,13 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         ),
       );
     }
+    return Actions(
+      actions: _keyboardActions,
+      child: Shortcuts(
+        shortcuts: _searchable ? _searchShortcuts : _buttonShortcuts,
+        child: field,
+      ),
+    );
   }
 
   void _toggleDropdown() {
@@ -965,5 +1154,39 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
       }
       widget.onSelected?.call(null);
     }
+  }
+}
+
+class _ArrowUpIntent extends Intent {
+  const _ArrowUpIntent();
+}
+
+class _ArrowDownIntent extends Intent {
+  const _ArrowDownIntent();
+}
+
+class _EnterIntent extends Intent {
+  const _EnterIntent();
+}
+
+// An action that is only enabled, and so only consumes its key, while
+// [isEnabled] returns true. Otherwise the key goes on to the enclosing
+// shortcuts, for example Enter to the field's own activation.
+class _DropdownKeyAction<I extends Intent> extends Action<I> {
+  _DropdownKeyAction({
+    required bool Function() isEnabled,
+    required this.onInvoke,
+  }) : _isEnabled = isEnabled;
+
+  final bool Function() _isEnabled;
+  final VoidCallback onInvoke;
+
+  @override
+  bool isEnabled(I intent) => _isEnabled();
+
+  @override
+  Object? invoke(I intent) {
+    onInvoke();
+    return null;
   }
 }

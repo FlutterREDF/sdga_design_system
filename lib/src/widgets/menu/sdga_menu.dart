@@ -880,7 +880,8 @@ class _Submenu extends StatelessWidget {
     // Flutter 3.44+ propagates the Overlay's MediaQuery to OverlayPortal
     // children automatically; this keeps keyboard avoidance working on
     // Flutter 3.41. The menu rebuilds on metric changes (didChangeMetrics).
-    final BuildContext overlayContext = Overlay.maybeOf(context)?.context ?? context;
+    final BuildContext overlayContext =
+        Overlay.maybeOf(context)?.context ?? context;
     final MediaQueryData mediaQuery =
         MediaQuery.maybeOf(overlayContext) ?? MediaQuery.of(context);
     final Widget child;
@@ -1234,17 +1235,26 @@ class _MenuPanelState extends State<_MenuPanel> {
                     Radius.circular(SDGANumbers.radiusMedium),
                   ),
                 ),
-            child: ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(
-                scrollbars: false,
-                overscroll: false,
-                physics: const ClampingScrollPhysics(),
-              ),
-              child: PrimaryScrollController(
-                controller: scrollController,
-                child: Scrollbar(
-                  thumbVisibility: true,
-                  child: child,
+            // Like the panel of a popup menu: a menu node whose items are
+            // menu items (see [SDGAMenuItem]).
+            child: Semantics(
+              role: SemanticsRole.menu,
+              container: true,
+              explicitChildNodes: true,
+              child: _SDGAMenuPanelScope(
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    scrollbars: false,
+                    overscroll: false,
+                    physics: const ClampingScrollPhysics(),
+                  ),
+                  child: PrimaryScrollController(
+                    controller: scrollController,
+                    child: Scrollbar(
+                      thumbVisibility: true,
+                      child: child,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1253,4 +1263,18 @@ class _MenuPanelState extends State<_MenuPanel> {
       ),
     );
   }
+}
+
+// Marks the contents of a menu panel, so that an [SDGAMenuItem] only takes
+// the menu item semantics role inside a menu (the role requires a menu
+// ancestor). SDGAMenuItem is also used outside SDGAMenu, for example in the
+// text selection toolbar of SDGATextField.
+class _SDGAMenuPanelScope extends InheritedWidget {
+  const _SDGAMenuPanelScope({required super.child});
+
+  static bool isIn(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SDGAMenuPanelScope>() != null;
+
+  @override
+  bool updateShouldNotify(_SDGAMenuPanelScope oldWidget) => false;
 }

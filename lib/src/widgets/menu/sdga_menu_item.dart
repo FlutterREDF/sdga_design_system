@@ -111,6 +111,10 @@ class SDGAMenuItem extends StatelessWidget {
   /// Whether this menu item is selected or not.
   ///
   /// This is passed to [Semantics] widget to indicate that this item is selected.
+  ///
+  /// Inside an [SDGAMenu], an item is announced as a menu item
+  /// ([SemanticsRole.menuItem]) and a button, with its [enabled] state, its
+  /// label and, when this is not null, this selected state.
   final bool? selected;
 
   /// {@macro flutter.material.inkwell.onFocusChange}
@@ -136,7 +140,7 @@ class SDGAMenuItem extends StatelessWidget {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     switch (_type) {
       case _SDGAMenuItemType.item:
-        return _buildItem(colors);
+        return _buildItem(context, colors);
       case _SDGAMenuItemType.title:
         return AnimatedDefaultTextStyle(
           style: SDGATextStyles.textExtraSmallBold
@@ -163,7 +167,7 @@ class SDGAMenuItem extends StatelessWidget {
     }
   }
 
-  Widget _buildItem(SDGAColorScheme colors) {
+  Widget _buildItem(BuildContext context, SDGAColorScheme colors) {
     final TextStyle mainStyle = SDGATextStyles.textMediumRegular.copyWith(
       color: enabled
           ? colors.texts.defaultColor
@@ -193,7 +197,7 @@ class SDGAMenuItem extends StatelessWidget {
         child: trailing!,
       );
     }
-    return Padding(
+    final Widget item = Padding(
       padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
       child: SDGAAction(
         borderRadius:
@@ -264,6 +268,17 @@ class SDGAMenuItem extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    // Like PopupMenuItem (and MenuItemButton on the web): one node per item
+    // that is a button with an enabled state, and a menu item inside a menu.
+    return MergeSemantics(
+      child: Semantics(
+        role: _SDGAMenuPanelScope.isIn(context) ? SemanticsRole.menuItem : null,
+        button: true,
+        selected: selected,
+        enabled: enabled,
+        child: item,
       ),
     );
   }

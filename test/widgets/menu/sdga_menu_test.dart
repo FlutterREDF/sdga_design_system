@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsRole, Tristate;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -261,5 +264,105 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  group('SDGAMenuItem semantics', () {
+    SemanticsData dataOf(WidgetTester tester, String label) =>
+        tester.getSemantics(find.text(label)).getSemanticsData();
+
+    for (final lazy in [false, true]) {
+      testWidgets(
+          'items in a menu are menu items with enabled and selected state'
+          '${lazy ? ' (builder)' : ''}', (tester) async {
+        final handle = tester.ensureSemantics();
+        final controller = SDGAMenuController();
+        final items = <Widget>[
+          const SDGAMenuItem.groupTitle(Text('Group')),
+          SDGAMenuItem(label: const Text('Copy'), onTap: () {}),
+          SDGAMenuItem(
+              label: const Text('Bold'), selected: true, onTap: () {}),
+          const SDGAMenuItem.divider(),
+          const SDGAMenuItem(label: Text('Paste')),
+        ];
+        await pumpSDGA(
+          tester,
+          Center(
+            child: lazy
+                ? SDGAMenu.builder(
+                    controller: controller,
+                    itemCount: items.length,
+                    itemBuilder: (c, i) => items[i],
+                    builder: _anchor,
+                  )
+                : SDGAMenu(
+                    controller: controller,
+                    buildItems: (c, ctl) => items,
+                    builder: _anchor,
+                  ),
+          ),
+        );
+        controller.open();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final copy = dataOf(tester, 'Copy');
+        expect(copy.role, SemanticsRole.menuItem);
+        expect(copy.label, 'Copy');
+        expect(copy.flagsCollection.isButton, isTrue);
+        expect(copy.flagsCollection.isEnabled, Tristate.isTrue);
+        expect(copy.flagsCollection.isSelected, Tristate.none);
+        expect(copy.hasAction(SemanticsAction.tap), isTrue);
+
+        expect(dataOf(tester, 'Bold').flagsCollection.isSelected,
+            Tristate.isTrue);
+
+        final paste = dataOf(tester, 'Paste');
+        expect(paste.role, SemanticsRole.menuItem);
+        expect(paste.flagsCollection.isEnabled, Tristate.isFalse);
+        expect(paste.hasAction(SemanticsAction.tap), isFalse);
+
+        expect(dataOf(tester, 'Group').role, SemanticsRole.none);
+        expect(
+          allSemanticsNodes(tester)
+              .where((n) => n.getSemanticsData().role == SemanticsRole.menu),
+          hasLength(1),
+        );
+
+        // Activating the semantics node runs onTap.
+        var tapped = 0;
+        await pumpSDGA(
+          tester,
+          Center(
+            child: SDGAMenu(
+              controller: controller,
+              buildItems: (c, ctl) => [
+                SDGAMenuItem(label: const Text('Copy'), onTap: () => tapped++),
+              ],
+              builder: _anchor,
+            ),
+          ),
+        );
+        controller.open();
+        await tester.pumpAndSettle();
+        tester.semantics.tap(find.semantics.byLabel('Copy'));
+        expect(tapped, 1);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('an item outside a menu has no menu item role',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGAMenuItem(label: const Text('Alone'), onTap: () {}),
+      );
+      expect(tester.takeException(), isNull);
+      final data = dataOf(tester, 'Alone');
+      expect(data.role, SemanticsRole.none);
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.flagsCollection.isEnabled, Tristate.isTrue);
+      handle.dispose();
+    });
   });
 }

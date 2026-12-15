@@ -66,6 +66,7 @@ class RenderDropdownItem<T> extends StatelessWidget {
     required this.onTap,
     required this.multiselect,
     required this.selected,
+    this.highlighted = false,
   });
 
   /// The item to render.
@@ -79,6 +80,12 @@ class RenderDropdownItem<T> extends StatelessWidget {
 
   /// Whether the parent dropdown has multiselect enabled or not.
   final bool multiselect;
+
+  /// Whether the item is highlighted by keyboard navigation.
+  ///
+  /// A highlighted item is drawn like a focused one, while the keyboard focus
+  /// stays on the dropdown field.
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -134,76 +141,93 @@ class RenderDropdownItem<T> extends StatelessWidget {
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
-      child: SDGAAction(
-        borderRadius:
-            const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
-        border: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetState<Border?>(
-            states,
-            fallback: null,
-            focused: Border.all(color: colors.controls.neutralFocused),
+    // The keyboard highlight looks like focus.
+    Set<WidgetState> effectiveStates(Set<WidgetState> states) =>
+        highlighted ? <WidgetState>{...states, WidgetState.focused} : states;
+
+    // Like PopupMenuItem and CheckedPopupMenuItem: one node per item, with the
+    // menu item role (a checkbox menu item when multiselect), the enabled
+    // state, and the selected or checked state.
+    return MergeSemantics(
+      child: Semantics(
+        role: multiselect
+            ? SemanticsRole.menuItemCheckbox
+            : SemanticsRole.menuItem,
+        button: true,
+        enabled: item.enabled,
+        selected: multiselect ? null : selected,
+        checked: multiselect ? selected : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingMD,
           ),
-        ),
-        onTap: item.enabled ? onTap : null,
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetState<Color?>(
-            states,
-            fallback: null,
-            focused: colors.buttons.backgroundNeutralFocused,
-            hovered: colors.buttons.backgroundNeutralHovered,
-            pressed: colors.buttons.backgroundNeutralPressed,
-          ),
-        ),
-        child: Semantics(
-          selected: selected,
-          enabled: item.enabled,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            minimum: const EdgeInsets.symmetric(
-              horizontal: SDGANumbers.spacingMD,
+          child: SDGAAction(
+            borderRadius: const BorderRadius.all(
+              Radius.circular(SDGANumbers.radiusSmall),
             ),
-            child: SDGAAnimatedWidget<IconThemeData>(
-              duration: kThemeChangeDuration,
-              value: IconThemeData(
-                size: 24.0,
-                color: item.enabled
-                    ? colors.icons.defaultColor
-                    : colors.globals.iconDefaultDisabled,
+            border: WidgetStateProperty.resolveWith(
+              (states) => SDGAUtils.resolveWidgetState<Border?>(
+                effectiveStates(states),
+                fallback: null,
+                focused: Border.all(color: colors.controls.neutralFocused),
               ),
-              lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
-              builder: (context, value, child) {
-                return IconTheme.merge(
-                  data: value,
-                  child: child!,
-                );
-              },
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 36),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (multiselect) ...[
-                      SDGACheckbox(
-                        value: selected,
-                        size: SDGACheckBoxSize.small,
-                        style: SDGAToggleableStyle.neutral,
-                        onChanged: (value) => onTap(),
-                      ),
-                      const SizedBox(width: SDGANumbers.spacingMD),
+            ),
+            onTap: item.enabled ? onTap : null,
+            backgroundColor: WidgetStateProperty.resolveWith(
+              (states) => SDGAUtils.resolveWidgetState<Color?>(
+                effectiveStates(states),
+                fallback: null,
+                focused: colors.buttons.backgroundNeutralFocused,
+                hovered: colors.buttons.backgroundNeutralHovered,
+                pressed: colors.buttons.backgroundNeutralPressed,
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              minimum: const EdgeInsets.symmetric(
+                horizontal: SDGANumbers.spacingMD,
+              ),
+              child: SDGAAnimatedWidget<IconThemeData>(
+                duration: kThemeChangeDuration,
+                value: IconThemeData(
+                  size: 24.0,
+                  color: item.enabled
+                      ? colors.icons.defaultColor
+                      : colors.globals.iconDefaultDisabled,
+                ),
+                lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
+                builder: (context, value, child) {
+                  return IconTheme.merge(data: value, child: child!);
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (multiselect) ...[
+                        // The item itself carries the checked state.
+                        ExcludeSemantics(
+                          child: SDGACheckbox(
+                            value: selected,
+                            size: SDGACheckBoxSize.small,
+                            style: SDGAToggleableStyle.neutral,
+                            onChanged: (value) => onTap(),
+                          ),
+                        ),
+                        const SizedBox(width: SDGANumbers.spacingMD),
+                      ],
+                      Expanded(child: titleText),
+                      if (!multiselect && selected) ...[
+                        const SizedBox(width: SDGANumbers.spacingMD),
+                        const SDGAIcon(
+                          SDGAIconsStroke.tick02,
+                          size: 20,
+                          textDirection: TextDirection.ltr,
+                        ),
+                      ],
                     ],
-                    Expanded(child: titleText),
-                    if (!multiselect && selected) ...[
-                      const SizedBox(width: SDGANumbers.spacingMD),
-                      const SDGAIcon(
-                        SDGAIconsStroke.tick02,
-                        size: 20,
-                        textDirection: TextDirection.ltr,
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
