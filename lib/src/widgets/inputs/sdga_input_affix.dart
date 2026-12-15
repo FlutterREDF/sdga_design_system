@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `DropdownMenu`
+// (packages/flutter/lib/src/material/dropdown_menu.dart).
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
@@ -220,7 +223,12 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
       final BuildContext? highlightContext =
           _buttonItemKeys[index].currentContext;
       if (highlightContext != null) {
-        Scrollable.ensureVisible(highlightContext, alignment: 0.5);
+        // Only scroll the menu's own list, not the Scrollables that contain
+        // the field.
+        Scrollable.of(highlightContext).position.ensureVisible(
+              highlightContext.findRenderObject()!,
+              alignment: 0.5,
+            );
       }
     }, debugLabel: 'DropdownMenu.scrollToHighlight');
   }

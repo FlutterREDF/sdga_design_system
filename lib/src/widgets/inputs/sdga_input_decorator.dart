@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `InputDecorator`
+// (packages/flutter/lib/src/material/input_decorator.dart).
+
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -638,6 +641,10 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       SemanticsTag('_SDGAInputDecoratorState.prefix');
   static const SemanticsTag _kSuffixSemanticsTag =
       SemanticsTag('_SDGAInputDecoratorState.suffix');
+  static const SemanticsTag _kPrefixIconSemanticsTag =
+      SemanticsTag('_SDGAInputDecoratorState.prefixIcon');
+  static const SemanticsTag _kSuffixIconSemanticsTag =
+      SemanticsTag('_SDGAInputDecoratorState.suffixIcon');
 
   _Sizes? _sizes;
   bool _isPressed = false;
@@ -869,10 +876,12 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       );
     }
     if (decoration.prefixIcon != null) {
-      prefixIcon = _buildIcon(decoration.prefixIcon!, colors);
+      prefixIcon = _buildIcon(
+          decoration.prefixIcon!, colors, _kPrefixIconSemanticsTag);
     }
     if (decoration.suffixIcon != null) {
-      suffixIcon = _buildIcon(decoration.suffixIcon!, colors);
+      suffixIcon = _buildIcon(
+          decoration.suffixIcon!, colors, _kSuffixIconSemanticsTag);
     }
 
     if (decoration.counter != null) {
@@ -951,7 +960,8 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     );
   }
 
-  Widget _buildIcon(Widget icon, SDGAColorScheme colors) {
+  Widget _buildIcon(
+      Widget icon, SDGAColorScheme colors, SemanticsTag semanticsTag) {
     return Center(
       widthFactor: 1.0,
       heightFactor: 1.0,
@@ -962,7 +972,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             color: _getIconColor(colors),
             size: _iconSize,
           ),
-          child: Semantics(child: icon),
+          child: Semantics(tagForChildren: semanticsTag, child: icon),
         ),
       ),
     );
@@ -1152,22 +1162,29 @@ class _HelperErrorState extends State<_HelperError>
 
   Widget _buildError() {
     assert(widget.error != null || widget.errorText != null);
+    final Widget? capturedError = widget.error;
+    final String? capturedErrorText = widget.errorText;
     return SDGAInputDecoratorWrapper(
       error: true,
       disabled: widget.disabled,
       maxLines: widget.errorMaxLines,
-      child: Semantics(
-        container: true,
-        child: FadeTransition(
-          opacity: _controller,
-          child: FractionalTranslation(
-            translation: Tween<Offset>(
-              begin: const Offset(0.0, -0.25),
-              end: Offset.zero,
-            ).evaluate(_controller.view),
-            child: widget.error ?? SDGAInputHelper(widget.errorText!),
-          ),
-        ),
+      child: Builder(
+        builder: (BuildContext context) {
+          return Semantics(
+            container: true,
+            liveRegion: !MediaQuery.supportsAnnounceOf(context),
+            child: FadeTransition(
+              opacity: _controller,
+              child: FractionalTranslation(
+                translation: Tween<Offset>(
+                  begin: const Offset(0.0, -0.25),
+                  end: Offset.zero,
+                ).evaluate(_controller.view),
+                child: capturedError ?? SDGAInputHelper(capturedErrorText!),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -1717,8 +1734,10 @@ class _RenderDecoration extends RenderBox
     final double counterHeight = _minHeight(counter, width);
     final double counterWidth = _minWidth(counter, counterHeight);
 
+    final double counterPadding =
+        counterWidth > 0 ? SDGANumbers.spacingMD : 0.0;
     final double helperErrorAvailableWidth =
-        math.max(width - counterWidth, 0.0);
+        math.max(width - counterWidth - counterPadding, 0.0);
     final double helperErrorHeight =
         _minHeight(helperError, helperErrorAvailableWidth);
     double subtextHeight = math.max(counterHeight, helperErrorHeight);
@@ -2067,27 +2086,31 @@ class _RenderDecoration extends RenderBox
       List<SemanticsConfiguration> childConfigs) {
     final ChildSemanticsConfigurationsResultBuilder builder =
         ChildSemanticsConfigurationsResultBuilder();
-    List<SemanticsConfiguration>? prefixMergeGroup;
-    List<SemanticsConfiguration>? suffixMergeGroup;
+    final Map<SemanticsTag, List<SemanticsConfiguration>> mergeGroups =
+        <SemanticsTag, List<SemanticsConfiguration>>{};
+    const List<SemanticsTag> tags = <SemanticsTag>[
+      _SDGAInputDecoratorState._kPrefixSemanticsTag,
+      _SDGAInputDecoratorState._kPrefixIconSemanticsTag,
+      _SDGAInputDecoratorState._kSuffixSemanticsTag,
+      _SDGAInputDecoratorState._kSuffixIconSemanticsTag,
+    ];
     for (final SemanticsConfiguration childConfig in childConfigs) {
-      if (childConfig
-          .tagsChildrenWith(_SDGAInputDecoratorState._kPrefixSemanticsTag)) {
-        prefixMergeGroup ??= <SemanticsConfiguration>[];
-        prefixMergeGroup.add(childConfig);
-      } else if (childConfig
-          .tagsChildrenWith(_SDGAInputDecoratorState._kSuffixSemanticsTag)) {
-        suffixMergeGroup ??= <SemanticsConfiguration>[];
-        suffixMergeGroup.add(childConfig);
+      SemanticsTag? tag;
+      for (final SemanticsTag candidate in tags) {
+        if (childConfig.tagsChildrenWith(candidate)) {
+          tag = candidate;
+          break;
+        }
+      }
+      if (tag != null) {
+        mergeGroups
+            .putIfAbsent(tag, () => <SemanticsConfiguration>[])
+            .add(childConfig);
       } else {
         builder.markAsMergeUp(childConfig);
       }
     }
-    if (prefixMergeGroup != null) {
-      builder.markAsSiblingMergeGroup(prefixMergeGroup);
-    }
-    if (suffixMergeGroup != null) {
-      builder.markAsSiblingMergeGroup(suffixMergeGroup);
-    }
+    mergeGroups.values.forEach(builder.markAsSiblingMergeGroup);
     return builder.build();
   }
 
