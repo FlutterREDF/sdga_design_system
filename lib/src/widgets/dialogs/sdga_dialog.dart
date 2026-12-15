@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `Dialog`
+// (packages/flutter/lib/src/material/dialog.dart).
+
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -30,6 +35,7 @@ class SDGADialog extends StatelessWidget {
     this.padding,
     this.alignment,
     this.child,
+    this.semanticsRole = SemanticsRole.dialog,
   });
 
   /// The duration of the animation to show when the system keyboard intrudes
@@ -70,6 +76,11 @@ class SDGADialog extends StatelessWidget {
   /// {@macro flutter.widgets.ProxyWidget.child}
   final Widget? child;
 
+  /// The role this dialog represents in assistive technologies.
+  ///
+  /// Defaults to [SemanticsRole.dialog].
+  final SemanticsRole semanticsRole;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -97,17 +108,20 @@ class SDGADialog extends StatelessWidget {
       ),
     );
 
-    return AnimatedPadding(
-      padding: effectivePadding,
-      duration: insetAnimationDuration,
-      curve: insetAnimationCurve,
-      child: MediaQuery.removeViewInsets(
-        removeLeft: true,
-        removeTop: true,
-        removeRight: true,
-        removeBottom: true,
-        context: context,
-        child: Material(type: MaterialType.transparency, child: dialogChild),
+    return Semantics(
+      role: semanticsRole,
+      child: AnimatedPadding(
+        padding: effectivePadding,
+        duration: insetAnimationDuration,
+        curve: insetAnimationCurve,
+        child: MediaQuery.removeViewInsets(
+          removeLeft: true,
+          removeTop: true,
+          removeRight: true,
+          removeBottom: true,
+          context: context,
+          child: Material(type: MaterialType.transparency, child: dialogChild),
+        ),
       ),
     );
   }

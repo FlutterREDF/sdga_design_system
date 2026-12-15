@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `ExpandIcon`
+// (packages/flutter/lib/src/material/expand_icon.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 

@@ -1,5 +1,9 @@
+// Derived from Flutter 3.50.3: `SimpleDialog`
+// (packages/flutter/lib/src/material/dialog.dart).
+
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -134,10 +138,9 @@ class SDGAContentDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
-    final ThemeData theme = Theme.of(context);
 
     String? label = semanticLabel;
-    switch (theme.platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.macOS:
       case TargetPlatform.iOS:
         break;
@@ -175,7 +178,8 @@ class SDGAContentDialog extends StatelessWidget {
           child: Semantics(
             // For iOS platform, the focus always lands on the title.
             // Set nameRoute to false to avoid title being announce twice.
-            namesRoute: label == null && theme.platform != TargetPlatform.iOS,
+            namesRoute:
+                label == null && defaultTargetPlatform != TargetPlatform.iOS,
             container: true,
             child: title,
           ),

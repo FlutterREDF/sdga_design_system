@@ -1,3 +1,11 @@
+// Derived from Flutter 3.50.3:
+// - `DraggableScrollableSheet`, `_DraggableSheetExtent`,
+//   `_DraggableScrollableSheetScrollController`,
+//   `_DraggableScrollableSheetScrollPosition` and `_SnappingSimulation`
+//   (packages/flutter/lib/src/widgets/draggable_scrollable_sheet.dart).
+// - `RenderFractionallySizedOverflowBox`
+//   (packages/flutter/lib/src/rendering/shifted_box.dart).
+
 part of 'sdga_modal.dart';
 
 /// A draggable and scrollable widget that automatically calculates its maximum height
@@ -591,14 +599,19 @@ class _ModalScrollPosition extends ScrollPositionWithSingleContext {
     }
   }
 
-  bool get _isAtSnapSize {
-    return extent.snapSizes.any(
-      (double snapSize) {
-        return (extent.currentSize - snapSize).abs() <=
-            extent.pixelsToSize(physics.toleranceFor(this).distance);
-      },
-    );
+  // Checks if the sheet's current size is close to a snap size, returning the
+  // snap size if so; returns null otherwise.
+  double? _getCurrentSnapSize() {
+    for (final double snapSize in extent.snapSizes) {
+      if ((extent.currentSize - snapSize).abs() <=
+          extent.pixelsToSize(physics.toleranceFor(this).distance)) {
+        return snapSize;
+      }
+    }
+    return null;
   }
+
+  bool get _isAtSnapSize => _getCurrentSnapSize() != null;
 
   bool get _shouldSnap => extent.snap && extent.hasDragged && !_isAtSnapSize;
 
@@ -666,6 +679,13 @@ class _ModalScrollPosition extends ScrollPositionWithSingleContext {
         super.goBallistic(velocity);
         ballisticController.stop();
       } else if (ballisticController.isCompleted) {
+        // Update the extent value after the snap animation completes to
+        // avoid rounding errors that could prevent the sheet from closing when
+        // it reaches minSize.
+        final double? snapSize = _getCurrentSnapSize();
+        if (snapSize != null) {
+          extent.updateSize(snapSize, context.notificationContext!);
+        }
         super.goBallistic(0);
       }
     }
@@ -749,6 +769,10 @@ class _SnappingSimulation extends Simulation {
       return pixelSnapSizes.first;
     }
     final double nextSize = pixelSnapSizes[indexOfNextSize];
+    // If already snapped - keep this as target size
+    if (nextSize == position) {
+      return nextSize;
+    }
     final double previousSize = pixelSnapSizes[indexOfNextSize - 1];
     if (initialVelocity.abs() <= tolerance.velocity) {
       // If velocity is zero, snap to the nearest snap size with the minimum velocity.

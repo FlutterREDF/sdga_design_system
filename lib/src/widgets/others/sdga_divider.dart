@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `Divider` and `VerticalDivider`
+// (packages/flutter/lib/src/material/divider.dart).
+
 import 'package:flutter/widgets.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 //  SDGAColorScheme.of(context).borders.neutralPrimary

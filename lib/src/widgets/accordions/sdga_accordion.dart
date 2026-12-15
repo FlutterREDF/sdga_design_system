@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `ExpansionPanelRadio` and `ExpansionPanelList.radio`
+// (packages/flutter/lib/src/material/expansion_panel.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 

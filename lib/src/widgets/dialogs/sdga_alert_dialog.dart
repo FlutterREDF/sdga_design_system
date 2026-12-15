@@ -1,3 +1,7 @@
+// Derived from Flutter 3.50.3: `AlertDialog`
+// (packages/flutter/lib/src/material/dialog.dart).
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -171,10 +175,9 @@ class SDGAAlertDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final ThemeData theme = Theme.of(context);
 
     String? label = semanticLabel;
-    switch (theme.platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
         break;
@@ -209,7 +212,8 @@ class SDGAAlertDialog extends StatelessWidget {
         child: Semantics(
           // For iOS platform, the focus always lands on the title.
           // Set nameRoute to false to avoid title being announce twice.
-          namesRoute: label == null && theme.platform != TargetPlatform.iOS,
+          namesRoute:
+              label == null && defaultTargetPlatform != TargetPlatform.iOS,
           container: true,
           child: title,
         ),
@@ -324,6 +328,7 @@ class SDGAAlertDialog extends StatelessWidget {
       padding: EdgeInsets.zero,
       insetPadding: insetPadding,
       alignment: alignment,
+      semanticsRole: SemanticsRole.alertDialog,
       child: dialogChild,
     );
   }
