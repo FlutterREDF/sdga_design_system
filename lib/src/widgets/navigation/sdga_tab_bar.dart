@@ -68,7 +68,7 @@ class SDGATab {
 ///    tabs: List.generate(5, (index) {
 ///      return SDGATab(
 ///        text: "Tab $index",
-///        icon: const SDGAIcon(SDGAIconsStroke.home06),
+///        icon: const Icon(SDGAIconsStroke.home06),
 ///        enabled: index != 2, // Disable the third tab
 ///      );
 ///    }),
@@ -443,7 +443,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
             style: SDGAButtonStyle.subtle,
             size: SDGAWidgetSize.medium,
             onPressed: visible ? controller.open : null,
-            icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+            icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
           );
         },
       ),

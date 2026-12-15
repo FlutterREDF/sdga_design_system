@@ -28,7 +28,7 @@ class _LinkPageState extends BaseComponentsPageState<LinkPage> {
     return SDGALink(
       size: _size,
       style: _style,
-      icon: _showIcon ? const SDGAIcon(SDGAIconsStroke.link02) : null,
+      icon: _showIcon ? const Icon(SDGAIconsStroke.link02) : null,
       inline: _inline,
       visited: _visited,
       onPressed: _disabled ? null : () {},

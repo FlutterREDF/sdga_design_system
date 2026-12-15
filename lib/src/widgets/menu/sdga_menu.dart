@@ -98,19 +98,19 @@ const Map<ShortcutActivator, Intent> _kMenuTraversalShortcuts =
 ///       SDGAMenuItem(
 ///         onTap: () {},
 ///         label: const Text('Item Label'),
-///         leading: const SDGAIcon(SDGAIconsStroke.file01),
+///         leading: const Icon(SDGAIconsStroke.file01),
 ///       ),
 ///       const SDGAMenuItem.divider(),
 ///       const SDGAMenuItem.groupTitle(Text('GROUP LABEL')),
 ///       const SDGAMenuItem(
 ///         label: Text('Item Label'),
-///         leading: SDGAIcon(SDGAIconsStroke.file01),
+///         leading: Icon(SDGAIconsStroke.file01),
 ///       ),
 ///     ];
 ///   },
 ///   builder: (context, controller, child) {
 ///     return SDGAButton.icon(
-///       icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+///       icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
 ///       // You can use toggle() to open/close the menu
 ///       onPressed: () => controller.toggle(),
 ///       // Or use open() to explicitly open it

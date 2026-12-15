@@ -14,7 +14,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// SDGANotificationToast(
 ///   type: SDGAAlertType.info,
 ///   title: const Text('Notification'),
-///   icon: const SDGAIcon(SDGAIconsStroke.helpCircle),
+///   icon: const Icon(SDGAIconsStroke.helpCircle),
 ///   onDismissPressed: () {},
 ///   helperText: const Text('Helper Text'),
 ///   actions: [

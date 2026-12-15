@@ -17,7 +17,7 @@ class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
       style: Theme.of(context).brightness == Brightness.light
           ? SDGAButtonStyle.primaryNeutral
           : SDGAButtonStyle.secondary,
-      leadingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
+      leadingIcon: const Icon(SDGAIconsStroke.menu02),
       child: const Text('Open Drawer'),
       onPressed: () => Scaffold.of(context).openDrawer(),
     );

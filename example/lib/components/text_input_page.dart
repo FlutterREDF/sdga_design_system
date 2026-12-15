@@ -231,7 +231,7 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
           prefix: _getPrefix(),
           suffix: _getSuffix(),
           prefixIcon: _showPrefixIcon && !_multiline
-              ? const SDGAIcon(SDGAIconsStroke.search01)
+              ? const Icon(SDGAIconsStroke.search01)
               : null,
           suffixIcon: _showSuffixIcon && !_multiline
               ? const SDGAFeedbackIcon(

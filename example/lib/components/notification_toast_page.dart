@@ -23,7 +23,7 @@ class _NotificationToastPageState
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
       child: SDGANotificationToast(
         title: const Text('Notification'),
-        icon: const SDGAIcon(SDGAIconsStroke.helpCircle),
+        icon: const Icon(SDGAIconsStroke.helpCircle),
         onDismissPressed: _dismissible ? () {} : null,
         type: _type,
         helperText: _showHelperText

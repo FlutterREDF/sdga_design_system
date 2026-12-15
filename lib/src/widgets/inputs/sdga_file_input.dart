@@ -402,7 +402,7 @@ class SDGAFileInput<T> extends StatelessWidget {
               if (icon != null)
                 icon!
               else
-                const SDGAIcon(
+                const Icon(
                   SDGAIconsStroke.fileUpload,
                   textDirection: TextDirection.ltr,
                 ),
@@ -513,7 +513,7 @@ class SDGAFileInput<T> extends StatelessWidget {
             ),
             child: SDGAButton.close(
               size: SDGACloseButtonSize.medium,
-              icon: const SDGAIcon(SDGAIconsStroke.uploadCircle01),
+              icon: const Icon(SDGAIconsStroke.uploadCircle01),
               removeBackground: true,
               onPressed: () => onReuploadFile!.call(file),
             ),

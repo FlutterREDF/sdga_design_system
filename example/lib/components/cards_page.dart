@@ -51,7 +51,7 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         : null;
     Widget? icon = _showIcon
         ? const SDGAFeaturedIcon(
-            icon: SDGAIcon(SDGAIconsStroke.checkmarkCircle02),
+            icon: Icon(SDGAIconsStroke.checkmarkCircle02),
             circular: true,
             size: SDGAFeaturedIconSizes.large,
             color: SDGAWidgetColor.success,

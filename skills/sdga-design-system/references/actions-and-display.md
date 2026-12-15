@@ -32,11 +32,11 @@ Reference for `SDGAButton`, `SDGALink`, `SDGATag`, `SDGABadge`, `SDGAAvatar`, `S
 ```dart
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
-import 'package:sdga_icons/sdga_icons.dart'; // SDGAIcon + SDGAIconsStroke are NOT re-exported
+import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke/SDGAIconsSolid are NOT re-exported
 ```
 
 - Every widget reads colours with `SDGAColorScheme.of(context)`, so the app theme must be built with `.applySDGATheme()` (see the example `main.dart`: `ThemeData(...).applySDGATheme()`).
-- Text style, icon size and icon colour come from `DefaultTextStyle`/`IconTheme` set by the widget. Pass a plain `Text('...')` / `Icon(...)` / `SDGAIcon(...)` and do not set `style`, `size` or `color` yourself.
+- Text style, icon size and icon colour come from `DefaultTextStyle`/`IconTheme` set by the widget. Pass a plain `Text('...')` / `Icon(SDGAIconsStroke.x)` and do not set `style`, `size` or `color` yourself.
 - Arrow icons from `sdga_icons` (`arrowLeft01`, `arrowRight01`) have `matchTextDirection: true` and mirror in RTL.
 
 | Enum | Values | Used by |
@@ -64,7 +64,7 @@ On-colour variants (`onColor: true` or `SDGAWidgetStyle.onColor`) are for dark o
 | `SDGAButton.destructiveIcon()` | `style: SDGADestructiveButtonStyle = primary` | `size = large` | **required** `icon` |
 | `SDGAButton.fab()` | `style: SDGAFabButtonStyle = primaryBrand` | none (always large) | **required** `icon`, optional `child` (extended FAB) |
 | `SDGAButton.menu()` | `style: SDGAButtonStyle = primaryBrand` | `size = large` | `child`, `leadingIcon`; trailing chevron is automatic (`arrowDown01`) |
-| `SDGAButton.close()` | none | `size: SDGACloseButtonSize = large` | optional `icon` (default `SDGAIcon(SDGAIconsStroke.cancel01)`) |
+| `SDGAButton.close()` | none | `size: SDGACloseButtonSize = large` | optional `icon` (default `Icon(SDGAIconsStroke.cancel01)`) |
 
 Common params (all constructors): `onPressed`, `onLongPress`, `onHover(bool)`, `onFocusChange(bool)`, `canRequestFocus = true`, `focusNode`, `autofocus = false`, `statesController`, `isSemanticButton` (null is treated as true), `tooltip` (String, wraps in `SDGATooltip`).
 `onColor = false` and `removeBackground = false` exist on every constructor except `.menu` (forced to false there).
@@ -84,7 +84,7 @@ Sizes: standard/destructive/fab min height 32/40/44 (small/medium/large). Icon b
 SDGAButton(
   style: SDGAButtonStyle.primaryBrand,
   size: SDGAWidgetSize.medium,
-  leadingIcon: const SDGAIcon(SDGAIconsStroke.add01),
+  leadingIcon: const Icon(SDGAIconsStroke.add01),
   onPressed: isBusy ? null : _submit,
   child: const Text('Submit'),
 )
@@ -115,7 +115,7 @@ SDGAButton(
 
 ```dart
 SDGALink(
-  icon: const SDGAIcon(SDGAIconsStroke.link02),
+  icon: const Icon(SDGAIconsStroke.link02),
   onPressed: () => launchUrl(uri),
   child: const Text('Learn more'),
 )
@@ -170,7 +170,7 @@ Gotchas: status tags (including `customStatus`) are always pill-shaped with no b
 
 ```dart
 Stack(clipBehavior: Clip.none, children: [
-  const SDGAIcon(SDGAIconsStroke.notification01),
+  const Icon(SDGAIconsStroke.notification01),
   const PositionedDirectional(top: -4, end: -4, child: SDGABadge(count: 3)),
 ])
 ```
@@ -226,7 +226,7 @@ Gotchas (group):
 
 ```dart
 const SDGAFeaturedIcon(
-  icon: SDGAIcon(SDGAIconsStroke.checkmarkCircle02),
+  icon: Icon(SDGAIconsStroke.checkmarkCircle02),
   circular: true,
   style: SDGAFeaturedIconStyle.light,
   color: SDGAWidgetColor.success,
@@ -331,7 +331,7 @@ SDGACard.selectable(
 )
 
 SDGACard(
-  icon: const SDGAFeaturedIcon(icon: SDGAIcon(SDGAIconsStroke.checkmarkCircle02),
+  icon: const SDGAFeaturedIcon(icon: Icon(SDGAIconsStroke.checkmarkCircle02),
       circular: true, style: SDGAFeaturedIconStyle.light),
   title: const Text('Card title'),
   description: const Text('Some description'),
@@ -482,7 +482,7 @@ SDGAScaffold(
   appBar: SDGAAppBar(title: const Text('Home')),
   body: const SafeArea(child: HomeBody()),
   floatingActionButton: SDGAButton.fab(
-      icon: const SDGAIcon(SDGAIconsStroke.add01), onPressed: _create),
+      icon: const Icon(SDGAIconsStroke.add01), onPressed: _create),
 )
 ```
 

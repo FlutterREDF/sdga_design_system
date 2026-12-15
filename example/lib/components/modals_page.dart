@@ -37,7 +37,7 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
       style: Theme.of(context).brightness == Brightness.light
           ? SDGAButtonStyle.primaryNeutral
           : SDGAButtonStyle.secondary,
-      leadingIcon: const SDGAIcon(SDGAIconsStroke.alertSquare),
+      leadingIcon: const Icon(SDGAIconsStroke.alertSquare),
       child: Text(l10n.openDialog),
       onPressed: () => showSDGADialog<void>(
         context: context,
@@ -73,7 +73,7 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
       style: Theme.of(context).brightness == Brightness.light
           ? SDGAButtonStyle.primaryNeutral
           : SDGAButtonStyle.secondary,
-      leadingIcon: const SDGAIcon(SDGAIconsStroke.sidebarBottom),
+      leadingIcon: const Icon(SDGAIconsStroke.sidebarBottom),
       child: const Text('Open Modal'),
       onPressed: () => showModalBottomSheet(
         isDismissible: _dismissible,

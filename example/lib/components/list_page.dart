@@ -50,10 +50,10 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
               ? const Text("Description goes here")
               : null,
           leading: _leadingIcon
-              ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+              ? const Icon(SDGAIconsStroke.settingsError01)
               : null,
           trailing: _trailingIcon
-              ? const SDGAIcon(SDGAIconsStroke.arrowRight01)
+              ? const Icon(SDGAIconsStroke.arrowRight01)
               : null,
         );
         break;
@@ -83,7 +83,7 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
                           ? const Text("Description goes here")
                           : null,
                       leading: _leadingIcon
-                          ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+                          ? const Icon(SDGAIconsStroke.settingsError01)
                           : null,
                     ),
                 ],
@@ -105,7 +105,7 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
               ? const Text("Description goes here")
               : null,
           leading: _leadingIcon
-              ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+              ? const Icon(SDGAIconsStroke.settingsError01)
               : null,
           onChanged: _disabled ? null : _onChange,
         );
@@ -119,7 +119,7 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
               ? const Text("Description goes here")
               : null,
           leading: _leadingIcon
-              ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+              ? const Icon(SDGAIconsStroke.settingsError01)
               : null,
           onChanged: _disabled
               ? null

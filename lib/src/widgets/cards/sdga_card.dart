@@ -158,7 +158,7 @@ class SDGACard extends StatefulWidget {
   /// SDGACard(
   ///   title: Text('Card Title'),
   ///   icon: SDGAFeaturedIcon(
-  ///     icon: SDGAIcon(SDGAIconsStroke.checkmarkCircle02),
+  ///     icon: Icon(SDGAIconsStroke.checkmarkCircle02),
   ///     circular: true,
   ///     size: SDGAFeaturedIconSizes.large,
   ///     color: SDGAWidgetColor.success,
@@ -750,7 +750,7 @@ class _SDGACardState extends State<SDGACard>
                   : null,
               icon: RotationTransition(
                 turns: _iconTurns,
-                child: const SDGAIcon(SDGAIconsStroke.arrowUp01),
+                child: const Icon(SDGAIconsStroke.arrowUp01),
               ),
             ),
           ),

@@ -1,3 +1,11 @@
+## 1.3.0
+* **Requirements**: Requires `sdga_icons: ^1.0.0` (was `^0.1.0`). sdga_icons 1.0.0 moves to DGA's new icon library; its icon constants are plain `IconData`, and `SDGAIcon`, `SDGAIconData` and the Bulk, Duotone, Twotone and Sharp styles are removed.
+* **Icons**: Every built-in default icon (close button, dropdown arrows, date picker, pagination, stepper tick, rating star, ...) now uses Flutter's `Icon` with `SDGAIconsStroke`/`SDGAIconsSolid`. The rating bar star moves from the removed `SDGAIconsSharpSolid.star` to `SDGAIconsSolid.star`.
+* **Visual change**: Default icons look different because DGA redesigned most icons in the new library. Check your screens and update golden files.
+* **Migration**: If your app uses `SDGAIcon`, `SDGAIconData` or `.data`, migrate it as described in sdga_icons' ["Migrating from 0.x"](https://pub.dev/packages/sdga_icons#migrating-from-0x) guide: replace `SDGAIcon(...)` with `Icon(...)` and `SDGAIconData` with `IconData`.
+* **Docs**: README and the bundled AI skill show `Icon(SDGAIconsStroke.x)`.
+* **AI migration scanner**: New read-only Claude Code subagent, `agents/sdga-migration-scanner.md`. It scans a Flutter app and reports what can move to `sdga_design_system`: setup gaps, widgets with SDGA equivalents, hard-coded colours, text styles and spacing, icons, and RTL and Hijri risks. The report includes effort estimates and a suggested migration order.
+
 ## 1.2.0
 * **Web**: pub.dev now lists Web as a supported platform. An unused `dart:io` import was blocking it.
 * **Requirements**: The package now declares a real, tested minimum: **Flutter 3.41.0 / Dart 3.11.0**. Version 1.1.0 declared `>=3.10.0` but actually needed Flutter 3.44. This release removes that 3.44-only API, so it supports older Flutter than 1.1.0 did. The test suite passes on both Flutter 3.41 and 3.50 (CI runs both), and imports still use `package:flutter/material.dart`.

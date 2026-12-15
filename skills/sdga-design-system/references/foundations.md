@@ -23,7 +23,7 @@ The reference for `package:sdga_design_system` foundations: theme setup, colour 
 ```dart
 import 'package:sdga_design_system/sdga_design_system.dart';
 ```
-This is the only supported import. Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIcon`, `SDGAIconsStroke`, ...) are **not** re-exported. Add `sdga_icons` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';` (the example app does this).
+This is the only supported import. Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIconsStroke`, `SDGAIconsSolid`) are **not** re-exported. Add `sdga_icons: ^1.0.0` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';` (the example app does this).
 
 ## 2. Theme setup
 

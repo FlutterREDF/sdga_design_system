@@ -29,9 +29,9 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
               controller.close();
             },
             label: const Text('Item Label'),
-            leading: const SDGAIcon(SDGAIconsStroke.file01),
+            leading: const Icon(SDGAIconsStroke.file01),
             trailing: SDGAButton.icon(
-              icon: const SDGAIcon(SDGAIconsStroke.edit02),
+              icon: const Icon(SDGAIconsStroke.edit02),
               style: SDGAButtonStyle.subtle,
               size: SDGAWidgetSize.small,
               onPressed: () {},
@@ -40,18 +40,18 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
           SDGAMenuItem(
             onTap: () {},
             label: const Text('Item Label'),
-            leading: const SDGAIcon(SDGAIconsStroke.file01),
+            leading: const Icon(SDGAIconsStroke.file01),
           ),
           const SDGAMenuItem(
             label: Text('Item Label'),
-            leading: SDGAIcon(SDGAIconsStroke.file01),
+            leading: Icon(SDGAIconsStroke.file01),
           ),
           const SDGAMenuItem.divider(),
           const SDGAMenuItem.groupTitle(Text('GROUP LABEL')),
           SDGAMenuItem(
             onTap: () => setState(() => _firstSelected = !_firstSelected),
             label: const Text('Item Label'),
-            leading: const SDGAIcon(SDGAIconsStroke.file01),
+            leading: const Icon(SDGAIconsStroke.file01),
             trailing: SDGASwitch(
               value: _firstSelected,
               onChanged: (value) => setState(() => _firstSelected = value),
@@ -60,7 +60,7 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
           SDGAMenuItem(
             onTap: () => setState(() => _secondSelected = !_secondSelected),
             label: const Text('Item Label'),
-            leading: const SDGAIcon(SDGAIconsStroke.file01),
+            leading: const Icon(SDGAIconsStroke.file01),
             trailing: SDGASwitch(
               value: _secondSelected,
               onChanged: (value) => setState(() => _secondSelected = value),
@@ -69,7 +69,7 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
           SDGAMenuItem(
             onTap: () => setState(() => _thirdSelected = !_thirdSelected),
             label: const Text('Item Label'),
-            leading: const SDGAIcon(SDGAIconsStroke.file01),
+            leading: const Icon(SDGAIconsStroke.file01),
             trailing: SDGASwitch(
               value: _thirdSelected,
               onChanged: (value) => setState(() => _thirdSelected = value),
@@ -89,7 +89,7 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
           style: Theme.of(context).brightness == Brightness.light
               ? SDGAButtonStyle.primaryNeutral
               : SDGAButtonStyle.secondary,
-          icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+          icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
           onPressed: () => controller.open(),
         );
       },
@@ -99,7 +99,7 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
   SDGAMenuItem _buildTagItem(SDGATagColor color) => SDGAMenuItem(
     onTap: () {},
     label: const Text('Item Label'),
-    leading: const SDGAIcon(SDGAIconsStroke.file01),
+    leading: const Icon(SDGAIconsStroke.file01),
     trailing: SDGATag(
       label: const Text('Label'),
       size: SDGATagSize.small,
