@@ -1,5 +1,5 @@
-## Unreleased
-* **Breaking Change**: Requires `sdga_icons: ^1.0.0` (was `^0.1.0`). sdga_icons 1.0.0 moves to DGA's new icon library; its icon constants are plain `IconData`, and `SDGAIcon`, `SDGAIconData` and the Bulk, Duotone, Twotone and Sharp styles are removed.
+## 1.3.0
+* **Requirements**: Requires `sdga_icons: ^1.0.0` (was `^0.1.0`). sdga_icons 1.0.0 moves to DGA's new icon library; its icon constants are plain `IconData`, and `SDGAIcon`, `SDGAIconData` and the Bulk, Duotone, Twotone and Sharp styles are removed.
 * **Icons**: Every built-in default icon (close button, dropdown arrows, date picker, pagination, stepper tick, rating star, ...) now uses Flutter's `Icon` with `SDGAIconsStroke`/`SDGAIconsSolid`. The rating bar star moves from the removed `SDGAIconsSharpSolid.star` to `SDGAIconsSolid.star`.
 * **Visual change**: Default icons look different because DGA redesigned most icons in the new library. Check your screens and update golden files.
 * **Migration**: If your app uses `SDGAIcon`, `SDGAIconData` or `.data`, migrate it as described in sdga_icons' ["Migrating from 0.x"](https://pub.dev/packages/sdga_icons#migrating-from-0x) guide: replace `SDGAIcon(...)` with `Icon(...)` and `SDGAIconData` with `IconData`.
