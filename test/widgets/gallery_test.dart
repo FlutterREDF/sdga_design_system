@@ -136,7 +136,6 @@ List<_Entry> _display() => [
     (
       'SDGAAvatarGroup stacked=$stacked',
       () => SDGAAvatarGroup(
-        type: SDGAAvatarType.initials,
         stacked: stacked,
         avatars: [for (var i = 0; i < 30; i++) SDGAAvatar.initials(initials: 'U$i')],
       ),
@@ -144,7 +143,6 @@ List<_Entry> _display() => [
   (
     'SDGAAvatarGroup single square small',
     () => SDGAAvatarGroup(
-      type: SDGAAvatarType.icon,
       size: SDGAAvatarSizes.small,
       square: true,
       avatars: const [SDGAAvatar.icon(size: SDGAAvatarSizes.small, square: true, icon: _icon)],

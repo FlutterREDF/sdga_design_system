@@ -11,7 +11,6 @@ Widget _group(AlignmentGeometry alignment) => Center(
       child: SizedBox(
         width: 400,
         child: SDGAAvatarGroup(
-            type: SDGAAvatarType.initials,
             alignment: alignment,
             avatars: _avatars(2)),
       ),
@@ -29,7 +28,7 @@ void main() {
         SizedBox(
             width: 100,
             child: SDGAAvatarGroup(
-                type: SDGAAvatarType.initials, avatars: _avatars(10))));
+                avatars: _avatars(10))));
     expect(find.textContaining('+'), findsOneWidget);
   });
 
@@ -42,7 +41,7 @@ void main() {
 
   reviewTestWidgets('Actions M2: empty avatar list builds', (tester) async {
     await pumpSDGA(tester,
-        const SDGAAvatarGroup(type: SDGAAvatarType.initials, avatars: []));
+        const SDGAAvatarGroup(avatars: []));
     expect(tester.takeException(), isNull);
   });
 
@@ -53,7 +52,7 @@ void main() {
         tester,
         Row(children: [
           const Text('Participants'),
-          SDGAAvatarGroup(type: SDGAAvatarType.initials, avatars: _avatars(3)),
+          SDGAAvatarGroup(avatars: _avatars(3)),
         ]));
     expect(tester.takeException(), isNull);
   });
@@ -82,7 +81,6 @@ void main() {
         SizedBox(
             width: 400,
             child: SDGAAvatarGroup(
-                type: SDGAAvatarType.initials,
                 size: SDGAAvatarSizes.large,
                 avatars: _avatars(2))));
     for (final w in tester.widgetList(find.byType(SDGAAvatar))) {
@@ -98,11 +96,31 @@ void main() {
         SizedBox(
             width: 400,
             child: SDGAAvatarGroup(
-                type: SDGAAvatarType.initials,
                 square: true,
                 avatars: _avatars(2))));
     for (final w in tester.widgetList<SDGAAvatar>(find.byType(SDGAAvatar))) {
       expect(w.square, isTrue);
     }
+  });
+
+  testWidgets('the deprecated type parameter is accepted and ignored',
+      (tester) async {
+    await pumpSDGA(
+        tester,
+        SizedBox(
+            width: 400,
+            child: SDGAAvatarGroup(
+                // ignore: deprecated_member_use_from_same_package
+                type: SDGAAvatarType.image,
+                avatars: [
+                  const SDGAAvatar.initials(initials: 'AB'),
+                  const SDGAAvatar.icon(icon: Icon(Icons.person)),
+                ])));
+    expect(tester.takeException(), isNull);
+    final avatars =
+        tester.widgetList<SDGAAvatar>(find.byType(SDGAAvatar)).toList();
+    expect(avatars.map((a) => a.type),
+        [SDGAAvatarType.initials, SDGAAvatarType.icon]);
+    expect(find.text('AB'), findsOneWidget);
   });
 }

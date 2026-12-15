@@ -23,7 +23,6 @@ class _AvatarsPageState extends BaseComponentsPageState<AvatarsPage> {
   Widget buildContent() {
     if (_group) {
       return SDGAAvatarGroup(
-        type: _type,
         size: _size,
         square: _square,
         stacked: _groupStacked,

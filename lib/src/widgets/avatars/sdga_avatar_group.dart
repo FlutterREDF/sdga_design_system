@@ -9,7 +9,6 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// ```dart
 /// SDGAAvatarGroup(
 ///   avatars: [avatar1, avatar2, avatar3],
-///   type: SDGAAvatarType.initials,
 ///   size: SDGAAvatarSizes.medium,
 /// )
 /// ```
@@ -18,7 +17,11 @@ class SDGAAvatarGroup extends StatelessWidget {
   const SDGAAvatarGroup({
     super.key,
     required this.avatars,
-    required this.type,
+    @Deprecated(
+      'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
+      'This feature was deprecated after v1.2.0.',
+    )
+    this.type,
     this.size = SDGAAvatarSizes.tiny,
     this.stacked = true,
     this.square = false,
@@ -39,7 +42,11 @@ class SDGAAvatarGroup extends StatelessWidget {
   /// This does not change the avatars: each avatar in [avatars] keeps the
   /// content type it was created with. The value is not used for layout or
   /// painting.
-  final SDGAAvatarType type;
+  @Deprecated(
+    'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
+    'This feature was deprecated after v1.2.0.',
+  )
+  final SDGAAvatarType? type;
 
   /// Whether to display the avatars in a stacked layout.
   ///
