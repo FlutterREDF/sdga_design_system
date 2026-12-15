@@ -986,7 +986,9 @@ class _SDGATextFieldState extends State<SDGATextField>
 
     if (widget.focusNode != oldWidget.focusNode) {
       (oldWidget.focusNode ?? _focusNode)?.removeListener(_handleFocusChanged);
-      (widget.focusNode ?? _focusNode)?.addListener(_handleFocusChanged);
+      // Use the effective node so that switching to null creates the internal
+      // node (if needed) and still listens to it.
+      _effectiveFocusNode.addListener(_handleFocusChanged);
     }
 
     _effectiveFocusNode.canRequestFocus = _canRequestFocus;

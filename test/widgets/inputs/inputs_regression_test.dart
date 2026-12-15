@@ -335,4 +335,46 @@ void main() {
     expect(find.text('gone'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (name, from, to) in <(String, bool, bool)>[
+    ('a node to null', true, false),
+    ('null to a node', false, true),
+    ('node A to node B', true, true),
+  ]) {
+    testWidgets('Forms: text field focus styling follows a focusNode swap from '
+        '$name', (tester) async {
+      final a = FocusNode(), b = FocusNode();
+      addTearDown(a.dispose);
+      addTearDown(b.dispose);
+      final states = WidgetStatesController();
+      addTearDown(states.dispose);
+      final focusChanges = <bool>[];
+      final swapped = ValueNotifier(false);
+      addTearDown(swapped.dispose);
+      await pumpSDGA(
+        tester,
+        _field(ValueListenableBuilder<bool>(
+          valueListenable: swapped,
+          builder: (_, s, _) => SDGATextField(
+            statesController: states,
+            onFocusChanged: focusChanges.add,
+            focusNode: s ? (to ? b : null) : (from ? a : null),
+          ),
+        )),
+      );
+      swapped.value = true;
+      await tester.pump();
+
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      if (to) expect(b.hasFocus, isTrue);
+      expect(states.value, contains(WidgetState.focused));
+      expect(focusChanges, [true]);
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      expect(states.value, isNot(contains(WidgetState.focused)));
+      expect(focusChanges, [true, false]);
+    });
+  }
 }
