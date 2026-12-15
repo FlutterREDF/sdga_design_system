@@ -91,7 +91,7 @@ SDGAButton(
 ```
 
 ### Gotchas
-- `SDGAButton.destructive*` **ignores `onColor`**: destructive colours are the same on any background.
+- `SDGAButton.destructive*` honours `onColor`: on-colour danger labels, disabled colours and focus rings; `primary` becomes a white fill with a red label.
 - `removeBackground` only changes the resting background. Hover, pressed and focus backgrounds still apply.
 - Icon-only variants (`.icon`, `.destructiveIcon`, `.close`, `.fab` without child) have no accessible label. Pass `tooltip:` (which is also the semantic message) or wrap the button in `Semantics(label: ...)`.
 - `.fab` is a plain widget: pass it to `Scaffold.floatingActionButton` yourself. Its corners are fully rounded. `.close` is also fully rounded; everything else uses `radiusSmall`.
@@ -151,7 +151,7 @@ const SDGATag.status(
 )
 ```
 
-Gotchas: status tags are always pill-shaped. `customStatus` ignores `style`. It also draws a grey neutral border and square-ish corners unlike `.status`, and `textColor` null leaves the text uncoloured, so always pass all three colours. Use `SDGATagColor.onColor` only on dark or brand backgrounds.
+Gotchas: status tags (including `customStatus`) are always pill-shaped with no border. `customStatus` uses `backgroundColor` for both `inverted` and `subtle` (no light variant can be derived), and `ghost` drops the background. Pass `textColor` too; it is always respected. Use `SDGATagColor.onColor` only on dark or brand backgrounds.
 
 ---
 
@@ -193,7 +193,7 @@ Gotchas: there is no positioning helper, so overlay it yourself. Text is always 
 `SDGAAvatarType`: `initials`, `icon`, `image`.
 `SDGAAvatarSizes` (outer size / icon size): `tiny` 24/16, `extraSmall` 32/24, `small` 40/32, `medium` 48/32, `large` 64/40, `extraLarge` 80/56, `huge` 120/80. All sizes draw a white border of 2px, or 4px for `huge`.
 
-`SDGAAvatarGroup({required List<SDGAAvatar> avatars, required SDGAAvatarType type, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N".
+`SDGAAvatarGroup({required List<SDGAAvatar> avatars, required SDGAAvatarType type, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N". Under unbounded width (e.g. in a `Row`) it sizes itself to fit all avatars.
 
 ```dart
 SDGAAvatarGroup(
@@ -208,9 +208,9 @@ SDGAAvatarGroup(
 ```
 
 Gotchas (group):
-- `size` is used for layout only, and `square` only for the "+N" bubble. Give each child avatar the same `size`/`square` yourself. `type` is unused.
-- It is `width: double.infinity`, so it needs bounded width (it crashes in a `Row` without `Expanded`). An **empty `avatars` list throws**.
-- Non-centre `alignment` is mirrored wrongly in RTL. Keep `Alignment.center` for RTL apps.
+- The group's `size` and `square` override those of every child avatar (each is rebuilt at the group's size and shape). `type` is required but unused.
+- An empty `avatars` list builds (nothing shown). Bounded width is only needed if you want overflow into "+N".
+- `alignment` works in RTL: `AlignmentDirectional.centerStart` is the right edge, while a physical `Alignment.centerRight` stays on the right.
 
 ---
 
@@ -234,7 +234,7 @@ const SDGAFeaturedIcon(
 )
 ```
 
-Gotcha: the enum doc comments for `dark`/`light` describe the opposite of what renders. Trust the table above.
+`dark` is the solid saturated background with an on-colour icon; `light` is the pale tint with a coloured icon.
 
 ---
 
@@ -258,7 +258,7 @@ const SDGAFeedbackIcon(
 )
 ```
 
-Gotchas: `addRing` has no effect when `outlineBorder` is true. Ring colours are fixed palette shades and do not adapt to dark mode. On web the glyph cut-out is filled with `backgrounds.white` unless you pass `iconFillColor`. `type` and `color` are independent, so set both.
+Gotchas: `addRing` has no effect when `outlineBorder` is true. Ring colours come from the theme (`backgrounds.neutral100` / `info50` / `success50` / `warning50` / `error50`), so they follow dark mode. Changing `iconFillColor` repaints. On web the glyph cut-out is filled with `backgrounds.white` unless you pass `iconFillColor`. `type` and `color` are independent, so set both.
 
 ---
 
@@ -274,7 +274,7 @@ Gotchas: `addRing` has no effect when `outlineBorder` is true. Ring colours are 
 const SDGASpinner(size: SDGASpinnerSizes.medium, semanticsLabel: 'Loading')
 ```
 
-Gotchas: it is indeterminate only, with no `value`. Use `style: onColor` on dark backgrounds. The stroke is painted centred on the box edge, so it bleeds about strokeWidth/2 outside the box. Leave a little padding.
+Gotchas: it is indeterminate only, with no `value`. Use `style: onColor` on dark backgrounds. The stroke is drawn inside the box, so it isn't clipped in tight slots. Semantics use the `loadingSpinner` role.
 
 ---
 
@@ -303,7 +303,7 @@ SDGABanner(
 )
 ```
 
-Gotchas: the link and button only appear when their `*Child` is set. A null callback renders them disabled. Icons: neutral and info show the info glyph, error shows a warning (exclamation) circle, warning shows a triangle. The action row reserves 24px even when empty.
+Gotchas: the link and button only appear when their `*Child` is set. A null callback renders them disabled. Icons: neutral and info show the info glyph, error shows a warning (exclamation) circle, warning shows a triangle. With no actions (or no content) no empty row or gap is reserved.
 
 ---
 
@@ -313,7 +313,7 @@ Gotchas: the link and button only appear when their `*Child` is set. A null call
 
 | Constructor | Specific params |
 |---|---|
-| `SDGACard()` | `onTap`, `primaryAction`, `secondaryAction`, `enabled = true` |
+| `SDGACard()` | `onTap`, `primaryAction`, `secondaryAction`, `enabled = true`, `onFocusChange` (`ValueChanged<bool>?`), `focusNode`, `autofocus = false` |
 | `SDGACard.selectable()` | **required** `isSelected`, **required** `onSelectionChanged` (`ValueChanged<bool>?`; null disables the card); `onFocusChange`, `focusNode`, `autofocus = false` |
 | `SDGACard.expandable()` | **required** `isExpanded`, **required** `expandedChild`, **required** `onExpandedChanged` (null disables the card); `padExpandedChildHorizontally = true` |
 
@@ -345,9 +345,8 @@ SDGACard(
 Gotchas:
 - Set `padChildHorizontally: false` when `child` contains a horizontal list, then pad the inner widgets with `SDGANumbers.spacingXL` (this is what the example does).
 - `enabled: false` greys the card but does **not** disable `primaryAction`/`secondaryAction`. Null their `onPressed` too.
-- Expandable: a null `onExpandedChanged` greys the whole card, not just the chevron. The collapsed `expandedChild` stays in the tree (SizeTransition) and is still reachable by screen readers.
-- A normal card with `onTap` cannot take keyboard focus (only selectable cards are focusable).
-- Some doc comments reference non-existent APIs (`SDGARating`, `SDGACard(isSelected:)`). Ignore them.
+- Expandable: a null `onExpandedChanged` disables only the chevron button; the card keeps its normal look (`enabled` stays true). The collapsed `expandedChild` is hidden from screen readers and keyboard focus, and the expanded content sits 20px below the content above it.
+- A normal card with `onTap` is keyboard-focusable (Tab, then Enter/Space), shows the focus border, and is announced as tappable. Without `onTap` it is not focusable, has no tap semantics and no hover/pressed feedback.
 
 ---
 
@@ -374,7 +373,7 @@ SDGAAccordionList<int>(
 )
 ```
 
-Gotchas: it requires a `Material` ancestor and `MaterialLocalizations` (it asserts both). `value`s must be unique (asserted). Open state is internal; `initialOpenAccordionValue` is read only in `initState`. Use `maxLines: 1` titles. `flushEndPadding: true` reduces the body's end padding to 16px (it does not remove it).
+Gotchas: it requires a `Material` ancestor and `MaterialLocalizations` (it asserts both). `value`s must be unique (asserted). Open state is internal; `initialOpenAccordionValue` is read only in `initState`. Use `maxLines: 1` titles. `flushEndPadding: true` makes the body's end padding match its start padding (16px, or 0 together with `flushPadding: true`).
 
 ---
 
@@ -404,7 +403,7 @@ Gotchas: it is stateless, so update `selectedItem` in `onChanged`. A null `onCha
 
 `SDGAPagination({required void Function(int page)? onPageChange, currentPage = 1, totalPageCount = 1, size = SDGAWidgetSize.medium})`. It asserts `totalPageCount >= 1` and `1 <= currentPage <= totalPageCount`.
 
-Button size: small 24, medium 32, large 40. It shows up to 7 page slots with "..." gaps depending on the available width.
+Button size: small 24, medium 32, large 40. It shows up to 7 page slots with "..." gaps depending on the available width; under unbounded width (in a `Row` or horizontal scroll view) it shows the full 7.
 
 ```dart
 SDGAPagination(
@@ -415,7 +414,7 @@ SDGAPagination(
 )
 ```
 
-Gotchas: it is stateless. A null `onPageChange` disables everything. It uses a `LayoutBuilder`, so it **needs bounded width**: it throws inside a `Row` without `Expanded`/`SizedBox`. The prev/next arrows have no semantic labels.
+Gotchas: it is stateless. A null `onPageChange` disables everything. Every control is a labelled button for screen readers; the arrows use the localized `MaterialLocalizations` previous/next page labels, so a `MaterialApp` is needed.
 
 ---
 
@@ -469,7 +468,7 @@ Gotcha: `SDGAVerticalDivider` needs bounded height, for example inside an `Intri
 const SDGAPlaceholder(message: 'MAP')
 ```
 
-Gotcha: its height is hard-coded to 280, so `fallbackHeight` can only shrink it. Its colours are fixed greens and do not change in dark mode. Do not ship it.
+It behaves like Flutter's `Placeholder`: it fills bounded constraints and uses `fallbackWidth`/`fallbackHeight` only where they are unbounded. Colours come from the theme (`borders.success`, `backgrounds.success50`). Do not ship it.
 
 ---
 

@@ -41,8 +41,8 @@ MaterialApp(
 ```
 
 - `applySDGATheme()` picks light or dark tokens from `ThemeData.brightness`, so always call it on a ThemeData with the right brightness.
-- Build `ThemeData` once (field / `static final`), not inline in a frequently-rebuilt `build` — the theme extension has no `==`, so rebuilding it triggers a theme animation each time.
-- `SDGATheme.copyWith()` throws `UnimplementedError`; never call it.
+- Requires Flutter 3.44.0+ / Dart 3.12.0+.
+- `SDGATheme` and `SDGAColorScheme` have value equality, so an inline `applySDGATheme()` no longer re-animates the theme on rebuild; building `ThemeData` once is still cheaper. `SDGATheme.copyWith({colorScheme})` returns a new `SDGATheme`.
 - The font is bundled; SDGA widgets use it automatically. To make plain `Text`/Material widgets match, set `fontFamily: 'packages/sdga_design_system/IBMPlexSansArabic'` on ThemeData.
 
 Full details: `references/foundations.md`.
@@ -72,27 +72,23 @@ All reference files live in `references/` next to this file. Each has a table of
 - **Text fields and toggleables need a `Material` ancestor** (any `Scaffold`/`SDGAScaffold` is enough).
 - **Disabled = null callback.** Like Material, passing `onPressed: null` / `onChanged: null` renders the disabled state.
 - **Stateless controls are controlled.** `SDGAContentSwitcher`, `SDGAPagination`, toggleables etc. don't hold selection; update your state in the callback and pass the new value back.
-- **Bounded width.** `SDGAPagination` and `SDGAAvatarGroup` need bounded width (wrap in `Expanded`/`SizedBox` inside a `Row`); `SDGAAvatarGroup` throws on an empty list.
-- **Modals need the scroll controller.** `showSDGAModal`'s builder receives a `ScrollController`; attach it to a scrollable that wraps the `SDGAModal`, or dragging won't work.
+- **Bounded width.** A horizontal `SDGATabBar`, `SDGAInlineAlert`, `SDGANotificationToast` and `SDGAContentSwitcher(scrollable: false)` need bounded width (wrap in `Expanded` inside a `Row`). `SDGAPagination` and `SDGAAvatarGroup` now cope with unbounded width.
+- **Modals need the scroll controller.** `showSDGAModal`'s builder receives a `ScrollController`; attach it to a scrollable that wraps the `SDGAModal`, or dragging won't work. The sheet handles the keyboard and safe areas itself; don't add `viewInsets` padding.
 - **Colours from tokens.** `SDGAColorScheme.of(context).texts.display`, `.backgrounds.card`, `.borders.neutralPrimary`, etc. `SDGAColors.*` is static and ignores dark mode — use only for fixed brand art.
 - **Text styles carry no colour.** Always `SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.defaultColor)`.
 - **Never import `package:sdga_design_system/src/...`** or use hidden internals (`SDGADatePickerStyles`, `SDGAToggleableStateMixin`, …).
-- **Hijri** (high-risk; read `dates.md` §2 first): pass `calendarDelegate: const HijriCalendarDelegate()` **and** make every date argument a `HijriDateTime`, built with `HijriDateTime.fromHijri(1446, 9, 1)` or `dateTime.toHijri()`. The plain `HijriDateTime(y, m, d)` constructor takes **Gregorian** components, so it's a trap. Typed ranges need `DateTimeRange<HijriDateTime>(...)`. Results come back typed as `DateTime` but are `HijriDateTime` at runtime; cast them, and call `.toDateTime()` before storing.
-- **Date pickers need `MaterialLocalizations`** (any `MaterialApp`). For Arabic strings add the global delegates; `HijriDateFormat` treats only exactly `'ar'` as Arabic (`'ar_SA'` falls back to English).
+- **Hijri** (high-risk; read `dates.md` §2 first): pass `calendarDelegate: const HijriCalendarDelegate()` **and** make every date argument a `HijriDateTime`, built with `HijriDateTime.fromHijri(1446, 9, 1)` or `dateTime.toHijri()`. The plain `HijriDateTime(y, m, d)` constructor takes **Gregorian** components, so it's a trap. Results come back typed as `DateTime` but are `HijriDateTime` at runtime; cast them, and call `.toDateTime()` before storing. Dialog month names come from `HijriCalendarDelegate(locale: 'ar')` (default `'en'`), not the app locale.
+- **Date pickers need `MaterialLocalizations`** (any `MaterialApp`). For Arabic strings add the global delegates. Hijri formatters treat `'ar'`, `'ar_SA'` and `'ar-EG'` as Arabic.
 
-## Known issues in v1.1.0 (work around them)
+## Known limitations
 
-These are confirmed library bugs. Code you write should avoid triggering them, and you should mention the relevant one if a user's bug report matches:
+Still true in the current source; mention the relevant one if a user's bug report matches:
 
-- `SDGADropdownInput`: setting `value` back to `null` does not clear the shown selection. To reset it, give the field a new `Key`.
-- `SDGAMenu.builder` throws with its default constraints. Pass a tight width, e.g. `constraints: BoxConstraints.tightFor(width: 240)`, or use the default `SDGAMenu` constructor.
-- `SDGATabBar` doesn't check `TabController.length` against `tabs.length`. Keep them equal yourself.
-- `SDGACheckbox.layout` with `size: small/extraSmall` **and** `alertMessage` asserts. Use the medium size when you need an alert row.
-- A Hijri range returned by `showSDGADateRangePicker` can't be passed back as `initialDateRange`. Rebuild it as `DateTimeRange<HijriDateTime>(start: r.start as HijriDateTime, end: r.end as HijriDateTime)`.
-- With `HijriCalendarDelegate(useArabicNumerals: true)`, the picker's text-input mode can't parse its own output. Use `initialEntryMode: DatePickerEntryMode.calendarOnly` with Arabic numerals.
-- `showSDGAModal` doesn't move above the keyboard. If the modal has text inputs, wrap the content in `Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom))`.
-- A `GlobalKey<ScaffoldState>` on `SDGAScaffold` returns null. Use `Scaffold.of(context)` from a descendant `Builder`.
-- The README's Hijri example and several dartdoc examples don't compile, or use the Gregorian `HijriDateTime(y, m, d)` constructor. Trust the reference files over the dartdoc.
+- `DateUtils.dateOnly(h)` and the `DateTime.copyWith` extension, called on a `HijriDateTime` whose static type is `DateTime`, rebuild from the **Hijri** y/m/d (a date in ~1446 CE). Call `.toDateTime()` first, or cast and use `HijriDateTime.copyWith` (Hijri-aware).
+- `SDGAScaffold` doesn't forward its `key` to the inner `Scaffold`, so a `GlobalKey<ScaffoldState>` returns null. Use `Scaffold.of(context)` from a descendant `Builder`.
+- A controlled `SDGADropdownInput` that starts at `value: null` behaves as uncontrolled until it first receives a non-null `value`; after that, `null` clears it.
+- `SDGATextField`: swapping `focusNode` from a supplied node to `null` at runtime stops the focus styling from updating. Keep the same node (or none) for the field's lifetime.
+- Hijri dates outside 1343–1500 AH (1924–2077) use the arithmetic calendar and can differ from official Umm al-Qura dates by a day or two.
 
 ## Example: a small form screen
 

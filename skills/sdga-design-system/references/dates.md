@@ -45,14 +45,14 @@ MaterialApp(
 ```
 
 - `SDGACalendarDatePicker` and `SDGAYearPicker` also assert a `Material` ancestor and `Directionality`. The dialogs provide these. If you embed a picker inline, put it inside a `Scaffold`/`Material`.
-- **Hijri month and day names do not follow the app locale.** They come from `HijriCalendarDelegate(locale: 'ar' | 'en')`, which defaults to `'en'`. The calendar grid still takes weekday initials and `firstDayOfWeekIndex` from `MaterialLocalizations`. For an Arabic app, pass the locale explicitly:
+- **Hijri month and day names in the dialogs do not follow the app locale.** They come from `HijriCalendarDelegate(locale: 'ar' | 'en')`, which defaults to `'en'`. (Only `SDGACalendarDatePicker.hijri` follows the app locale by default, §5.) The calendar grid still takes weekday initials and `firstDayOfWeekIndex` from `MaterialLocalizations`. For an Arabic app, pass the locale explicitly:
 
 ```dart
 final lang = Localizations.localeOf(context).languageCode; // 'ar' or 'en'
 final delegate = HijriCalendarDelegate(locale: lang == 'ar' ? 'ar' : 'en', useArabicNumerals: false);
 ```
 
-- `HijriDateFormat(pattern, locale)` and `formatHijri(..., locale, ...)` check for exactly `'ar'`. Any other string, including `'ar_SA'`, gives English.
+- `HijriCalendarDelegate(locale:)`, `HijriDateFormat(pattern, locale)` and `formatHijri(..., locale, ...)` treat `'ar'` and regional Arabic locales (`'ar_SA'`, `'ar-EG'`) as Arabic; anything else gives English.
 
 ## 2. Gregorian vs Hijri: how switching works
 
@@ -60,7 +60,7 @@ Every Material picker takes `CalendarDelegate<DateTime> calendarDelegate`, which
 
 1. Pass `calendarDelegate: const HijriCalendarDelegate()` (or one with `locale: 'ar'`).
 2. Make **every** date argument a `HijriDateTime`: `firstDate`, `lastDate`, `initialDate`, `currentDate`, and the start and end of `initialDateRange`. `HijriCalendarDelegate` is a `CalendarDelegate<HijriDateTime>`, so a plain `DateTime` throws at runtime: `TypeError: 'DateTime' is not a subtype of type 'HijriDateTime'`.
-3. A range must be typed explicitly: `DateTimeRange<HijriDateTime>(start: h1, end: h2)`. An untyped `DateTimeRange(start: h1, end: h2)` written inline infers `DateTimeRange<DateTime>` and throws.
+3. For `showSDGADateRangePicker`, `initialDateRange` may be a `DateTimeRange` of either type argument, as long as `start`/`end` are `HijriDateTime` (a range it returned can be passed straight back). `SDGADateRangePickerDialog` used directly still needs `DateTimeRange<HijriDateTime>`.
 4. Results are statically typed `DateTime`/`DateTimeRange` but are `HijriDateTime` at runtime. Cast them: `final h = picked as HijriDateTime;`. Their `.year/.month/.day` are **Hijri**. Call `.toDateTime()` to get a plain Gregorian `DateTime` for storage or APIs.
 
 Convert a Gregorian `DateTime` you already have with `HijriDateTime.fromDatetime(d)` or `d.toHijri()`. **Do not** use `HijriDateTime(y, m, d)` for Hijri values, because that constructor takes **Gregorian** components.
@@ -97,7 +97,7 @@ Future<DateTime?> showSDGADatePicker({
 - `initialDate == null` opens with nothing selected on the month of `currentDate`. OK then returns `null` until the user taps a day.
 - Entry modes: `calendar` and `input` have a toggle button in the header. `calendarOnly` and `inputOnly` have no toggle.
 - When `locale` is null, `DatePickerTheme.of(context).locale` is honored.
-- `SDGADatePickerDialog(...)` takes the same fields plus `String? restorationId` and `EdgeInsets insetPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 24)`, and is named `initialCalendarMode` instead of `initialDatePickerMode`. Use it only with `Navigator.restorablePush` for state restoration. Hijri restoration is broken (see §12).
+- `SDGADatePickerDialog(...)` takes the same fields plus `String? restorationId` and `EdgeInsets insetPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 24)`, and is named `initialCalendarMode` instead of `initialDatePickerMode`. Use it only with `Navigator.restorablePush` for state restoration; a Hijri selection is restored as a `HijriDateTime`.
 
 ```dart
 // Gregorian
@@ -151,12 +151,12 @@ Future<DateTimeRange?> showSDGADateRangePicker({
 - Returns `DateTimeRange` with `start <= end`, both date-only. `start == end` is allowed (a one-day range). Returns `null` on cancel.
 - Asserts: `initialDateRange.start` and `.end` are within `[firstDate, lastDate]`, and if a predicate is set, both ends satisfy it.
 - Calendar mode shows a vertically scrolling list of months. Tapping selects the start. Tapping a day on or after the start sets the end. Tapping a day before the start, or any tap after a full range, restarts the selection with a new start. Days between start and end are **not** checked against `selectableDayPredicate`.
-- Confirm (`saveText`) is enabled only when both ends are set. Input mode validates on Save, shows `errorInvalidRangeText` when start > end, and uses `calendarDelegate.parseCompactDate`.
+- Confirm (`saveText`) is enabled only when both ends are set. Input mode validates on Save, shows `errorInvalidRangeText` when start > end, and uses `calendarDelegate.parseCompactDate`. `inputOnly` mode works without a `currentDate`.
 - `datePickerTheme.locale` is **not** honored here (unlike §3). Pass `locale:` yourself.
 - `const SDGADateRangePickerDialog({initialDateRange, required firstDate, required lastDate, currentDate, initialEntryMode, helpText, cancelText, confirmText, saveText, errorInvalidRangeText, errorFormatText, errorInvalidText, fieldStartHintText, fieldEndHintText, fieldStartLabelText, fieldEndLabelText, keyboardType = TextInputType.datetime, restorationId, switchToInputEntryModeIcon, switchToCalendarEntryModeIcon, selectableDayPredicate, calendarDelegate = const GregorianCalendarDelegate()})` does not call `dateOnly` itself, so pass midnight dates.
 
 ```dart
-// Hijri range. The type argument is REQUIRED.
+// Hijri range.
 final range = await showSDGADateRangePicker(
   context: context,
   firstDate: HijriDateTime.fromHijri(1445, 1, 1),
@@ -168,10 +168,9 @@ final range = await showSDGADateRangePicker(
   calendarDelegate: const HijriCalendarDelegate(),
 );
 if (range != null) {
-  // range is DateTimeRange<DateTime> holding HijriDateTime objects.
-  // Re-wrap before passing it back as initialDateRange:
-  final again = DateTimeRange<HijriDateTime>(
-    start: range.start as HijriDateTime, end: range.end as HijriDateTime);
+  // range is DateTimeRange<DateTime> holding HijriDateTime objects. It can be
+  // passed back as initialDateRange as is; cast the ends to read Hijri fields.
+  final start = range.start as HijriDateTime;
 }
 ```
 
@@ -204,12 +203,14 @@ factory SDGACalendarDatePicker.hijri({
   DatePickerMode initialCalendarMode = DatePickerMode.day,
   SelectableDayPredicate? selectableDayPredicate,
   bool useArabicNumerals = false,
+  String? locale,                          // null: app locale ('ar…' gives Arabic names)
 })
 ```
 
 - Asserts match §3. Give it a bounded height (the example uses `SizedBox(height: 350)`).
 - In year mode, picking a year keeps the selected day clamped to that month's length and to `[firstDate, lastDate]`. It selects that day only if `selectableDayPredicate` accepts it.
-- `.hijri` has **no `locale` parameter**, so month names are always English. For Arabic, use the main constructor with `calendarDelegate: const HijriCalendarDelegate(locale: 'ar')`. With the main constructor, `onDateChanged` gives a `DateTime` that you must cast.
+- `.hijri` uses the app locale for month and weekday names unless `locale` overrides it. With the main constructor and `calendarDelegate: const HijriCalendarDelegate(...)`, the delegate's `locale` (default `'en'`) applies and `onDateChanged` gives a `DateTime` that you must cast.
+- The initial screen-reader announcement formats the date with the calendar delegate, so Hijri dates are read with Hijri month names.
 
 ```dart
 SizedBox(
@@ -277,7 +278,7 @@ SDGAInputDatePickerFormField({
 ```
 
 - Gregorian text format comes from `MaterialLocalizations.formatCompactDate`/`parseCompactDate` (locale-dependent, e.g. `MM/dd/yyyy` in en_US).
-- Hijri text format is `d/m/yyyy`, the hint is `dd/mm/yyyy`, and `/` or `-` are accepted as separators. Validation only checks day 1..30 and month 1..12 (see §12).
+- Hijri text format is zero-padded `dd/mm/yyyy` (e.g. `05/08/1446`), matching the hint. `/` or `-` are accepted as separators, ASCII, Eastern Arabic (٠-٩) and Persian (۰-۹) digits are read, and days past the real end of the month (30/1/1446 in a 29-day month) are rejected.
 - Changing `initialDate` resets the text on the next frame. Each dependency change (e.g. a locale switch) re-formats the text from the last *valid* date, which discards unsaved typing.
 
 ```dart
@@ -358,7 +359,7 @@ showSDGAModal(context: context, builder: (context, _) => SizedBox(
 
 ## 9. HijriDateTime
 
-`class HijriDateTime extends DateTime`. Internally it stores the Gregorian instant. **`year`, `month`, `day` and `weekday` are overridden to return Hijri values.** `hour`, `minute` and the other time fields, `isUtc`, `millisecondsSinceEpoch`, `compareTo`/`isBefore`/`==` and `difference` behave like `DateTime`.
+`class HijriDateTime extends DateTime`. Internally it stores the Gregorian instant. **`year`, `month`, `day` and `weekday` are overridden to return Hijri values.** `hour`, `minute` and the other time fields, `isUtc`, `millisecondsSinceEpoch`, `compareTo`/`isBefore`/`==` and `difference` behave like `DateTime`. `toString()`/`toIso8601String()` return the **Gregorian** string, so `DateTime.parse` reads back the same instant.
 
 | Member | Meaning |
 |---|---|
@@ -368,13 +369,14 @@ showSDGAModal(context: context, builder: (context, _) => SizedBox(
 | `HijriDateTime(int gYear, [gMonth, gDay, hour, minute, second, ms, µs])` | **Gregorian** components, local time |
 | `HijriDateTime.utc(...)` | Gregorian components, UTC |
 | `HijriDateTime.now()` | local now |
-| `HijriDateTime.fromMillisecondsSinceEpoch(int)` / `.fromMicrosecondsSinceEpoch(int)` | local time (no `isUtc` param) |
+| `HijriDateTime.fromMillisecondsSinceEpoch(int, {bool isUtc = false})` / `.fromMicrosecondsSinceEpoch(int, {bool isUtc = false})` | local time, or UTC with `isUtc: true` |
 | `static HijriDateTime fromHijri(int year, [int month = 1, int day = 1])` | Hijri → local midnight. No time params. `day < 1` becomes 1, and overflow rolls into the next month |
-| `static HijriDateTime fromDatetime(DateTime)` | same instant, **always local** |
+| `static HijriDateTime fromDatetime(DateTime)` | same instant; UTC stays UTC, local stays local |
 | `DateTime.toHijri()` (extension `HijriDateExtension`) | `= HijriDateTime.fromDatetime(this)` |
 | `DateTime toDateTime()` | plain Gregorian `DateTime`; keeps time and UTC/local |
-| `static HijriDateTime parse(String)` / `tryParse(String)` | Hijri ISO-like string: `1446-08-15`, `14460815`, `15-08-1446`, with optional `T13:27:00`, `Z`, `+03:00` |
-| `add(Duration)`, `subtract(Duration)`, `toLocal()`, `toUtc()` | return `HijriDateTime` (always local, see §12) |
+| `static HijriDateTime parse(String)` / `tryParse(String)` | Hijri ISO-like string: `1446-08-15`, `14460815`, `15-08-1446`, `15081446` (read as DD/MM/YYYY when YYYYMMDD is invalid), with optional `T13:27:00`, `Z`, `+03:00`. Month outside 1..12 or day outside 1..30 throws `FormatException`; day 30 of a 29-day month rolls over. `...Z` gives a UTC value |
+| `add(Duration)`, `subtract(Duration)`, `toLocal()`, `toUtc()` | return `HijriDateTime`, keeping UTC/local like `DateTime` |
+| `HijriDateTime copyWith({int? year, int? month, int? day, int? hour, int? minute, int? second, int? millisecond, int? microsecond, bool? isUtc})` | returns `HijriDateTime`; `year/month/day` are **Hijri** (overflow rolls like `fromHijri`); keeps time zone. Wins over the `DateTime.copyWith` extension only when the static type is `HijriDateTime` |
 | `bool isBeforeSeconds(int)`, `isBeforeMinutes(int)` | `DateTime.now()` is before `this + n` |
 | `String formatHijri(String format, String locale, bool useArabicNumerals)` | see §11 |
 
@@ -382,15 +384,15 @@ Arithmetic:
 
 ```dart
 final h = HijriDateTime.fromHijri(1446, 9, 1);       // 1 Ramadan 1446 = 2025-03-01
-final plus10 = h.add(const Duration(days: 10));      // 24h steps (DST caveat)
-final safe   = HijriDateTime.fromHijri(h.year, h.month, h.day + 10); // calendar-day step, rolls months
+final plus10 = h.add(const Duration(days: 10));      // 24h steps (DST zones: may shift the hour)
+final safe   = h.copyWith(day: h.day + 10);          // calendar-day step, rolls months
 final nextMonth = const HijriCalendarDelegate().addMonthsToMonthDate(h, 1); // 1st of next Hijri month
-final days = const HijriCalendarDelegate().getDaysInMonth(1446, 9);         // 29 or 30 (DST caveat)
+final days = const HijriCalendarDelegate().getDaysInMonth(1446, 9);         // 29 or 30
 final greg = h.toDateTime();                         // DateTime(2025, 3, 1)
 final back = DateTime(2025, 3, 1).toHijri();         // 1446/9/1
 ```
 
-**Supported range:** conversion uses an Umm al-Qura table covering **1 Muharram 1343 – end of Dhu al-Hijjah 1500 AH (1 Aug 1924 – 16 Nov 2077)**. Outside that range an arithmetic fallback is used. Keep `firstDate`/`lastDate` inside **1343/1/1 .. 1500/12/29**. Values in the ~10 days before the table start and the ~3 months after its end are wrong (§12).
+**Supported range:** conversion uses an Umm al-Qura table covering **1 Muharram 1343 – 29 Dhu al-Hijjah 1500 AH (1 Aug 1924 – 16 Nov 2077)**; every month in it has 29 or 30 days. Outside that range the arithmetic (tabular) Islamic calendar is used, joined to the table without a gap. Every date converts to a valid Hijri date (days 1..30), but dates outside the table can differ from official Umm al-Qura by a day or two.
 
 ## 10. HijriCalendarDelegate
 
@@ -403,17 +405,17 @@ const HijriCalendarDelegate({String locale = 'en', bool useArabicNumerals = fals
 | `now()` | `HijriDateTime.now()` |
 | `dateOnly(d)` | `fromHijri(d.year, d.month, d.day)`, local midnight, strips time |
 | `getMonth(y, m)` / `getDay(y, m, d)` | `fromHijri(...)` |
-| `getDaysInMonth(y, m)` | days between the 1st of this month and the next |
+| `getDaysInMonth(y, m)` | days between the 1st of this month and the next, counted on UTC dates (DST-safe) |
 | `monthDelta(a, b)` | `(b.year-a.year)*12 + b.month-a.month` (Hijri) |
-| `addMonthsToMonthDate(d, n)` | 1st of the Hijri month `n` months away. Wrong for most negative `n` (§12) |
-| `addDaysToDate(d, n)` | `d.add(Duration(days: n))` |
+| `addMonthsToMonthDate(d, n)` | 1st of the Hijri month `n` months away (any sign of `n`) |
+| `addDaysToDate(d, n)` | adds `n` calendar days (DST-safe), keeping the time and UTC/local |
 | `firstDayOffset(y, m, loc)` | uses `loc.firstDayOfWeekIndex` |
 | `formatMonthYear` | `'MMMM yyyy'` → "Ramadan 1446" / "رمضان 1446" |
 | `formatYear(y, loc)` | `'yyyy'` |
-| `formatMediumDate` | `'DD, MMMM dd'` → "Sat, Ramadan 1" (used as the dialog header) |
-| `formatShortMonthDay` / `formatShortDate` / `formatFullDate` | `'MMMM dd'` / `'MMMM dd, yyyy'` / `'DDDD, MMMM dd, yyyy'` |
-| `formatCompactDate` | `'dd/mm/yyyy'` → "1/9/1446" (not zero-padded) |
-| `parseCompactDate(s, loc)` | `d/m/y` or `d-m-y`, **ASCII digits only**, day 1..30, month 1..12, else `null` |
+| `formatMediumDate` | `'DD, MMMM d'` → "Sat, Ramadan 1" (used as the dialog header) |
+| `formatShortMonthDay` / `formatShortDate` / `formatFullDate` | `'MMMM d'` / `'MMMM d, yyyy'` / `'DDDD, MMMM d, yyyy'` (day unpadded) |
+| `formatCompactDate` | `'dd/mm/yyyy'` → "01/09/1446" (zero-padded) |
+| `parseCompactDate(s, loc)` | `d/m/y` or `d-m-y`; ASCII, Eastern Arabic or Persian digits; bidi marks ignored; month 1..12 and day 1..`getDaysInMonth`, else `null` |
 | `dateHelpText` | `'dd/mm/yyyy'` (not localized) |
 
 ## 11. Formatting: formatHijri and HijriDateFormat
@@ -424,15 +426,15 @@ There are two formatters, and their tokens conflict.
 
 | Token | Output | Note |
 |---|---|---|
-| `dd` / `d` | day | `dd` is **not** zero-padded. `d` ignores `useArabicNumerals` |
+| `dd` / `d` | day | `dd` zero-padded, `d` unpadded |
 | `DDDD` / `DD` | long / short weekday ("Saturday"/"Sat", "السبت"/"سبت") | |
-| `mm` / `m` | month number | not padded |
+| `mm` / `m` | month number | `mm` zero-padded, `m` unpadded |
 | `MMMM` / `MM` | long / short month name ("Ramadan"/"Ram", "رمضان"/"رمض") | |
-| `yyyy` / `yy` | year / last 2 digits | `yy` throws if year < 1000 |
+| `yyyy` / `yy` | year / last 2 digits (zero-padded) | |
 
-`locale` is `'ar'` or anything else, which gives English. `useArabicNumerals` converts digits to ٠-٩.
+`locale` `'ar'` (or `'ar_SA'`, `'ar-EG'`) gives Arabic; anything else gives English. `useArabicNumerals` converts every number to ٠-٩.
 
-**`HijriDateFormat(String pattern, [String? locale])`** uses intl-style patterns. The default locale is `"en"`, and only `"ar"` gives Arabic.
+**`HijriDateFormat(String pattern, [String? locale])`** uses intl-style patterns. The default locale is `"en"`; `"ar"` and regional Arabic locales give Arabic.
 
 ```dart
 final f = HijriDateFormat('EEEE d MMMM y', 'ar')..useNativeDigits = true; // ٠-٩ digits (ar only)
@@ -445,12 +447,14 @@ HijriDateFormat('dd/MM/yyyy').format(h);       // 05/08/1446  (MM = padded NUMBE
 | `d`, `dd` | Hijri day, padded to width |
 | `M`, `MM` / `MMM` / `MMMM` / `MMMMM` | month number / short / long / narrow name (`L…` standalone) |
 | `y`, `yyyy` / `yy` | year / 2-digit year |
+| `G` / `D` | era (AH / هـ) / Hijri day of year |
+| `z`, `v` / `Z` | time zone name / RFC 822 offset |
 | `E…E` (≥4) / `E` | weekday long / short. `c` standalone |
 | `H`, `h`, `K`, `k`, `m`, `s`, `S`, `a` | time fields, same as intl |
 | `Q` | quarter of the Hijri year |
 | `'text'` | literal, and `''` gives a quote |
 
-Avoid `G` (prints AD/م), `D` (Gregorian day-of-year) and `z`/`Z`/`v` (throw `UnimplementedError`). Arabic `MMMMM` uses Gregorian initials. **There is no `parse` method**, even though the class doc shows one. To parse, use `HijriDateTime.parse` or the delegate's `parseCompactDate`.
+Arabic `MMMMM` uses Hijri initials. **There is no `parse` method.** To parse, use `HijriDateTime.parse` or the delegate's `parseCompactDate`.
 
 Arabic long month names: محرم، صفر، رجب، شعبان، رمضان، شوال، ذو القعدة، ذو الحجة are the same in both formatters. Months 3–6 differ:
 - `formatHijri` and the delegate: ربيع الاول، ربيع الثاني، جمادى الأول، جمادى الثاني
@@ -460,18 +464,14 @@ English is "Sha'aban". Months 3–6, 11 and 12 differ only in capitalization: `f
 
 ## 12. Gotchas
 
-1. **`HijriDateTime(1446, 9, 1)` is Gregorian year 1446.** Use `HijriDateTime.fromHijri(1446, 9, 1)`. The README Hijri example and the `SDGACalendarDatePicker` dartdoc both make this mistake and fail the `initialDate <= lastDate` assert.
-2. **Mixing types throws.** In Hijri mode every date passed in must be a `HijriDateTime`, and ranges must be `DateTimeRange<HijriDateTime>`. A range *returned* by the Hijri range picker is `DateTimeRange<DateTime>`, so re-wrap it before passing it back (§4).
-3. **Results are Hijri-valued `DateTime`s.** `picked.year` is Hijri. Before storing, sending to a server, using `DateFormat`, `DateUtils.dateOnly`, `copyWith`, `toString` or `toIso8601String`, call `.toDateTime()`. Those APIs read the overridden getters and produce Gregorian dates in year ~1446 CE. For example, `h.copyWith(hour: 5)` returns year 1446 CE and `h.toString()` gives `1446-08-15 00:00:00.000`.
-4. **UTC is not preserved.** `fromDatetime`, `toHijri()`, `add`, `subtract`, `toUtc()` and `parse('...Z')` all return *local* instances, and `toUtc().isUtc == false`. The Hijri day is computed from the local wall-clock date. Convert UTC timestamps with `.toLocal().toHijri()` and compare instants, not fields.
-5. **DST timezones lose the last day of one Hijri month per year.** `getDaysInMonth` truncates across DST (e.g. Ramadan 1446 shows 28 days in America/New_York). `addDaysToDate` uses 24h durations. Saudi time (no DST) is unaffected. Don't rely on the delegate's month lengths in DST zones.
-6. **Arabic numerals break input mode.** With `useArabicNumerals: true`, the compact text is ١٥/٨/١٤٤٦, but `parseCompactDate` only reads ASCII digits, so the dialog in input mode cannot be confirmed. Use `DatePickerEntryMode.calendarOnly` when `useArabicNumerals` is true.
-7. **Typed day 30 in a 29-day month is accepted** and silently becomes the 1st of the next month. If you need it rejected, re-validate the result with `getDaysInMonth`.
-8. **`addMonthsToMonthDate(d, n)` is wrong for negative `n` that crosses a year** (e.g. 1446/3 −12 gives 1446/3). For past months use `fromHijri` and compute `(y, m)` yourself with floor division.
-9. **Range limits:** stay within 1343–1500 AH. Dates 22–31 Jul 1924 produce day −9..0, and dates from 17 Dec 2077 for about 3 months produce days 31..99. The table also has a few malformed historic months (1343/9, 1345/5, 1345/8, 1348/11, 1348/12, 1349/10, 1349/11, 1364/8) with 28 or 31 days.
-10. **Hijri names ignore the app locale.** Pass `HijriCalendarDelegate(locale: 'ar')`. `SDGACalendarDatePicker.hijri` cannot set it. Weekday initials and button labels need `GlobalMaterialLocalizations` for Arabic.
-11. **`SDGAYearPicker.onChanged` gives a month-start date**, not the selected day.
-12. **State restoration in Hijri mode crashes.** `RestorableDateTimeN` restores a plain `DateTime`. Don't set `restorationId` on the dialogs together with `HijriCalendarDelegate`.
-13. **`HijriDateTime.parse('15081446')`** is read as YYYYMMDD. Out-of-range months and days are not rejected (`1446-13-40` gives 1447/2/10). Use separators and validate.
-14. **Time of day:** all Material pickers strip the time (`dateOnly`). To combine a picked date with a time, use `toDateTime()` and then `DateTime(g.year, g.month, g.day, hh, mm)`.
-15. The Cupertino pickers are Gregorian only. For Hijri, use the Material pickers.
+1. **`HijriDateTime(1446, 9, 1)` is Gregorian year 1446.** Use `HijriDateTime.fromHijri(1446, 9, 1)`. Passing it as a Hijri bound fails the `initialDate <= lastDate` assert.
+2. **Mixing types throws.** In Hijri mode every date passed in must be a `HijriDateTime` (a plain `DateTime` gives a `TypeError`). Ranges passed to `showSDGADateRangePicker` only need `HijriDateTime` ends (§4).
+3. **Results are Hijri-valued `DateTime`s.** `picked.year` is Hijri. Before storing, sending to a server or using `DateFormat`, call `.toDateTime()`. `toString()`/`toIso8601String()` are already Gregorian, and `HijriDateTime.copyWith` is Hijri-aware. **Still wrong (known limitation):** `DateUtils.dateOnly(h)` and the `DateTime.copyWith` extension when the static type is `DateTime` (e.g. on an uncast picker result) rebuild from the Hijri `year/month/day` and give a date in ~1446 CE. Cast to `HijriDateTime` or call `.toDateTime()` first.
+4. **UTC is preserved** by `fromDatetime`, `toHijri()`, `toUtc()`, `add`, `subtract`, `copyWith` and `parse('...Z')`. The Hijri fields follow the value's own calendar date (UTC date for UTC values, local date otherwise), so the same instant can be a different Hijri day in UTC and local time.
+5. **`h.add(Duration(days: n))` is 24-hour steps**, which can shift the hour across DST. For calendar days use `h.copyWith(day: h.day + n)` or `HijriCalendarDelegate().addDaysToDate(h, n)`.
+6. **Range limits:** 1343–1500 AH use the Umm al-Qura table; other dates use the arithmetic calendar and may be off by a day or two from official dates. All days are valid (1..30).
+7. **Dialog Hijri names follow `HijriCalendarDelegate(locale:)`, not the app.** Pass `HijriCalendarDelegate(locale: 'ar')` for Arabic. Weekday initials and button labels need `GlobalMaterialLocalizations` for Arabic.
+8. **`SDGAYearPicker.onChanged` gives a month-start date**, not the selected day.
+9. **`HijriDateTime.parse` accepts day 30 of a 29-day month** and rolls over, like `DateTime.parse`. The picker input field (`parseCompactDate`) rejects it.
+10. **Time of day:** all Material pickers strip the time (`dateOnly`). To combine a picked date with a time, use `toDateTime()` and then `DateTime(g.year, g.month, g.day, hh, mm)`.
+11. The Cupertino pickers are Gregorian only. For Hijri, use the Material pickers.

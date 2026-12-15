@@ -73,8 +73,8 @@ SDGAInputDecoration copyWith({...same params...})
 - `copyWith` uses `x ?? this.x`, so it **cannot clear** a field to null. To remove a value, build a new decoration.
 - When there is an error, the helper is hidden. The label shakes each time a new non-null `errorText` appears.
 - `prefix` and `suffix` are attached boxes (see §6). `prefixIcon` and `suffixIcon` are 24px icons inside the field.
-- A `prefixIcon` keeps its normal colour while the field is disabled, and it turns grey (the disabled colour) while the field is in error. This is a known bug.
-- Combining `error:` (a widget) with a `validator` or `maxLength` overflow triggers an assert. Use `errorText` in forms.
+- `prefixIcon`/`suffixIcon` turn grey when the field is disabled and keep their normal colour in error. Each gets its own semantics node.
+- A custom `error:` widget takes precedence over a validator message or a `maxLength` overflow (no assert). In forms, `errorText` via `validator` is still simpler.
 
 ## 3. SDGALabel and SDGAInputHelper
 
@@ -158,7 +158,7 @@ SDGATextFormField({
 ```
 
 - The validator's message is written into `decoration.errorText`. If the validator passes, any `errorText` you set yourself still shows, because `copyWith` cannot clear it.
-- `reset()` restores `initialValue`, or the controller's text from construction time, and then calls `onChanged`.
+- `reset()` (and `FormState.reset()`) restores `initialValue`, or the controller's text from construction time (also when a `controller` is passed), and then calls `onChanged`.
 - `forceErrorText` shows an error without running the validator, for example a server-side error.
 - In a lazily built `ListView`, pass a `controller` so the text survives scrolling.
 
@@ -209,7 +209,7 @@ SDGATextField(decoration: SDGAInputDecoration(
 - `SDGAInputDropdownAffix` is **controlled only**. It shows `selectedItem`, so you must `setState` inside `onSelected`.
 - It is disabled when every item is disabled or when the field is disabled.
 - Its menu width follows the size of the field container.
-- Item values must be unique. A `groupTitle` or `divider` has a null value, so two of them in one list trigger the assert.
+- Item values must be unique (assert). Only real items are compared, so any number of `groupTitle`/`divider` entries is fine.
 
 ## 7. SDGADropdownInput
 
@@ -266,17 +266,17 @@ SDGADropdownInput<String>(
 - Controlled: pass `value` or `values`, and `setState` in the callback.
 
 **Gotchas**
-- "Controlled" means `value != null`. **`value: null` falls back to internal state**, so after a selection, clearing or resetting through the parent leaves the old item on screen. If you need to reset a single-select dropdown, change its `key` (for example `ValueKey(_formGeneration)`), or use `multiselect` with `values: []`.
+- The dropdown becomes **controlled the first time it gets a non-null `value`** (or `values`) and stays controlled for the life of its `State`. After that, setting `value: null` (or pressing the clear button) empties the field. Until the first non-null value, `value: null` behaves as uncontrolled, so a parent that ignores the very first selection still sees it displayed.
 - If `items` is null or empty, or every item is disabled, the dropdown renders as **disabled**.
-- Item values must be unique (assert). A `groupTitle` or `divider` has value `null`, so **use at most one of them in total** in debug builds. More than one fails the assert.
+- Item values must be unique (assert). `groupTitle` and `divider` entries are not compared, so use as many as you need.
 - `onFilter` must return a subset of `items`, at most `items.length` long. Item keys are allocated per index.
-- `readOnly` only blocks pointer input. Keyboard focus still opens the menu, so for a field that must not be editable, prefer `enabled: false`.
+- `readOnly: true` keeps the field focusable but never opens the menu (tap or keyboard) and never changes the value; the searchable variant's text field is read-only too.
 - Selecting in multiselect leaves the menu open and keeps values in the same order as `items`.
 - Unlike the text-field decoration, the label, helper and error are **direct parameters** here.
 
 ## 8. SDGAAutocomplete
 
-Use it for a text field with suggestions computed from what the user types. It wraps `RawAutocomplete`, and the options open in an overlay under the field. It is **new and still uncommitted** in the repo.
+Use it for a text field with suggestions computed from what the user types. It wraps `RawAutocomplete`, and the options open in an overlay under the field, as wide as the field.
 
 ```dart
 const SDGAAutocomplete<T extends Object>({
@@ -310,8 +310,8 @@ SDGAAutocomplete<String>(
 - RawAutocomplete asserts that you pass `textEditingController` and `focusNode` **together or not at all**, and that you never pass `initialValue` together with a controller.
 - Pressing Enter (`onSubmitted`) selects the highlighted option, then calls your `onSubmitted`.
 - There is no `validator` or Form integration. Set `decoration.errorText` yourself.
-- Known bug: the widget builds a new `GlobalKey` on every build, so any rebuild of the parent while the field is focused recreates the field and can drop the keyboard. Until that is fixed, avoid `setState` in the parent from `onChanged`, and keep the autocomplete in a subtree that does not rebuild.
-- Do not return duplicate option *instances*, such as the same const string twice. Option rows are keyed with `GlobalObjectKey(option)`, so duplicates collide.
+- The field (cursor, selection, keyboard) survives parent rebuilds, so `setState` from `onChanged` is fine.
+- Option rows are keyed by position, so equal or duplicate options are allowed.
 
 ## 9. SDGAFileInput
 
@@ -369,8 +369,8 @@ SDGARatingBar(value: _rating, onChanged: (r) => setState(() => _rating = r))
 **Gotchas**
 - It is controlled: rebuild with the new `value`.
 - With `allowFractions`, taps snap to 0.5 steps. The arrow keys and the accessibility increase/decrease actions go no lower than 0.5. Arrow direction follows RTL.
-- `onChanged` fires on pointer **up**, including the end of a scroll that started on the stars. In scrolling pages, consider giving it some surrounding padding.
-- Do not change `focusNode` from non-null to null after the first build; it crashes on a null check.
+- It uses tap and horizontal-drag recognisers: tapping or sliding across the stars rates, and a vertical page scroll that starts on the stars does not.
+- Swapping `focusNode` between a node and null at runtime is safe.
 
 ## 11. SDGACheckbox
 
@@ -401,9 +401,9 @@ SDGACheckbox.layout(
 **Gotchas**
 - `value` may be null only when `tristate` is true. Tapping cycles false → true → null.
 - In `.layout`, the **whole row is tappable**, and the focus border wraps the row rather than the box.
-- **Do not combine `size: small/extraSmall` with `alertMessage`.** The alert icon gets negative padding, which asserts in debug.
-- Wrap long alert messages yourself. The alert text is not flexible and overflows narrow rows.
-- `readonly: true` shows the value in a muted style. It is treated as non-interactive: semantics report it as disabled, and the label is greyed.
+- Every size works with `alertMessage`; on small/extraSmall the 24px alert icon slightly overhangs the box.
+- Long alert messages wrap. Helper and alert text start where the label does (8px after the control).
+- `readonly: true` shows the value in a muted control style but keeps the normal label colour. It has no tap action; semantics report it as enabled and read-only, not disabled. The same applies to `SDGARadio`.
 
 ## 12. SDGARadio
 
@@ -466,9 +466,8 @@ const SDGAToggleableLayout({Key? key, required Widget toggleable, Widget? label,
   required Set<WidgetState> states})   // disabled -> grey label, focused -> border
 ```
 
-- The doc comments claim the defaults are `info` and `40`; the real defaults are `error` and `32`.
-- `toggleableWidth` must be at least 24, or the alert row asserts.
-- In the current working tree, the helper and alert rows are indented 8px more than the label. This is an alignment regression from the uncommitted spacing change.
+- `alertType` defaults to `error` and `toggleableWidth` to `32`.
+- Helper and alert text align with the label (`toggleableWidth + 8`). With `trailToggleable`, the alert text sits 8px after its icon. A toggleable narrower than 24px lets the alert icon overhang its box.
 
 ## 15. List tiles
 
@@ -478,7 +477,8 @@ Use these for settings lists or option lists where the whole row is the tap targ
 const SDGAListTile({Key? key, Widget? leading, Widget? title, Widget? subtitle, Widget? trailing,
   bool enabled = true, GestureTapCallback? onTap, GestureLongPressCallback? onLongPress,
   ValueChanged<bool>? onFocusChange, FocusNode? focusNode, bool autofocus = false,
-  bool? enableFeedback})
+  bool? enableFeedback,
+  bool internalAddSemanticForOnTap = true})   // false: don't announce the tappable tile as a button
 const SDGACheckboxListTile({Key? key, required bool? value, required ValueChanged<bool?>? onChanged,
   Widget? leading, Widget? title, Widget? subtitle, ValueChanged<bool>? onFocusChange,
   FocusNode? focusNode, bool autofocus = false, bool? enableFeedback, bool tristate = false,
@@ -503,9 +503,8 @@ SDGASwitchListTile(
 **Gotchas**
 - `onChanged: null` disables the tile (`enabled: false`) and greys the text and icons. For a plain `SDGAListTile`, use `enabled:`.
 - `title`, `subtitle` and `leading` take **widgets**.
-- Tiles merge their semantics (`MergeSemantics`). The inner control is excluded from focus, so the tile is the only focus stop.
+- Tiles merge their semantics (`MergeSemantics`). The inner control is excluded from focus, so the tile is the only focus stop. An `SDGAListTile` with `onTap`/`onLongPress` is announced as a button; the checkbox, radio and switch tiles pass `internalAddSemanticForOnTap: false` because they already announce their control. Set it to false yourself only when the merged child already describes the role.
 - The minimum row height is 44.
-- `SDGARadioListTile`'s doc comment says "leading radio button", but the radio is trailing.
 - The list tiles have no `.layout`-style helper or alert row. For per-option errors, use `SDGACheckbox.layout`.
 
 ## 16. SDGAInputDecorator (advanced)
@@ -604,7 +603,7 @@ class _SignupFormState extends State<SignupForm> {
               value: state.value ?? false,
               labelText: 'I accept the terms and conditions',
               helperText: 'Read the terms before continuing',
-              alertMessage: state.errorText,       // keep it short (no wrapping)
+              alertMessage: state.errorText,       // wraps when long
               alertType: SDGAAlertType.error,
               onChanged: (v) => state.didChange(v),
             ),
@@ -620,6 +619,6 @@ class _SignupFormState extends State<SignupForm> {
 
 Notes on the recipe:
 - `SDGANumbers` spacing tokens: XS = 4, SM = 6, MD = 8, LG = 12, XL = 16, 2XL = 20, 3XL = 24. Use them for gaps between fields.
-- `FormState.reset()` resets the `FormField` values, but the uncontrolled dropdown keeps its internal selection. Give the `Form` (or the dropdown) a new `Key` to reset it visually.
+- `FormState.reset()` resets the `FormField` values, but the uncontrolled dropdown (`initialSelection`) keeps its internal selection. To reset it visually, drive it controlled (`value: state.value`; it clears once it has had a non-null value) or give it a new `Key`.
 - For a server-side error on a text field, pass `forceErrorText:` to `SDGATextFormField`. For the dropdown, pass your own `errorText`.
 - To mark a field as required, use `SDGALabel(required: true)`. This only draws the red `*`; you still need a validator.

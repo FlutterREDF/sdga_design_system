@@ -84,7 +84,7 @@ final bool? confirmed = await showSDGADialog<bool>(
 );
 if (confirmed == true) { /* delete */ }
 ```
-Gotcha: the doc-comment example on `showSDGADialog` passes `title: 'Confirm Action'`, a `String`. Every dialog's `title` is a `Widget?`, so always wrap it: `Text('...')`.
+Every dialog's `title` is a `Widget?`, so always wrap it: `Text('...')`.
 
 
 ---
@@ -100,12 +100,13 @@ const SDGADialog({
   EdgeInsets? padding,        // default EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL) (16)
   AlignmentGeometry? alignment, // default Alignment.center
   Widget? child,
+  SemanticsRole semanticsRole = SemanticsRole.dialog, // import 'dart:ui' show SemanticsRole;
 })
 ```
 - Draws a card with `colors.backgrounds.card` (theme-aware), radius 16, `SDGAShadows.shadow3XL`, and `minWidth: 280`. There is **no max width**.
 - Handles the keyboard: the outer padding is `MediaQuery.viewInsets + insetPadding`, animated, and view insets are removed for descendants.
 - It is wrapped in a transparent `Material`, so `InkWell` and `TextField` work inside it.
-- Use it only when none of the specialised dialogs fit. It has no title, actions, close button or semantics label.
+- Use it only when none of the specialised dialogs fit. It has no title, actions, close button or semantics label. It reports `semanticsRole` to assistive technologies; `SDGAAlertDialog` passes `SemanticsRole.alertDialog`, the others keep `dialog`.
 
 ---
 
@@ -130,7 +131,7 @@ const SDGAAlertDialog({
 - `IntrinsicWidth` is used, so `content` must report intrinsic sizes. `ListView`, `GridView` and `CustomScrollView` need a fixed-size `SizedBox` around them. For long text, set `scrollable: true` or use a `SingleChildScrollView`.
 - `showCloseButton` defaults to **true**. The docs suggest showing it only when `icon != null`, so pass `showCloseButton: false` for text-only alerts if you want no X. The X pops with `null`, so treat `null` as "cancel".
 - When `scrollable: true` and both `title` and `content` are null, the icon is not rendered.
-- On Android, Linux and Windows, the semantics label falls back to `MaterialLocalizations.alertDialogLabel`. You need a `MaterialApp` with localizations; the widget asserts this.
+- Its semantics role is `alertDialog`. On Android, Linux and Windows (decided by `defaultTargetPlatform`), the semantics label falls back to `MaterialLocalizations.alertDialogLabel`. You need a `MaterialApp` with localizations; the widget asserts this.
 
 ---
 
@@ -180,7 +181,7 @@ final bool? ok = await showSDGADialog<bool>(
 Gotchas:
 - `actions` is a single `Widget?`, not a `List`. Lay it out yourself.
 - There is no vertical gap between the body and `actions`. Add one yourself, for example by wrapping actions in `Padding(padding: EdgeInsets.only(top: 16))`.
-- With `showCloseButton: true`, a long title can run under the 32 px close button, because the title gets only 16 px of extra end padding. Keep titles short or use `SDGAAlertDialog`.
+- With `showCloseButton: true`, the title reserves room for the close button at the end (both sides when `centerTitle`), so long titles wrap instead of running under it.
 - Horizontal padding (16) shrinks to as little as 1/3 of that size as text scale rises from 1.0 to 2.0.
 
 ---
@@ -224,7 +225,7 @@ final String? lang = await showSDGADialog<String>(
 ```
 - It has no actions and no close button. Dismissing it returns `null`.
 - Prefer `SDGASimpleDialogOption`, which has SDGA hover, pressed and focus styling, over Material's `SimpleDialogOption`, even though the class doc example uses the latter.
-- A disabled option (`onPressed: null`) still renders with the default text colour, so it doesn't look disabled. Filter options out instead of disabling them.
+- A disabled option (`onPressed: null`) renders with the disabled text colour and has no tap action.
 
 ---
 
@@ -241,7 +242,7 @@ Future<T?> showSDGAModal<T>({
   double? minExtent,
 })
 ```
-- It wraps `showModalBottomSheet(isScrollControlled: true, enableDrag: false, backgroundColor: transparent, barrierColor: SDGAColors.blackAlpha.alpha30)` and puts your builder inside `SDGADraggableScrollable`. The sheet background, top radius and shadow come from `SDGADraggableScrollable`.
+- It wraps `showModalBottomSheet(isScrollControlled: true, useSafeArea: true, enableDrag: false, backgroundColor: transparent, barrierColor: SDGAColors.blackAlpha.alpha30)` and puts your builder inside `SDGADraggableScrollable`. The sheet background, top radius and shadow come from `SDGADraggableScrollable`.
 - **You must attach the provided `ScrollController`** to a scrollable that wraps the whole `SDGAModal`. Otherwise drag and drag-to-close don't work on mobile.
 - The future resolves to the value passed to `Navigator.pop(context, value)`. Drag-to-close, a barrier tap, back, and the header close button all resolve to `null`.
 
@@ -273,9 +274,10 @@ final String? choice = await showSDGAModal<String>(
 );
 ```
 Gotchas:
-- `isDismissible: false` only blocks barrier taps. To make a modal truly non-dismissible, also pass `shouldCloseOnMinExtent: false`, and expect that dragging the handle on desktop or web can still close it.
-- **Keyboard**: neither `showSDGAModal` nor `SDGADraggableScrollable` pads for `viewInsets.bottom`, so a keyboard covers text fields and actions. Add the padding yourself inside the scroll view: `Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom), child: SDGAModal(...))`.
-- It doesn't expose `useSafeArea`, `routeSettings` or `padding`. For those, call `showModalBottomSheet` with the same flags and `SDGADraggableScrollable` directly, as the example `modals_page.dart` does.
+- `isDismissible: false` only blocks barrier taps. To make a modal truly non-dismissible, also pass `shouldCloseOnMinExtent: false`; that is honoured for touch drags and for the desktop/web grab-handle drag (it snaps back to the minimum).
+- **Keyboard**: the sheet lifts itself above the on-screen keyboard (`SDGADraggableScrollable` pads by `viewInsets.bottom` and removes that inset for its content). Don't add your own `viewInsets` padding, or it is applied twice.
+- **Safe area**: `useSafeArea: true` keeps the sheet clear of the status bar and cutouts, so a tall modal stops 56 px below the status bar.
+- It doesn't expose `routeSettings` or `padding`. For those, call `showModalBottomSheet` with the same flags and `SDGADraggableScrollable` directly, as the example `modals_page.dart` does.
 - With the defaults, dragging down to `minExtent` **closes** the sheet. The "min" snap point is a resting state only when `shouldCloseOnMinExtent: false`.
 
 ---
@@ -289,15 +291,17 @@ const SDGADraggableScrollable({
   required ScrollableWidgetBuilder builder,
   bool snap = true,
   double? minExtent,             // 0.0..1.0 (asserted), fraction of available height
-  EdgeInsetsGeometry? padding,   // default EdgeInsets.only(top: kToolbarHeight + MediaQuery.viewInsetsOf(context).top)
+  EdgeInsetsGeometry? padding,   // default EdgeInsets.only(top: kToolbarHeight + MediaQuery.paddingOf(context).top)
 })
 ```
 - The sheet's height comes from its content. Max extent = content height divided by available height, clamped to 0.1..1.0. The top padding caps how tall the sheet can get. Horizontal padding insets the painted card. Bottom padding only reduces the measured max height; it doesn't add space.
-- The minimum extent is `maxExtent - 0.1` when `minExtent` is null, not equal to max as the doc comment says. Otherwise it is `minExtent.clamp(0.1, maxExtent)`.
+- The minimum extent is `maxExtent - 0.1` (at least 0.1) when `minExtent` is null. Otherwise it is `minExtent.clamp(0.1, maxExtent)`.
 - Background is `colors.backgrounds.menu` (theme-aware), with a top radius of 16 and `shadow3XL`.
 - It dispatches `DraggableScrollableNotification`, which Flutter's `BottomSheet` uses for drag-to-close. Use it only inside a bottom-sheet route or another parent with bounded height.
-- The default top gap is a fixed 56 px. It ignores the status-bar height, despite what the doc comment says. On devices whose status bar is taller than 56 px, pass your own `padding`, for example `EdgeInsets.only(top: kToolbarHeight + MediaQuery.viewPaddingOf(context).top)`, called with a context from outside the sheet.
-- The sheet height is measured from content at layout. Content that grows or shrinks later, such as an expanding section, doesn't resize the sheet reliably. Keep modal content size stable, or rebuild the sheet.
+- The default top gap is 56 px plus the status-bar height (`MediaQuery.paddingOf(context).top`).
+- It lifts itself above the on-screen keyboard (`viewInsets.bottom`) and removes that inset for its content.
+- The content is measured before the sheet sizes itself, so the sheet resizes when content grows or shrinks (for example an expanding section) and after rotation. Mobile drags follow the finger 1:1.
+- Works under tight constraints (for example `SizedBox.expand`) without asserting.
 - The resize/snap animation is driven by the `SDGAModal` grab handle. Without an `SDGAModal` inside, there is no handle and no animated re-snap.
 
 ---
@@ -318,12 +322,12 @@ const SDGAModal({
 })
 ```
 - Layout from top to bottom: grab handle (36x4), a header row with leading action, centred title and trailing action or close button, the body, then the actions.
-- `actionsDirection: Axis.vertical` gives a stretched `Column` with 8 px gaps. `Axis.horizontal` gives a `Row` where each action is `Expanded`. The field's doc comment describes these the wrong way round, so trust this description.
+- `actionsDirection: Axis.vertical` (default) gives a stretched `Column` with 8 px gaps. `Axis.horizontal` gives a `Row` where each action is `Expanded`.
 - The close button calls `Navigator.pop(context)`, which resolves to `null`. If you render `SDGAModal` inline instead of in a route, the close button pops the **page**, so pass `showCloseButton: false`.
-- The bottom safe area is applied only to the actions block (`max(MediaQuery.paddingOf(context).bottom, 16)`). **Without `actions`**, the body sits about 8 px from the bottom edge, under the iOS home indicator. Add bottom padding to `child`, or wrap it in `SafeArea(top: false)`.
+- The bottom safe area (home indicator) is applied to the last block: the actions (`max(MediaQuery.paddingOf(context).bottom, 16)`) or, without `actions`, the body (`max(paddingOf.bottom, 8)`).
 - `SDGAModal` paints no background (transparent `Material`). It relies on `SDGADraggableScrollable` for the card.
-- Header leading and trailing positions are physical, not directional: leading is on the left and the close button on the right, even in RTL.
-- On desktop and web, the grab handle can be dragged with the mouse. On iOS and Android, drag works only through the scroll controller (§7).
+- The header follows `Directionality`: `headerLeadingAction` sits at the start and the close button (trailing) at the end, so in RTL the close button is on the left.
+- On desktop and web, the grab handle can be dragged with the mouse (with `shouldCloseOnMinExtent: true` a fast fling or a release below 80% of the minimum closes the sheet; otherwise it snaps, and a release below the minimum settles at the minimum). On iOS and Android, drag works only through the scroll controller (§7). Replacing the `SDGAModal` with other content after a drag is safe.
 
 ---
 

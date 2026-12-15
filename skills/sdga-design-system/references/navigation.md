@@ -26,7 +26,7 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 | Bottom navigation with 2 to 5 destinations | `SDGANavigationBar` |
 | Switching between sibling views, horizontal or vertical | `SDGATabBar` with a Flutter `TabController` |
 | Progress through an ordered multi-step flow | `SDGAStepper` |
-| Popup list of actions anchored to a button | `SDGAMenu` (use `SDGAMenu.builder` for long lazy lists; see the gotcha in §8) |
+| Popup list of actions anchored to a button | `SDGAMenu` (use `SDGAMenu.builder` for long lazy lists) |
 | Explaining a control on long-press, tap or hover | `SDGATooltip` |
 
 Selection is **controlled** throughout. The navigation bar, drawer, stepper and menu keep no "current item" state of their own: you hold it in your state and rebuild with `selected:` or index values. Only `SDGATabBar` takes its selection from a `TabController`.
@@ -87,9 +87,9 @@ SDGAScaffold(
 - `SDGAAppBar.main` never shows a drawer or back button. On a root page that has a drawer, either use the default constructor or pass your own button, as shown in §10.
 - If `title` is null and `subtitle` is set, the subtitle is promoted to the title and styled as one.
 - `bottom` must be a `PreferredSizeWidget`. `SDGATabBar` qualifies, with preferred heights 36, 44 and 52 for small, medium and large.
-- If `systemOverlayStyle` is null, the status-bar style is always computed for a **white** bar, even when `backgroundColor` is set, and `AppBarTheme` is ignored. With a dark `backgroundColor`, pass `systemOverlayStyle: SystemUiOverlayStyle.light` explicitly.
+- If `systemOverlayStyle` is null, `AppBarTheme.systemOverlayStyle` is used; otherwise the status-bar colour and icon brightness are derived from the effective `backgroundColor`, so a dark bar gets light icons automatically.
 - Title and subtitle text scaling is clamped to 1.34.
-- The doc comments in the source use `SDGAAppBarAction(icon: ...)` and `SDGASliverAppBar`. Neither exists: use `SDGAAppBarAction.icon(icon: ...)`. There is no sliver app bar.
+- There is no sliver app bar. Icon actions use `SDGAAppBarAction.icon(icon: ...)`.
 
 ## 3. SDGAAppBarAction
 
@@ -194,8 +194,8 @@ SDGADrawer(
 - A link item with no `onTap` renders **disabled**. There is no separate `enabled` flag on the link constructor.
 - An expandable item **auto-expands** whenever one of its sub-items has `selected: true`, and the selected item scrolls into view on first build. The expandable parent itself never shows a selected style.
 - `onColor` is **not** inherited by the header. Pass the same value to `SDGADrawerHeader(onColor:)`.
-- If you toggle `onColor` at runtime, `const` items such as `const SDGADrawerItem.divider()` keep their old colours, because the drawer's inherited options never notify dependents. Build the items non-const, or give the drawer a new `key`, when `onColor` changes.
-- **Without a header, the first item sits under the status bar or notch**, because the drawer adds no top inset itself. Either always pass a header, or wrap the drawer: `SafeArea(bottom: false, child: SDGADrawer(...))` (see §10).
+- Toggling `onColor` at runtime restyles every item, including `const` ones such as `const SDGADrawerItem.divider()`.
+- Without a header, the drawer adds the status-bar inset (`viewPadding.top`) above its items itself; with a header, `SDGADrawerHeader` does.
 - Tapping an item does not close the drawer. Call `Scaffold.of(ctx).closeDrawer()` or `Navigator.pop(ctx)` with a context that is inside the scaffold.
 
 ## 5. SDGANavigationBar
@@ -278,8 +278,8 @@ class _S extends State<W> with SingleTickerProviderStateMixin {
 ```
 
 **Gotchas**
-- **`controller.length` must equal `tabs.length`.** Nothing checks this. Tapping a tab past the controller's length fails the `TabController` index assertion, and in release breaks `TabBarView`. When tabs are added conditionally, create a new controller.
-- A null `controller` with no `DefaultTabController` above throws "No TabController for SDGATabBar" in debug. The doc comment saying it "will not respond" is wrong.
+- **`controller.length` must equal `tabs.length`.** A mismatch is reported in debug right after build (the same check and message as Material's `TabBar`); in release it is unchecked. When tabs are added conditionally, create a new controller.
+- A null `controller` uses the enclosing `DefaultTabController`; with neither, it throws "No TabController for SDGATabBar" in debug.
 - A horizontal bar takes `constraints.biggest` as its width, so it needs a **bounded width**. Inside a `Row`, wrap it in `Expanded`; never put it in a horizontal scroll view.
 - `preferredSize` is the same for vertical bars. Only use a horizontal bar as `SDGAAppBar.bottom`.
 
@@ -329,12 +329,12 @@ SingleChildScrollView(           // horizontal steppers overflow; let them scrol
 ```
 
 **Gotchas**
-- The class doc example (`SDGAStepper<int>`, `SDGAStep(value:, state:)`, `currentStep:`) is **wrong**. There are no generics, no per-step state and no `SDGAStepperState`.
+- There are no generics, no per-step state and no `SDGAStepperState`: just `SDGAStep(title:, description:)` and `currentStepIndex:`.
 - `currentStepIndex` is clamped visually: a negative value shows every step as upcoming, and `steps.length` shows every step as completed. Keep it in `0..steps.length` yourself.
 - The current or selected step scrolls itself into view inside the nearest `Scrollable`, both on first build and on change.
 - A horizontal stepper in a width-constrained parent shows the debug overflow stripes. Wrap it in a horizontal `SingleChildScrollView`, as the example does.
-- `SDGAStepperStyle.dot` currently draws the completed tick slightly off the 16px dot. This is a known rendering bug; prefer `circle` if that matters.
-- Changing `steps.length` while the stepper is mounted can briefly animate the wrong step. Prefer a new `key` when the number of steps changes.
+- `SDGAStepperStyle.dot` draws the completed tick centred in the 16px dot (also in RTL).
+- Adding or removing steps while mounted is safe; the current step no longer flashes as completed.
 
 ## 8. SDGAMenu
 
@@ -344,10 +344,10 @@ const SDGAMenu({
   SDGAMenuController? controller,     // otherwise an internal one, passed to builder
   FocusNode? childFocusNode,          // the anchor's focus node, for keyboard traversal
   Offset? alignmentOffset,            // default Offset.zero
-  AlignmentGeometry? alignment,       // default Alignment.bottomLeft (NOT directional)
+  AlignmentGeometry? alignment,       // default AlignmentDirectional.bottomStart; mirrored in RTL
   bool consumeOutsideTap = false,
   VoidCallback? onOpen, VoidCallback? onClose,
-  BoxConstraints constraints = const BoxConstraints(minWidth: 240),
+  BoxConstraints constraints = const BoxConstraints(minWidth: 240), // .builder: 240 wide unless width is tight
   Decoration? decoration,             // default: white, radiusMedium, shadow2XL, neutral border
   required SDGAMenuBuildItems buildItems,
   SDGAMenuBuilder? builder,
@@ -364,7 +364,7 @@ class SDGAMenuController {           // default constructor
   bool get isOpen; void open({Offset? position}); void close(); void toggle({Offset? position});
 }
 ```
-The anchor is `builder(context, controller, child)`, or `child` when no builder is given. The menu is shown in an `OverlayPortal` and positioned under the anchor, flipping above it or clamping when it does not fit. A tap outside closes it, as does Escape when focus is in the menu. If an ancestor scrolls, the menu repositions, and closes when the anchor leaves the viewport. An empty `buildItems` result, or `itemCount == 0`, shows nothing.
+The anchor is `builder(context, controller, child)`, or `child` when no builder is given; it is rebuilt on open, so `controller.isOpen` is current inside `builder`. The menu is shown in an `OverlayPortal` and positioned under the anchor, flipping above it or clamping when it does not fit, and respecting keyboard and safe-area insets. A tap outside closes it, as does Escape when focus is in the menu. If the anchor moves or an ancestor scrolls, the menu repositions, and it closes when the anchor leaves the viewport. An empty `buildItems` result, or `itemCount == 0`, shows nothing.
 
 ### SDGAMenuItem
 ```dart
@@ -404,10 +404,10 @@ SDGAMenu(
 **Gotchas**
 - **Items do not close the menu.** Call `controller.close()` in `onTap`.
 - An item with only `onLongPress` and no `onTap` is disabled.
-- **`SDGAMenu.builder` throws in debug** ("RenderViewport does not support returning intrinsic dimensions") unless `constraints` has a **tight width**. The panel is wrapped in `IntrinsicWidth`. Always pass, for example, `constraints: const BoxConstraints.tightFor(width: 280).copyWith(maxHeight: 320)`.
-- **RTL:** the menu's top-left corner is always placed at the alignment point, so the menu grows rightward. `AlignmentDirectional.bottomStart` in RTL therefore resolves to the anchor's bottom-**right** corner, and the menu appears beside the button instead of under it. For apps that run in both directions, keep the default non-directional `Alignment.bottomLeft`: the menu then starts under the anchor's left edge and is clamped to the screen if it would overflow. Fine-tune with `alignmentOffset`.
-- **Web:** vertical placement ignores `alignment`, `alignmentOffset` and `open(position:)`. The menu goes above the anchor when it fits, otherwise below.
-- A `GlobalKey<...>` cannot reach the menu state. Use `SDGAMenuController` and call `open`, `close` or `toggle` only while the menu is mounted; each asserts that it is attached.
+- **Width:** the default constructor sizes to its widest item within `constraints`. `SDGAMenu.builder` can't measure lazy items, so it is 240px wide (clamped to `constraints`) unless `constraints` has a tight width, e.g. `const BoxConstraints.tightFor(width: 280)`. Cap long lists with `maxHeight`.
+- **RTL:** like `MenuAnchor`, the menu is mirrored: in RTL its top-right corner sits on the alignment point and it grows toward the start side. The default `AlignmentDirectional.bottomStart` therefore opens under the anchor in both directions. Fine-tune with `alignmentOffset`.
+- **Web:** `open(position:)`, `alignment` and `alignmentOffset` are honoured. Only when none is given does the menu prefer to open above the anchor if it fits.
+- A `GlobalKey<...>` cannot reach the menu state. Use `SDGAMenuController`. `open` and `toggle` assert that the menu is mounted; `close()` is a no-op when detached.
 
 ## 9. SDGATooltip
 
@@ -435,7 +435,7 @@ enum SDGATooltipPosition { left, right, top, bottom }   // physical sides, not m
 static bool SDGATooltip.dismissAllToolTips();
 class SDGATooltipState { bool ensureTooltipVisible(); }  // reach it with GlobalKey<SDGATooltipState>
 ```
-The tooltip is at most 240px wide, and its text wraps. If the preferred side does not fit, it falls back to the best side. Mouse hover always shows it, even in `manual` mode. It respects `TooltipVisibility`.
+The tooltip is at most 240px wide, and its text wraps. If the preferred side does not fit, it falls back to the best side. Mouse hover always shows it, even in `manual` mode. It respects `TooltipVisibility`. **Escape** dismisses every open tooltip, and the key press is consumed, so it doesn't also reach the focused widget or close the enclosing dialog/route (WCAG 1.4.13).
 
 ```dart
 final _tip = GlobalKey<SDGATooltipState>();
@@ -452,9 +452,9 @@ SDGATooltip(
 ```
 
 **Gotchas**
-- `triggerMode` and `enableFeedback` do **not** read `TooltipThemeData`. Set them on each tooltip.
+- `triggerMode` (default `longPress`) and `enableFeedback` (default `true`) do **not** read `TooltipThemeData`. Set them on each tooltip.
 - Long press is the default, so a tooltip wrapping a button does not interfere with taps. Use `tap` mode only for non-interactive children.
-- `ensureTooltipVisible` keeps the tooltip open until the user taps elsewhere or `dismissAllToolTips()` is called.
+- `ensureTooltipVisible` keeps the tooltip open until the user taps elsewhere, presses Escape, or `dismissAllToolTips()` is called.
 - `left` and `right` are physical sides. In RTL, pick the side yourself.
 
 ## 10. Recipe: app shell
@@ -550,9 +550,9 @@ class _ShellDrawer extends StatelessWidget {
 ```
 Variations:
 - **Landing-page title (`SDGAAppBar.main`) with a drawer:** `.main` has no leading, so put the menu button in `actions`, wrapped in a `Builder`: `Builder(builder: (c) => SDGAAppBarAction.icon(icon: const SDGAIcon(SDGAIconsStroke.menu01), onPressed: () => Scaffold.of(c).openDrawer()))`.
-- **Drawer without a header:** wrap it as `drawer: SafeArea(bottom: false, child: SDGADrawer(items: ...))`, which keeps the first item out of the status bar.
+- **Drawer without a header:** just omit `header`; the drawer keeps the first item out of the status bar itself.
 - **Tabs under the title:** add `bottom: SDGATabBar(controller: ..., tabs: ...)` to the app bar, and keep the controller length equal to the number of tabs (§6).
-- **RTL apps:** wrap the app in `Directionality(textDirection: TextDirection.rtl)`, or use an Arabic locale. The drawer slides in from the right. Indicators drawn with `BorderDirectional`, as on drawer items and tabs, mirror automatically. Menus and tooltip sides do not (§8, §9).
+- **RTL apps:** wrap the app in `Directionality(textDirection: TextDirection.rtl)`, or use an Arabic locale. The drawer slides in from the right. Indicators drawn with `BorderDirectional`, as on drawer items and tabs, mirror automatically, and so do menus with the default alignment (§8). Tooltip `left`/`right` sides do not (§9).
 
 ## 11. Cross-cutting gotchas
 

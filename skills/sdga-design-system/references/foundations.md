@@ -54,9 +54,8 @@ darkTheme: ThemeData.from(
 ```
 - `applySDGATheme()` keeps the existing extensions and appends `SDGATheme.light()` if `ThemeData.brightness == Brightness.light`, otherwise `SDGATheme.dark()`. So **brightness decides light/dark tokens**. A `ThemeData.light().applySDGATheme()` used as `darkTheme` gives light tokens.
 - `copyWith(extensions: [...])` *replaces* the extension list. If you have other extensions, include them in the same list.
-- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, and the field `colorScheme`.
-- **`SDGATheme.copyWith()` throws `UnimplementedError`.** Don't call it. To customise, build `SDGATheme(colorScheme: SDGAColorScheme(...))` yourself, which requires all 14 sub-schemes plus `isDark`.
-- `SDGATheme`/`SDGAColorScheme` have no `==`. Build the `ThemeData` once (a `static final` or a field), not inline in a frequently rebuilt `build`, so `MaterialApp` doesn't re-animate the theme on every rebuild.
+- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, the field `colorScheme`, and `SDGATheme copyWith({SDGAColorScheme? colorScheme})` (returns `SDGATheme`; `lerp` also returns `SDGATheme`). There is no public way to tweak a single token: a custom scheme means `SDGAColorScheme(...)` with all 14 sub-schemes plus `isDark`, and the sub-schemes are `@protected` (§3).
+- `SDGATheme`, `SDGAColorScheme` and all 14 sub-schemes have value equality (`==`/`hashCode`), so `SDGATheme.light() == SDGATheme.light()`. An inline `ThemeData.light().applySDGATheme()` in a rebuilt `build` no longer re-animates the theme, though building `ThemeData` once is still cheaper.
 - Light/dark switching animates through `SDGATheme.lerp` → `SDGAColorScheme.lerp`. `isDark` flips at t = 0.5.
 
 ### 2.2 Font: IBM Plex Sans Arabic
@@ -85,7 +84,7 @@ final colors = SDGAColorScheme.of(context);      // same as SDGATheme.of(context
 final maybe  = SDGAColorScheme.maybeOf(context); // null if the extension is missing
 Container(color: colors.backgrounds.card,
   child: Text('Hi', style: SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.defaultColor)));
-if (colors.isDark) { ... }
+if (colors.isDark) { /* dark-only tweaks */ }
 ```
 The token *names* are the same in light and dark; the values switch. **Groups** (fields on `SDGAColorScheme`): `alphas`, `backgrounds`, `borders`, `buttons`, `controls`, `forms`, `globals`, `icons`, `links`, `steppers`, `tables`, `tags`, `texts`, `tooltips`, plus `bool isDark`.
 The group classes (`AlphaColorScheme`, `BackgroundColorScheme`, `BorderColorScheme`, `ButtonColorScheme`, `ControlsColorScheme`, `FormColorScheme`, `GlobalColorScheme`, `IconColorScheme`, `LinkColorScheme`, `StepperColorScheme`, `TableColorScheme`, `TagColorScheme`, `TextColorScheme`, `TooltipColorScheme`) each have `.light()`, `.dark()`, a const all-required constructor and `lerp`. They are marked `@protected`: read them through `SDGAColorScheme`, don't construct them.
@@ -134,7 +133,7 @@ Use these only for brand constants that must not change with the theme. Otherwis
 
 All entries are `static const TextStyle`, each an `SDGATextStyle` with the bundled font. The name pattern is **`{group}{Size}{Weight}`**:
 - Weights: `Regular` (w400), `Medium` (w500), `SemiBold` (w600), `Bold` (w700). Every size has all 4.
-- `display` sizes: `ExtraExtraLarge` 72/90, `ExtraLarge` 60/72, `Large` 48/60, `Medium` 36/44 (these four have `letterSpacing: -0.02`), `Small` 30/38, `ExtraSmall` 24/32.
+- `display` sizes: `ExtraExtraLarge` 72/90, `ExtraLarge` 60/72, `Large` 48/60, `Medium` 36/44 (these four have `letterSpacing: -0.02 * fontSize`, i.e. -2%: -1.44 px at 72), `Small` 30/38, `ExtraSmall` 24/32.
 - `text` sizes: `ExtraLarge` 20/30, `Large` 18/28, `Medium` 16/24, `Small` 14/20, `ExtraSmall` 12/18, `ExtraExtraSmall` 10/14.
   (Numbers are fontSize/lineHeight px; `height` = lineHeight/fontSize.)
 
@@ -161,8 +160,8 @@ Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallS
 `SDGAConstants` (raw scale): `radius0/2/4/8/16/24/9999`; `spacing0`=0, `spacingHalf`=2, `spacing1`=4, `spacingOneHalf`=6, and `spacingN` = N×4 for N in 2,3,4,5,6,8,10,12,16,20,24,32,40,48,56,64,80,96,120,140,160,180,192,256,320,360,400,480 (for example `spacing4`=16, `spacing480`=1920). Note: `SDGAConstants.spacing4` (16) ≠ `SDGANumbers.spacing4XL` (32).
 
 ```dart
-Padding(padding: const EdgeInsetsDirectional.symmetric(horizontal: SDGANumbers.spacingXL, vertical: SDGANumbers.spacingMD), ...)
-BorderRadius.circular(SDGANumbers.radiusMedium)
+Padding(padding: const EdgeInsetsDirectional.symmetric(horizontal: SDGANumbers.spacingXL, vertical: SDGANumbers.spacingMD), child: child);
+BorderRadius.circular(SDGANumbers.radiusMedium);
 ```
 
 ## 7. Shadows: `SDGAShadows`
@@ -186,7 +185,7 @@ Public but low-level:
 - Borders (`BoxBorder` subclasses, base `SDGACustomBorder` with `static lerp`):
   - `SDGAIndicatorBorder({required BorderDirectional border, double padding})`
   - `SDGADoubleBorder({required BoxBorder firstBorder, required BoxBorder secondBorder})`
-  - `SDGADashedBorder({required BorderSide border, List<double> circularInterval = const [10.0, 5.0]})`. Pass a const, non-empty list with positive values.
+  - `SDGADashedBorder({required BorderSide border, List<double> circularInterval = const [10.0, 5.0]})`. Negative lengths count as zero; an empty or all-zero list paints a solid line. `==` compares `circularInterval` by value.
   - `SDGAPickerSelectionBorder` (a `ShapeBorder` for the cupertino picker).
 
 ## 10. `showSDGADialog` / `showSDGAModal`
@@ -218,7 +217,6 @@ final ok = await showSDGADialog<bool>(
   ),
 );
 ```
-(The dartdoc example in `dialog_utils.dart` passes `title: 'Confirm Action'`, a `String`. That doesn't compile, so don't copy it.)
 
 ```dart
 Future<T?> showSDGAModal<T>({
@@ -231,7 +229,7 @@ Future<T?> showSDGAModal<T>({
   double? minExtent,                          // 0..1 fraction of available height
 });
 ```
-This wraps `showModalBottomSheet` (`isScrollControlled: true`, `enableDrag: false`, transparent background, `barrierColor: blackAlpha.alpha30`) around `SDGADraggableScrollable`. That widget sizes the sheet to its content, paints the rounded `backgrounds.menu` surface with `shadow3XL`, and handles drag and snap through the `SDGAModal` header. **Attach the provided controller to a scrollable that wraps the `SDGAModal`**:
+This wraps `showModalBottomSheet` (`isScrollControlled: true`, `useSafeArea: true`, `enableDrag: false`, transparent background, `barrierColor: blackAlpha.alpha30`) around `SDGADraggableScrollable`. That widget sizes the sheet to its content (re-measured when the content or screen size changes), lifts itself above the on-screen keyboard, stops `kToolbarHeight` below the status bar, paints the rounded `backgrounds.menu` surface with `shadow3XL`, and handles drag and snap through the `SDGAModal` header. **Attach the provided controller to a scrollable that wraps the `SDGAModal`**:
 ```dart
 showSDGAModal<void>(
   context: context,
@@ -252,7 +250,7 @@ showSDGAModal<void>(
 
 `lib/sdga_design_system.dart` is `export 'src/src.dart' hide …`. These are **not part of the public API**, so never reference them (and never reach them through `package:sdga_design_system/src/...`):
 `SaltedKey`, `BasicAlphaColor`, `AlphaColor`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`, `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGADatePickerStyles`.
-Also treat these as internal: the `@protected` sub-scheme classes (`AlphaColorScheme` … `TooltipColorScheme`; read them through `SDGAColorScheme`, don't construct them) and every `_`-prefixed type. `SDGATheme.copyWith()` is unusable (it throws).
+Also treat these as internal: the `@protected` sub-scheme classes (`AlphaColorScheme` … `TooltipColorScheme`; read them through `SDGAColorScheme`, don't construct them) and every `_`-prefixed type.
 Barrels: `src.dart` → `hijri/`, `shared/` (constants, custom_borders, enums, numbers, utils), `theme/` (color_scheme, colors, shadows, text_styles, theme), `utils/` (dialog_utils, modal_utils), `widgets/` (one barrel per folder; files such as `sdga_modal_draggable.dart` and `sdga_date_range_picker.dart` are `part`s and are exported through their library).
 
 ## 12. Do / don't
@@ -268,6 +266,6 @@ Barrels: `src.dart` → `hijri/`, `shared/` (constants, custom_borders, enums, n
 **Don't**
 - Hard-code colours (`Color(0xFF1B8354)`, `Colors.white`, `Colors.grey`). Use tokens. `SDGAColors.*` is static and ignores dark mode, so use it only for fixed brand art.
 - Hard-code spacing numbers or font families (`'IBM Plex Sans Arabic'` is wrong; the family is `IBMPlexSansArabic` from package `sdga_design_system`).
-- Call `SDGATheme.copyWith()`, construct the `@protected` sub-schemes, or import `src/` paths or hidden symbols.
+- Construct the `@protected` sub-schemes, or import `src/` paths or hidden symbols.
 - Use Material `ElevatedButton`/`TextField`/`Checkbox` where an `SDGA*` widget exists.
 - Pass `String` where SDGA widgets expect `Widget` (`title:`, `content:`, `child:`).
