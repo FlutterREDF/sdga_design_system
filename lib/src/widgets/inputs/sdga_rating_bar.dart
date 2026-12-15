@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -107,8 +109,8 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   final GlobalKey _renderObjectKey = GlobalKey();
 
   // Keyboard mapping for a focused rating.
-  static const Map<ShortcutActivator, Intent> _shortcutMap =
-      <ShortcutActivator, Intent>{
+  static const Map<ShortcutActivator, Intent>
+  _shortcutMap = <ShortcutActivator, Intent>{
     SingleActivator(LogicalKeyboardKey.arrowLeft): _AdjustRatingIntent.left(),
     SingleActivator(LogicalKeyboardKey.arrowRight): _AdjustRatingIntent.right(),
   };
@@ -122,11 +124,15 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   FocusNode? _focusNode;
   FocusNode get focusNode => widget.focusNode ?? _focusNode!;
   double get _increasedValue =>
-      (widget.allowFractions ? widget.value + 0.5 : widget.value + 1)
-          .clamp(0.5, 5);
+      (widget.allowFractions ? widget.value + 0.5 : widget.value + 1).clamp(
+        0.5,
+        5,
+      );
   double get _decreasedValue =>
-      (widget.allowFractions ? widget.value - 0.5 : widget.value - 1)
-          .clamp(0.5, 5);
+      (widget.allowFractions ? widget.value - 0.5 : widget.value - 1).clamp(
+        0.5,
+        5,
+      );
 
   void _increase() {
     final double newValue = _increasedValue;
@@ -147,8 +153,9 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   }
 
   void _actionHandler(_AdjustRatingIntent intent) {
-    final TextDirection directionality =
-        Directionality.of(_renderObjectKey.currentContext!);
+    final TextDirection directionality = Directionality.of(
+      _renderObjectKey.currentContext!,
+    );
 
     final bool shouldIncrease;
     switch (intent.type) {
@@ -183,6 +190,9 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   @override
   void didUpdateWidget(SDGARatingBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.focusNode == null && _focusNode == null) {
+      _focusNode = FocusNode();
+    }
     if ((widget.onChanged != null) != (oldWidget.onChanged != null)) {
       _statesController.update(WidgetState.disabled, widget.onChanged == null);
       if (widget.onChanged == null) {
@@ -232,10 +242,12 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
         value: widget.value.toString(),
         increasedValue: canIncrease ? increasedValue.toString() : null,
         decreasedValue: canDecrease ? decreasedValue.toString() : null,
-        onIncrease:
-            canIncrease ? () => widget.onChanged?.call(increasedValue) : null,
-        onDecrease:
-            canDecrease ? () => widget.onChanged?.call(decreasedValue) : null,
+        onIncrease: canIncrease
+            ? () => widget.onChanged?.call(increasedValue)
+            : null,
+        onDecrease: canDecrease
+            ? () => widget.onChanged?.call(decreasedValue)
+            : null,
         onDidGainAccessibilityFocus: focusOnAccessibility
             ? () {
                 if (!focusNode.hasFocus && focusNode.canRequestFocus) {
@@ -243,8 +255,9 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
                 }
               }
             : null,
-        onDidLoseAccessibilityFocus:
-            focusOnAccessibility ? () => focusNode.unfocus() : null,
+        onDidLoseAccessibilityFocus: focusOnAccessibility
+            ? () => focusNode.unfocus()
+            : null,
         child: FocusableActionDetector(
           actions: _actionMap,
           shortcuts: _shortcutMap,
@@ -258,10 +271,7 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
                 (states) => SDGAUtils.resolveWidgetState(
                   states,
                   fallback: null,
-                  focused: Border.all(
-                    color: colors.borders.black,
-                    width: 2,
-                  ),
+                  focused: Border.all(color: colors.borders.black, width: 2),
                 ),
               ).resolve(_statesController.value),
             ),
@@ -309,7 +319,9 @@ class _RatingBar extends MultiChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderRatingBar renderObject) {
+    BuildContext context,
+    covariant _RenderRatingBar renderObject,
+  ) {
     renderObject
       ..textDirection = Directionality.maybeOf(context)
       ..allowFractions = allowFractions
@@ -329,10 +341,50 @@ class _RenderRatingBar extends RenderBox
     required double childSize,
     required bool allowFractions,
     this.onChanged,
-  })  : _textDirection = textDirection,
-        _childSize = childSize,
-        _allowFractions = allowFractions {
+  }) : _textDirection = textDirection,
+       _childSize = childSize,
+       _allowFractions = allowFractions {
     addAll(children);
+    // Take part in the gesture arena, so that a scroll which starts on the
+    // stars wins and does not change the rating when the finger lifts.
+    _tap = TapGestureRecognizer()
+      ..onTapUp = _handleTapUp
+      ..onTapCancel = _clearPreview;
+    _drag = HorizontalDragGestureRecognizer()
+      ..onStart = _handleDragStart
+      ..onUpdate = _handleDragUpdate
+      ..onEnd = _handleDragEnd
+      ..onCancel = _clearPreview;
+  }
+
+  late final TapGestureRecognizer _tap;
+  late final HorizontalDragGestureRecognizer _drag;
+  double? _dragValue;
+
+  void _handleTapUp(TapUpDetails details) {
+    onChanged?.call(_hitTestRatingValue(details.localPosition));
+  }
+
+  void _handleDragStart(DragStartDetails details) {
+    _dragValue = _hitTestRatingValue(details.localPosition);
+    _updateValue(_dragValue);
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    _dragValue = _hitTestRatingValue(details.localPosition);
+    _updateValue(_dragValue);
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    final double? value = _dragValue;
+    _dragValue = null;
+    _updateValue(null);
+    if (value != null) onChanged?.call(value);
+  }
+
+  void _clearPreview() {
+    _dragValue = null;
+    _updateValue(null);
   }
 
   final LayerHandle<ClipRectLayer> _clipRectLayer =
@@ -345,7 +397,8 @@ class _RenderRatingBar extends RenderBox
   @override
   PointerEnterEventListener? get onEnter => (_) {};
   @override
-  PointerExitEventListener? get onExit => (_) => _updateValue(null);
+  PointerExitEventListener? get onExit =>
+      (_) => _updateValue(null);
   @override
   MouseCursor get cursor =>
       _intractable ? SystemMouseCursors.click : SystemMouseCursors.basic;
@@ -354,10 +407,9 @@ class _RenderRatingBar extends RenderBox
   bool get _hasOverflow => _overflow > precisionErrorTolerance;
   bool get _intractable => onChanged != null;
   Size get preferredSize => Size(
-        childSize * childCount +
-            _kPadding * (childCount - 1).clamp(0, childCount),
-        childSize,
-      );
+    childSize * childCount + _kPadding * (childCount - 1).clamp(0, childCount),
+    childSize,
+  );
 
   TextDirection? get textDirection => _textDirection;
   TextDirection? _textDirection;
@@ -425,22 +477,27 @@ class _RenderRatingBar extends RenderBox
     size = constraints.constrain(neededSize);
     _overflow = max(0, neededSize.width - size.width);
 
-    for (RenderBox? child = firstChild;
-        child != null;
-        child = childAfter(child)) {
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
       ChildLayoutHelper.layoutChild(
         child,
         BoxConstraints.loose(Size(childSize, childSize)),
       );
     }
     final bool flipMainAxis = textDirection == TextDirection.rtl;
-    final RenderBox? Function(RenderBox child) nextChild =
-        flipMainAxis ? childBefore : childAfter;
+    final RenderBox? Function(RenderBox child) nextChild = flipMainAxis
+        ? childBefore
+        : childAfter;
     final RenderBox? topLeftChild = flipMainAxis ? lastChild : firstChild;
     double childMainPosition = 0;
-    for (RenderBox? child = topLeftChild;
-        child != null;
-        child = nextChild(child)) {
+    for (
+      RenderBox? child = topLeftChild;
+      child != null;
+      child = nextChild(child)
+    ) {
       final _RatingBarParentData childParentData =
           child.parentData! as _RatingBarParentData;
       childParentData.offset = Offset(childMainPosition, 0);
@@ -491,11 +548,19 @@ class _RenderRatingBar extends RenderBox
       // Simulate a child rect that overflows by the right amount. This child
       // rect is never used for drawing, just for determining the overflow
       // location and amount.
-      final Rect overflowChildRect =
-          Rect.fromLTWH(0.0, 0.0, size.width + _overflow, 0.0);
+      final Rect overflowChildRect = Rect.fromLTWH(
+        0.0,
+        0.0,
+        size.width + _overflow,
+        0.0,
+      );
       paintOverflowIndicator(
-          context, offset, Offset.zero & size, overflowChildRect,
-          overflowHints: debugOverflowHints);
+        context,
+        offset,
+        Offset.zero & size,
+        overflowChildRect,
+        overflowHints: debugOverflowHints,
+      );
       return true;
     }());
   }
@@ -515,18 +580,29 @@ class _RenderRatingBar extends RenderBox
 
   @override
   void handleEvent(
-      PointerEvent event, covariant HitTestEntry<HitTestTarget> entry) {
+    PointerEvent event,
+    covariant HitTestEntry<HitTestTarget> entry,
+  ) {
     assert(debugHandleEvent(event, entry));
     if (!_intractable) return;
-    double? value = _hitTestRatingValue(event.localPosition);
-    _updateValue(value);
-    if (event is PointerUpEvent) {
-      onChanged?.call(value);
+    if (event is PointerDownEvent) {
+      _tap.addPointer(event);
+      _drag.addPointer(event);
+      _updateValue(_hitTestRatingValue(event.localPosition));
+    } else if (event is PointerHoverEvent) {
+      _updateValue(_hitTestRatingValue(event.localPosition));
+    } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
+        event.kind != PointerDeviceKind.mouse) {
+      // Touch and stylus get no exit event, so drop the preview here. A tap or
+      // drag that wins the arena still reports its value afterwards.
+      _updateValue(null);
     }
   }
 
   @override
   void dispose() {
+    _tap.dispose();
+    _drag.dispose();
     _clipRectLayer.layer = null;
     super.dispose();
   }
@@ -568,8 +644,9 @@ class _RenderRatingBar extends RenderBox
     while (child != null) {
       final _RatingBarParentData childParentData =
           child.parentData! as _RatingBarParentData;
-      child.tempPercent =
-          value != null ? (value - child.index).clamp(0, 1) : value;
+      child.tempPercent = value != null
+          ? (value - child.index).clamp(0, 1)
+          : value;
       child = childParentData.nextSibling as _RenderRateItem?;
     }
   }
@@ -582,7 +659,7 @@ class _RateItem extends SingleChildRenderObjectWidget {
     required this.percent,
     required this.selectedColor,
     required this.unselectedColor,
-  })  : assert(percent >= 0 && percent <= 1);
+  }) : assert(percent >= 0 && percent <= 1);
 
   final int index;
   final double percent;
@@ -602,7 +679,9 @@ class _RateItem extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderRateItem renderObject) {
+    BuildContext context,
+    covariant _RenderRateItem renderObject,
+  ) {
     renderObject
       ..index = index
       ..percent = percent
@@ -624,10 +703,10 @@ class _RenderRateItem extends RenderProxyBox {
     required Color selectedColor,
     required Color unselectedColor,
     required TextDirection? textDirection,
-  })  : _percent = percent,
-        _selectedColor = selectedColor,
-        _unselectedColor = unselectedColor,
-        _textDirection = textDirection;
+  }) : _percent = percent,
+       _selectedColor = selectedColor,
+       _unselectedColor = unselectedColor,
+       _textDirection = textDirection;
 
   @override
   void dispose() {
@@ -705,8 +784,10 @@ class _RenderRateItem extends RenderProxyBox {
     );
 
     _foregroundHandle.layer!
-      ..shader = LinearGradient(colors: [selectedColor], stops: const [0])
-          .createShader(Offset.zero & maskSize)
+      ..shader = LinearGradient(
+        colors: [selectedColor],
+        stops: const [0],
+      ).createShader(Offset.zero & maskSize)
       ..maskRect = maskRect
       ..blendMode = BlendMode.srcIn;
 
@@ -717,9 +798,7 @@ class _RenderRateItem extends RenderProxyBox {
 }
 
 class _AdjustRatingIntent extends Intent {
-  const _AdjustRatingIntent({
-    required this.type,
-  });
+  const _AdjustRatingIntent({required this.type});
 
   const _AdjustRatingIntent.left() : type = _RatingAdjustmentType.left;
 

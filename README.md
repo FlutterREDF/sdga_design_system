@@ -10,6 +10,8 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Installation
 
+Requires Flutter 3.41 or newer (Dart 3.11).
+
 In the dependencies: section of your `pubspec.yaml`, add the following line:
 
 ```yaml
@@ -47,7 +49,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
 -  **Loading Indicators**: `SDGASpinner`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
@@ -230,17 +232,19 @@ const SDGATextField(
 
 **Example 5: Using SDGA Date Picker (Hijri)**
 ```dart
-// Date picker dialog with Hijri calendar support
+// Date picker dialog with Hijri calendar support.
+// HijriDateTime(...) takes Gregorian components; use HijriDateTime.fromHijri
+// to build a date from a Hijri year/month/day.
 final selectedDate = await showSDGADatePicker(
   context: context,
-  firstDate: HijriDateTime(1440, 1, 1),
-  lastDate: HijriDateTime(1450, 12, 29),
+  firstDate: HijriDateTime.fromHijri(1440, 1, 1),
+  lastDate: HijriDateTime.fromHijri(1450, 12, 29),
   initialDate: HijriDateTime.now(),
   calendarDelegate: const HijriCalendarDelegate(),
 );
 ```
 
-The date picker widgets support both Gregorian and Hijri calendars. The `HijriDateTime` class (located in `lib/src/hijri/`) provides full Hijri calendar functionality, including conversions between Gregorian and Hijri dates. Use `HijriCalendarDelegate` to enable Hijri calendar mode in any date picker component.
+The date picker widgets support both Gregorian and Hijri calendars. The `HijriDateTime` class (located in `lib/src/hijri/`) provides full Hijri calendar functionality, including conversions between Gregorian and Hijri dates. Use `HijriCalendarDelegate` to enable Hijri calendar mode in any date picker component. Hijri years 1343–1500 (1924–2077) use the official Umm al-Qura table; dates outside that range use the arithmetic Islamic calendar.
 
 
 By incorporating these widgets, your app will adhere to the SDGA design principles, ensuring a consistent and standardized user interface.
@@ -251,6 +255,21 @@ All widgets in this library begin with `SDGA`, facilitating a smooth transition 
 **For example:**
 -   `TextField` becomes `SDGATextField`
 -   `Button` becomes `SDGAButton`
+
+## AI coding assistant skill
+
+This repo ships an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) in [`skills/sdga-design-system/`](skills/sdga-design-system/). It teaches Claude, and other assistants that support skills, how to use this package: theme setup, the right widget and constructor for each job, tokens instead of hard-coded values, RTL, Hijri dates and the known pitfalls. Its reference files were written from the source, so they won't invent APIs.
+
+Install it in Claude Code:
+
+```bash
+# for one project
+mkdir -p .claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-system .claude/skills/
+# or for every project
+mkdir -p ~/.claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-system ~/.claude/skills/
+```
+
+After `flutter pub get`, the package source (including `skills/`) is in your pub cache under `hosted/pub.dev/sdga_design_system-<version>/`. On claude.ai, upload the zipped `sdga-design-system` folder in **Settings → Capabilities → Skills**.
 
 ## Example App
 Explore the full range of widgets and their variations in our interactive example app. This serves as a live storybook where you can edit properties and instantly see the results.

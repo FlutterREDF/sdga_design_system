@@ -1,5 +1,11 @@
+// Derived from Flutter 3.50.3: `DropdownMenu`
+// (packages/flutter/lib/src/material/dropdown_menu.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/src.dart';
 
 const Radius _affixRadius = Radius.circular(SDGANumbers.radiusSmall);
@@ -48,15 +54,16 @@ class SDGAInputAffix extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final SDGAInputAffixWrapper? wrapper =
-        SDGAInputAffixWrapper.maybeOf(context);
+    final SDGAInputAffixWrapper? wrapper = SDGAInputAffixWrapper.maybeOf(
+      context,
+    );
     final bool disabled = wrapper?.disabled == true;
     final Color? color = style == SDGAInputAffixStyle.solid
         ? disabled
-            ? colors.globals.backgroundDisabled
-            : isDark
-                ? SDGAColors.neutral.shade700
-                : colors.buttons.backgroundNeutralDefault
+              ? colors.globals.backgroundDisabled
+              : isDark
+              ? SDGAColors.neutral.shade700
+              : colors.buttons.backgroundNeutralDefault
         : null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -113,14 +120,24 @@ class SDGAInputTextAffix extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SDGAInputAffix(
-      style: style,
-      child: Text(text),
-    );
+    return SDGAInputAffix(style: style, child: Text(text));
   }
 }
 
 /// A widget that represents a dropdown prefix or suffix element in an input field.
+///
+/// ### Keyboard navigation
+///
+/// Like [SDGADropdownInput], while the menu is open the up and down arrow keys
+/// move a highlight through the items, skipping group titles, dividers and
+/// disabled items, and wrapping around at either end. The first press
+/// highlights the current selection if there is one. Enter selects the
+/// highlighted item and Escape closes the menu.
+///
+/// The keys work whether the focus is on the affix itself (for example after
+/// tabbing to it and opening the menu with Enter or Space) or on the text
+/// field it decorates (after opening the menu with a tap while typing). The
+/// focus stays where it is in both cases.
 class SDGAInputDropdownAffix<T> extends StatefulWidget {
   /// Creates a text-based input affix.
   SDGAInputDropdownAffix({
@@ -133,11 +150,14 @@ class SDGAInputDropdownAffix<T> extends StatefulWidget {
     this.onSelected,
     this.maxTextWidth,
     this.style = SDGAInputAffixStyle.solid,
-  }) : assert(
-          items.isEmpty ||
-              items.map((item) => item.value).toSet().length == items.length,
-          'All values within the items must be unique',
-        );
+  }) : assert(() {
+         // Group titles and dividers have no value, so they are skipped.
+         final values = items
+             .map((item) => item.value)
+             .where((value) => value != null)
+             .toList();
+         return values.toSet().length == values.length;
+       }(), 'All values within the items must be unique');
 
   /// The hint to display in the dropdown affix.
   ///
@@ -190,6 +210,151 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
   late List<GlobalKey> _buttonItemKeys;
   bool _menuHasEnabledItem = false;
   bool _isOpen = false;
+
+  // The index in [SDGAInputDropdownAffix.items] of the item that the arrow
+  // keys highlighted, like `_DropdownMenuState.currentHighlight`.
+  int? _highlightedIndex;
+
+  // A context below [_keyboardActions], used to run them for key events that
+  // reach the decorated text field instead of the affix.
+  final GlobalKey _shortcutsKey = GlobalKey();
+
+  // The affix is not a text field, so Enter needs a shortcut of its own, like
+  // `DropdownMenu._selectOnlyShortcuts`. Escape goes to SDGAMenu's dismiss
+  // action.
+  static const Map<ShortcutActivator, Intent> _shortcuts =
+      <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.arrowUp): _ArrowUpIntent(),
+        SingleActivator(LogicalKeyboardKey.arrowDown): _ArrowDownIntent(),
+        SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+        SingleActivator(LogicalKeyboardKey.enter): _EnterIntent(),
+      };
+
+  late final Map<Type, Action<Intent>> _keyboardActions =
+      <Type, Action<Intent>>{
+        _ArrowUpIntent: _AffixKeyAction<_ArrowUpIntent>(
+          isEnabled: () => _canNavigate,
+          onInvoke: () => _moveHighlight(-1),
+        ),
+        _ArrowDownIntent: _AffixKeyAction<_ArrowDownIntent>(
+          isEnabled: () => _canNavigate,
+          onInvoke: () => _moveHighlight(1),
+        ),
+        _EnterIntent: _AffixKeyAction<_EnterIntent>(
+          isEnabled: () => _highlightedItem != null,
+          onInvoke: _selectHighlighted,
+        ),
+      };
+
+  bool get _isDisabled {
+    final SDGAInputAffixWrapper? wrapper = context
+        .getInheritedWidgetOfExactType<SDGAInputAffixWrapper>();
+    return !_menuHasEnabledItem || wrapper?.disabled == true;
+  }
+
+  bool get _canNavigate =>
+      _controller.isOpen &&
+      !_isDisabled &&
+      widget.items.any(RenderDropdownItem.isSelectable);
+
+  // The highlighted item, if it is still a selectable item of an open menu.
+  SDGADropdownItem<T>? get _highlightedItem {
+    final int? index = _highlightedIndex;
+    if (index == null || index >= widget.items.length) return null;
+    if (!_controller.isOpen) return null;
+    final SDGADropdownItem<T> item = widget.items[index];
+    return RenderDropdownItem.isSelectable(item) ? item : null;
+  }
+
+  // Moves the highlight by [step] (1 or -1), wrapping around and skipping
+  // group titles, dividers and disabled items, like SDGADropdownInput.
+  void _moveHighlight(int step) {
+    final List<SDGADropdownItem<T>> items = widget.items;
+    final int? index = _highlightedItem != null ? _highlightedIndex : null;
+    if (index == null && widget.selectedItem != null) {
+      // Start on the current selection, so the first press shows it.
+      final int selected = items.indexWhere(
+        (item) =>
+            RenderDropdownItem.isSelectable(item) &&
+            item.value == widget.selectedItem,
+      );
+      if (selected != -1) {
+        _setHighlight(selected);
+        return;
+      }
+    }
+    _setHighlight(RenderDropdownItem.nextSelectableIndex(items, index, step));
+  }
+
+  void _setHighlight(int index) {
+    setState(() => _highlightedIndex = index);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _highlightedIndex != index) return;
+      if (index >= _buttonItemKeys.length) return;
+      final BuildContext? itemContext = _buttonItemKeys[index].currentContext;
+      if (itemContext != null) RenderDropdownItem.revealInMenu(itemContext);
+    }, debugLabel: 'SDGAInputDropdownAffix.scrollHighlightIntoView');
+  }
+
+  void _selectHighlighted() {
+    final SDGADropdownItem<T>? item = _highlightedItem;
+    if (item != null) _onItemSelected(item);
+  }
+
+  // Whether the primary focus is on the text field that this affix decorates,
+  // as it is when the menu was opened with a tap while typing.
+  bool get _decoratedFieldHasFocus {
+    final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null || !focused.mounted) return false;
+    if (focused.findAncestorStateOfType<EditableTextState>() == null) {
+      return false;
+    }
+    final BuildContext? decorator = context
+        .findAncestorStateOfType<State<SDGAInputDecorator>>()
+        ?.context;
+    if (decorator == null) return false;
+    bool inField = false;
+    focused.visitAncestorElements((Element element) {
+      // Inside this affix (for example its menu) is not the field.
+      if (element == context) return false;
+      if (element == decorator) {
+        inField = true;
+        return false;
+      }
+      return true;
+    });
+    return inField;
+  }
+
+  // While the menu is open, the arrow keys, Enter and Escape that reach the
+  // decorated text field drive the menu, like they do on the affix itself.
+  // The affix is not an ancestor of the field, so its Shortcuts never see
+  // these events.
+  KeyEventResult _handleFieldKeyEvent(KeyEvent event) {
+    if (event is KeyUpEvent || !_controller.isOpen) {
+      return KeyEventResult.ignored;
+    }
+    final BuildContext? shortcutsContext = _shortcutsKey.currentContext;
+    if (shortcutsContext == null || !_decoratedFieldHasFocus) {
+      return KeyEventResult.ignored;
+    }
+    for (final MapEntry<ShortcutActivator, Intent> entry
+        in _shortcuts.entries) {
+      if (!entry.key.accepts(event, HardwareKeyboard.instance)) continue;
+      final Intent intent = entry.value;
+      final Action<Intent>? action = Actions.maybeFind<Intent>(
+        shortcutsContext,
+        intent: intent,
+      );
+      if (action == null || !action.isEnabled(intent)) {
+        return KeyEventResult.ignored;
+      }
+      Actions.invoke(shortcutsContext, intent);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   SDGADropdownItem<T>? get _selectedItem {
     if (widget.selectedItem == null) return null;
     if (widget.items.isEmpty) return null;
@@ -220,7 +385,12 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
       final BuildContext? highlightContext =
           _buttonItemKeys[index].currentContext;
       if (highlightContext != null) {
-        Scrollable.ensureVisible(highlightContext, alignment: 0.5);
+        // Only scroll the menu's own list, not the Scrollables that contain
+        // the field.
+        Scrollable.of(highlightContext).position.ensureVisible(
+          highlightContext.findRenderObject()!,
+          alignment: 0.5,
+        );
       }
     }, debugLabel: 'DropdownMenu.scrollToHighlight');
   }
@@ -229,7 +399,9 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
   void initState() {
     super.initState();
     _buttonItemKeys = List<GlobalKey>.generate(
-        widget.items.length, (int index) => GlobalKey());
+      widget.items.length,
+      (int index) => GlobalKey(),
+    );
     _menuHasEnabledItem = widget.items.any((item) => item.enabled) == true;
   }
 
@@ -238,25 +410,35 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.items != widget.items) {
-      _buttonItemKeys =
-          List<GlobalKey>.generate(widget.items.length, (_) => GlobalKey());
+      _buttonItemKeys = List<GlobalKey>.generate(
+        widget.items.length,
+        (_) => GlobalKey(),
+      );
       _menuHasEnabledItem = widget.items.any((item) => item.enabled) == true;
     }
   }
 
   @override
   void dispose() {
+    if (_isOpen) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_handleFieldKeyEvent);
+    }
     _focusNode.dispose();
     super.dispose();
   }
 
   void _handleOpen(bool open) {
+    _highlightedIndex = null;
     if (open != _isOpen) {
+      if (open) {
+        FocusManager.instance.addEarlyKeyEventHandler(_handleFieldKeyEvent);
+      } else {
+        FocusManager.instance.removeEarlyKeyEventHandler(_handleFieldKeyEvent);
+      }
       _isOpen = open;
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-        setState(() {
-          // Mark dirty after this frame, but only if in a build.
-        });
+        // Mark dirty after this frame, but only if in a build.
+        if (mounted) setState(() {});
       });
     }
   }
@@ -264,14 +446,18 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final SDGAInputAffixWrapper? wrapper =
-        SDGAInputAffixWrapper.maybeOf(context);
+    final SDGAInputAffixWrapper? wrapper = SDGAInputAffixWrapper.maybeOf(
+      context,
+    );
     final bool disabled = !_menuHasEnabledItem || wrapper?.disabled == true;
     final Size? containerSize = wrapper?.containerSize;
     final Size? affixSize = wrapper?.affixSize;
     final BoxConstraints constraints;
-    final Widget text =
-        Text(_value, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final Widget text = Text(
+      _value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
 
     if (containerSize != null && affixSize != null) {
       constraints = BoxConstraints(
@@ -301,25 +487,25 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
           Radius.circular(SDGANumbers.radiusSmall),
         ),
       ),
-      buildItems: (context, controller) => List.generate(
-        widget.items.length,
-        (index) {
-          final SDGADropdownItem<T> item = widget.items[index];
-          return RenderDropdownItem(
-            key: _buttonItemKeys[index],
-            item: item,
-            multiselect: false,
-            onTap: () => _onItemSelected(item),
-            selected: widget.selectedItem == item.value,
-          );
-        },
-      ),
+      buildItems: (context, controller) =>
+          List.generate(widget.items.length, (index) {
+            final SDGADropdownItem<T> item = widget.items[index];
+            return RenderDropdownItem(
+              key: _buttonItemKeys[index],
+              item: item,
+              multiselect: false,
+              highlighted: index == _highlightedIndex,
+              onTap: () => _onItemSelected(item),
+              selected: widget.selectedItem == item.value,
+            );
+          }),
       builder: (context, controller, child) {
-        return SDGAInputAffix(
+        final Widget affix = SDGAInputAffix(
           style: SDGAInputAffixStyle.subtle,
           padded: false,
           center: false,
           child: SDGAAction(
+            focusNode: _focusNode,
             onTap: disabled ? null : _toggleDropdown,
             textColor: WidgetStateProperty.resolveWith(
               (states) => SDGAUtils.resolveWidgetState(
@@ -333,8 +519,10 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
               (states) => SDGAUtils.resolveWidgetState<Border?>(
                 states,
                 fallback: null,
-                focused:
-                    Border.all(color: colors.controls.neutralFocused, width: 4),
+                focused: Border.all(
+                  color: colors.controls.neutralFocused,
+                  width: 4,
+                ),
               ),
             ),
             borderRadius: wrapper != null
@@ -386,6 +574,14 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
             ),
           ),
         );
+        return Actions(
+          actions: _keyboardActions,
+          child: Shortcuts(
+            key: _shortcutsKey,
+            shortcuts: _shortcuts,
+            child: affix,
+          ),
+        );
       },
     );
   }
@@ -404,6 +600,39 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
       widget.onSelected?.call(item.value);
       // setState(() => _selectedItem = item);
     }
+  }
+}
+
+class _ArrowUpIntent extends Intent {
+  const _ArrowUpIntent();
+}
+
+class _ArrowDownIntent extends Intent {
+  const _ArrowDownIntent();
+}
+
+class _EnterIntent extends Intent {
+  const _EnterIntent();
+}
+
+// An action that is only enabled, and so only consumes its key, while
+// [isEnabled] returns true. Otherwise the key goes on to the enclosing
+// shortcuts, for example Enter to the affix's own activation. The same as
+// the one in SDGADropdownInput.
+class _AffixKeyAction<I extends Intent> extends Action<I> {
+  _AffixKeyAction({required bool Function() isEnabled, required this.onInvoke})
+    : _isEnabled = isEnabled;
+
+  final bool Function() _isEnabled;
+  final VoidCallback onInvoke;
+
+  @override
+  bool isEnabled(I intent) => _isEnabled();
+
+  @override
+  Object? invoke(I intent) {
+    onInvoke();
+    return null;
   }
 }
 

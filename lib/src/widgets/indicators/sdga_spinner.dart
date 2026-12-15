@@ -1,4 +1,11 @@
+// Derived from Flutter 3.50.3: `CircularProgressIndicator` and `_CircularProgressIndicatorPainter`
+// (packages/flutter/lib/src/material/progress_indicator.dart).
+
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -64,6 +71,7 @@ class SDGASpinner extends StatefulWidget {
   }) {
     return Semantics(
       label: semanticsLabel,
+      role: SemanticsRole.loadingSpinner,
       value: semanticsValue,
       child: child,
     );
@@ -168,16 +176,13 @@ class _SpinnerPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
 
-    canvas.drawArc(
-      Offset.zero & size,
-      0,
-      _sweep,
-      false,
-      backgroundPaint,
-    );
+    // Inset by half the stroke so the stroke is painted inside the box.
+    final Rect arcRect = (Offset.zero & size).deflate(strokeWidth / 2);
+
+    canvas.drawArc(arcRect, 0, _sweep, false, backgroundPaint);
 
     canvas.drawArc(
-      Offset.zero & size,
+      arcRect,
       _startAngle + (value * math.pi * 2),
       math.pi / 2.0,
       false,

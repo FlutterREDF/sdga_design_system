@@ -1,5 +1,10 @@
+// Derived from Flutter 3.50.3: `CupertinoDatePicker`
+// (packages/flutter/lib/src/cupertino/date_picker.dart).
+
 import 'dart:math' as math;
 
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
@@ -21,7 +26,9 @@ TextStyle _themeTextStyle(BuildContext context, {bool isValid = true}) {
 }
 
 void _animateColumnControllerToItem(
-    FixedExtentScrollController controller, int targetItem) {
+  FixedExtentScrollController controller,
+  int targetItem,
+) {
   controller.animateToItem(
     targetItem,
     curve: Curves.easeInOut,
@@ -33,16 +40,18 @@ const Widget _startSelectionOverlay =
     SDGACupertinoPickerDefaultSelectionOverlay(capEndEdge: false);
 const Widget _centerSelectionOverlay =
     SDGACupertinoPickerDefaultSelectionOverlay(
+      capStartEdge: false,
+      capEndEdge: false,
+    );
+const Widget _endSelectionOverlay = SDGACupertinoPickerDefaultSelectionOverlay(
   capStartEdge: false,
-  capEndEdge: false,
 );
-const Widget _endSelectionOverlay =
-    SDGACupertinoPickerDefaultSelectionOverlay(capStartEdge: false);
 
-typedef _ColumnBuilder = Widget Function(
-  TransitionBuilder itemPositioningBuilder,
-  Widget? selectionOverlay,
-);
+typedef _ColumnBuilder =
+    Widget Function(
+      TransitionBuilder itemPositioningBuilder,
+      Widget? selectionOverlay,
+    );
 
 // Lays out the date picker based on how much space each single column needs.
 //
@@ -107,8 +116,10 @@ class _DatePickerLayoutDelegate extends MultiChildLayoutDelegate {
             othersWidth += finalWidths[i];
           }
         }
-        finalWidths[dateColumnIndex!] =
-            math.max(naturalWidths[dateColumnIndex!], totalWidth - othersWidth);
+        finalWidths[dateColumnIndex!] = math.max(
+          naturalWidths[dateColumnIndex!],
+          totalWidth - othersWidth,
+        );
       } else if (expandFirstAndLast) {
         // SCENARIO 2: Inner columns get min width, ends share the remainder
         double innerWidth = 0.0;
@@ -296,72 +307,72 @@ class SDGACupertinoDatePicker extends StatefulWidget {
     this.selectableDayPredicate,
     this.changeReportingBehavior = ChangeReportingBehavior.onScrollUpdate,
     this.useMinimalColumnWidth = false,
-  })  : initialDateTime = initialDateTime ?? DateTime.now(),
-        assert(itemExtent > 0, 'item extent should be greater than 0'),
-        assert(
-          minuteInterval > 0 && 60 % minuteInterval == 0,
-          'minute interval is not a positive integer factor of 60',
-        ),
-        assert(
-          mode != CupertinoDatePickerMode.dateAndTime ||
-              minimumDate == null ||
-              !(initialDateTime ?? DateTime.now()).isBefore(minimumDate),
-          'initial date is before minimum date',
-        ),
-        assert(
-          mode != CupertinoDatePickerMode.dateAndTime ||
-              maximumDate == null ||
-              !(initialDateTime ?? DateTime.now()).isAfter(maximumDate),
-          'initial date is after maximum date',
-        ),
-        assert(
-          (mode != CupertinoDatePickerMode.date &&
-                  mode != CupertinoDatePickerMode.monthYear) ||
-              (minimumYear >= 1 &&
-                  (initialDateTime ?? DateTime.now()).year >= minimumYear),
-          'initial year is not greater than minimum year, or minimum year is not positive',
-        ),
-        assert(
-          (mode != CupertinoDatePickerMode.date &&
-                  mode != CupertinoDatePickerMode.monthYear) ||
-              maximumYear == null ||
-              (initialDateTime ?? DateTime.now()).year <= maximumYear,
-          'initial year is not smaller than maximum year',
-        ),
-        assert(
-          (mode != CupertinoDatePickerMode.date &&
-                  mode != CupertinoDatePickerMode.monthYear) ||
-              minimumDate == null ||
-              !minimumDate.isAfter(initialDateTime ?? DateTime.now()),
-          'initial date ${initialDateTime ?? DateTime.now()} is not greater than or equal to minimumDate $minimumDate',
-        ),
-        assert(
-          (mode != CupertinoDatePickerMode.date &&
-                  mode != CupertinoDatePickerMode.monthYear) ||
-              maximumDate == null ||
-              !maximumDate.isBefore(initialDateTime ?? DateTime.now()),
-          'initial date ${initialDateTime ?? DateTime.now()} is not less than or equal to maximumDate $maximumDate',
-        ),
-        assert(
-          (mode == CupertinoDatePickerMode.date) || !showDayOfWeek,
-          'showDayOfWeek is only supported in date mode',
-        ),
-        assert(
-          (initialDateTime ?? DateTime.now()).minute % minuteInterval == 0,
-          'initial minute is not divisible by minute interval',
-        ),
-        assert(
-          !showTimeSeparator ||
-              mode == CupertinoDatePickerMode.dateAndTime ||
-              mode == CupertinoDatePickerMode.time,
-          'showTimeSeparator is only supported in time or dateAndTime modes',
-        ),
-        assert(
-          selectableDayPredicate == null ||
-              initialDateTime == null ||
-              selectableDayPredicate(initialDateTime),
-          '$initialDateTime must satisfy provided selectableDayPredicate.',
-        );
+  }) : initialDateTime = initialDateTime ?? DateTime.now(),
+       assert(itemExtent > 0, 'item extent should be greater than 0'),
+       assert(
+         minuteInterval > 0 && 60 % minuteInterval == 0,
+         'minute interval is not a positive integer factor of 60',
+       ),
+       assert(
+         mode != CupertinoDatePickerMode.dateAndTime ||
+             minimumDate == null ||
+             !(initialDateTime ?? DateTime.now()).isBefore(minimumDate),
+         'initial date is before minimum date',
+       ),
+       assert(
+         mode != CupertinoDatePickerMode.dateAndTime ||
+             maximumDate == null ||
+             !(initialDateTime ?? DateTime.now()).isAfter(maximumDate),
+         'initial date is after maximum date',
+       ),
+       assert(
+         (mode != CupertinoDatePickerMode.date &&
+                 mode != CupertinoDatePickerMode.monthYear) ||
+             (minimumYear >= 1 &&
+                 (initialDateTime ?? DateTime.now()).year >= minimumYear),
+         'initial year is not greater than minimum year, or minimum year is not positive',
+       ),
+       assert(
+         (mode != CupertinoDatePickerMode.date &&
+                 mode != CupertinoDatePickerMode.monthYear) ||
+             maximumYear == null ||
+             (initialDateTime ?? DateTime.now()).year <= maximumYear,
+         'initial year is not smaller than maximum year',
+       ),
+       assert(
+         (mode != CupertinoDatePickerMode.date &&
+                 mode != CupertinoDatePickerMode.monthYear) ||
+             minimumDate == null ||
+             !minimumDate.isAfter(initialDateTime ?? DateTime.now()),
+         'initial date ${initialDateTime ?? DateTime.now()} is not greater than or equal to minimumDate $minimumDate',
+       ),
+       assert(
+         (mode != CupertinoDatePickerMode.date &&
+                 mode != CupertinoDatePickerMode.monthYear) ||
+             maximumDate == null ||
+             !maximumDate.isBefore(initialDateTime ?? DateTime.now()),
+         'initial date ${initialDateTime ?? DateTime.now()} is not less than or equal to maximumDate $maximumDate',
+       ),
+       assert(
+         (mode == CupertinoDatePickerMode.date) || !showDayOfWeek,
+         'showDayOfWeek is only supported in date mode',
+       ),
+       assert(
+         (initialDateTime ?? DateTime.now()).minute % minuteInterval == 0,
+         'initial minute is not divisible by minute interval',
+       ),
+       assert(
+         !showTimeSeparator ||
+             mode == CupertinoDatePickerMode.dateAndTime ||
+             mode == CupertinoDatePickerMode.time,
+         'showTimeSeparator is only supported in time or dateAndTime modes',
+       ),
+       assert(
+         selectableDayPredicate == null ||
+             initialDateTime == null ||
+             selectableDayPredicate(initialDateTime),
+         '$initialDateTime must satisfy provided selectableDayPredicate.',
+       );
 
   /// The picker mode determining what can be selected.
   ///
@@ -532,8 +543,9 @@ class SDGACupertinoDatePicker extends StatefulWidget {
       CupertinoDatePickerMode.time => _SDGACupertinoDatePickerDateTimeState(),
       CupertinoDatePickerMode.dateAndTime =>
         _SDGACupertinoDatePickerDateTimeState(),
-      CupertinoDatePickerMode.date =>
-        _SDGACupertinoDatePickerDateState(dateOrder: dateOrder),
+      CupertinoDatePickerMode.date => _SDGACupertinoDatePickerDateState(
+        dateOrder: dateOrder,
+      ),
       CupertinoDatePickerMode.monthYear =>
         _SDGACupertinoDatePickerMonthYearState(dateOrder: dateOrder),
     };
@@ -552,8 +564,9 @@ class SDGACupertinoDatePicker extends StatefulWidget {
     switch (columnType) {
       case _PickerColumnType.date:
         for (int i = 1; i <= 12; i++) {
-          final String date =
-              localizations.datePickerMediumDate(DateTime(2018, i, 25));
+          final String date = localizations.datePickerMediumDate(
+            DateTime(2018, i, 25),
+          );
           longTexts.add(date);
         }
       case _PickerColumnType.hour:
@@ -578,8 +591,10 @@ class SDGACupertinoDatePicker extends StatefulWidget {
         }
         if (showDayOfWeek) {
           for (int wd = 1; wd < DateTime.daysPerWeek; wd++) {
-            final String dayOfMonth =
-                localizations.datePickerDayOfMonth(longestDayOfMonth, wd);
+            final String dayOfMonth = localizations.datePickerDayOfMonth(
+              longestDayOfMonth,
+              wd,
+            );
             longTexts.add(dayOfMonth);
           }
         }
@@ -619,7 +634,9 @@ class SDGACupertinoDatePicker extends StatefulWidget {
         .map(
           (String text) => TextPainter.computeMaxIntrinsicWidth(
             text: TextSpan(
-                style: textStyle ?? _themeTextStyle(context), text: text),
+              style: textStyle ?? _themeTextStyle(context),
+              text: text,
+            ),
             textDirection: Directionality.of(context),
           ),
         )
@@ -654,7 +671,9 @@ class _SDGACupertinoDatePickerDateTimeState
         break;
     }
     assert(
-        false, '$runtimeType is only meant for dateAndTime mode or time mode');
+      false,
+      '$runtimeType is only meant for dateAndTime mode or time mode',
+    );
     return 0;
   }
 
@@ -741,8 +760,9 @@ class _SDGACupertinoDatePickerDateTimeState
     meridiemRegion = selectedAmPm;
 
     meridiemController = FixedExtentScrollController(initialItem: selectedAmPm);
-    hourController =
-        FixedExtentScrollController(initialItem: initialDateTime.hour);
+    hourController = FixedExtentScrollController(
+      initialItem: initialDateTime.hour,
+    );
     minuteController = FixedExtentScrollController(
       initialItem: initialDateTime.minute ~/ widget.minuteInterval,
     );
@@ -767,8 +787,9 @@ class _SDGACupertinoDatePickerDateTimeState
     minuteController.dispose();
     meridiemController.dispose();
 
-    PaintingBinding.instance.systemFonts
-        .removeListener(_handleSystemFontsChange);
+    PaintingBinding.instance.systemFonts.removeListener(
+      _handleSystemFontsChange,
+    );
     super.dispose();
   }
 
@@ -776,15 +797,18 @@ class _SDGACupertinoDatePickerDateTimeState
   void didUpdateWidget(SDGACupertinoDatePicker oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    assert(oldWidget.mode == widget.mode,
-        "The $runtimeType's mode cannot change once it's built.");
+    assert(
+      oldWidget.mode == widget.mode,
+      "The $runtimeType's mode cannot change once it's built.",
+    );
 
     if (!widget.use24hFormat && oldWidget.use24hFormat) {
       // Thanks to the physical and meridiem region mapping, the only thing we
       // need to update is the meridiem controller, if it's not previously attached.
       meridiemController.dispose();
-      meridiemController =
-          FixedExtentScrollController(initialItem: selectedAmPm);
+      meridiemController = FixedExtentScrollController(
+        initialItem: selectedAmPm,
+      );
     }
   }
 
@@ -792,14 +816,17 @@ class _SDGACupertinoDatePickerDateTimeState
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    textDirectionFactor =
-        Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    textDirectionFactor = Directionality.of(context) == TextDirection.ltr
+        ? 1
+        : -1;
     localizations = CupertinoLocalizations.of(context);
 
-    alignCenterLeft =
-        textDirectionFactor == 1 ? Alignment.centerLeft : Alignment.centerRight;
-    alignCenterRight =
-        textDirectionFactor == 1 ? Alignment.centerRight : Alignment.centerLeft;
+    alignCenterLeft = textDirectionFactor == 1
+        ? Alignment.centerLeft
+        : Alignment.centerRight;
+    alignCenterRight = textDirectionFactor == 1
+        ? Alignment.centerRight
+        : Alignment.centerLeft;
 
     estimatedColumnWidths.clear();
   }
@@ -808,11 +835,11 @@ class _SDGACupertinoDatePickerDateTimeState
   double _getEstimatedColumnWidth(_PickerColumnType columnType) {
     estimatedColumnWidths[columnType.index] ??=
         SDGACupertinoDatePicker._getColumnWidth(
-      columnType,
-      localizations,
-      context,
-      widget.showDayOfWeek,
-    );
+          columnType,
+          localizations,
+          context,
+          widget.showDayOfWeek,
+        );
 
     return estimatedColumnWidths[columnType.index]!;
   }
@@ -832,7 +859,7 @@ class _SDGACupertinoDatePickerDateTimeState
   void _onSelectedItemChange(int index) {
     final bool isDateInvalid =
         (widget.minimumDate?.isAfter(selectedDateTime) ?? false) ||
-            (widget.maximumDate?.isBefore(selectedDateTime) ?? false);
+        (widget.maximumDate?.isBefore(selectedDateTime) ?? false);
 
     if (isDateInvalid) {
       return;
@@ -897,15 +924,18 @@ class _SDGACupertinoDatePickerDateTimeState
 
           final String dateText =
               rangeStart == DateTime(now.year, now.month, now.day)
-                  ? localizations.todayLabel
-                  : localizations.datePickerMediumDate(rangeStart);
+              ? localizations.todayLabel
+              : localizations.datePickerMediumDate(rangeStart);
 
-          return itemPositioningBuilder(
+          final bool isDisabled = !_isSelectableDate(rangeStart);
+          final Widget child = itemPositioningBuilder(
             context,
-            Text(dateText,
-                style: _themeTextStyle(context,
-                    isValid: _isSelectableDate(rangeStart))),
+            Text(
+              dateText,
+              style: _themeTextStyle(context, isValid: !isDisabled),
+            ),
           );
+          return isDisabled ? ExcludeSemantics(child: child) : child;
         },
         selectionOverlay: selectionOverlay,
       ),
@@ -980,19 +1010,22 @@ class _SDGACupertinoDatePickerDateTimeState
         selectionOverlay: selectionOverlay,
         children: List<Widget>.generate(24, (int index) {
           final int hour = isHourRegionFlipped ? (index + 12) % 24 : index;
-          final int displayHour =
-              widget.use24hFormat ? hour : (hour + 11) % 12 + 1;
+          final int displayHour = widget.use24hFormat
+              ? hour
+              : (hour + 11) % 12 + 1;
+          final bool isDisabled = !_isValidHour(selectedAmPm, index);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               localizations.datePickerHour(displayHour),
-              semanticsLabel:
-                  localizations.datePickerHourSemanticsLabel(displayHour),
-              style: _themeTextStyle(context,
-                  isValid: _isValidHour(selectedAmPm, index)),
+              semanticsLabel: localizations.datePickerHourSemanticsLabel(
+                displayHour,
+              ),
+              style: _themeTextStyle(context, isValid: !isDisabled),
             ),
           );
+          return isDisabled ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1021,8 +1054,9 @@ class _SDGACupertinoDatePickerDateTimeState
         onSelectedItemChanged: _onSelectedItemChange,
         looping: true,
         selectionOverlay: selectionOverlay,
-        children:
-            List<Widget>.generate(60 ~/ widget.minuteInterval, (int index) {
+        children: List<Widget>.generate(60 ~/ widget.minuteInterval, (
+          int index,
+        ) {
           final int minute = index * widget.minuteInterval;
 
           final DateTime date = DateTime(
@@ -1035,17 +1069,19 @@ class _SDGACupertinoDatePickerDateTimeState
 
           final bool isInvalidMinute =
               (widget.minimumDate?.isAfter(date) ?? false) ||
-                  (widget.maximumDate?.isBefore(date) ?? false);
+              (widget.maximumDate?.isBefore(date) ?? false);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               localizations.datePickerMinute(minute),
-              semanticsLabel:
-                  localizations.datePickerMinuteSemanticsLabel(minute),
+              semanticsLabel: localizations.datePickerMinuteSemanticsLabel(
+                minute,
+              ),
               style: _themeTextStyle(context, isValid: !isInvalidMinute),
             ),
           );
+          return isInvalidMinute ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1078,16 +1114,17 @@ class _SDGACupertinoDatePickerDateTimeState
         },
         selectionOverlay: selectionOverlay,
         children: List<Widget>.generate(2, (int index) {
-          return itemPositioningBuilder(
+          final bool isDisabled = !_isValidHour(index, _selectedHourIndex);
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               index == 0
                   ? localizations.anteMeridiemAbbreviation
                   : localizations.postMeridiemAbbreviation,
-              style: _themeTextStyle(context,
-                  isValid: _isValidHour(index, _selectedHourIndex)),
+              style: _themeTextStyle(context, isValid: !isDisabled),
             ),
           );
+          return isDisabled ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1106,7 +1143,9 @@ class _SDGACupertinoDatePickerDateTimeState
         selectionOverlay: selectionOverlay,
         children: List<Widget>.generate(1, (int index) {
           return itemPositioningBuilder(
-              context, Text(':', style: _themeTextStyle(context)));
+            context,
+            Text(':', style: _themeTextStyle(context)),
+          );
         }),
       ),
     );
@@ -1116,8 +1155,9 @@ class _SDGACupertinoDatePickerDateTimeState
   void _scrollToFirstSelectableDate() {
     if (!_isSelectableDate(selectedDateTime)) {
       const int daysThreshold = 1;
-      final DateTime targetDate =
-          selectedDateTime.add(const Duration(days: daysThreshold));
+      final DateTime targetDate = selectedDateTime.add(
+        const Duration(days: daysThreshold),
+      );
 
       _scrollToDate(
         targetDate,
@@ -1147,20 +1187,27 @@ class _SDGACupertinoDatePickerDateTimeState
     _scrollToFirstSelectableDate();
     if (minCheck || maxCheck) {
       // We have minCheck === !maxCheck.
-      final DateTime targetDate =
-          minCheck ? widget.minimumDate! : widget.maximumDate!;
+      final DateTime targetDate = minCheck
+          ? widget.minimumDate!
+          : widget.maximumDate!;
       _scrollToDate(targetDate, selectedDate, minCheck);
     }
   }
 
-  void _scrollToDate(DateTime newDate, DateTime fromDate, bool minCheck,
-      {int? focusedIndex}) {
+  void _scrollToDate(
+    DateTime newDate,
+    DateTime fromDate,
+    bool minCheck, {
+    int? focusedIndex,
+  }) {
     SchedulerBinding.instance.addPostFrameCallback((Duration timestamp) {
       if (fromDate.year != newDate.year ||
           fromDate.month != newDate.month ||
           fromDate.day != newDate.day) {
         _animateColumnControllerToItem(
-            dateController, focusedIndex ?? selectedDayFromInitial);
+          dateController,
+          focusedIndex ?? selectedDayFromInitial,
+        );
       }
 
       if (fromDate.hour != newDate.hour) {
@@ -1169,10 +1216,13 @@ class _SDGACupertinoDatePickerDateTimeState
         // In AM/PM mode, the pickers should not scroll all the way to the other hour region.
         if (needsMeridiemChange) {
           _animateColumnControllerToItem(
-              meridiemController, 1 - meridiemController.selectedItem);
+            meridiemController,
+            1 - meridiemController.selectedItem,
+          );
 
           // Keep the target item index in the current 12-h region.
-          final int newItem = (hourController.selectedItem ~/ 12) * 12 +
+          final int newItem =
+              (hourController.selectedItem ~/ 12) * 12 +
               (hourController.selectedItem + newDate.hour - fromDate.hour) % 12;
           _animateColumnControllerToItem(hourController, newItem);
         } else {
@@ -1185,8 +1235,9 @@ class _SDGACupertinoDatePickerDateTimeState
 
       if (fromDate.minute != newDate.minute) {
         final double positionDouble = newDate.minute / widget.minuteInterval;
-        final int position =
-            minCheck ? positionDouble.ceil() : positionDouble.floor();
+        final int position = minCheck
+            ? positionDouble.ceil()
+            : positionDouble.floor();
         _animateColumnControllerToItem(minuteController, position);
       }
     }, debugLabel: 'DatePicker.scrollToDate');
@@ -1203,13 +1254,15 @@ class _SDGACupertinoDatePickerDateTimeState
     // Swap the hours and minutes if RTL to ensure they are in the correct position.
     final List<_ColumnBuilder> pickerBuilders =
         Directionality.of(context) == TextDirection.rtl
-            ? <_ColumnBuilder>[_buildMinutePicker, _buildHourPicker]
-            : <_ColumnBuilder>[_buildHourPicker, _buildMinutePicker];
+        ? <_ColumnBuilder>[_buildMinutePicker, _buildHourPicker]
+        : <_ColumnBuilder>[_buildHourPicker, _buildMinutePicker];
 
     // Adds time separator column if the picker is showing time separator.
     if (widget.showTimeSeparator) {
       columnWidths.insert(
-          1, _getEstimatedColumnWidth(_PickerColumnType.timeSeparator));
+        1,
+        _getEstimatedColumnWidth(_PickerColumnType.timeSeparator),
+      );
       pickerBuilders.insert(1, _buildTimeSeparatorWidget);
     }
     // Adds am/pm column if the picker is not using 24h format.
@@ -1218,13 +1271,16 @@ class _SDGACupertinoDatePickerDateTimeState
         case DatePickerDateTimeOrder.date_time_dayPeriod:
         case DatePickerDateTimeOrder.time_dayPeriod_date:
           pickerBuilders.add(_buildAmPmPicker);
-          columnWidths
-              .add(_getEstimatedColumnWidth(_PickerColumnType.dayPeriod));
+          columnWidths.add(
+            _getEstimatedColumnWidth(_PickerColumnType.dayPeriod),
+          );
         case DatePickerDateTimeOrder.date_dayPeriod_time:
         case DatePickerDateTimeOrder.dayPeriod_time_date:
           pickerBuilders.insert(0, _buildAmPmPicker);
           columnWidths.insert(
-              0, _getEstimatedColumnWidth(_PickerColumnType.dayPeriod));
+            0,
+            _getEstimatedColumnWidth(_PickerColumnType.dayPeriod),
+          );
       }
     }
 
@@ -1239,15 +1295,19 @@ class _SDGACupertinoDatePickerDateTimeState
         case DatePickerDateTimeOrder.date_dayPeriod_time:
           pickerBuilders.insert(0, _buildMediumDatePicker);
           columnWidths.insert(
-              0, _getEstimatedColumnWidth(_PickerColumnType.date));
+            0,
+            _getEstimatedColumnWidth(_PickerColumnType.date),
+          );
       }
     }
 
     final List<Widget> pickers = <Widget>[];
 
     for (final (int i, double width) in columnWidths.indexed) {
-      final (bool firstColumn, bool lastColumn) =
-          (i == 0, i == columnWidths.length - 1);
+      final (bool firstColumn, bool lastColumn) = (
+        i == 0,
+        i == columnWidths.length - 1,
+      );
       Widget? selectionOverlay = _centerSelectionOverlay;
 
       if (firstColumn) {
@@ -1269,20 +1329,22 @@ class _SDGACupertinoDatePickerDateTimeState
           id: i,
           child: pickerBuilders[i]((BuildContext context, Widget? child) {
             late final Widget constrained = ConstrainedBox(
-              constraints:
-                  BoxConstraints(maxWidth: width + _kDatePickerPadSize),
+              constraints: BoxConstraints(
+                maxWidth: width + _kDatePickerPadSize,
+              ),
               child: child,
             );
 
             return Padding(
               padding: padding,
               child: Align(
-                alignment: widget.mode == CupertinoDatePickerMode.dateAndTime &&
+                alignment:
+                    widget.mode == CupertinoDatePickerMode.dateAndTime &&
                         firstColumn
                     ? Alignment.center
                     : lastColumn
-                        ? alignCenterLeft
-                        : alignCenterRight,
+                    ? alignCenterLeft
+                    : alignCenterRight,
                 child: firstColumn || lastColumn ? constrained : child,
               ),
             );
@@ -1361,8 +1423,9 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
     selectedYear = widget.initialDateTime.year;
 
     dayController = FixedExtentScrollController(initialItem: selectedDay - 1);
-    monthController =
-        FixedExtentScrollController(initialItem: selectedMonth - 1);
+    monthController = FixedExtentScrollController(
+      initialItem: selectedMonth - 1,
+    );
     yearController = FixedExtentScrollController(initialItem: selectedYear);
 
     PaintingBinding.instance.systemFonts.addListener(_handleSystemFontsChange);
@@ -1381,8 +1444,9 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
     monthController.dispose();
     yearController.dispose();
 
-    PaintingBinding.instance.systemFonts
-        .removeListener(_handleSystemFontsChange);
+    PaintingBinding.instance.systemFonts.removeListener(
+      _handleSystemFontsChange,
+    );
     super.dispose();
   }
 
@@ -1390,14 +1454,17 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    textDirectionFactor =
-        Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    textDirectionFactor = Directionality.of(context) == TextDirection.ltr
+        ? 1
+        : -1;
     localizations = CupertinoLocalizations.of(context);
 
-    alignCenterLeft =
-        textDirectionFactor == 1 ? Alignment.centerLeft : Alignment.centerRight;
-    alignCenterRight =
-        textDirectionFactor == 1 ? Alignment.centerRight : Alignment.centerLeft;
+    alignCenterLeft = textDirectionFactor == 1
+        ? Alignment.centerLeft
+        : Alignment.centerRight;
+    alignCenterRight = textDirectionFactor == 1
+        ? Alignment.centerRight
+        : Alignment.centerLeft;
 
     _refreshEstimatedColumnWidths();
   }
@@ -1405,25 +1472,25 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
   void _refreshEstimatedColumnWidths() {
     estimatedColumnWidths[_PickerColumnType.dayOfMonth.index] =
         SDGACupertinoDatePicker._getColumnWidth(
-      _PickerColumnType.dayOfMonth,
-      localizations,
-      context,
-      widget.showDayOfWeek,
-    );
+          _PickerColumnType.dayOfMonth,
+          localizations,
+          context,
+          widget.showDayOfWeek,
+        );
     estimatedColumnWidths[_PickerColumnType.month.index] =
         SDGACupertinoDatePicker._getColumnWidth(
-      _PickerColumnType.month,
-      localizations,
-      context,
-      widget.showDayOfWeek,
-    );
+          _PickerColumnType.month,
+          localizations,
+          context,
+          widget.showDayOfWeek,
+        );
     estimatedColumnWidths[_PickerColumnType.year.index] =
         SDGACupertinoDatePicker._getColumnWidth(
-      _PickerColumnType.year,
-      localizations,
-      context,
-      widget.showDayOfWeek,
-    );
+          _PickerColumnType.year,
+          localizations,
+          context,
+          widget.showDayOfWeek,
+        );
   }
 
   // The DateTime of the last day of a given month in a given year.
@@ -1434,8 +1501,10 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
     TransitionBuilder itemPositioningBuilder,
     Widget? selectionOverlay,
   ) {
-    final int daysInCurrentMonth =
-        _lastDayInMonth(selectedYear, selectedMonth).day;
+    final int daysInCurrentMonth = _lastDayInMonth(
+      selectedYear,
+      selectedMonth,
+    ).day;
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification notification) {
         if (notification is ScrollStartNotification) {
@@ -1456,7 +1525,8 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           selectedDay = index + 1;
           if (_isCurrentDateValid) {
             widget.onDateTimeChanged(
-                DateTime(selectedYear, selectedMonth, selectedDay));
+              DateTime(selectedYear, selectedMonth, selectedDay),
+            );
           }
         },
         looping: true,
@@ -1466,20 +1536,22 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           final int? dayOfWeek = widget.showDayOfWeek
               ? DateTime(selectedYear, selectedMonth, day).weekday
               : null;
-          final bool isInvalidDay = (day > daysInCurrentMonth) ||
+          final bool isInvalidDay =
+              (day > daysInCurrentMonth) ||
               (widget.minimumDate?.year == selectedYear &&
                   widget.minimumDate!.month == selectedMonth &&
                   widget.minimumDate!.day > day) ||
               (widget.maximumDate?.year == selectedYear &&
                   widget.maximumDate!.month == selectedMonth &&
                   widget.maximumDate!.day < day);
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               localizations.datePickerDayOfMonth(day, dayOfWeek),
               style: _themeTextStyle(context, isValid: !isInvalidDay),
             ),
           );
+          return isInvalidDay ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1509,7 +1581,8 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           selectedMonth = index + 1;
           if (_isCurrentDateValid) {
             widget.onDateTimeChanged(
-                DateTime(selectedYear, selectedMonth, selectedDay));
+              DateTime(selectedYear, selectedMonth, selectedDay),
+            );
           }
         },
         looping: true,
@@ -1518,19 +1591,22 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           final int month = index + 1;
           final bool isInvalidMonth =
               (widget.minimumDate?.year == selectedYear &&
-                      widget.minimumDate!.month > month) ||
-                  (widget.maximumDate?.year == selectedYear &&
-                      widget.maximumDate!.month < month);
+                  widget.minimumDate!.month > month) ||
+              (widget.maximumDate?.year == selectedYear &&
+                  widget.maximumDate!.month < month);
           final String monthName =
               (widget.mode == CupertinoDatePickerMode.monthYear)
-                  ? localizations.datePickerStandaloneMonth(month)
-                  : localizations.datePickerMonth(month);
+              ? localizations.datePickerStandaloneMonth(month)
+              : localizations.datePickerMonth(month);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
-            Text(monthName,
-                style: _themeTextStyle(context, isValid: !isInvalidMonth)),
+            Text(
+              monthName,
+              style: _themeTextStyle(context, isValid: !isInvalidMonth),
+            ),
           );
+          return isInvalidMonth ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1560,7 +1636,8 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           selectedYear = index;
           if (_isCurrentDateValid) {
             widget.onDateTimeChanged(
-                DateTime(selectedYear, selectedMonth, selectedDay));
+              DateTime(selectedYear, selectedMonth, selectedDay),
+            );
           }
         },
         itemBuilder: (BuildContext context, int year) {
@@ -1572,17 +1649,19 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
             return null;
           }
 
-          final bool isValidYear = (widget.minimumDate == null ||
+          final bool isValidYear =
+              (widget.minimumDate == null ||
                   widget.minimumDate!.year <= year) &&
               (widget.maximumDate == null || widget.maximumDate!.year >= year);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               localizations.datePickerYear(year),
               style: _themeTextStyle(context, isValid: isValidYear),
             ),
           );
+          return isValidYear ? child : ExcludeSemantics(child: child);
         },
         selectionOverlay: selectionOverlay,
       ),
@@ -1591,10 +1670,16 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
 
   bool get _isCurrentDateValid {
     // The current date selection represents a range [minSelectedData, maxSelectDate].
-    final DateTime minSelectedDate =
-        DateTime(selectedYear, selectedMonth, selectedDay);
-    final DateTime maxSelectedDate =
-        DateTime(selectedYear, selectedMonth, selectedDay + 1);
+    final DateTime minSelectedDate = DateTime(
+      selectedYear,
+      selectedMonth,
+      selectedDay,
+    );
+    final DateTime maxSelectedDate = DateTime(
+      selectedYear,
+      selectedMonth,
+      selectedDay + 1,
+    );
 
     final bool minCheck = widget.minimumDate?.isBefore(maxSelectedDate) ?? true;
     final bool maxCheck =
@@ -1615,18 +1700,25 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
 
     // Whenever scrolling lands on an invalid entry, the picker
     // automatically scrolls to a valid one.
-    final DateTime minSelectDate =
-        DateTime(selectedYear, selectedMonth, selectedDay);
-    final DateTime maxSelectDate =
-        DateTime(selectedYear, selectedMonth, selectedDay + 1);
+    final DateTime minSelectDate = DateTime(
+      selectedYear,
+      selectedMonth,
+      selectedDay,
+    );
+    final DateTime maxSelectDate = DateTime(
+      selectedYear,
+      selectedMonth,
+      selectedDay + 1,
+    );
 
     final bool minCheck = widget.minimumDate?.isBefore(maxSelectDate) ?? true;
     final bool maxCheck = widget.maximumDate?.isBefore(minSelectDate) ?? false;
 
     if (!minCheck || maxCheck) {
       // We have minCheck === !maxCheck.
-      final DateTime targetDate =
-          minCheck ? widget.maximumDate! : widget.minimumDate!;
+      final DateTime targetDate = minCheck
+          ? widget.maximumDate!
+          : widget.minimumDate!;
       _scrollToDate(targetDate);
       return;
     }
@@ -1668,7 +1760,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
         pickerBuilders = <_ColumnBuilder>[
           _buildMonthPicker,
           _buildDayPicker,
-          _buildYearPicker
+          _buildYearPicker,
         ];
         columnWidths = <double>[
           estimatedColumnWidths[_PickerColumnType.month.index]!,
@@ -1679,7 +1771,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
         pickerBuilders = <_ColumnBuilder>[
           _buildDayPicker,
           _buildMonthPicker,
-          _buildYearPicker
+          _buildYearPicker,
         ];
         columnWidths = <double>[
           estimatedColumnWidths[_PickerColumnType.dayOfMonth.index]!,
@@ -1690,7 +1782,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
         pickerBuilders = <_ColumnBuilder>[
           _buildYearPicker,
           _buildMonthPicker,
-          _buildDayPicker
+          _buildDayPicker,
         ];
         columnWidths = <double>[
           estimatedColumnWidths[_PickerColumnType.year.index]!,
@@ -1701,7 +1793,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
         pickerBuilders = <_ColumnBuilder>[
           _buildYearPicker,
           _buildDayPicker,
-          _buildMonthPicker
+          _buildMonthPicker,
         ];
         columnWidths = <double>[
           estimatedColumnWidths[_PickerColumnType.year.index]!,
@@ -1713,8 +1805,10 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
     final List<Widget> pickers = <Widget>[];
 
     for (final (int i, _) in columnWidths.indexed) {
-      final (bool firstColumn, bool lastColumn) =
-          (i == 0, i == columnWidths.length - 1);
+      final (bool firstColumn, bool lastColumn) = (
+        i == 0,
+        i == columnWidths.length - 1,
+      );
 
       Widget? selectionOverlay = _centerSelectionOverlay;
 
@@ -1730,15 +1824,16 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           child: pickerBuilders[i]((BuildContext context, Widget? child) {
             return Padding(
               padding: EdgeInsets.symmetric(
-                  horizontal: !firstColumn && !lastColumn
-                      ? SDGANumbers.spacingMD
-                      : SDGANumbers.spacingXL),
+                horizontal: !firstColumn && !lastColumn
+                    ? SDGANumbers.spacingMD
+                    : SDGANumbers.spacingXL,
+              ),
               child: Align(
                 alignment: firstColumn
                     ? alignCenterLeft
                     : lastColumn
-                        ? alignCenterRight
-                        : Alignment.center,
+                    ? alignCenterRight
+                    : Alignment.center,
                 child: child,
               ),
             );
@@ -1798,8 +1893,9 @@ class _SDGACupertinoDatePickerMonthYearState
     selectedMonth = widget.initialDateTime.month;
     selectedYear = widget.initialDateTime.year;
 
-    monthController =
-        FixedExtentScrollController(initialItem: selectedMonth - 1);
+    monthController = FixedExtentScrollController(
+      initialItem: selectedMonth - 1,
+    );
     yearController = FixedExtentScrollController(initialItem: selectedYear);
 
     PaintingBinding.instance.systemFonts.addListener(_handleSystemFontsChange);
@@ -1817,8 +1913,9 @@ class _SDGACupertinoDatePickerMonthYearState
     monthController.dispose();
     yearController.dispose();
 
-    PaintingBinding.instance.systemFonts
-        .removeListener(_handleSystemFontsChange);
+    PaintingBinding.instance.systemFonts.removeListener(
+      _handleSystemFontsChange,
+    );
     super.dispose();
   }
 
@@ -1826,14 +1923,17 @@ class _SDGACupertinoDatePickerMonthYearState
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    textDirectionFactor =
-        Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    textDirectionFactor = Directionality.of(context) == TextDirection.ltr
+        ? 1
+        : -1;
     localizations = CupertinoLocalizations.of(context);
 
-    alignCenterLeft =
-        textDirectionFactor == 1 ? Alignment.centerLeft : Alignment.centerRight;
-    alignCenterRight =
-        textDirectionFactor == 1 ? Alignment.centerRight : Alignment.centerLeft;
+    alignCenterLeft = textDirectionFactor == 1
+        ? Alignment.centerLeft
+        : Alignment.centerRight;
+    alignCenterRight = textDirectionFactor == 1
+        ? Alignment.centerRight
+        : Alignment.centerLeft;
 
     _refreshEstimatedColumnWidths();
   }
@@ -1841,19 +1941,19 @@ class _SDGACupertinoDatePickerMonthYearState
   void _refreshEstimatedColumnWidths() {
     estimatedColumnWidths[_PickerColumnType.month.index] =
         SDGACupertinoDatePicker._getColumnWidth(
-      _PickerColumnType.month,
-      localizations,
-      context,
-      false,
-      standaloneMonth: widget.mode == CupertinoDatePickerMode.monthYear,
-    );
+          _PickerColumnType.month,
+          localizations,
+          context,
+          false,
+          standaloneMonth: widget.mode == CupertinoDatePickerMode.monthYear,
+        );
     estimatedColumnWidths[_PickerColumnType.year.index] =
         SDGACupertinoDatePicker._getColumnWidth(
-      _PickerColumnType.year,
-      localizations,
-      context,
-      false,
-    );
+          _PickerColumnType.year,
+          localizations,
+          context,
+          false,
+        );
   }
 
   Widget _buildMonthPicker(
@@ -1888,19 +1988,22 @@ class _SDGACupertinoDatePickerMonthYearState
           final int month = index + 1;
           final bool isInvalidMonth =
               (widget.minimumDate?.year == selectedYear &&
-                      widget.minimumDate!.month > month) ||
-                  (widget.maximumDate?.year == selectedYear &&
-                      widget.maximumDate!.month < month);
+                  widget.minimumDate!.month > month) ||
+              (widget.maximumDate?.year == selectedYear &&
+                  widget.maximumDate!.month < month);
           final String monthName =
               (widget.mode == CupertinoDatePickerMode.monthYear)
-                  ? localizations.datePickerStandaloneMonth(month)
-                  : localizations.datePickerMonth(month);
+              ? localizations.datePickerStandaloneMonth(month)
+              : localizations.datePickerMonth(month);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
-            Text(monthName,
-                style: _themeTextStyle(context, isValid: !isInvalidMonth)),
+            Text(
+              monthName,
+              style: _themeTextStyle(context, isValid: !isInvalidMonth),
+            ),
           );
+          return isInvalidMonth ? ExcludeSemantics(child: child) : child;
         }),
       ),
     );
@@ -1940,17 +2043,19 @@ class _SDGACupertinoDatePickerMonthYearState
             return null;
           }
 
-          final bool isValidYear = (widget.minimumDate == null ||
+          final bool isValidYear =
+              (widget.minimumDate == null ||
                   widget.minimumDate!.year <= year) &&
               (widget.maximumDate == null || widget.maximumDate!.year >= year);
 
-          return itemPositioningBuilder(
+          final Widget child = itemPositioningBuilder(
             context,
             Text(
               localizations.datePickerYear(year),
               style: _themeTextStyle(context, isValid: isValidYear),
             ),
           );
+          return isValidYear ? child : ExcludeSemantics(child: child);
         },
         selectionOverlay: selectionOverlay,
       ),
@@ -1997,8 +2102,9 @@ class _SDGACupertinoDatePickerMonthYearState
 
     if (!minCheck || maxCheck) {
       // We have minCheck === !maxCheck.
-      final DateTime targetDate =
-          minCheck ? widget.maximumDate! : widget.minimumDate!;
+      final DateTime targetDate = minCheck
+          ? widget.maximumDate!
+          : widget.minimumDate!;
       _scrollToDate(targetDate);
       return;
     }
@@ -2044,8 +2150,10 @@ class _SDGACupertinoDatePickerMonthYearState
     final List<Widget> pickers = <Widget>[];
 
     for (final (int i, _) in columnWidths.indexed) {
-      final (bool firstColumn, bool lastColumn) =
-          (i == 0, i == columnWidths.length - 1);
+      final (bool firstColumn, bool lastColumn) = (
+        i == 0,
+        i == columnWidths.length - 1,
+      );
 
       Widget? selectionOverlay = _centerSelectionOverlay;
 
@@ -2060,12 +2168,10 @@ class _SDGACupertinoDatePickerMonthYearState
           id: i,
           child: pickerBuilders[i]((BuildContext context, Widget? child) {
             return Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
-              child: Align(
-                alignment: Alignment.center,
-                child: child,
+              padding: const EdgeInsets.symmetric(
+                horizontal: SDGANumbers.spacingMD,
               ),
+              child: Align(alignment: Alignment.center, child: child),
             );
           }, selectionOverlay),
         ),

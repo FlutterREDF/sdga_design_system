@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -27,8 +29,10 @@ class SDGAToggleableLayout extends StatelessWidget {
     this.toggleableWidth = 32,
     this.trailToggleable = false,
     required this.states,
-  }) : assert(label != null || labelText != null,
-            'You need to provide either label or labelText');
+  }) : assert(
+         label != null || labelText != null,
+         'You need to provide either label or labelText',
+       );
 
   /// The toggleable widget to be displayed (e.g., checkbox, switch).
   ///
@@ -62,13 +66,13 @@ class SDGAToggleableLayout extends StatelessWidget {
 
   /// Determines the visual style and color of the alert message.
   ///
-  /// Defaults to [SDGAAlertType.info].
+  /// Defaults to [SDGAAlertType.error].
   final SDGAAlertType alertType;
 
   /// The width allocated for the toggleable widget.
   ///
   /// This value is used to calculate proper padding and alignment of all elements
-  /// in the layout. Defaults to 40.0.
+  /// in the layout. Defaults to 32.0.
   final double toggleableWidth;
 
   /// Whether to position the toggleable widget after the label.
@@ -92,17 +96,20 @@ class SDGAToggleableLayout extends StatelessWidget {
       children: [
         if (!trailToggleable) ...[
           toggleable,
-          const SizedBox(width: SDGAConstants.spacing4),
+          const SizedBox(width: SDGANumbers.spacingMD),
         ],
         Expanded(
           child: DefaultTextStyle.merge(
-            style: SDGATextStyles.textMediumMedium
-                .copyWith(color: colors.texts.display),
+            style: SDGATextStyles.textMediumMedium.copyWith(
+              color: states.contains(WidgetState.disabled)
+                  ? colors.globals.textDefaultDisabled
+                  : colors.texts.display,
+            ),
             child: label ?? Text(labelText!),
           ),
         ),
         if (trailToggleable) ...[
-          const SizedBox(width: SDGAConstants.spacing4),
+          const SizedBox(width: SDGANumbers.spacingMD),
           toggleable,
         ],
       ],
@@ -118,11 +125,13 @@ class SDGAToggleableLayout extends StatelessWidget {
               padding: trailToggleable
                   ? EdgeInsets.zero
                   : EdgeInsetsDirectional.only(
-                      start: SDGAConstants.spacing4 + toggleableWidth),
+                      start: SDGANumbers.spacingMD + toggleableWidth,
+                    ),
               child: Text(
                 helperText!,
-                style: SDGATextStyles.textSmallRegular
-                    .copyWith(color: colors.texts.secondaryParagraph),
+                style: SDGATextStyles.textSmallRegular.copyWith(
+                  color: colors.texts.secondaryParagraph,
+                ),
               ),
             ),
           ],
@@ -130,24 +139,36 @@ class SDGAToggleableLayout extends StatelessWidget {
             const SizedBox(height: SDGAConstants.spacing1),
             Row(
               children: [
-                Padding(
-                  padding: trailToggleable
-                      ? EdgeInsets.zero
-                      : EdgeInsets.symmetric(
-                          horizontal: (toggleableWidth - 24) / 2,
-                          vertical: 4,
-                        ),
-                  child: _buildIcon(),
-                ),
-                const SizedBox(width: SDGAConstants.spacing4),
-                Text(
-                  alertMessage!,
-                  style: SDGATextStyles.textSmallMedium.copyWith(
-                    color: alertType.color.getTextColor(colors),
+                if (trailToggleable)
+                  _buildIcon()
+                else
+                  // Centre the 24px icon in a box as wide as the toggleable,
+                  // so the message starts where the label does. On toggleables
+                  // narrower than the icon (small and extra-small checkboxes)
+                  // the icon overhangs the box slightly instead of getting
+                  // negative padding.
+                  SizedBox(
+                    width: toggleableWidth,
+                    height: 32,
+                    child: OverflowBox(
+                      minWidth: 0,
+                      maxWidth: 24,
+                      minHeight: 0,
+                      maxHeight: 24,
+                      child: _buildIcon(),
+                    ),
+                  ),
+                const SizedBox(width: SDGANumbers.spacingMD),
+                Flexible(
+                  child: Text(
+                    alertMessage!,
+                    style: SDGATextStyles.textSmallMedium.copyWith(
+                      color: alertType.color.getTextColor(colors),
+                    ),
                   ),
                 ),
               ],
-            )
+            ),
           ],
         ],
       );
@@ -157,13 +178,11 @@ class SDGAToggleableLayout extends StatelessWidget {
           ? BoxDecoration(
               border: Border.all(color: colors.borders.black, width: 2),
               borderRadius: const BorderRadius.all(
-                  Radius.circular(SDGANumbers.radiusSmall)),
+                Radius.circular(SDGANumbers.radiusSmall),
+              ),
             )
           : const BoxDecoration(),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: child,
-      ),
+      child: Padding(padding: const EdgeInsets.all(4.0), child: child),
     );
   }
 

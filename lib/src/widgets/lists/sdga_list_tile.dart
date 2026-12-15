@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `ListTile`
+// (packages/flutter/lib/src/material/list_tile.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -31,6 +36,8 @@ class SDGAListTile extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
+    this.statesController,
+    this.internalAddSemanticForOnTap = true,
   });
 
   /// A widget to display before the title.
@@ -104,13 +111,41 @@ class SDGAListTile extends StatelessWidget {
   ///  * [Feedback] for providing platform-specific feedback to certain actions.
   final bool? enableFeedback;
 
+  /// Represents the interactive "state" of this widget in terms of a set of
+  /// [WidgetState]s, including [WidgetState.pressed], [WidgetState.hovered],
+  /// [WidgetState.focused], [WidgetState.selected] and
+  /// [WidgetState.disabled].
+  ///
+  /// The list tile updates the controller as the user interacts with it, and
+  /// rebuilds its background and border when the controller changes, so
+  /// adding [WidgetState.hovered], [WidgetState.pressed] or
+  /// [WidgetState.focused] to the controller shows the matching SDGA styling.
+  ///
+  /// [WidgetState.disabled] is kept in sync with whether the tile is
+  /// interactive: it is set when [enabled] is false or when both [onTap] and
+  /// [onLongPress] are null.
+  ///
+  /// If null, the list tile creates and manages its own controller.
+  final WidgetStatesController? statesController;
+
+  /// Whether to add `button: true` to the semantics when [onTap] or
+  /// [onLongPress] is provided.
+  ///
+  /// The toggleable list tiles ([SDGACheckboxListTile], [SDGARadioListTile]
+  /// and [SDGASwitchListTile]) set this to false, because their merged
+  /// semantics already describe a checkbox, radio button or switch.
+  ///
+  /// Defaults to true.
+  final bool internalAddSemanticForOnTap;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final TextStyle mainStyle = SDGATextStyles.textMediumMedium.copyWith(
-        color: enabled
-            ? colors.texts.defaultColor
-            : colors.globals.textDefaultDisabled);
+      color: enabled
+          ? colors.texts.defaultColor
+          : colors.globals.textDefaultDisabled,
+    );
 
     Widget? leadingIcon;
     if (leading != null) {
@@ -131,9 +166,10 @@ class SDGAListTile extends StatelessWidget {
     if (subtitle != null) {
       subtitleText = AnimatedDefaultTextStyle(
         style: SDGATextStyles.textSmallRegular.copyWith(
-            color: enabled
-                ? colors.texts.defaultColor
-                : colors.globals.textDefaultDisabled),
+          color: enabled
+              ? colors.texts.defaultColor
+              : colors.globals.textDefaultDisabled,
+        ),
         duration: kThemeChangeDuration,
         child: subtitle!,
       );
@@ -149,8 +185,9 @@ class SDGAListTile extends StatelessWidget {
     }
 
     return SDGAAction(
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       border: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Border?>(
           states,
@@ -174,14 +211,19 @@ class SDGAListTile extends StatelessWidget {
       ),
       autofocus: autofocus,
       enableFeedback: enableFeedback ?? true,
+      statesController: statesController,
       child: Semantics(
+        button:
+            internalAddSemanticForOnTap &&
+            (onTap != null || onLongPress != null),
         // selected: selected,
         enabled: enabled,
         child: SafeArea(
           top: false,
           bottom: false,
-          minimum:
-              const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+          minimum: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingMD,
+          ),
           child: SDGAAnimatedWidget<IconThemeData>(
             duration: kThemeChangeDuration,
             value: IconThemeData(
@@ -192,10 +234,7 @@ class SDGAListTile extends StatelessWidget {
             ),
             lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
             builder: (context, value, child) {
-              return IconTheme.merge(
-                data: value,
-                child: child!,
-              );
+              return IconTheme.merge(data: value, child: child!);
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -211,10 +250,7 @@ class SDGAListTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        titleText,
-                        if (subtitleText != null) subtitleText,
-                      ],
+                      children: [titleText, ?subtitleText],
                     ),
                   ),
                 ),

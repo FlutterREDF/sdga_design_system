@@ -1,5 +1,11 @@
+// Derived from Flutter 3.50.3: `SimpleDialog` and `SimpleDialogOption`
+// (packages/flutter/lib/src/material/dialog.dart).
+
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -45,6 +51,7 @@ class SDGASimpleDialog extends StatelessWidget {
     this.semanticLabel,
     this.insetPadding,
     this.alignment,
+    this.constraints,
   });
 
   /// The (optional) title of the dialog is displayed in a large font at the top
@@ -79,13 +86,17 @@ class SDGASimpleDialog extends StatelessWidget {
   /// {@macro sdga.dialog.alignment}
   final AlignmentGeometry? alignment;
 
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the default is `const BoxConstraints(minWidth: 280.0)`.
+  final BoxConstraints? constraints;
+
   @override
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
-    final ThemeData theme = Theme.of(context);
 
     String? label = semanticLabel;
-    switch (theme.platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.macOS:
       case TargetPlatform.iOS:
         break;
@@ -99,14 +110,15 @@ class SDGASimpleDialog extends StatelessWidget {
 
     // The paddingScaleFactor is used to adjust the padding of Dialog
     // children.
-    final TextStyle defaultTextStyle =
-        SDGATextStyles.textLargeSemiBold.copyWith(color: colors.texts.display);
+    final TextStyle defaultTextStyle = SDGATextStyles.textLargeSemiBold
+        .copyWith(color: colors.texts.display);
     final double fontSize = defaultTextStyle.fontSize ?? kDefaultFontSize;
-    final double fontSizeToScale =
-        fontSize == 0.0 ? kDefaultFontSize : fontSize;
+    final double fontSizeToScale = fontSize == 0.0
+        ? kDefaultFontSize
+        : fontSize;
     final double effectiveTextScale =
         MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
-            fontSizeToScale;
+        fontSizeToScale;
     final double paddingScaleFactor = _scalePadding(effectiveTextScale);
 
     Widget? titleWidget;
@@ -122,7 +134,8 @@ class SDGASimpleDialog extends StatelessWidget {
           child: Semantics(
             // For iOS platform, the focus always lands on the title.
             // Set nameRoute to false to avoid title being announce twice.
-            namesRoute: label == null && theme.platform != TargetPlatform.iOS,
+            namesRoute:
+                label == null && defaultTargetPlatform != TargetPlatform.iOS,
             container: true,
             child: title,
           ),
@@ -142,18 +155,16 @@ class SDGASimpleDialog extends StatelessWidget {
       );
     }
 
+    // The minimum width comes from [SDGADialog.constraints].
     Widget dialogChild = IntrinsicWidth(
       stepWidth: 56.0,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 280.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title != null) titleWidget!,
-            if (children != null) contentWidget!,
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (title != null) titleWidget!,
+          if (children != null) contentWidget!,
+        ],
       ),
     );
 
@@ -169,6 +180,7 @@ class SDGASimpleDialog extends StatelessWidget {
     return SDGADialog(
       insetPadding: insetPadding,
       alignment: alignment,
+      constraints: constraints,
       child: dialogChild,
     );
   }
@@ -229,15 +241,17 @@ class SDGASimpleDialogOption extends StatelessWidget {
           disabled: colors.globals.textDefaultDisabled,
         ),
       ),
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       child: Padding(
-        padding: padding ??
+        padding:
+            padding ??
             const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
-        child: DefaultTextStyle(
-          style: SDGATextStyles.textSmallMedium.copyWith(
-            color: colors.texts.defaultColor,
-          ),
+        // Merge so the state colour from [SDGAAction.textColor] (for example
+        // the disabled colour) is kept.
+        child: DefaultTextStyle.merge(
+          style: SDGATextStyles.textSmallMedium,
           child: child ?? const SizedBox.shrink(),
         ),
       ),

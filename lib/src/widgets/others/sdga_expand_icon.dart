@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `ExpandIcon`
+// (packages/flutter/lib/src/material/expand_icon.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -43,8 +48,10 @@ class _SDGAExpandIconState extends State<SDGAExpandIcon>
       duration: const Duration(milliseconds: 200),
       value: widget.isExpanded ? 1 : 0,
     );
-    _iconTurns =
-        Tween<double>(begin: 0.0, end: 0.5).animate(_animationController);
+    _iconTurns = Tween<double>(
+      begin: 0.0,
+      end: 0.5,
+    ).animate(_animationController);
     super.initState();
   }
 

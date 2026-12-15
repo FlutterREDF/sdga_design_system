@@ -16,18 +16,12 @@ class _BadgePageState extends BaseComponentsPageState<BadgePage> {
   // bool get wrapWithFill => false;
   @override
   Widget buildContent() {
-    return SDGABadge(
-      count: _count,
-      color: _color,
-    );
+    return SDGABadge(count: _count, color: _color);
   }
 
   @override
   List<Widget> buildProperties() {
-    return [
-      _buildCountProperty(),
-      _buildColorProperty(),
-    ];
+    return [_buildCountProperty(), _buildColorProperty()];
   }
 
   Widget _buildCountProperty() {

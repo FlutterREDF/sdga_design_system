@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -14,7 +16,7 @@ enum SDGALinkSize {
   /// This is the default size and is suitable for most use cases, particularly
   /// when the link stands alone or needs to maintain consistent sizing with
   /// other medium-sized components.
-  medium
+  medium,
 }
 
 /// A widget that displays an interactive link with customizable styling.
@@ -166,7 +168,7 @@ class SDGALink extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (child != null) child!,
+        ?child,
         if (icon != null) ...[
           if (child != null) const SizedBox(width: SDGANumbers.spacingMD),
           icon!,

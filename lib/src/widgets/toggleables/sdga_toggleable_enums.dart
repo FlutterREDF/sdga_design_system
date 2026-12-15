@@ -7,7 +7,7 @@ enum SDGAToggleableStyle {
   neutral,
 
   /// Uses brand colors
-  brand
+  brand,
 }
 
 /// Defines the available size options for checkbox components.

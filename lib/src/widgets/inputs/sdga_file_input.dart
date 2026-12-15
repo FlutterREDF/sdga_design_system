@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'dart:typed_data';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -118,15 +119,15 @@ class SDGAFile<T> {
     required this.file,
     required this.filename,
     required SDGAFileState Function(BuildContext context) this.getFileState,
-  })  : errorMessage = null,
-        isUploading = false,
-        canDelete = true,
-        showReuploadButton = true;
+  }) : errorMessage = null,
+       isUploading = false,
+       canDelete = true,
+       showReuploadButton = true;
 
   /// The actual file data or reference.
   ///
   /// The type [T] allows for flexibility in how the file is represented:
-  /// - It could be a [File] from 'dart:io'
+  /// - It could be a `File` from 'dart:io' (on platforms that support it)
   /// - It could be a [Uint8List] for raw bytes
   /// - It could be any other file representation needed by the application
   final T file;
@@ -203,9 +204,9 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.onReuploadFile,
     this.onBrowseFile,
     this.fileWrapperBuilder,
-  })  : files = null,
-        icon = null,
-        _type = _SDGAFileInputType.single;
+  }) : files = null,
+       icon = null,
+       _type = _SDGAFileInputType.single;
 
   /// The [SDGAFileInput] widget itself does not manage the state or perform
   /// the file picking operation. It relies on the parent widget or the containing
@@ -224,8 +225,8 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.onReuploadFile,
     this.onBrowseFile,
     this.fileWrapperBuilder,
-  })  : file = null,
-        _type = _SDGAFileInputType.multiple;
+  }) : file = null,
+       _type = _SDGAFileInputType.multiple;
 
   /// The selected file.
   final SDGAFile<T>? file;
@@ -292,8 +293,11 @@ class SDGAFileInput<T> extends StatelessWidget {
   ///
   /// If null, the file widget will be used without any additional context or state management.
   final Widget Function(
-          BuildContext context, SDGAFile<T> file, WidgetBuilder builder)?
-      fileWrapperBuilder;
+    BuildContext context,
+    SDGAFile<T> file,
+    WidgetBuilder builder,
+  )?
+  fileWrapperBuilder;
 
   final _SDGAFileInputType _type;
 
@@ -315,18 +319,20 @@ class SDGAFileInput<T> extends StatelessWidget {
       children: [
         DefaultTextStyle(
           style: SDGATextStyles.textMediumRegular.copyWith(
-              color: onBrowseFile != null
-                  ? colors.forms.fieldTextLabel
-                  : colors.globals.textDefaultDisabled),
+            color: onBrowseFile != null
+                ? colors.forms.fieldTextLabel
+                : colors.globals.textDefaultDisabled,
+          ),
           child: label,
         ),
         if (helperText != null) ...[
           const SizedBox(height: SDGANumbers.spacingMD),
           DefaultTextStyle(
             style: SDGATextStyles.textMediumRegular.copyWith(
-                color: onBrowseFile != null
-                    ? colors.texts.primaryParagraph
-                    : colors.globals.textDefaultDisabled),
+              color: onBrowseFile != null
+                  ? colors.texts.primaryParagraph
+                  : colors.globals.textDefaultDisabled,
+            ),
             child: helperText!,
           ),
         ],
@@ -378,8 +384,9 @@ class SDGAFileInput<T> extends StatelessWidget {
                 : colors.borders.neutralPrimary,
           ),
         ),
-        borderRadius:
-            const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SDGANumbers.radiusSmall),
+        ),
       ),
       child: IconTheme.merge(
         data: IconThemeData(
@@ -402,18 +409,20 @@ class SDGAFileInput<T> extends StatelessWidget {
               const SizedBox(height: SDGANumbers.spacingXL),
               DefaultTextStyle(
                 style: SDGATextStyles.textMediumRegular.copyWith(
-                    color: onBrowseFile != null
-                        ? colors.forms.fieldTextLabel
-                        : colors.globals.textDefaultDisabled),
+                  color: onBrowseFile != null
+                      ? colors.forms.fieldTextLabel
+                      : colors.globals.textDefaultDisabled,
+                ),
                 child: label,
               ),
               if (helperText != null) ...[
                 const SizedBox(height: SDGANumbers.spacingMD),
                 DefaultTextStyle(
                   style: SDGATextStyles.textMediumRegular.copyWith(
-                      color: onBrowseFile != null
-                          ? colors.texts.primaryParagraph
-                          : colors.globals.textDefaultDisabled),
+                    color: onBrowseFile != null
+                        ? colors.texts.primaryParagraph
+                        : colors.globals.textDefaultDisabled,
+                  ),
                   child: helperText!,
                 ),
               ],
@@ -484,8 +493,9 @@ class SDGAFileInput<T> extends StatelessWidget {
                 Expanded(
                   child: Text(
                     file.filename,
-                    style: SDGATextStyles.textSmallMedium
-                        .copyWith(color: colors.texts.defaultColor),
+                    style: SDGATextStyles.textSmallMedium.copyWith(
+                      color: colors.texts.defaultColor,
+                    ),
                   ),
                 ),
               ],
@@ -521,7 +531,7 @@ class SDGAFileInput<T> extends StatelessWidget {
               onPressed: () => onRemoveFile!.call(file),
             ),
           ),
-        ]
+        ],
       ],
     );
     if (state.errorMessage != null) {
@@ -544,12 +554,14 @@ class SDGAFileInput<T> extends StatelessWidget {
     }
     if (onFilePressed != null) {
       return SDGAAction(
-        border: WidgetStateProperty.all(Border.all(
-          color: state.errorMessage != null
-              ? colors.borders.error
-              : colors.borders.neutralPrimary,
-          width: 1,
-        )),
+        border: WidgetStateProperty.all(
+          Border.all(
+            color: state.errorMessage != null
+                ? colors.borders.error
+                : colors.borders.neutralPrimary,
+            width: 1,
+          ),
+        ),
         borderRadius: const BorderRadius.all(
           Radius.circular(SDGANumbers.radiusSmall),
         ),

@@ -1,16 +1,18 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A customizable action button widget typically used within [SDGAAppBar].
 ///
 /// The [SDGAAppBarAction] is a stateless widget that renders an action button
-/// with an icon and optional tooltip. It uses the SDGA design system's button
+/// with an icon ([SDGAAppBarAction.icon]) or a label, and an optional tooltip. It uses the SDGA design system's button
 /// styling and can be disabled if no onPressed callback is provided.
 ///
 /// ```dart
 /// SDGAAppBar(
 ///   actions: [
-///     SDGAAppBarAction(
+///     SDGAAppBarAction.icon(
 ///       icon: Icon(Icons.settings),
 ///       tooltip: 'Settings',
 ///       onPressed: () {
@@ -18,8 +20,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///       },
 ///     ),
 ///     SDGAAppBarAction(
-///       icon: Icon(Icons.notifications),
-///       tooltip: 'Notifications',
+///       child: Text('Notifications'),
 ///       onPressed: () {
 ///         // Handle action button tap
 ///       },

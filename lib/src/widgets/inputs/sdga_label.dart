@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
@@ -65,7 +67,8 @@ class SDGALabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final TextStyle style;
-    final bool effectiveDisabled = disabled ??
+    final bool effectiveDisabled =
+        disabled ??
         SDGAInputDecoratorWrapper.maybeOf(context)?.disabled ??
         false;
     switch (size) {
@@ -87,16 +90,18 @@ class SDGALabel extends StatelessWidget {
             TextSpan(
               text: '* ',
               style: style.copyWith(
-                  color: effectiveDisabled
-                      ? colors.globals.textDefaultDisabled
-                      : colors.forms.fieldBorderError),
+                color: effectiveDisabled
+                    ? colors.globals.textDefaultDisabled
+                    : colors.forms.fieldBorderError,
+              ),
             ),
           TextSpan(
             text: text,
             style: style.copyWith(
-                color: effectiveDisabled
-                    ? colors.globals.textDefaultDisabled
-                    : colors.forms.fieldTextLabel),
+              color: effectiveDisabled
+                  ? colors.globals.textDefaultDisabled
+                  : colors.forms.fieldTextLabel,
+            ),
           ),
         ],
       ),

@@ -36,8 +36,8 @@ class _TagsPageState extends BaseComponentsPageState<TagsPage> {
   @override
   Color? get backgroundColor =>
       _type != _SDGATagType.status && _color == SDGATagColor.onColor
-          ? SDGAColorScheme.of(context).backgrounds.saFlag
-          : null;
+      ? SDGAColorScheme.of(context).backgrounds.saFlag
+      : null;
 
   @override
   Widget buildContent() {
@@ -94,10 +94,7 @@ class _TagsPageState extends BaseComponentsPageState<TagsPage> {
         ]);
         break;
       case _SDGATagType.status:
-        children.addAll([
-          _buildStyleProperty(),
-          _buildStatusProperty(),
-        ]);
+        children.addAll([_buildStyleProperty(), _buildStatusProperty()]);
         break;
     }
     return children;

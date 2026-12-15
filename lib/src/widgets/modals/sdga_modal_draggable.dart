@@ -1,3 +1,11 @@
+// Derived from Flutter 3.50.3:
+// - `DraggableScrollableSheet`, `_DraggableSheetExtent`,
+//   `_DraggableScrollableSheetScrollController`,
+//   `_DraggableScrollableSheetScrollPosition` and `_SnappingSimulation`
+//   (packages/flutter/lib/src/widgets/draggable_scrollable_sheet.dart).
+// - `RenderFractionallySizedOverflowBox`
+//   (packages/flutter/lib/src/rendering/shifted_box.dart).
+
 part of 'sdga_modal.dart';
 
 /// A draggable and scrollable widget that automatically calculates its maximum height
@@ -27,8 +35,8 @@ class SDGADraggableScrollable extends StatefulWidget {
     this.snap = true,
     this.minExtent,
     this.padding,
-  })  : assert(minExtent == null || 0.0 <= minExtent),
-        assert(minExtent == null || minExtent <= 1.0);
+  }) : assert(minExtent == null || 0.0 <= minExtent),
+       assert(minExtent == null || minExtent <= 1.0);
 
   /// Whether the sheet, when dragged (or flung) to its minimum size, should
   /// cause its parent sheet to close.
@@ -53,14 +61,20 @@ class SDGADraggableScrollable extends StatefulWidget {
   /// The maximum extent will be calculated based on the child widget, if the max
   /// extent is less than [minExtent], the maxExtent value will be used instead of this.
   ///
-  /// If this is null, the [minExtent] will be same value as maxExtent.
+  /// The value is clamped to the range 0.1 to maxExtent.
+  ///
+  /// If this is null, the minimum extent is 0.1 below maxExtent
+  /// (`maxExtent - 0.1`, but at least 0.1).
   final double? minExtent;
 
   /// The padding to be applied to this modal.
   ///
   /// If this is null, the modal will be padded with a top margin of
-  /// `kToolbarHeight + MediaQuery.viewInsetsOf(context).top` to ensure it
-  /// appears above the app bar and status bar.
+  /// `kToolbarHeight + MediaQuery.paddingOf(context).top`, so it stays clear
+  /// of the app bar area and the status bar.
+  ///
+  /// The modal also stays above the on-screen keyboard: it is lifted by
+  /// `MediaQuery.viewInsetsOf(context).bottom`.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -92,32 +106,44 @@ class _SDGADraggableScrollableState extends State<SDGADraggableScrollable> {
 
   @override
   Widget build(BuildContext context) {
-    return _ModalExtentWrapper(
-      extent: _extent,
-      child: ValueListenableBuilder<double?>(
-        valueListenable: _extent._currentSize,
-        builder: (BuildContext context, double? currentSize, Widget? child) {
-          return _ModalContainer(
-            extent: _extent,
-            currentSize: currentSize,
-            padding: widget.padding ??
-                EdgeInsets.only(
-                  top: kToolbarHeight + MediaQuery.viewInsetsOf(context).top,
-                ),
-            child: child,
-          );
-        },
-        child: widget.builder(context, _scrollController),
+    // Keep the sheet above the keyboard, like Scaffold's
+    // resizeToAvoidBottomInset; the inset is removed for the content so it is
+    // not applied twice.
+    final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: _ModalExtentWrapper(
+          extent: _extent,
+          child: ValueListenableBuilder<double?>(
+            valueListenable: _extent._currentSize,
+            builder:
+                (BuildContext context, double? currentSize, Widget? child) {
+                  return _ModalContainer(
+                    extent: _extent,
+                    currentSize: currentSize,
+                    padding:
+                        widget.padding ??
+                        EdgeInsets.only(
+                          top:
+                              kToolbarHeight +
+                              MediaQuery.paddingOf(context).top,
+                        ),
+                    child: child,
+                  );
+                },
+            child: widget.builder(context, _scrollController),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _ModalExtentWrapper extends InheritedWidget {
-  const _ModalExtentWrapper({
-    required super.child,
-    required this.extent,
-  });
+  const _ModalExtentWrapper({required super.child, required this.extent});
 
   final _ModalExtent extent;
 
@@ -154,7 +180,9 @@ class _ModalContainer extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderModalContainer renderObject) {
+    BuildContext context,
+    _RenderModalContainer renderObject,
+  ) {
     renderObject
       ..extent = extent
       ..padding = padding
@@ -164,13 +192,13 @@ class _ModalContainer extends SingleChildRenderObjectWidget {
   }
 
   BoxDecoration _getDecoration(BuildContext context) => BoxDecoration(
-        boxShadow: SDGAShadows.shadow3XL,
-        color: SDGAColorScheme.of(context).backgrounds.menu,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(SDGANumbers.radiusLarge),
-          topRight: Radius.circular(SDGANumbers.radiusLarge),
-        ),
-      );
+    boxShadow: SDGAShadows.shadow3XL,
+    color: SDGAColorScheme.of(context).backgrounds.menu,
+    borderRadius: const BorderRadius.only(
+      topLeft: Radius.circular(SDGANumbers.radiusLarge),
+      topRight: Radius.circular(SDGANumbers.radiusLarge),
+    ),
+  );
 }
 
 class _RenderModalContainer extends RenderShiftedBox {
@@ -181,13 +209,13 @@ class _RenderModalContainer extends RenderShiftedBox {
     required BoxDecoration decoration,
     double? currentSize,
     required TextDirection? textDirection,
-  })  : _extent = extent,
-        _padding = padding,
-        _decoration = decoration,
-        _painter = decoration.createBoxPainter(),
-        _currentSize = currentSize,
-        _textDirection = textDirection,
-        super(child);
+  }) : _extent = extent,
+       _padding = padding,
+       _decoration = decoration,
+       _painter = decoration.createBoxPainter(),
+       _currentSize = currentSize,
+       _textDirection = textDirection,
+       super(child);
 
   BoxPainter? _painter;
   double? _heightFactor;
@@ -235,22 +263,49 @@ class _RenderModalContainer extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  BoxConstraints _getInnerConstraints(
-      BoxConstraints constraints, double horizontalPadding) {
+  /// The constraints for the child.
+  ///
+  /// [performLayout] measures the child and updates [_heightFactor] before
+  /// calling this, so the height factor is always fresh there. The `else`
+  /// branch is only reached by dry layout before the first layout; it gives
+  /// the child the same room as the measuring pass (the constraints deflated
+  /// by [padding]).
+  BoxConstraints _getInnerConstraints(BoxConstraints constraints) {
+    final EdgeInsets resolvedPadding = padding.resolve(textDirection);
+    final double maxWidth = math.max(
+      0.0,
+      constraints.maxWidth - resolvedPadding.horizontal,
+    );
     double minHeight = constraints.minHeight;
     double maxHeight = constraints.maxHeight;
-    double? heightFactor = _currentSize ?? _heightFactor;
+    final double? heightFactor = _effectiveCurrentSize ?? _heightFactor;
     if (heightFactor != null) {
       final double height = maxHeight * heightFactor;
       minHeight = height;
       maxHeight = height;
+    } else {
+      maxHeight = math.max(0.0, maxHeight - resolvedPadding.vertical);
+      minHeight = math.min(minHeight, maxHeight);
     }
     return BoxConstraints(
-      minWidth: constraints.minWidth,
-      maxWidth: constraints.maxWidth - horizontalPadding,
+      minWidth: math.min(constraints.minWidth, maxWidth),
+      maxWidth: maxWidth,
       minHeight: minHeight,
       maxHeight: maxHeight,
     );
+  }
+
+  /// The size the user dragged the sheet to, if any.
+  ///
+  /// When no animation controller can move the sheet back within the extent
+  /// (for example because the content no longer shows an [SDGAModal]
+  /// handle), the size is clamped to the current extent instead.
+  double? get _effectiveCurrentSize {
+    final double? currentSize = _currentSize;
+    if (currentSize == null || extent.animationController != null) {
+      return currentSize;
+    }
+    return clampDouble(currentSize, extent.minSize, extent.maxSize);
   }
 
   @override
@@ -309,24 +364,26 @@ class _RenderModalContainer extends RenderShiftedBox {
   @protected
   Size computeDryLayout(covariant BoxConstraints constraints) {
     if (child != null) {
-      final Size childSize = child!
-          .getDryLayout(_getInnerConstraints(constraints, padding.horizontal));
+      final Size childSize = child!.getDryLayout(
+        _getInnerConstraints(constraints),
+      );
       return constraints.constrain(childSize);
     }
     return constraints.constrain(
-        _getInnerConstraints(constraints, padding.horizontal)
-            .constrain(Size.zero));
+      _getInnerConstraints(constraints).constrain(Size.zero),
+    );
   }
 
   @override
   double? computeDryBaseline(
-      covariant BoxConstraints constraints, TextBaseline baseline) {
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
     final RenderBox? child = this.child;
     if (child == null) {
       return null;
     }
-    final BoxConstraints childConstraints =
-        _getInnerConstraints(constraints, padding.horizontal);
+    final BoxConstraints childConstraints = _getInnerConstraints(constraints);
     final double? result = child.getDryBaseline(childConstraints, baseline);
     if (result == null) {
       return null;
@@ -342,32 +399,35 @@ class _RenderModalContainer extends RenderShiftedBox {
   void performLayout() {
     final BoxConstraints constraints = this.constraints;
     final EdgeInsets padding = this.padding.resolve(textDirection);
-    final BoxConstraints innerConstraints =
-        _getInnerConstraints(constraints, padding.horizontal);
     if (child == null) {
-      size = innerConstraints
-          .constrain(Size(padding.horizontal, padding.vertical));
+      size = _getInnerConstraints(
+        constraints,
+      ).constrain(Size(padding.horizontal, padding.vertical));
       return;
     }
+    // Measure the content first, so the sheet is laid out with this layout's
+    // measurement rather than the previous one.
     child!.layout(constraints.deflate(padding), parentUsesSize: true);
     final double height = child!.size.height / constraints.biggest.height;
     _heightFactor = height;
-    child!.layout(innerConstraints, parentUsesSize: true);
-    final BoxParentData childParentData = child!.parentData! as BoxParentData;
-    childParentData.offset = Offset(padding.left, 0);
-    size = constraints.constrain(Size(
-      padding.horizontal + child!.size.width,
-      child!.size.height,
-    ));
     final double oldMaxSize = _extent.maxSize;
     final double oldMinSize = _extent.minSize;
     final bool isAtMin = _extent.isAtMin;
-    _extent.availablePixels = constraints.maxHeight;
     _extent.initialSize = height.clamp(0.1, 1.0);
     _extent.maxSize = height.clamp(0.1, 1.0);
     _extent.minSize = _extent.minChildSize == null
         ? (_extent.maxSize - 0.1).clamp(0.1, 1.0)
         : _extent.minChildSize!.clamp(0.1, _extent.maxSize);
+    // As in DraggableScrollableSheet, the available pixels are those of the
+    // sheet at its maximum size.
+    _extent.availablePixels = _extent.maxSize * constraints.maxHeight;
+
+    child!.layout(_getInnerConstraints(constraints), parentUsesSize: true);
+    final BoxParentData childParentData = child!.parentData! as BoxParentData;
+    childParentData.offset = Offset(padding.left, 0);
+    size = constraints.constrain(
+      Size(padding.horizontal + child!.size.width, child!.size.height),
+    );
     if (extent._currentSize.value == null) return;
     if (oldMaxSize != _extent.maxSize || oldMinSize != _extent.minSize) {
       extent.animationController?.value = extent.currentSize;
@@ -482,16 +542,29 @@ class _ModalExtent {
     return size / maxSize * availablePixels;
   }
 
+  /// The snap size to settle at after a drag of the desktop handle.
+  ///
+  /// [velocity] is the release velocity in logical pixels per second,
+  /// positive when moving down (shrinking the sheet). A release faster than
+  /// [kMinFlingVelocity] snaps in its direction; otherwise the nearest snap
+  /// size is used.
   double getSnapSize([double velocity = 0]) {
-    final int indexOfNextSize =
-        snapSizes.indexWhere((double size) => size >= currentSize);
-    if (indexOfNextSize <= 0) {
-      return snapSizes.last;
+    final List<double> sizes = snapSizes;
+    if (currentSize <= sizes.first) {
+      return sizes.first;
     }
-    final double size = currentSize - velocity;
-    final double nextSize = snapSizes[indexOfNextSize];
-    final double previousSize = snapSizes[indexOfNextSize - 1];
-    if (size - previousSize < nextSize - size) {
+    if (currentSize >= sizes.last) {
+      return sizes.last;
+    }
+    final int indexOfNextSize = sizes.indexWhere(
+      (double size) => size >= currentSize,
+    );
+    final double nextSize = sizes[indexOfNextSize];
+    final double previousSize = sizes[indexOfNextSize - 1];
+    if (velocity.abs() > kMinFlingVelocity) {
+      return velocity > 0 ? previousSize : nextSize;
+    }
+    if (currentSize - previousSize < nextSize - currentSize) {
       return previousSize;
     } else {
       return nextSize;
@@ -504,9 +577,7 @@ class _ModalExtent {
 }
 
 class _ModalScrollController extends ScrollController {
-  _ModalScrollController({
-    required this.extent,
-  });
+  _ModalScrollController({required this.extent});
 
   _ModalExtent extent;
   VoidCallback? onPositionDetached;
@@ -588,14 +659,19 @@ class _ModalScrollPosition extends ScrollPositionWithSingleContext {
     }
   }
 
-  bool get _isAtSnapSize {
-    return extent.snapSizes.any(
-      (double snapSize) {
-        return (extent.currentSize - snapSize).abs() <=
-            extent.pixelsToSize(physics.toleranceFor(this).distance);
-      },
-    );
+  // Checks if the sheet's current size is close to a snap size, returning the
+  // snap size if so; returns null otherwise.
+  double? _getCurrentSnapSize() {
+    for (final double snapSize in extent.snapSizes) {
+      if ((extent.currentSize - snapSize).abs() <=
+          extent.pixelsToSize(physics.toleranceFor(this).distance)) {
+        return snapSize;
+      }
+    }
+    return null;
   }
+
+  bool get _isAtSnapSize => _getCurrentSnapSize() != null;
 
   bool get _shouldSnap => extent.snap && extent.hasDragged && !_isAtSnapSize;
 
@@ -642,9 +718,7 @@ class _ModalScrollPosition extends ScrollPositionWithSingleContext {
     }
 
     final AnimationController ballisticController =
-        AnimationController.unbounded(
-      vsync: context.vsync,
-    );
+        AnimationController.unbounded(vsync: context.vsync);
     _ballisticControllers.add(ballisticController);
 
     double lastPosition = extent.currentPixels;
@@ -657,26 +731,32 @@ class _ModalScrollPosition extends ScrollPositionWithSingleContext {
         // Make sure we pass along enough velocity to keep scrolling - otherwise
         // we just "bounce" off the top making it look like the list doesn't
         // have more to scroll.
-        velocity = ballisticController.velocity +
+        velocity =
+            ballisticController.velocity +
             (physics.toleranceFor(this).velocity *
                 ballisticController.velocity.sign);
         super.goBallistic(velocity);
         ballisticController.stop();
       } else if (ballisticController.isCompleted) {
+        // Update the extent value after the snap animation completes to
+        // avoid rounding errors that could prevent the sheet from closing when
+        // it reaches minSize.
+        final double? snapSize = _getCurrentSnapSize();
+        if (snapSize != null) {
+          extent.updateSize(snapSize, context.notificationContext!);
+        }
         super.goBallistic(0);
       }
     }
 
     ballisticController
       ..addListener(tick)
-      ..animateWith(simulation).whenCompleteOrCancel(
-        () {
-          if (_ballisticControllers.contains(ballisticController)) {
-            _ballisticControllers.remove(ballisticController);
-            ballisticController.dispose();
-          }
-        },
-      );
+      ..animateWith(simulation).whenCompleteOrCancel(() {
+        if (_ballisticControllers.contains(ballisticController)) {
+          _ballisticControllers.remove(ballisticController);
+          ballisticController.dispose();
+        }
+      });
   }
 
   @override
@@ -740,12 +820,17 @@ class _SnappingSimulation extends Simulation {
   // non-zero, select the size in the velocity's direction. Otherwise,
   // the nearest snap size.
   double _getSnapSize(double initialVelocity, List<double> pixelSnapSizes) {
-    final int indexOfNextSize =
-        pixelSnapSizes.indexWhere((double size) => size >= position);
+    final int indexOfNextSize = pixelSnapSizes.indexWhere(
+      (double size) => size >= position,
+    );
     if (indexOfNextSize == 0) {
       return pixelSnapSizes.first;
     }
     final double nextSize = pixelSnapSizes[indexOfNextSize];
+    // If already snapped - keep this as target size
+    if (nextSize == position) {
+      return nextSize;
+    }
     final double previousSize = pixelSnapSizes[indexOfNextSize - 1];
     if (initialVelocity.abs() <= tolerance.velocity) {
       // If velocity is zero, snap to the nearest snap size with the minimum velocity.

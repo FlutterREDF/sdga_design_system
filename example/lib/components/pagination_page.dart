@@ -20,17 +20,15 @@ class _PaginationPageState extends BaseComponentsPageState<PaginationPage> {
       currentPage: _currentPage,
       totalPageCount: 99,
       size: _size,
-      onPageChange:
-          _disabled ? null : (page) => setState(() => _currentPage = page),
+      onPageChange: _disabled
+          ? null
+          : (page) => setState(() => _currentPage = page),
     );
   }
 
   @override
   List<Widget> buildProperties() {
-    return [
-      _buildSizeProperty(),
-      _buildDisabledProperty(),
-    ];
+    return [_buildSizeProperty(), _buildDisabledProperty()];
   }
 
   Widget _buildSizeProperty() {

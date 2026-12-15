@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -11,18 +13,27 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// widget from this builder.
 ///
 /// ```dart
-/// showSDGADialog(
+/// final bool? confirmed = await showSDGADialog<bool>(
 ///   context: context,
 ///   builder: (context) => SDGAAlertDialog(
-///     title: 'Confirm Action',
-///     content: Text('Are you sure?'),
+///     title: const Text('Confirm Action'),
+///     content: const Text('Are you sure?'),
 ///     actions: [
-///       SDGAButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
-///       SDGAButton(onPressed: () => Navigator.pop(context), child: Text('Confirm')),
+///       SDGAButton(
+///         onPressed: () => Navigator.pop(context, false),
+///         child: const Text('Cancel'),
+///       ),
+///       SDGAButton(
+///         onPressed: () => Navigator.pop(context, true),
+///         child: const Text('Confirm'),
+///       ),
 ///     ],
 ///   ),
 /// );
 /// ```
+///
+/// {@macro flutter.material.dialog.requestFocus}
+/// {@macro flutter.widgets.navigator.Route.requestFocus}
 Future<T?> showSDGADialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -32,6 +43,7 @@ Future<T?> showSDGADialog<T>({
   String? barrierLabel,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
+  bool? requestFocus,
 }) {
   return showDialog<T>(
     context: context,
@@ -43,5 +55,6 @@ Future<T?> showSDGADialog<T>({
     barrierLabel: barrierLabel,
     routeSettings: routeSettings,
     anchorPoint: anchorPoint,
+    requestFocus: requestFocus,
   );
 }

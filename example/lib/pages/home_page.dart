@@ -1,4 +1,5 @@
 import 'package:example/components/components.dart';
+import 'package:example/l10n/app_localizations.dart';
 import 'package:example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -95,6 +96,12 @@ class _HomePageState extends State<HomePage> {
               });
             },
           ),
+          // Only on the App Bar page: with no actions, SDGAAppBar implies a
+          // button that opens it (see automaticallyImplyActions).
+          endDrawer:
+              _currentPage == _Pages.appBar && _appBarOptions.showEndDrawer
+              ? _buildEndDrawer()
+              : null,
           appBar: _HomeAppBar(
             options: _appBarOptions,
             currentPage: _currentPage,
@@ -105,6 +112,28 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildEndDrawer() {
+    final l10n = AppLocalizations.of(context)!;
+    return Builder(
+      builder: (context) {
+        return SDGADrawer(
+          items: [
+            SDGADrawerItem(
+              label: l10n.profile,
+              leading: const SDGAIcon(SDGAIconsStroke.user),
+              onTap: () => Scaffold.of(context).closeEndDrawer(),
+            ),
+            SDGADrawerItem(
+              label: l10n.settings,
+              leading: const SDGAIcon(SDGAIconsStroke.settings01),
+              onTap: () => Scaffold.of(context).closeEndDrawer(),
+            ),
+          ],
+        );
+      },
     );
   }
 

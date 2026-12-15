@@ -1,6 +1,12 @@
+// Derived from Flutter 3.50.3: `Drawer`
+// (packages/flutter/lib/src/material/drawer.dart).
+
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
@@ -91,7 +97,7 @@ class SDGADrawer extends StatelessWidget {
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     String? label = semanticLabel;
-    switch (Theme.of(context).platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
         break;
@@ -104,11 +110,17 @@ class SDGADrawer extends StatelessWidget {
 
     Widget child = SingleChildScrollView(
       padding: EdgeInsets.only(
-        top: SDGANumbers.spacingXL,
+        // Without a header, nothing else keeps the items clear of the status
+        // bar or notch (SDGADrawerHeader adds this inset itself).
+        top:
+            SDGANumbers.spacingXL +
+            (header == null ? MediaQuery.viewPaddingOf(context).top : 0),
         left: SDGANumbers.spacingXL,
         right: SDGANumbers.spacingXL,
         bottom: max(
-            SDGANumbers.spacing8XL, MediaQuery.viewInsetsOf(context).bottom),
+          SDGANumbers.spacing8XL,
+          MediaQuery.viewInsetsOf(context).bottom,
+        ),
       ),
       child: _SDGADrawerOptions(
         onColor: onColor,
@@ -127,14 +139,14 @@ class SDGADrawer extends StatelessWidget {
       decoration: BoxDecoration(
         boxShadow: overlay
             ? onColor
-                ? SDGAShadows.shadow2XL
-                : SDGAShadows.shadowDrawer
+                  ? SDGAShadows.shadow2XL
+                  : SDGAShadows.shadowDrawer
             : null,
         color: onColor
             ? SDGAColors.primary.shade800
             : overlay
-                ? colors.alphas.white80
-                : colors.backgrounds.menu,
+            ? colors.alphas.white80
+            : colors.backgrounds.menu,
       ),
       child: child,
     );
@@ -161,16 +173,13 @@ class SDGADrawer extends StatelessWidget {
 }
 
 class _SDGADrawerOptions extends InheritedWidget {
-  const _SDGADrawerOptions({
-    required super.child,
-    required this.onColor,
-  });
+  const _SDGADrawerOptions({required super.child, required this.onColor});
 
   final bool onColor;
 
   @override
   bool updateShouldNotify(covariant _SDGADrawerOptions oldWidget) {
-    return false;
+    return onColor != oldWidget.onColor;
   }
 
   static _SDGADrawerOptions? maybeOf(BuildContext context) =>

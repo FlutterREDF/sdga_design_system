@@ -113,9 +113,4 @@ enum SDGATagStyle {
   ghost,
 }
 
-enum _SDGATagType {
-  tag,
-  icon,
-  status,
-  custom,
-}
+enum _SDGATagType { tag, icon, status, custom }

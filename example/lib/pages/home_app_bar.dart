@@ -1,10 +1,7 @@
 part of 'home_page.dart';
 
 class _HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
-  const _HomeAppBar({
-    required this.options,
-    required this.currentPage,
-  });
+  const _HomeAppBar({required this.options, required this.currentPage});
 
   final HomeAppBarOptions options;
   final _Pages currentPage;
@@ -59,17 +56,20 @@ class _HomeAppBarState extends State<_HomeAppBar>
     // Only apply app bar options when viewing the app bar page
     if (widget.currentPage == _Pages.appBar) {
       Widget? leading = widget.options.showLeading
-          ? Builder(builder: (context) {
-              return SDGAAppBarAction.icon(
-                icon: const SDGAIcon(SDGAIconsStroke.arrowLeft01),
-                tooltip: "Back",
-                onPressed: () {},
-              );
-            })
+          ? Builder(
+              builder: (context) {
+                return SDGAAppBarAction.icon(
+                  icon: const SDGAIcon(SDGAIconsStroke.arrowLeft01),
+                  tooltip: "Back",
+                  onPressed: () {},
+                );
+              },
+            )
           : null;
 
-      Widget? subtitle =
-          widget.options.showSubtitle ? const Text('This is a subtitle') : null;
+      Widget? subtitle = widget.options.showSubtitle
+          ? const Text('This is a subtitle')
+          : null;
 
       List<Widget>? actions = widget.options.showActions
           ? List.generate(
@@ -79,14 +79,14 @@ class _HomeAppBarState extends State<_HomeAppBar>
                   index == 0
                       ? SDGAIconsStroke.search01
                       : index == 1
-                          ? SDGAIconsStroke.notification01
-                          : SDGAIconsStroke.settings01,
+                      ? SDGAIconsStroke.notification01
+                      : SDGAIconsStroke.settings01,
                 ),
                 tooltip: index == 0
                     ? "Search"
                     : index == 1
-                        ? "Notifications"
-                        : "Settings",
+                    ? "Notifications"
+                    : "Settings",
                 onPressed: () {},
               ),
             )
@@ -107,10 +107,12 @@ class _HomeAppBarState extends State<_HomeAppBar>
         return SDGAAppBar.main(
           title: Text(
             widget.currentPage.text,
-            style: SDGATextStyles.displayExtraSmallSemiBold
-                .copyWith(color: colors.texts.defaultColor),
+            style: SDGATextStyles.displayExtraSmallSemiBold.copyWith(
+              color: colors.texts.defaultColor,
+            ),
           ),
           actions: actions,
+          automaticallyImplyActions: widget.options.automaticallyImplyActions,
           bottom: bottom,
         );
       } else {
@@ -119,11 +121,13 @@ class _HomeAppBarState extends State<_HomeAppBar>
           automaticallyImplyLeading: widget.options.automaticallyImplyLeading,
           title: Text(
             widget.currentPage.text,
-            style: SDGATextStyles.textSmallSemiBold
-                .copyWith(color: colors.texts.defaultColor),
+            style: SDGATextStyles.textSmallSemiBold.copyWith(
+              color: colors.texts.defaultColor,
+            ),
           ),
           subtitle: subtitle,
           actions: actions,
+          automaticallyImplyActions: widget.options.automaticallyImplyActions,
           bottom: bottom,
         );
       }
@@ -133,21 +137,25 @@ class _HomeAppBarState extends State<_HomeAppBar>
     return SDGAAppBar(
       title: Text(
         widget.currentPage.text,
-        style: SDGATextStyles.textSmallSemiBold
-            .copyWith(color: colors.texts.defaultColor),
+        style: SDGATextStyles.textSmallSemiBold.copyWith(
+          color: colors.texts.defaultColor,
+        ),
       ),
-      leading: Builder(builder: (context) {
-        return SDGAAppBarAction.icon(
-          icon: const SDGAIcon(SDGAIconsStroke.menu02),
-          tooltip: "Open Drawer",
-          onPressed: () => Scaffold.of(context).openDrawer(),
-        );
-      }),
+      leading: Builder(
+        builder: (context) {
+          return SDGAAppBarAction.icon(
+            icon: const SDGAIcon(SDGAIconsStroke.menu02),
+            tooltip: "Open Drawer",
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          );
+        },
+      ),
       actions: [
         SDGAAppBarAction.icon(
           tooltip: "Toggle Theme",
-          icon:
-              SDGAIcon(isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02),
+          icon: SDGAIcon(
+            isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02,
+          ),
           onPressed: () => AppSettings.of(context).toggleTheme(),
         ),
       ],

@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `SwitchListTile`
+// (packages/flutter/lib/src/material/switch_list_tile.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -39,6 +44,7 @@ class SDGASwitchListTile extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
+    this.statesController,
   });
 
   /// Whether this switch is checked.
@@ -107,6 +113,11 @@ class SDGASwitchListTile extends StatelessWidget {
   ///  * [Feedback] for providing platform-specific feedback to certain actions.
   final bool? enableFeedback;
 
+  /// Controls the interactive states of the backing [SDGAListTile].
+  ///
+  /// See [SDGAListTile.statesController].
+  final WidgetStatesController? statesController;
+
   @override
   Widget build(BuildContext context) {
     return MergeSemantics(
@@ -118,6 +129,8 @@ class SDGASwitchListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         enableFeedback: enableFeedback,
+        statesController: statesController,
+        internalAddSemanticForOnTap: false,
         enabled: onChanged != null,
         onTap: onChanged != null ? () => onChanged!(!value) : null,
         trailing: ExcludeFocus(

@@ -34,7 +34,7 @@ enum SDGAWidgetSize {
   medium,
 
   /// Large-sized widget.
-  large
+  large,
 }
 
 /// Defines the style variants for SDGA widgets.
@@ -46,7 +46,7 @@ enum SDGAWidgetStyle {
   brand,
 
   /// On-color style, typically used for widgets placed on colored backgrounds.
-  onColor
+  onColor,
 }
 
 /// Defines the color variants for SDGA widgets.

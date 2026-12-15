@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `Placeholder`
+// (packages/flutter/lib/src/widgets/placeholder.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -48,23 +53,26 @@ class SDGAPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
 
+    // Like Flutter's Placeholder: fill the incoming constraints, and fall back
+    // to [fallbackWidth]/[fallbackHeight] only where they are unbounded.
     return LimitedBox(
       maxWidth: fallbackWidth,
       maxHeight: fallbackHeight,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: SDGADashedBorder(
-            border: BorderSide(color: SDGAColors.green.shade600),
+      child: SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: SDGADashedBorder(
+              border: BorderSide(color: colors.borders.success),
+            ),
+            color: colors.backgrounds.success50,
           ),
-          color: SDGAColors.green.shade50,
-        ),
-        child: Container(
-          height: 280,
-          alignment: Alignment.center,
-          child: Text(
-            message,
-            style: SDGATextStyles.textSmallSemiBold
-                .copyWith(color: colors.texts.primary),
+          child: Center(
+            child: Text(
+              message,
+              style: SDGATextStyles.textSmallSemiBold.copyWith(
+                color: colors.texts.primary,
+              ),
+            ),
           ),
         ),
       ),

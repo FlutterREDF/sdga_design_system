@@ -73,6 +73,20 @@ class HomeAppBarOptions {
     notifyListeners();
   }
 
+  bool _showEndDrawer = false;
+  bool get showEndDrawer => _showEndDrawer;
+  set showEndDrawer(bool value) {
+    _showEndDrawer = value;
+    notifyListeners();
+  }
+
+  bool _automaticallyImplyActions = true;
+  bool get automaticallyImplyActions => _automaticallyImplyActions;
+  set automaticallyImplyActions(bool value) {
+    _automaticallyImplyActions = value;
+    notifyListeners();
+  }
+
   void addListener(void Function() listener) {
     _listeners.add(listener);
   }

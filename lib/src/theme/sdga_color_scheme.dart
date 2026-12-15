@@ -1,5 +1,8 @@
 // ignore_for_file: public_member_api_docs
 
+import 'package:flutter/foundation.dart' show listEquals;
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -84,42 +87,42 @@ class SDGAColorScheme {
   /// All colors are sourced from [SDGAColors] to maintain consistency.
   /// {@endtemplate}
   SDGAColorScheme.light()
-      : alphas = AlphaColorScheme.light(),
-        backgrounds = BackgroundColorScheme.light(),
-        borders = BorderColorScheme.light(),
-        buttons = ButtonColorScheme.light(),
-        controls = ControlsColorScheme.light(),
-        forms = FormColorScheme.light(),
-        globals = GlobalColorScheme.light(),
-        icons = IconColorScheme.light(),
-        links = LinkColorScheme.light(),
-        steppers = StepperColorScheme.light(),
-        tables = TableColorScheme.light(),
-        tags = TagColorScheme.light(),
-        texts = TextColorScheme.light(),
-        tooltips = TooltipColorScheme.light(),
-        isDark = false;
+    : alphas = AlphaColorScheme.light(),
+      backgrounds = BackgroundColorScheme.light(),
+      borders = BorderColorScheme.light(),
+      buttons = ButtonColorScheme.light(),
+      controls = ControlsColorScheme.light(),
+      forms = FormColorScheme.light(),
+      globals = GlobalColorScheme.light(),
+      icons = IconColorScheme.light(),
+      links = LinkColorScheme.light(),
+      steppers = StepperColorScheme.light(),
+      tables = TableColorScheme.light(),
+      tags = TagColorScheme.light(),
+      texts = TextColorScheme.light(),
+      tooltips = TooltipColorScheme.light(),
+      isDark = false;
 
   /// {@template sdga.color_scheme.dark_constructor}
   /// Creates a color scheme with the dark theme values.
   /// All colors are sourced from [SDGAColors] with appropriate adjustments for dark mode.
   /// {@endtemplate}
   SDGAColorScheme.dark()
-      : alphas = AlphaColorScheme.dark(),
-        backgrounds = BackgroundColorScheme.dark(),
-        borders = BorderColorScheme.dark(),
-        buttons = ButtonColorScheme.dark(),
-        controls = ControlsColorScheme.dark(),
-        forms = FormColorScheme.dark(),
-        globals = GlobalColorScheme.dark(),
-        icons = IconColorScheme.dark(),
-        links = LinkColorScheme.dark(),
-        steppers = StepperColorScheme.dark(),
-        tables = TableColorScheme.dark(),
-        tags = TagColorScheme.dark(),
-        texts = TextColorScheme.dark(),
-        tooltips = TooltipColorScheme.dark(),
-        isDark = true;
+    : alphas = AlphaColorScheme.dark(),
+      backgrounds = BackgroundColorScheme.dark(),
+      borders = BorderColorScheme.dark(),
+      buttons = ButtonColorScheme.dark(),
+      controls = ControlsColorScheme.dark(),
+      forms = FormColorScheme.dark(),
+      globals = GlobalColorScheme.dark(),
+      icons = IconColorScheme.dark(),
+      links = LinkColorScheme.dark(),
+      steppers = StepperColorScheme.dark(),
+      tables = TableColorScheme.dark(),
+      tags = TagColorScheme.dark(),
+      texts = TextColorScheme.dark(),
+      tooltips = TooltipColorScheme.dark(),
+      isDark = true;
 
   /// {@template sdga.color_scheme.lerp}
   /// Linearly interpolates between two color schemes.
@@ -152,6 +155,45 @@ class SDGAColorScheme {
       );
     }
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SDGAColorScheme &&
+          other.alphas == alphas &&
+          other.backgrounds == backgrounds &&
+          other.borders == borders &&
+          other.buttons == buttons &&
+          other.controls == controls &&
+          other.forms == forms &&
+          other.globals == globals &&
+          other.icons == icons &&
+          other.links == links &&
+          other.steppers == steppers &&
+          other.tables == tables &&
+          other.tags == tags &&
+          other.texts == texts &&
+          other.tooltips == tooltips &&
+          other.isDark == isDark;
+
+  @override
+  int get hashCode => Object.hash(
+    alphas,
+    backgrounds,
+    borders,
+    buttons,
+    controls,
+    forms,
+    globals,
+    icons,
+    links,
+    steppers,
+    tables,
+    tags,
+    texts,
+    tooltips,
+    isDark,
+  );
 
   /// Returns the [SDGAColorScheme] from the closest [SDGATheme] ancestor.
   ///
@@ -262,73 +304,73 @@ class AlphaColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   AlphaColorScheme.light()
-      : black0 = SDGAColors.blackAlpha.alpha0,
-        black10 = SDGAColors.blackAlpha.alpha10,
-        black20 = SDGAColors.blackAlpha.alpha20,
-        black30 = SDGAColors.blackAlpha.alpha30,
-        black40 = SDGAColors.blackAlpha.alpha40,
-        black50 = SDGAColors.blackAlpha.alpha50,
-        black60 = SDGAColors.blackAlpha.alpha60,
-        black70 = SDGAColors.blackAlpha.alpha70,
-        black80 = SDGAColors.blackAlpha.alpha80,
-        black90 = SDGAColors.blackAlpha.alpha90,
-        black100 = SDGAColors.blackAlpha.alpha100,
-        white0 = SDGAColors.whiteAlpha.alpha0,
-        white10 = SDGAColors.whiteAlpha.alpha10,
-        white20 = SDGAColors.whiteAlpha.alpha20,
-        white30 = SDGAColors.whiteAlpha.alpha30,
-        white40 = SDGAColors.whiteAlpha.alpha40,
-        white50 = SDGAColors.whiteAlpha.alpha50,
-        white60 = SDGAColors.whiteAlpha.alpha60,
-        white70 = SDGAColors.whiteAlpha.alpha70,
-        white80 = SDGAColors.whiteAlpha.alpha80,
-        white90 = SDGAColors.whiteAlpha.alpha90,
-        white100 = SDGAColors.whiteAlpha.alpha100,
-        alphaError10 = SDGAColors.redAlpha.alpha10,
-        alphaError20 = SDGAColors.redAlpha.alpha20,
-        alphaInfo10 = SDGAColors.blueAlpha.alpha10,
-        alphaInfo20 = SDGAColors.blueAlpha.alpha20,
-        alphaPrimary10 = SDGAColors.primaryAlpha.alpha10,
-        alphaPrimary20 = SDGAColors.primaryAlpha.alpha20,
-        alphaSuccess10 = SDGAColors.greenAlpha.alpha10,
-        alphaSuccess20 = SDGAColors.greenAlpha.alpha20,
-        alphaWarning10 = SDGAColors.yellowAlpha.alpha10,
-        alphaWarning20 = SDGAColors.yellowAlpha.alpha20;
+    : black0 = SDGAColors.blackAlpha.alpha0,
+      black10 = SDGAColors.blackAlpha.alpha10,
+      black20 = SDGAColors.blackAlpha.alpha20,
+      black30 = SDGAColors.blackAlpha.alpha30,
+      black40 = SDGAColors.blackAlpha.alpha40,
+      black50 = SDGAColors.blackAlpha.alpha50,
+      black60 = SDGAColors.blackAlpha.alpha60,
+      black70 = SDGAColors.blackAlpha.alpha70,
+      black80 = SDGAColors.blackAlpha.alpha80,
+      black90 = SDGAColors.blackAlpha.alpha90,
+      black100 = SDGAColors.blackAlpha.alpha100,
+      white0 = SDGAColors.whiteAlpha.alpha0,
+      white10 = SDGAColors.whiteAlpha.alpha10,
+      white20 = SDGAColors.whiteAlpha.alpha20,
+      white30 = SDGAColors.whiteAlpha.alpha30,
+      white40 = SDGAColors.whiteAlpha.alpha40,
+      white50 = SDGAColors.whiteAlpha.alpha50,
+      white60 = SDGAColors.whiteAlpha.alpha60,
+      white70 = SDGAColors.whiteAlpha.alpha70,
+      white80 = SDGAColors.whiteAlpha.alpha80,
+      white90 = SDGAColors.whiteAlpha.alpha90,
+      white100 = SDGAColors.whiteAlpha.alpha100,
+      alphaError10 = SDGAColors.redAlpha.alpha10,
+      alphaError20 = SDGAColors.redAlpha.alpha20,
+      alphaInfo10 = SDGAColors.blueAlpha.alpha10,
+      alphaInfo20 = SDGAColors.blueAlpha.alpha20,
+      alphaPrimary10 = SDGAColors.primaryAlpha.alpha10,
+      alphaPrimary20 = SDGAColors.primaryAlpha.alpha20,
+      alphaSuccess10 = SDGAColors.greenAlpha.alpha10,
+      alphaSuccess20 = SDGAColors.greenAlpha.alpha20,
+      alphaWarning10 = SDGAColors.yellowAlpha.alpha10,
+      alphaWarning20 = SDGAColors.yellowAlpha.alpha20;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   AlphaColorScheme.dark()
-      : black0 = SDGAColors.whiteAlpha.alpha10,
-        black10 = SDGAColors.whiteAlpha.alpha10,
-        black20 = SDGAColors.whiteAlpha.alpha20,
-        black30 = SDGAColors.whiteAlpha.alpha30,
-        black40 = SDGAColors.whiteAlpha.alpha40,
-        black50 = SDGAColors.whiteAlpha.alpha50,
-        black60 = SDGAColors.whiteAlpha.alpha60,
-        black70 = SDGAColors.whiteAlpha.alpha70,
-        black80 = SDGAColors.whiteAlpha.alpha80,
-        black90 = SDGAColors.whiteAlpha.alpha90,
-        black100 = SDGAColors.whiteAlpha.alpha100,
-        white0 = SDGAColors.blackAlpha.alpha10,
-        white10 = SDGAColors.blackAlpha.alpha10,
-        white20 = SDGAColors.blackAlpha.alpha20,
-        white30 = SDGAColors.blackAlpha.alpha30,
-        white40 = SDGAColors.blackAlpha.alpha40,
-        white50 = SDGAColors.blackAlpha.alpha50,
-        white60 = SDGAColors.blackAlpha.alpha60,
-        white70 = SDGAColors.blackAlpha.alpha70,
-        white80 = SDGAColors.blackAlpha.alpha80,
-        white90 = SDGAColors.blackAlpha.alpha90,
-        white100 = SDGAColors.blackAlpha.alpha100,
-        alphaError10 = const Color(0x19B42318),
-        alphaError20 = const Color(0x33B42318),
-        alphaInfo10 = const Color(0x19175CD3),
-        alphaInfo20 = const Color(0x33175CD3),
-        alphaPrimary10 = const Color(0x19166A45),
-        alphaPrimary20 = const Color(0x33166A45),
-        alphaSuccess10 = const Color(0x19067647),
-        alphaSuccess20 = const Color(0x33067647),
-        alphaWarning10 = const Color(0x19B54708),
-        alphaWarning20 = const Color(0x33B54708);
+    : black0 = SDGAColors.whiteAlpha.alpha0,
+      black10 = SDGAColors.whiteAlpha.alpha10,
+      black20 = SDGAColors.whiteAlpha.alpha20,
+      black30 = SDGAColors.whiteAlpha.alpha30,
+      black40 = SDGAColors.whiteAlpha.alpha40,
+      black50 = SDGAColors.whiteAlpha.alpha50,
+      black60 = SDGAColors.whiteAlpha.alpha60,
+      black70 = SDGAColors.whiteAlpha.alpha70,
+      black80 = SDGAColors.whiteAlpha.alpha80,
+      black90 = SDGAColors.whiteAlpha.alpha90,
+      black100 = SDGAColors.whiteAlpha.alpha100,
+      white0 = SDGAColors.blackAlpha.alpha0,
+      white10 = SDGAColors.blackAlpha.alpha10,
+      white20 = SDGAColors.blackAlpha.alpha20,
+      white30 = SDGAColors.blackAlpha.alpha30,
+      white40 = SDGAColors.blackAlpha.alpha40,
+      white50 = SDGAColors.blackAlpha.alpha50,
+      white60 = SDGAColors.blackAlpha.alpha60,
+      white70 = SDGAColors.blackAlpha.alpha70,
+      white80 = SDGAColors.blackAlpha.alpha80,
+      white90 = SDGAColors.blackAlpha.alpha90,
+      white100 = SDGAColors.blackAlpha.alpha100,
+      alphaError10 = const Color(0x19B42318),
+      alphaError20 = const Color(0x33B42318),
+      alphaInfo10 = const Color(0x19175CD3),
+      alphaInfo20 = const Color(0x33175CD3),
+      alphaPrimary10 = const Color(0x19166A45),
+      alphaPrimary20 = const Color(0x33166A45),
+      alphaSuccess10 = const Color(0x19067647),
+      alphaSuccess20 = const Color(0x33067647),
+      alphaWarning10 = const Color(0x19B54708),
+      alphaWarning20 = const Color(0x33B54708);
 
   /// {@macro sdga.color_scheme.lerp}
   AlphaColorScheme lerp(AlphaColorScheme other, double t) {
@@ -373,6 +415,49 @@ class AlphaColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    black0,
+    black10,
+    black20,
+    black30,
+    black40,
+    black50,
+    black60,
+    black70,
+    black80,
+    black90,
+    black100,
+    white0,
+    white10,
+    white20,
+    white30,
+    white40,
+    white50,
+    white60,
+    white70,
+    white80,
+    white90,
+    white100,
+    alphaError10,
+    alphaError20,
+    alphaInfo10,
+    alphaInfo20,
+    alphaPrimary10,
+    alphaPrimary20,
+    alphaSuccess10,
+    alphaSuccess20,
+    alphaWarning10,
+    alphaWarning20,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlphaColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines background colors for various UI elements and states.
@@ -470,91 +555,91 @@ class BackgroundColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   BackgroundColorScheme.light()
-      : black = SDGAColors.black,
-        body = SDGAColors.neutral.shade50,
-        card = SDGAColors.white,
-        error = SDGAColors.red,
-        error25 = SDGAColors.red.shade25,
-        error50 = SDGAColors.red.shade50,
-        info = SDGAColors.blue,
-        info25 = SDGAColors.blue.shade25,
-        info50 = SDGAColors.blue.shade50,
-        menu = SDGAColors.white,
-        navHeader = SDGAColors.primary.shade800,
-        neutral100 = SDGAColors.neutral.shade100,
-        neutral200 = SDGAColors.neutral.shade200,
-        neutral25 = SDGAColors.neutral.shade25,
-        neutral300 = SDGAColors.neutral.shade300,
-        neutral400 = SDGAColors.neutral.shade400,
-        neutral50 = SDGAColors.neutral.shade50,
-        neutral800 = SDGAColors.neutral.shade800,
-        notificationWhite = SDGAColors.white,
-        primary = SDGAColors.primary,
-        primary200 = SDGAColors.primary.shade200,
-        primary25 = SDGAColors.primary.shade25,
-        primary400 = SDGAColors.primary.shade400,
-        primary50 = SDGAColors.primary.shade50,
-        saFlag = SDGAColors.green.shade900,
-        saFlag25 = SDGAColors.green.shade25,
-        saFlag50 = SDGAColors.green.shade50,
-        secondary = SDGAColors.secondaryGold,
-        secondary25 = SDGAColors.secondaryGold.shade25,
-        secondary50 = SDGAColors.secondaryGold.shade50,
-        success = SDGAColors.green,
-        success25 = SDGAColors.green.shade25,
-        success50 = SDGAColors.green.shade50,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiary25 = SDGAColors.tertiaryLavender.shade25,
-        tertiary50 = SDGAColors.tertiaryLavender.shade50,
-        warning = SDGAColors.yellow,
-        warning25 = SDGAColors.yellow.shade25,
-        warning50 = SDGAColors.yellow.shade50,
-        white = SDGAColors.white,
-        surfaceOnColor = SDGAColors.white;
+    : black = SDGAColors.black,
+      body = SDGAColors.neutral.shade50,
+      card = SDGAColors.white,
+      error = SDGAColors.red,
+      error25 = SDGAColors.red.shade25,
+      error50 = SDGAColors.red.shade50,
+      info = SDGAColors.blue,
+      info25 = SDGAColors.blue.shade25,
+      info50 = SDGAColors.blue.shade50,
+      menu = SDGAColors.white,
+      navHeader = SDGAColors.primary.shade800,
+      neutral100 = SDGAColors.neutral.shade100,
+      neutral200 = SDGAColors.neutral.shade200,
+      neutral25 = SDGAColors.neutral.shade25,
+      neutral300 = SDGAColors.neutral.shade300,
+      neutral400 = SDGAColors.neutral.shade400,
+      neutral50 = SDGAColors.neutral.shade50,
+      neutral800 = SDGAColors.neutral.shade800,
+      notificationWhite = SDGAColors.white,
+      primary = SDGAColors.primary,
+      primary200 = SDGAColors.primary.shade200,
+      primary25 = SDGAColors.primary.shade25,
+      primary400 = SDGAColors.primary.shade400,
+      primary50 = SDGAColors.primary.shade50,
+      saFlag = SDGAColors.green.shade900,
+      saFlag25 = SDGAColors.green.shade25,
+      saFlag50 = SDGAColors.green.shade50,
+      secondary = SDGAColors.secondaryGold,
+      secondary25 = SDGAColors.secondaryGold.shade25,
+      secondary50 = SDGAColors.secondaryGold.shade50,
+      success = SDGAColors.green,
+      success25 = SDGAColors.green.shade25,
+      success50 = SDGAColors.green.shade50,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiary25 = SDGAColors.tertiaryLavender.shade25,
+      tertiary50 = SDGAColors.tertiaryLavender.shade50,
+      warning = SDGAColors.yellow,
+      warning25 = SDGAColors.yellow.shade25,
+      warning50 = SDGAColors.yellow.shade50,
+      white = SDGAColors.white,
+      surfaceOnColor = SDGAColors.white;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   BackgroundColorScheme.dark()
-      : black = SDGAColors.white,
-        body = SDGAColors.neutral.shade900,
-        card = SDGAColors.neutral.shade800,
-        error = SDGAColors.red,
-        error25 = const Color(0x19B42318),
-        error50 = const Color(0x33B42318),
-        info = SDGAColors.blue,
-        info25 = const Color(0x19175CD3),
-        info50 = const Color(0x33175CD3),
-        menu = SDGAColors.neutral.shade800,
-        navHeader = SDGAColors.primary.shade800,
-        neutral100 = SDGAColors.neutral.shade800,
-        neutral200 = SDGAColors.neutral,
-        neutral25 = SDGAColors.neutral.shade950,
-        neutral300 = SDGAColors.neutral.shade500,
-        neutral400 = SDGAColors.neutral.shade400,
-        neutral50 = SDGAColors.neutral.shade900,
-        neutral800 = SDGAColors.neutral.shade100,
-        notificationWhite = SDGAColors.neutral.shade900,
-        primary = SDGAColors.primary,
-        primary200 = SDGAColors.neutral.shade700,
-        primary25 = SDGAColors.primary.shade950,
-        primary400 = SDGAColors.primary.shade400,
-        primary50 = SDGAColors.primaryAlpha.alpha10,
-        saFlag = SDGAColors.primary,
-        saFlag25 = SDGAColors.neutral.shade900,
-        saFlag50 = SDGAColors.neutral.shade800,
-        secondary = SDGAColors.secondaryGold,
-        secondary25 = SDGAColors.neutral.shade900,
-        secondary50 = SDGAColors.neutral.shade800,
-        success = SDGAColors.green,
-        success25 = const Color(0x19067647),
-        success50 = const Color(0x33067647),
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiary25 = SDGAColors.neutral.shade900,
-        tertiary50 = SDGAColors.neutral.shade800,
-        warning = SDGAColors.yellow,
-        warning25 = const Color(0x19B54708),
-        warning50 = const Color(0x33B54708),
-        white = SDGAColors.neutral.shade950,
-        surfaceOnColor = SDGAColors.white;
+    : black = SDGAColors.white,
+      body = SDGAColors.neutral.shade900,
+      card = SDGAColors.neutral.shade800,
+      error = SDGAColors.red,
+      error25 = const Color(0x19B42318),
+      error50 = const Color(0x33B42318),
+      info = SDGAColors.blue,
+      info25 = const Color(0x19175CD3),
+      info50 = const Color(0x33175CD3),
+      menu = SDGAColors.neutral.shade800,
+      navHeader = SDGAColors.primary.shade800,
+      neutral100 = SDGAColors.neutral.shade800,
+      neutral200 = SDGAColors.neutral,
+      neutral25 = SDGAColors.neutral.shade950,
+      neutral300 = SDGAColors.neutral.shade500,
+      neutral400 = SDGAColors.neutral.shade400,
+      neutral50 = SDGAColors.neutral.shade900,
+      neutral800 = SDGAColors.neutral.shade100,
+      notificationWhite = SDGAColors.neutral.shade900,
+      primary = SDGAColors.primary,
+      primary200 = SDGAColors.neutral.shade700,
+      primary25 = SDGAColors.primary.shade950,
+      primary400 = SDGAColors.primary.shade400,
+      primary50 = SDGAColors.primaryAlpha.alpha10,
+      saFlag = SDGAColors.primary,
+      saFlag25 = SDGAColors.neutral.shade900,
+      saFlag50 = SDGAColors.neutral.shade800,
+      secondary = SDGAColors.secondaryGold,
+      secondary25 = SDGAColors.neutral.shade900,
+      secondary50 = SDGAColors.neutral.shade800,
+      success = SDGAColors.green,
+      success25 = const Color(0x19067647),
+      success50 = const Color(0x33067647),
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiary25 = SDGAColors.neutral.shade900,
+      tertiary50 = SDGAColors.neutral.shade800,
+      warning = SDGAColors.yellow,
+      warning25 = const Color(0x19B54708),
+      warning50 = const Color(0x33B54708),
+      white = SDGAColors.neutral.shade950,
+      surfaceOnColor = SDGAColors.white;
 
   /// {@macro sdga.color_scheme.lerp}
   BackgroundColorScheme lerp(BackgroundColorScheme other, double t) {
@@ -582,8 +667,11 @@ class BackgroundColorScheme {
         neutral400: Color.lerp(neutral400, other.neutral400, t)!,
         neutral50: Color.lerp(neutral50, other.neutral50, t)!,
         neutral800: Color.lerp(neutral800, other.neutral800, t)!,
-        notificationWhite:
-            Color.lerp(notificationWhite, other.notificationWhite, t)!,
+        notificationWhite: Color.lerp(
+          notificationWhite,
+          other.notificationWhite,
+          t,
+        )!,
         primary: Color.lerp(primary, other.primary, t)!,
         primary200: Color.lerp(primary200, other.primary200, t)!,
         primary25: Color.lerp(primary25, other.primary25, t)!,
@@ -609,6 +697,58 @@ class BackgroundColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    black,
+    body,
+    card,
+    error,
+    error25,
+    error50,
+    info,
+    info25,
+    info50,
+    menu,
+    navHeader,
+    neutral100,
+    neutral200,
+    neutral25,
+    neutral300,
+    neutral400,
+    neutral50,
+    neutral800,
+    notificationWhite,
+    primary,
+    primary200,
+    primary25,
+    primary400,
+    primary50,
+    saFlag,
+    saFlag25,
+    saFlag50,
+    secondary,
+    secondary25,
+    secondary50,
+    success,
+    success25,
+    success50,
+    tertiary,
+    tertiary25,
+    tertiary50,
+    warning,
+    warning25,
+    warning50,
+    white,
+    surfaceOnColor,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackgroundColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages the appearance of borders across different elements.
@@ -674,59 +814,59 @@ class BorderColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   BorderColorScheme.light()
-      : backgroundNeutral = SDGAColors.neutral.shade300,
-        backgroundWhite = SDGAColors.neutral.shade100,
-        black = SDGAColors.black,
-        disabled = SDGAColors.neutral.shade300,
-        error = SDGAColors.red.shade700,
-        errorLight = SDGAColors.red.shade200,
-        info = SDGAColors.blue.shade700,
-        infoLight = SDGAColors.blue.shade200,
-        neutralPrimary = SDGAColors.neutral.shade300,
-        neutralSecondary = SDGAColors.neutral.shade200,
-        neutralTertiary = SDGAColors.neutral.shade100,
-        onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
-        primary = SDGAColors.primary,
-        primaryLight = SDGAColors.primary.shade200,
-        secondary = SDGAColors.secondaryGold,
-        secondaryLight = SDGAColors.secondaryGold.shade200,
-        success = SDGAColors.green.shade700,
-        successLight = SDGAColors.green.shade200,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade200,
-        transparent10 = SDGAColors.whiteAlpha.alpha10,
-        warning = SDGAColors.yellow.shade700,
-        warningLight = SDGAColors.yellow.shade200,
-        white = SDGAColors.white,
-        white40 = SDGAColors.whiteAlpha.alpha40;
+    : backgroundNeutral = SDGAColors.neutral.shade300,
+      backgroundWhite = SDGAColors.neutral.shade100,
+      black = SDGAColors.black,
+      disabled = SDGAColors.neutral.shade300,
+      error = SDGAColors.red.shade700,
+      errorLight = SDGAColors.red.shade200,
+      info = SDGAColors.blue.shade700,
+      infoLight = SDGAColors.blue.shade200,
+      neutralPrimary = SDGAColors.neutral.shade300,
+      neutralSecondary = SDGAColors.neutral.shade200,
+      neutralTertiary = SDGAColors.neutral.shade100,
+      onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
+      primary = SDGAColors.primary,
+      primaryLight = SDGAColors.primary.shade200,
+      secondary = SDGAColors.secondaryGold,
+      secondaryLight = SDGAColors.secondaryGold.shade200,
+      success = SDGAColors.green.shade700,
+      successLight = SDGAColors.green.shade200,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade200,
+      transparent10 = SDGAColors.whiteAlpha.alpha10,
+      warning = SDGAColors.yellow.shade700,
+      warningLight = SDGAColors.yellow.shade200,
+      white = SDGAColors.white,
+      white40 = SDGAColors.whiteAlpha.alpha40;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   BorderColorScheme.dark()
-      : backgroundNeutral = SDGAColors.neutral,
-        backgroundWhite = SDGAColors.neutral,
-        black = SDGAColors.white,
-        disabled = SDGAColors.neutral.shade500,
-        error = SDGAColors.red.shade700,
-        errorLight = SDGAColors.red.shade200,
-        info = SDGAColors.blue.shade700,
-        infoLight = SDGAColors.blue.shade200,
-        neutralPrimary = SDGAColors.neutral.shade500,
-        neutralSecondary = SDGAColors.neutral.shade700,
-        neutralTertiary = SDGAColors.neutral.shade800,
-        onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
-        primary = SDGAColors.primary,
-        primaryLight = SDGAColors.green.shade200,
-        secondary = SDGAColors.secondaryGold,
-        secondaryLight = SDGAColors.secondaryGold.shade200,
-        success = SDGAColors.green.shade500,
-        successLight = SDGAColors.green.shade200,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade200,
-        transparent10 = SDGAColors.blackAlpha.alpha10,
-        warning = SDGAColors.yellow.shade700,
-        warningLight = SDGAColors.yellow.shade200,
-        white = SDGAColors.black,
-        white40 = SDGAColors.blackAlpha.alpha40;
+    : backgroundNeutral = SDGAColors.neutral,
+      backgroundWhite = SDGAColors.neutral,
+      black = SDGAColors.white,
+      disabled = SDGAColors.neutral.shade500,
+      error = SDGAColors.red.shade700,
+      errorLight = SDGAColors.red.shade200,
+      info = SDGAColors.blue.shade700,
+      infoLight = SDGAColors.blue.shade200,
+      neutralPrimary = SDGAColors.neutral.shade500,
+      neutralSecondary = SDGAColors.neutral.shade700,
+      neutralTertiary = SDGAColors.neutral.shade800,
+      onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
+      primary = SDGAColors.primary,
+      primaryLight = SDGAColors.primary.shade200,
+      secondary = SDGAColors.secondaryGold,
+      secondaryLight = SDGAColors.secondaryGold.shade200,
+      success = SDGAColors.green.shade500,
+      successLight = SDGAColors.green.shade200,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade200,
+      transparent10 = SDGAColors.blackAlpha.alpha10,
+      warning = SDGAColors.yellow.shade700,
+      warningLight = SDGAColors.yellow.shade200,
+      white = SDGAColors.black,
+      white40 = SDGAColors.blackAlpha.alpha40;
 
   /// {@macro sdga.color_scheme.lerp}
   BorderColorScheme lerp(BorderColorScheme other, double t) {
@@ -736,8 +876,11 @@ class BorderColorScheme {
       return other;
     } else {
       return BorderColorScheme(
-        backgroundNeutral:
-            Color.lerp(backgroundNeutral, other.backgroundNeutral, t)!,
+        backgroundNeutral: Color.lerp(
+          backgroundNeutral,
+          other.backgroundNeutral,
+          t,
+        )!,
         backgroundWhite: Color.lerp(backgroundWhite, other.backgroundWhite, t)!,
         black: Color.lerp(black, other.black, t)!,
         disabled: Color.lerp(disabled, other.disabled, t)!,
@@ -746,11 +889,17 @@ class BorderColorScheme {
         info: Color.lerp(info, other.info, t)!,
         infoLight: Color.lerp(infoLight, other.infoLight, t)!,
         neutralPrimary: Color.lerp(neutralPrimary, other.neutralPrimary, t)!,
-        neutralSecondary:
-            Color.lerp(neutralSecondary, other.neutralSecondary, t)!,
+        neutralSecondary: Color.lerp(
+          neutralSecondary,
+          other.neutralSecondary,
+          t,
+        )!,
         neutralTertiary: Color.lerp(neutralTertiary, other.neutralTertiary, t)!,
-        onColorTransparent30:
-            Color.lerp(onColorTransparent30, other.onColorTransparent30, t)!,
+        onColorTransparent30: Color.lerp(
+          onColorTransparent30,
+          other.onColorTransparent30,
+          t,
+        )!,
         primary: Color.lerp(primary, other.primary, t)!,
         primaryLight: Color.lerp(primaryLight, other.primaryLight, t)!,
         secondary: Color.lerp(secondary, other.secondary, t)!,
@@ -767,6 +916,42 @@ class BorderColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundNeutral,
+    backgroundWhite,
+    black,
+    disabled,
+    error,
+    errorLight,
+    info,
+    infoLight,
+    neutralPrimary,
+    neutralSecondary,
+    neutralTertiary,
+    onColorTransparent30,
+    primary,
+    primaryLight,
+    secondary,
+    secondaryLight,
+    success,
+    successLight,
+    tertiary,
+    tertiaryLight,
+    transparent10,
+    warning,
+    warningLight,
+    white,
+    white40,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BorderColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for button components in different states.
@@ -872,101 +1057,101 @@ class ButtonColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   ButtonColorScheme.light()
-      : backgroundBlackDefault = SDGAColors.neutral.shade950,
-        backgroundBlackFocused = SDGAColors.neutral.shade950,
-        backgroundBlackHovered = SDGAColors.neutral.shade800,
-        backgroundBlackPressed = SDGAColors.neutral,
-        backgroundBlackSelected = SDGAColors.neutral.shade700,
-        backgroundDangerPrimaryDefault = SDGAColors.red,
-        backgroundDangerPrimaryFocused = SDGAColors.red,
-        backgroundDangerPrimaryHovered = SDGAColors.red.shade700,
-        backgroundDangerPrimaryPressed = SDGAColors.red.shade900,
-        backgroundDangerPrimarySelected = SDGAColors.red.shade800,
-        backgroundDangerSecondaryDefault = SDGAColors.red.shade50,
-        backgroundDangerSecondaryFocused = SDGAColors.red.shade50,
-        backgroundDangerSecondaryHovered = SDGAColors.red.shade100,
-        backgroundDangerSecondaryPressed = SDGAColors.red.shade200,
-        backgroundDangerSecondarySelected = SDGAColors.red.shade50,
-        backgroundDisabledOnColor = SDGAColors.whiteAlpha.alpha20,
-        backgroundNeutralDefault = SDGAColors.neutral.shade100,
-        backgroundNeutralFocused = SDGAColors.neutral.shade100,
-        // Note: I have changed hovered from 100 to 200
-        // pressed from 200 to 300, for better visibility
-        backgroundNeutralHovered = SDGAColors.neutral.shade200,
-        backgroundNeutralPressed = SDGAColors.neutral.shade300,
-        backgroundNeutralSelected = SDGAColors.neutral.shade200,
-        backgroundOnColorDefault = SDGAColors.white,
-        backgroundOnColorFocused = SDGAColors.whiteAlpha.alpha100,
-        backgroundOnColorHovered = SDGAColors.whiteAlpha.alpha80,
-        backgroundOnColorPressed = SDGAColors.whiteAlpha.alpha60,
-        backgroundOnColorSelected = SDGAColors.whiteAlpha.alpha70,
-        backgroundPrimaryDefault = SDGAColors.primary,
-        backgroundPrimaryFocused = SDGAColors.primary,
-        backgroundPrimaryHovered = SDGAColors.primary.shade700,
-        backgroundPrimaryPressed = SDGAColors.primary.shade900,
-        backgroundPrimarySelected = SDGAColors.primary.shade800,
-        backgroundTransparentDefault = SDGAColors.whiteAlpha.alpha0,
-        backgroundTransparentFocused = SDGAColors.whiteAlpha.alpha0,
-        backgroundTransparentHovered = SDGAColors.whiteAlpha.alpha20,
-        backgroundTransparentPressed = SDGAColors.whiteAlpha.alpha40,
-        backgroundTransparentSelected = SDGAColors.whiteAlpha.alpha30,
-        buttonIconTransparentHoveredOnColor = SDGAColors.primary.shade400,
-        iconTransparentPressedOnColor = SDGAColors.primary.shade300,
-        iconTransparentSelectedOnColor = SDGAColors.primary.shade400,
-        labelDangerPrimaryDefaultOnColor = SDGAColors.red.shade200,
-        labelDangerPrimaryHoveredOnColor = SDGAColors.red.shade300,
-        labelDangerPrimaryPressedOnColor = SDGAColors.red.shade400,
-        labelTransparentHoveredOnColor = SDGAColors.primary.shade400,
-        labelTransparentPressedOnColor = SDGAColors.primary.shade300,
-        labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
+    : backgroundBlackDefault = SDGAColors.neutral.shade950,
+      backgroundBlackFocused = SDGAColors.neutral.shade950,
+      backgroundBlackHovered = SDGAColors.neutral.shade800,
+      backgroundBlackPressed = SDGAColors.neutral,
+      backgroundBlackSelected = SDGAColors.neutral.shade700,
+      backgroundDangerPrimaryDefault = SDGAColors.red,
+      backgroundDangerPrimaryFocused = SDGAColors.red,
+      backgroundDangerPrimaryHovered = SDGAColors.red.shade700,
+      backgroundDangerPrimaryPressed = SDGAColors.red.shade900,
+      backgroundDangerPrimarySelected = SDGAColors.red.shade800,
+      backgroundDangerSecondaryDefault = SDGAColors.red.shade50,
+      backgroundDangerSecondaryFocused = SDGAColors.red.shade50,
+      backgroundDangerSecondaryHovered = SDGAColors.red.shade100,
+      backgroundDangerSecondaryPressed = SDGAColors.red.shade200,
+      backgroundDangerSecondarySelected = SDGAColors.red.shade50,
+      backgroundDisabledOnColor = SDGAColors.whiteAlpha.alpha20,
+      backgroundNeutralDefault = SDGAColors.neutral.shade100,
+      backgroundNeutralFocused = SDGAColors.neutral.shade100,
+      // Note: I have changed hovered from 100 to 200
+      // pressed from 200 to 300, for better visibility
+      backgroundNeutralHovered = SDGAColors.neutral.shade200,
+      backgroundNeutralPressed = SDGAColors.neutral.shade300,
+      backgroundNeutralSelected = SDGAColors.neutral.shade200,
+      backgroundOnColorDefault = SDGAColors.white,
+      backgroundOnColorFocused = SDGAColors.whiteAlpha.alpha100,
+      backgroundOnColorHovered = SDGAColors.whiteAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.whiteAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.whiteAlpha.alpha70,
+      backgroundPrimaryDefault = SDGAColors.primary,
+      backgroundPrimaryFocused = SDGAColors.primary,
+      backgroundPrimaryHovered = SDGAColors.primary.shade700,
+      backgroundPrimaryPressed = SDGAColors.primary.shade900,
+      backgroundPrimarySelected = SDGAColors.primary.shade800,
+      backgroundTransparentDefault = SDGAColors.whiteAlpha.alpha0,
+      backgroundTransparentFocused = SDGAColors.whiteAlpha.alpha0,
+      backgroundTransparentHovered = SDGAColors.whiteAlpha.alpha20,
+      backgroundTransparentPressed = SDGAColors.whiteAlpha.alpha40,
+      backgroundTransparentSelected = SDGAColors.whiteAlpha.alpha30,
+      buttonIconTransparentHoveredOnColor = SDGAColors.primary.shade400,
+      iconTransparentPressedOnColor = SDGAColors.primary.shade300,
+      iconTransparentSelectedOnColor = SDGAColors.primary.shade400,
+      labelDangerPrimaryDefaultOnColor = SDGAColors.red.shade200,
+      labelDangerPrimaryHoveredOnColor = SDGAColors.red.shade300,
+      labelDangerPrimaryPressedOnColor = SDGAColors.red.shade400,
+      labelTransparentHoveredOnColor = SDGAColors.primary.shade400,
+      labelTransparentPressedOnColor = SDGAColors.primary.shade300,
+      labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   ButtonColorScheme.dark()
-      : backgroundBlackDefault = SDGAColors.neutral.shade950,
-        backgroundBlackFocused = SDGAColors.neutral.shade950,
-        backgroundBlackHovered = SDGAColors.neutral.shade800,
-        backgroundBlackPressed = SDGAColors.neutral,
-        backgroundBlackSelected = SDGAColors.neutral.shade700,
-        backgroundDangerPrimaryDefault = SDGAColors.red,
-        backgroundDangerPrimaryFocused = SDGAColors.red,
-        backgroundDangerPrimaryHovered = SDGAColors.red.shade700,
-        backgroundDangerPrimaryPressed = SDGAColors.red.shade900,
-        backgroundDangerPrimarySelected = SDGAColors.red.shade800,
-        backgroundDangerSecondaryDefault = SDGAColors.red.shade50,
-        backgroundDangerSecondaryFocused = SDGAColors.red.shade50,
-        backgroundDangerSecondaryHovered = SDGAColors.red.shade100,
-        backgroundDangerSecondaryPressed = SDGAColors.red.shade200,
-        backgroundDangerSecondarySelected = SDGAColors.red.shade50,
-        backgroundDisabledOnColor = SDGAColors.blackAlpha.alpha20,
-        backgroundNeutralDefault = SDGAColors.neutral.shade800,
-        backgroundNeutralFocused = SDGAColors.neutral.shade800,
-        backgroundNeutralHovered = SDGAColors.neutral.shade700,
-        backgroundNeutralPressed = SDGAColors.neutral,
-        backgroundNeutralSelected = SDGAColors.neutral.shade700,
-        backgroundOnColorDefault = SDGAColors.black,
-        backgroundOnColorFocused = SDGAColors.blackAlpha.alpha100,
-        backgroundOnColorHovered = SDGAColors.blackAlpha.alpha80,
-        backgroundOnColorPressed = SDGAColors.blackAlpha.alpha60,
-        backgroundOnColorSelected = SDGAColors.blackAlpha.alpha70,
-        backgroundPrimaryDefault = SDGAColors.primary,
-        backgroundPrimaryFocused = SDGAColors.primary,
-        backgroundPrimaryHovered = SDGAColors.primary.shade700,
-        backgroundPrimaryPressed = SDGAColors.primary.shade900,
-        backgroundPrimarySelected = SDGAColors.primary.shade800,
-        backgroundTransparentDefault = SDGAColors.blackAlpha.alpha10,
-        backgroundTransparentFocused = SDGAColors.blackAlpha.alpha10,
-        backgroundTransparentHovered = SDGAColors.blackAlpha.alpha20,
-        backgroundTransparentPressed = SDGAColors.blackAlpha.alpha40,
-        backgroundTransparentSelected = SDGAColors.blackAlpha.alpha30,
-        buttonIconTransparentHoveredOnColor = SDGAColors.primary.shade400,
-        iconTransparentPressedOnColor = SDGAColors.primary.shade300,
-        iconTransparentSelectedOnColor = SDGAColors.primary.shade400,
-        labelDangerPrimaryDefaultOnColor = SDGAColors.red.shade200,
-        labelDangerPrimaryHoveredOnColor = SDGAColors.red.shade300,
-        labelDangerPrimaryPressedOnColor = SDGAColors.red.shade400,
-        labelTransparentHoveredOnColor = SDGAColors.primary.shade400,
-        labelTransparentPressedOnColor = SDGAColors.primary.shade300,
-        labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
+    : backgroundBlackDefault = SDGAColors.neutral.shade950,
+      backgroundBlackFocused = SDGAColors.neutral.shade950,
+      backgroundBlackHovered = SDGAColors.neutral.shade800,
+      backgroundBlackPressed = SDGAColors.neutral,
+      backgroundBlackSelected = SDGAColors.neutral.shade700,
+      backgroundDangerPrimaryDefault = SDGAColors.red,
+      backgroundDangerPrimaryFocused = SDGAColors.red,
+      backgroundDangerPrimaryHovered = SDGAColors.red.shade700,
+      backgroundDangerPrimaryPressed = SDGAColors.red.shade900,
+      backgroundDangerPrimarySelected = SDGAColors.red.shade800,
+      backgroundDangerSecondaryDefault = SDGAColors.red.shade50,
+      backgroundDangerSecondaryFocused = SDGAColors.red.shade50,
+      backgroundDangerSecondaryHovered = SDGAColors.red.shade100,
+      backgroundDangerSecondaryPressed = SDGAColors.red.shade200,
+      backgroundDangerSecondarySelected = SDGAColors.red.shade50,
+      backgroundDisabledOnColor = SDGAColors.blackAlpha.alpha20,
+      backgroundNeutralDefault = SDGAColors.neutral.shade800,
+      backgroundNeutralFocused = SDGAColors.neutral.shade800,
+      backgroundNeutralHovered = SDGAColors.neutral.shade700,
+      backgroundNeutralPressed = SDGAColors.neutral,
+      backgroundNeutralSelected = SDGAColors.neutral.shade700,
+      backgroundOnColorDefault = SDGAColors.black,
+      backgroundOnColorFocused = SDGAColors.blackAlpha.alpha100,
+      backgroundOnColorHovered = SDGAColors.blackAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.blackAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.blackAlpha.alpha70,
+      backgroundPrimaryDefault = SDGAColors.primary,
+      backgroundPrimaryFocused = SDGAColors.primary,
+      backgroundPrimaryHovered = SDGAColors.primary.shade700,
+      backgroundPrimaryPressed = SDGAColors.primary.shade900,
+      backgroundPrimarySelected = SDGAColors.primary.shade800,
+      backgroundTransparentDefault = SDGAColors.blackAlpha.alpha10,
+      backgroundTransparentFocused = SDGAColors.blackAlpha.alpha10,
+      backgroundTransparentHovered = SDGAColors.blackAlpha.alpha20,
+      backgroundTransparentPressed = SDGAColors.blackAlpha.alpha40,
+      backgroundTransparentSelected = SDGAColors.blackAlpha.alpha30,
+      buttonIconTransparentHoveredOnColor = SDGAColors.primary.shade400,
+      iconTransparentPressedOnColor = SDGAColors.primary.shade300,
+      iconTransparentSelectedOnColor = SDGAColors.primary.shade400,
+      labelDangerPrimaryDefaultOnColor = SDGAColors.red.shade200,
+      labelDangerPrimaryHoveredOnColor = SDGAColors.red.shade300,
+      labelDangerPrimaryPressedOnColor = SDGAColors.red.shade400,
+      labelTransparentHoveredOnColor = SDGAColors.primary.shade400,
+      labelTransparentPressedOnColor = SDGAColors.primary.shade300,
+      labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
 
   /// {@macro sdga.color_scheme.lerp}
   ButtonColorScheme lerp(ButtonColorScheme other, double t) {
@@ -977,134 +1162,289 @@ class ButtonColorScheme {
     } else {
       return ButtonColorScheme(
         backgroundBlackDefault: Color.lerp(
-            backgroundBlackDefault, other.backgroundBlackDefault, t)!,
+          backgroundBlackDefault,
+          other.backgroundBlackDefault,
+          t,
+        )!,
         backgroundBlackFocused: Color.lerp(
-            backgroundBlackFocused, other.backgroundBlackFocused, t)!,
+          backgroundBlackFocused,
+          other.backgroundBlackFocused,
+          t,
+        )!,
         backgroundBlackHovered: Color.lerp(
-            backgroundBlackHovered, other.backgroundBlackHovered, t)!,
+          backgroundBlackHovered,
+          other.backgroundBlackHovered,
+          t,
+        )!,
         backgroundBlackPressed: Color.lerp(
-            backgroundBlackPressed, other.backgroundBlackPressed, t)!,
+          backgroundBlackPressed,
+          other.backgroundBlackPressed,
+          t,
+        )!,
         backgroundBlackSelected: Color.lerp(
-            backgroundBlackSelected, other.backgroundBlackSelected, t)!,
+          backgroundBlackSelected,
+          other.backgroundBlackSelected,
+          t,
+        )!,
         backgroundDangerPrimaryDefault: Color.lerp(
-            backgroundDangerPrimaryDefault,
-            other.backgroundDangerPrimaryDefault,
-            t)!,
+          backgroundDangerPrimaryDefault,
+          other.backgroundDangerPrimaryDefault,
+          t,
+        )!,
         backgroundDangerPrimaryFocused: Color.lerp(
-            backgroundDangerPrimaryFocused,
-            other.backgroundDangerPrimaryFocused,
-            t)!,
+          backgroundDangerPrimaryFocused,
+          other.backgroundDangerPrimaryFocused,
+          t,
+        )!,
         backgroundDangerPrimaryHovered: Color.lerp(
-            backgroundDangerPrimaryHovered,
-            other.backgroundDangerPrimaryHovered,
-            t)!,
+          backgroundDangerPrimaryHovered,
+          other.backgroundDangerPrimaryHovered,
+          t,
+        )!,
         backgroundDangerPrimaryPressed: Color.lerp(
-            backgroundDangerPrimaryPressed,
-            other.backgroundDangerPrimaryPressed,
-            t)!,
+          backgroundDangerPrimaryPressed,
+          other.backgroundDangerPrimaryPressed,
+          t,
+        )!,
         backgroundDangerPrimarySelected: Color.lerp(
-            backgroundDangerPrimarySelected,
-            other.backgroundDangerPrimarySelected,
-            t)!,
+          backgroundDangerPrimarySelected,
+          other.backgroundDangerPrimarySelected,
+          t,
+        )!,
         backgroundDangerSecondaryDefault: Color.lerp(
-            backgroundDangerSecondaryDefault,
-            other.backgroundDangerSecondaryDefault,
-            t)!,
+          backgroundDangerSecondaryDefault,
+          other.backgroundDangerSecondaryDefault,
+          t,
+        )!,
         backgroundDangerSecondaryFocused: Color.lerp(
-            backgroundDangerSecondaryFocused,
-            other.backgroundDangerSecondaryFocused,
-            t)!,
+          backgroundDangerSecondaryFocused,
+          other.backgroundDangerSecondaryFocused,
+          t,
+        )!,
         backgroundDangerSecondaryHovered: Color.lerp(
-            backgroundDangerSecondaryHovered,
-            other.backgroundDangerSecondaryHovered,
-            t)!,
+          backgroundDangerSecondaryHovered,
+          other.backgroundDangerSecondaryHovered,
+          t,
+        )!,
         backgroundDangerSecondaryPressed: Color.lerp(
-            backgroundDangerSecondaryPressed,
-            other.backgroundDangerSecondaryPressed,
-            t)!,
+          backgroundDangerSecondaryPressed,
+          other.backgroundDangerSecondaryPressed,
+          t,
+        )!,
         backgroundDangerSecondarySelected: Color.lerp(
-            backgroundDangerSecondarySelected,
-            other.backgroundDangerSecondarySelected,
-            t)!,
+          backgroundDangerSecondarySelected,
+          other.backgroundDangerSecondarySelected,
+          t,
+        )!,
         backgroundDisabledOnColor: Color.lerp(
-            backgroundDisabledOnColor, other.backgroundDisabledOnColor, t)!,
+          backgroundDisabledOnColor,
+          other.backgroundDisabledOnColor,
+          t,
+        )!,
         backgroundNeutralDefault: Color.lerp(
-            backgroundNeutralDefault, other.backgroundNeutralDefault, t)!,
+          backgroundNeutralDefault,
+          other.backgroundNeutralDefault,
+          t,
+        )!,
         backgroundNeutralFocused: Color.lerp(
-            backgroundNeutralFocused, other.backgroundNeutralFocused, t)!,
+          backgroundNeutralFocused,
+          other.backgroundNeutralFocused,
+          t,
+        )!,
         backgroundNeutralHovered: Color.lerp(
-            backgroundNeutralHovered, other.backgroundNeutralHovered, t)!,
+          backgroundNeutralHovered,
+          other.backgroundNeutralHovered,
+          t,
+        )!,
         backgroundNeutralPressed: Color.lerp(
-            backgroundNeutralPressed, other.backgroundNeutralPressed, t)!,
+          backgroundNeutralPressed,
+          other.backgroundNeutralPressed,
+          t,
+        )!,
         backgroundNeutralSelected: Color.lerp(
-            backgroundNeutralSelected, other.backgroundNeutralSelected, t)!,
+          backgroundNeutralSelected,
+          other.backgroundNeutralSelected,
+          t,
+        )!,
         backgroundOnColorDefault: Color.lerp(
-            backgroundOnColorDefault, other.backgroundOnColorDefault, t)!,
+          backgroundOnColorDefault,
+          other.backgroundOnColorDefault,
+          t,
+        )!,
         backgroundOnColorFocused: Color.lerp(
-            backgroundOnColorFocused, other.backgroundOnColorFocused, t)!,
+          backgroundOnColorFocused,
+          other.backgroundOnColorFocused,
+          t,
+        )!,
         backgroundOnColorHovered: Color.lerp(
-            backgroundOnColorHovered, other.backgroundOnColorHovered, t)!,
+          backgroundOnColorHovered,
+          other.backgroundOnColorHovered,
+          t,
+        )!,
         backgroundOnColorPressed: Color.lerp(
-            backgroundOnColorPressed, other.backgroundOnColorPressed, t)!,
+          backgroundOnColorPressed,
+          other.backgroundOnColorPressed,
+          t,
+        )!,
         backgroundOnColorSelected: Color.lerp(
-            backgroundOnColorSelected, other.backgroundOnColorSelected, t)!,
+          backgroundOnColorSelected,
+          other.backgroundOnColorSelected,
+          t,
+        )!,
         backgroundPrimaryDefault: Color.lerp(
-            backgroundPrimaryDefault, other.backgroundPrimaryDefault, t)!,
+          backgroundPrimaryDefault,
+          other.backgroundPrimaryDefault,
+          t,
+        )!,
         backgroundPrimaryFocused: Color.lerp(
-            backgroundPrimaryFocused, other.backgroundPrimaryFocused, t)!,
+          backgroundPrimaryFocused,
+          other.backgroundPrimaryFocused,
+          t,
+        )!,
         backgroundPrimaryHovered: Color.lerp(
-            backgroundPrimaryHovered, other.backgroundPrimaryHovered, t)!,
+          backgroundPrimaryHovered,
+          other.backgroundPrimaryHovered,
+          t,
+        )!,
         backgroundPrimaryPressed: Color.lerp(
-            backgroundPrimaryPressed, other.backgroundPrimaryPressed, t)!,
+          backgroundPrimaryPressed,
+          other.backgroundPrimaryPressed,
+          t,
+        )!,
         backgroundPrimarySelected: Color.lerp(
-            backgroundPrimarySelected, other.backgroundPrimarySelected, t)!,
-        backgroundTransparentDefault: Color.lerp(backgroundTransparentDefault,
-            other.backgroundTransparentDefault, t)!,
-        backgroundTransparentFocused: Color.lerp(backgroundTransparentFocused,
-            other.backgroundTransparentFocused, t)!,
-        backgroundTransparentHovered: Color.lerp(backgroundTransparentHovered,
-            other.backgroundTransparentHovered, t)!,
-        backgroundTransparentPressed: Color.lerp(backgroundTransparentPressed,
-            other.backgroundTransparentPressed, t)!,
-        backgroundTransparentSelected: Color.lerp(backgroundTransparentSelected,
-            other.backgroundTransparentSelected, t)!,
+          backgroundPrimarySelected,
+          other.backgroundPrimarySelected,
+          t,
+        )!,
+        backgroundTransparentDefault: Color.lerp(
+          backgroundTransparentDefault,
+          other.backgroundTransparentDefault,
+          t,
+        )!,
+        backgroundTransparentFocused: Color.lerp(
+          backgroundTransparentFocused,
+          other.backgroundTransparentFocused,
+          t,
+        )!,
+        backgroundTransparentHovered: Color.lerp(
+          backgroundTransparentHovered,
+          other.backgroundTransparentHovered,
+          t,
+        )!,
+        backgroundTransparentPressed: Color.lerp(
+          backgroundTransparentPressed,
+          other.backgroundTransparentPressed,
+          t,
+        )!,
+        backgroundTransparentSelected: Color.lerp(
+          backgroundTransparentSelected,
+          other.backgroundTransparentSelected,
+          t,
+        )!,
         buttonIconTransparentHoveredOnColor: Color.lerp(
-            buttonIconTransparentHoveredOnColor,
-            other.buttonIconTransparentHoveredOnColor,
-            t)!,
-        iconTransparentPressedOnColor: Color.lerp(iconTransparentPressedOnColor,
-            other.iconTransparentPressedOnColor, t)!,
+          buttonIconTransparentHoveredOnColor,
+          other.buttonIconTransparentHoveredOnColor,
+          t,
+        )!,
+        iconTransparentPressedOnColor: Color.lerp(
+          iconTransparentPressedOnColor,
+          other.iconTransparentPressedOnColor,
+          t,
+        )!,
         iconTransparentSelectedOnColor: Color.lerp(
-            iconTransparentSelectedOnColor,
-            other.iconTransparentSelectedOnColor,
-            t)!,
+          iconTransparentSelectedOnColor,
+          other.iconTransparentSelectedOnColor,
+          t,
+        )!,
         labelDangerPrimaryDefaultOnColor: Color.lerp(
-            labelDangerPrimaryDefaultOnColor,
-            other.labelDangerPrimaryDefaultOnColor,
-            t)!,
+          labelDangerPrimaryDefaultOnColor,
+          other.labelDangerPrimaryDefaultOnColor,
+          t,
+        )!,
         labelDangerPrimaryHoveredOnColor: Color.lerp(
-            labelDangerPrimaryHoveredOnColor,
-            other.labelDangerPrimaryHoveredOnColor,
-            t)!,
+          labelDangerPrimaryHoveredOnColor,
+          other.labelDangerPrimaryHoveredOnColor,
+          t,
+        )!,
         labelDangerPrimaryPressedOnColor: Color.lerp(
-            labelDangerPrimaryPressedOnColor,
-            other.labelDangerPrimaryPressedOnColor,
-            t)!,
+          labelDangerPrimaryPressedOnColor,
+          other.labelDangerPrimaryPressedOnColor,
+          t,
+        )!,
         labelTransparentHoveredOnColor: Color.lerp(
-            labelTransparentHoveredOnColor,
-            other.labelTransparentHoveredOnColor,
-            t)!,
+          labelTransparentHoveredOnColor,
+          other.labelTransparentHoveredOnColor,
+          t,
+        )!,
         labelTransparentPressedOnColor: Color.lerp(
-            labelTransparentPressedOnColor,
-            other.labelTransparentPressedOnColor,
-            t)!,
+          labelTransparentPressedOnColor,
+          other.labelTransparentPressedOnColor,
+          t,
+        )!,
         labelTransparentSelectedOnColor: Color.lerp(
-            labelTransparentSelectedOnColor,
-            other.labelTransparentSelectedOnColor,
-            t)!,
+          labelTransparentSelectedOnColor,
+          other.labelTransparentSelectedOnColor,
+          t,
+        )!,
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundBlackDefault,
+    backgroundBlackFocused,
+    backgroundBlackHovered,
+    backgroundBlackPressed,
+    backgroundBlackSelected,
+    backgroundDangerPrimaryDefault,
+    backgroundDangerPrimaryFocused,
+    backgroundDangerPrimaryHovered,
+    backgroundDangerPrimaryPressed,
+    backgroundDangerPrimarySelected,
+    backgroundDangerSecondaryDefault,
+    backgroundDangerSecondaryFocused,
+    backgroundDangerSecondaryHovered,
+    backgroundDangerSecondaryPressed,
+    backgroundDangerSecondarySelected,
+    backgroundDisabledOnColor,
+    backgroundNeutralDefault,
+    backgroundNeutralFocused,
+    backgroundNeutralHovered,
+    backgroundNeutralPressed,
+    backgroundNeutralSelected,
+    backgroundOnColorDefault,
+    backgroundOnColorFocused,
+    backgroundOnColorHovered,
+    backgroundOnColorPressed,
+    backgroundOnColorSelected,
+    backgroundPrimaryDefault,
+    backgroundPrimaryFocused,
+    backgroundPrimaryHovered,
+    backgroundPrimaryPressed,
+    backgroundPrimarySelected,
+    backgroundTransparentDefault,
+    backgroundTransparentFocused,
+    backgroundTransparentHovered,
+    backgroundTransparentPressed,
+    backgroundTransparentSelected,
+    buttonIconTransparentHoveredOnColor,
+    iconTransparentPressedOnColor,
+    iconTransparentSelectedOnColor,
+    labelDangerPrimaryDefaultOnColor,
+    labelDangerPrimaryHoveredOnColor,
+    labelDangerPrimaryPressedOnColor,
+    labelTransparentHoveredOnColor,
+    labelTransparentPressedOnColor,
+    labelTransparentSelectedOnColor,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ButtonColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for control elements like checkboxes and switches.
@@ -1156,45 +1496,45 @@ class ControlsColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   ControlsColorScheme.light()
-      : boarderDisabled = SDGAColors.neutral.shade400,
-        border = SDGAColors.neutral.shade500,
-        disabled = SDGAColors.neutral.shade300,
-        iconDisabled = SDGAColors.white,
-        iconHovered = SDGAColors.white,
-        iconPressed = SDGAColors.white,
-        neutralChecked = SDGAColors.neutral.shade950,
-        neutralFocused = SDGAColors.neutral.shade950,
-        neutralHovered = SDGAColors.neutral,
-        neutralPressed = SDGAColors.neutral.shade500,
-        pressed = SDGAColors.neutral.shade300,
-        primary = SDGAColors.whiteAlpha.alpha0,
-        primaryChecked = SDGAColors.primary,
-        primaryFocused = SDGAColors.primary,
-        primaryHovered = SDGAColors.primary.shade800,
-        primaryPressed = SDGAColors.primary.shade900,
-        primaryReadonly = SDGAColors.whiteAlpha.alpha0,
-        rippleEffect = SDGAColors.neutral.shade100;
+    : boarderDisabled = SDGAColors.neutral.shade400,
+      border = SDGAColors.neutral.shade500,
+      disabled = SDGAColors.neutral.shade300,
+      iconDisabled = SDGAColors.white,
+      iconHovered = SDGAColors.white,
+      iconPressed = SDGAColors.white,
+      neutralChecked = SDGAColors.neutral.shade950,
+      neutralFocused = SDGAColors.neutral.shade950,
+      neutralHovered = SDGAColors.neutral,
+      neutralPressed = SDGAColors.neutral.shade500,
+      pressed = SDGAColors.neutral.shade300,
+      primary = SDGAColors.whiteAlpha.alpha0,
+      primaryChecked = SDGAColors.primary,
+      primaryFocused = SDGAColors.primary,
+      primaryHovered = SDGAColors.primary.shade800,
+      primaryPressed = SDGAColors.primary.shade900,
+      primaryReadonly = SDGAColors.whiteAlpha.alpha0,
+      rippleEffect = SDGAColors.neutral.shade100;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   ControlsColorScheme.dark()
-      : boarderDisabled = SDGAColors.whiteAlpha.alpha30,
-        border = SDGAColors.neutral.shade400,
-        disabled = SDGAColors.neutral.shade300,
-        iconDisabled = SDGAColors.neutral.shade400,
-        iconHovered = SDGAColors.primary.shade800,
-        iconPressed = SDGAColors.primary.shade800,
-        neutralChecked = SDGAColors.neutral,
-        neutralFocused = SDGAColors.neutral,
-        neutralHovered = SDGAColors.neutral.shade400,
-        neutralPressed = SDGAColors.neutral.shade400,
-        pressed = SDGAColors.neutral,
-        primary = SDGAColors.blackAlpha.alpha10,
-        primaryChecked = SDGAColors.primary,
-        primaryFocused = SDGAColors.primary,
-        primaryHovered = SDGAColors.primary.shade300,
-        primaryPressed = SDGAColors.primary.shade400,
-        primaryReadonly = SDGAColors.blackAlpha.alpha10,
-        rippleEffect = SDGAColors.neutral.shade900;
+    : boarderDisabled = SDGAColors.whiteAlpha.alpha30,
+      border = SDGAColors.neutral.shade400,
+      disabled = SDGAColors.neutral.shade300,
+      iconDisabled = SDGAColors.neutral.shade400,
+      iconHovered = SDGAColors.primary.shade800,
+      iconPressed = SDGAColors.primary.shade800,
+      neutralChecked = SDGAColors.neutral,
+      neutralFocused = SDGAColors.neutral,
+      neutralHovered = SDGAColors.neutral.shade400,
+      neutralPressed = SDGAColors.neutral.shade400,
+      pressed = SDGAColors.neutral,
+      primary = SDGAColors.blackAlpha.alpha10,
+      primaryChecked = SDGAColors.primary,
+      primaryFocused = SDGAColors.primary,
+      primaryHovered = SDGAColors.primary.shade300,
+      primaryPressed = SDGAColors.primary.shade400,
+      primaryReadonly = SDGAColors.blackAlpha.alpha10,
+      rippleEffect = SDGAColors.neutral.shade900;
 
   /// {@macro sdga.color_scheme.lerp}
   ControlsColorScheme lerp(ControlsColorScheme other, double t) {
@@ -1225,6 +1565,35 @@ class ControlsColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    boarderDisabled,
+    border,
+    disabled,
+    iconDisabled,
+    iconHovered,
+    iconPressed,
+    neutralChecked,
+    neutralFocused,
+    neutralHovered,
+    neutralPressed,
+    pressed,
+    primary,
+    primaryChecked,
+    primaryFocused,
+    primaryHovered,
+    primaryPressed,
+    primaryReadonly,
+    rippleEffect,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ControlsColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for form elements and their states.
@@ -1308,77 +1677,77 @@ class FormColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   FormColorScheme.light()
-      : datecellBackground100 = SDGAColors.primary.shade100,
-        datecellBackground200 = SDGAColors.primary.shade200,
-        datecellBackground300 = SDGAColors.primary.shade300,
-        datecellBackground600 = SDGAColors.primary,
-        datecellBackgroundDefault = SDGAColors.primary,
-        datecellBackgroundDisabled = const Color(0xFFFFFFFF),
-        datecellBackgroundFocused = SDGAColors.primary,
-        datecellBackgroundHovered = SDGAColors.primary.shade700,
-        datecellBackgroundPressed = SDGAColors.primary.shade900,
-        datecellTodayBackgroundDefault = SDGAColors.whiteAlpha.alpha0,
-        datecellTodayBackgroundFocused = SDGAColors.whiteAlpha.alpha0,
-        datecellTodayBackgroundHovered = SDGAColors.neutral.shade200,
-        datecellTodayBackgroundPressed = SDGAColors.neutral.shade300,
-        fieldBackgroundDarker = SDGAColors.neutral.shade100,
-        fieldBackgroundDefault = SDGAColors.white,
-        fieldBackgroundLighter = SDGAColors.neutral.shade25,
-        fieldBackgroundPressed = SDGAColors.neutral.shade100,
-        fieldBorderDefault = SDGAColors.neutral.shade400,
-        fieldBorderError = SDGAColors.red.shade700,
-        fieldBorderHovered = SDGAColors.neutral.shade700,
-        fieldBorderPressed = SDGAColors.neutral.shade950,
-        fieldTextFilled = SDGAColors.black,
-        fieldTextFocused = SDGAColors.neutral.shade700,
-        fieldTextHelper = SDGAColors.neutral.shade500,
-        fieldTextHovered = SDGAColors.black,
-        fieldTextLabel = SDGAColors.black,
-        fieldTextPlaceholder = SDGAColors.neutral.shade500,
-        fieldTextPressed = SDGAColors.neutral.shade700,
-        fieldTextReadonly = SDGAColors.black,
-        optionBackgroundHover = SDGAColors.neutral.shade100,
-        optionBackgroundPressed = SDGAColors.neutral.shade200,
-        textareaScrollbarBar = SDGAColors.neutral.shade300,
-        textFormParagraph = SDGAColors.neutral.shade500,
-        textFormTitle = SDGAColors.black;
+    : datecellBackground100 = SDGAColors.primary.shade100,
+      datecellBackground200 = SDGAColors.primary.shade200,
+      datecellBackground300 = SDGAColors.primary.shade300,
+      datecellBackground600 = SDGAColors.primary,
+      datecellBackgroundDefault = SDGAColors.primary,
+      datecellBackgroundDisabled = const Color(0xFFFFFFFF),
+      datecellBackgroundFocused = SDGAColors.primary,
+      datecellBackgroundHovered = SDGAColors.primary.shade700,
+      datecellBackgroundPressed = SDGAColors.primary.shade900,
+      datecellTodayBackgroundDefault = SDGAColors.whiteAlpha.alpha0,
+      datecellTodayBackgroundFocused = SDGAColors.whiteAlpha.alpha0,
+      datecellTodayBackgroundHovered = SDGAColors.neutral.shade200,
+      datecellTodayBackgroundPressed = SDGAColors.neutral.shade300,
+      fieldBackgroundDarker = SDGAColors.neutral.shade100,
+      fieldBackgroundDefault = SDGAColors.white,
+      fieldBackgroundLighter = SDGAColors.neutral.shade25,
+      fieldBackgroundPressed = SDGAColors.neutral.shade100,
+      fieldBorderDefault = SDGAColors.neutral.shade400,
+      fieldBorderError = SDGAColors.red.shade700,
+      fieldBorderHovered = SDGAColors.neutral.shade700,
+      fieldBorderPressed = SDGAColors.neutral.shade950,
+      fieldTextFilled = SDGAColors.black,
+      fieldTextFocused = SDGAColors.neutral.shade700,
+      fieldTextHelper = SDGAColors.neutral.shade500,
+      fieldTextHovered = SDGAColors.black,
+      fieldTextLabel = SDGAColors.black,
+      fieldTextPlaceholder = SDGAColors.neutral.shade500,
+      fieldTextPressed = SDGAColors.neutral.shade700,
+      fieldTextReadonly = SDGAColors.black,
+      optionBackgroundHover = SDGAColors.neutral.shade100,
+      optionBackgroundPressed = SDGAColors.neutral.shade200,
+      textareaScrollbarBar = SDGAColors.neutral.shade300,
+      textFormParagraph = SDGAColors.neutral.shade500,
+      textFormTitle = SDGAColors.black;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   FormColorScheme.dark()
-      : datecellBackground100 = SDGAColors.primary.shade300,
-        datecellBackground200 = SDGAColors.primary.shade400,
-        datecellBackground300 = SDGAColors.primary.shade300,
-        datecellBackground600 = SDGAColors.primary,
-        datecellBackgroundDefault = SDGAColors.primary,
-        datecellBackgroundDisabled = const Color(0xFFFFFFFF),
-        datecellBackgroundFocused = SDGAColors.primary,
-        datecellBackgroundHovered = SDGAColors.primary.shade700,
-        datecellBackgroundPressed = SDGAColors.primary.shade900,
-        datecellTodayBackgroundDefault = SDGAColors.blackAlpha.alpha10,
-        datecellTodayBackgroundFocused = SDGAColors.blackAlpha.alpha10,
-        datecellTodayBackgroundHovered = SDGAColors.neutral.shade700,
-        datecellTodayBackgroundPressed = SDGAColors.neutral,
-        fieldBackgroundDarker = SDGAColors.neutral.shade800,
-        fieldBackgroundDefault = SDGAColors.neutral.shade800,
-        fieldBackgroundLighter = SDGAColors.neutral,
-        fieldBackgroundPressed = SDGAColors.neutral,
-        fieldBorderDefault = SDGAColors.neutral.shade500,
-        fieldBorderError = SDGAColors.red.shade700,
-        fieldBorderHovered = SDGAColors.neutral.shade200,
-        fieldBorderPressed = SDGAColors.neutral.shade25,
-        fieldTextFilled = SDGAColors.white,
-        fieldTextFocused = SDGAColors.neutral.shade100,
-        fieldTextHelper = SDGAColors.neutral.shade200,
-        fieldTextHovered = SDGAColors.white,
-        fieldTextLabel = SDGAColors.white,
-        fieldTextPlaceholder = SDGAColors.neutral.shade200,
-        fieldTextPressed = SDGAColors.neutral.shade100,
-        fieldTextReadonly = SDGAColors.white,
-        optionBackgroundHover = SDGAColors.neutral.shade500,
-        optionBackgroundPressed = SDGAColors.neutral.shade700,
-        textareaScrollbarBar = SDGAColors.neutral,
-        textFormParagraph = SDGAColors.neutral.shade200,
-        textFormTitle = SDGAColors.white;
+    : datecellBackground100 = SDGAColors.primary.shade300,
+      datecellBackground200 = SDGAColors.primary.shade400,
+      datecellBackground300 = SDGAColors.primary.shade300,
+      datecellBackground600 = SDGAColors.primary,
+      datecellBackgroundDefault = SDGAColors.primary,
+      datecellBackgroundDisabled = const Color(0xFFFFFFFF),
+      datecellBackgroundFocused = SDGAColors.primary,
+      datecellBackgroundHovered = SDGAColors.primary.shade700,
+      datecellBackgroundPressed = SDGAColors.primary.shade900,
+      datecellTodayBackgroundDefault = SDGAColors.blackAlpha.alpha10,
+      datecellTodayBackgroundFocused = SDGAColors.blackAlpha.alpha10,
+      datecellTodayBackgroundHovered = SDGAColors.neutral.shade700,
+      datecellTodayBackgroundPressed = SDGAColors.neutral,
+      fieldBackgroundDarker = SDGAColors.neutral.shade800,
+      fieldBackgroundDefault = SDGAColors.neutral.shade800,
+      fieldBackgroundLighter = SDGAColors.neutral,
+      fieldBackgroundPressed = SDGAColors.neutral,
+      fieldBorderDefault = SDGAColors.neutral.shade500,
+      fieldBorderError = SDGAColors.red.shade700,
+      fieldBorderHovered = SDGAColors.neutral.shade200,
+      fieldBorderPressed = SDGAColors.neutral.shade25,
+      fieldTextFilled = SDGAColors.white,
+      fieldTextFocused = SDGAColors.neutral.shade100,
+      fieldTextHelper = SDGAColors.neutral.shade200,
+      fieldTextHovered = SDGAColors.white,
+      fieldTextLabel = SDGAColors.white,
+      fieldTextPlaceholder = SDGAColors.neutral.shade200,
+      fieldTextPressed = SDGAColors.neutral.shade100,
+      fieldTextReadonly = SDGAColors.white,
+      optionBackgroundHover = SDGAColors.neutral.shade500,
+      optionBackgroundPressed = SDGAColors.neutral.shade700,
+      textareaScrollbarBar = SDGAColors.neutral,
+      textFormParagraph = SDGAColors.neutral.shade200,
+      textFormTitle = SDGAColors.white;
 
   /// {@macro sdga.color_scheme.lerp}
   FormColorScheme lerp(FormColorScheme other, double t) {
@@ -1388,81 +1757,208 @@ class FormColorScheme {
       return other;
     } else {
       return FormColorScheme(
-        datecellBackground100:
-            Color.lerp(datecellBackground100, other.datecellBackground100, t)!,
-        datecellBackground200:
-            Color.lerp(datecellBackground200, other.datecellBackground200, t)!,
-        datecellBackground300:
-            Color.lerp(datecellBackground300, other.datecellBackground300, t)!,
-        datecellBackground600:
-            Color.lerp(datecellBackground600, other.datecellBackground600, t)!,
+        datecellBackground100: Color.lerp(
+          datecellBackground100,
+          other.datecellBackground100,
+          t,
+        )!,
+        datecellBackground200: Color.lerp(
+          datecellBackground200,
+          other.datecellBackground200,
+          t,
+        )!,
+        datecellBackground300: Color.lerp(
+          datecellBackground300,
+          other.datecellBackground300,
+          t,
+        )!,
+        datecellBackground600: Color.lerp(
+          datecellBackground600,
+          other.datecellBackground600,
+          t,
+        )!,
         datecellBackgroundDefault: Color.lerp(
-            datecellBackgroundDefault, other.datecellBackgroundDefault, t)!,
+          datecellBackgroundDefault,
+          other.datecellBackgroundDefault,
+          t,
+        )!,
         datecellBackgroundDisabled: Color.lerp(
-            datecellBackgroundDisabled, other.datecellBackgroundDisabled, t)!,
+          datecellBackgroundDisabled,
+          other.datecellBackgroundDisabled,
+          t,
+        )!,
         datecellBackgroundFocused: Color.lerp(
-            datecellBackgroundFocused, other.datecellBackgroundFocused, t)!,
+          datecellBackgroundFocused,
+          other.datecellBackgroundFocused,
+          t,
+        )!,
         datecellBackgroundHovered: Color.lerp(
-            datecellBackgroundHovered, other.datecellBackgroundHovered, t)!,
+          datecellBackgroundHovered,
+          other.datecellBackgroundHovered,
+          t,
+        )!,
         datecellBackgroundPressed: Color.lerp(
-            datecellBackgroundPressed, other.datecellBackgroundPressed, t)!,
+          datecellBackgroundPressed,
+          other.datecellBackgroundPressed,
+          t,
+        )!,
         datecellTodayBackgroundDefault: Color.lerp(
-            datecellTodayBackgroundDefault,
-            other.datecellTodayBackgroundDefault,
-            t)!,
+          datecellTodayBackgroundDefault,
+          other.datecellTodayBackgroundDefault,
+          t,
+        )!,
         datecellTodayBackgroundFocused: Color.lerp(
-            datecellTodayBackgroundFocused,
-            other.datecellTodayBackgroundFocused,
-            t)!,
+          datecellTodayBackgroundFocused,
+          other.datecellTodayBackgroundFocused,
+          t,
+        )!,
         datecellTodayBackgroundHovered: Color.lerp(
-            datecellTodayBackgroundHovered,
-            other.datecellTodayBackgroundHovered,
-            t)!,
+          datecellTodayBackgroundHovered,
+          other.datecellTodayBackgroundHovered,
+          t,
+        )!,
         datecellTodayBackgroundPressed: Color.lerp(
-            datecellTodayBackgroundPressed,
-            other.datecellTodayBackgroundPressed,
-            t)!,
-        fieldBackgroundDarker:
-            Color.lerp(fieldBackgroundDarker, other.fieldBackgroundDarker, t)!,
+          datecellTodayBackgroundPressed,
+          other.datecellTodayBackgroundPressed,
+          t,
+        )!,
+        fieldBackgroundDarker: Color.lerp(
+          fieldBackgroundDarker,
+          other.fieldBackgroundDarker,
+          t,
+        )!,
         fieldBackgroundDefault: Color.lerp(
-            fieldBackgroundDefault, other.fieldBackgroundDefault, t)!,
+          fieldBackgroundDefault,
+          other.fieldBackgroundDefault,
+          t,
+        )!,
         fieldBackgroundLighter: Color.lerp(
-            fieldBackgroundLighter, other.fieldBackgroundLighter, t)!,
+          fieldBackgroundLighter,
+          other.fieldBackgroundLighter,
+          t,
+        )!,
         fieldBackgroundPressed: Color.lerp(
-            fieldBackgroundPressed, other.fieldBackgroundPressed, t)!,
-        fieldBorderDefault:
-            Color.lerp(fieldBorderDefault, other.fieldBorderDefault, t)!,
-        fieldBorderError:
-            Color.lerp(fieldBorderError, other.fieldBorderError, t)!,
-        fieldBorderHovered:
-            Color.lerp(fieldBorderHovered, other.fieldBorderHovered, t)!,
-        fieldBorderPressed:
-            Color.lerp(fieldBorderPressed, other.fieldBorderPressed, t)!,
+          fieldBackgroundPressed,
+          other.fieldBackgroundPressed,
+          t,
+        )!,
+        fieldBorderDefault: Color.lerp(
+          fieldBorderDefault,
+          other.fieldBorderDefault,
+          t,
+        )!,
+        fieldBorderError: Color.lerp(
+          fieldBorderError,
+          other.fieldBorderError,
+          t,
+        )!,
+        fieldBorderHovered: Color.lerp(
+          fieldBorderHovered,
+          other.fieldBorderHovered,
+          t,
+        )!,
+        fieldBorderPressed: Color.lerp(
+          fieldBorderPressed,
+          other.fieldBorderPressed,
+          t,
+        )!,
         fieldTextFilled: Color.lerp(fieldTextFilled, other.fieldTextFilled, t)!,
-        fieldTextFocused:
-            Color.lerp(fieldTextFocused, other.fieldTextFocused, t)!,
+        fieldTextFocused: Color.lerp(
+          fieldTextFocused,
+          other.fieldTextFocused,
+          t,
+        )!,
         fieldTextHelper: Color.lerp(fieldTextHelper, other.fieldTextHelper, t)!,
-        fieldTextHovered:
-            Color.lerp(fieldTextHovered, other.fieldTextHovered, t)!,
+        fieldTextHovered: Color.lerp(
+          fieldTextHovered,
+          other.fieldTextHovered,
+          t,
+        )!,
         fieldTextLabel: Color.lerp(fieldTextLabel, other.fieldTextLabel, t)!,
-        fieldTextPlaceholder:
-            Color.lerp(fieldTextPlaceholder, other.fieldTextPlaceholder, t)!,
-        fieldTextPressed:
-            Color.lerp(fieldTextPressed, other.fieldTextPressed, t)!,
-        fieldTextReadonly:
-            Color.lerp(fieldTextReadonly, other.fieldTextReadonly, t)!,
-        optionBackgroundHover:
-            Color.lerp(optionBackgroundHover, other.optionBackgroundHover, t)!,
+        fieldTextPlaceholder: Color.lerp(
+          fieldTextPlaceholder,
+          other.fieldTextPlaceholder,
+          t,
+        )!,
+        fieldTextPressed: Color.lerp(
+          fieldTextPressed,
+          other.fieldTextPressed,
+          t,
+        )!,
+        fieldTextReadonly: Color.lerp(
+          fieldTextReadonly,
+          other.fieldTextReadonly,
+          t,
+        )!,
+        optionBackgroundHover: Color.lerp(
+          optionBackgroundHover,
+          other.optionBackgroundHover,
+          t,
+        )!,
         optionBackgroundPressed: Color.lerp(
-            optionBackgroundPressed, other.optionBackgroundPressed, t)!,
-        textareaScrollbarBar:
-            Color.lerp(textareaScrollbarBar, other.textareaScrollbarBar, t)!,
-        textFormParagraph:
-            Color.lerp(textFormParagraph, other.textFormParagraph, t)!,
+          optionBackgroundPressed,
+          other.optionBackgroundPressed,
+          t,
+        )!,
+        textareaScrollbarBar: Color.lerp(
+          textareaScrollbarBar,
+          other.textareaScrollbarBar,
+          t,
+        )!,
+        textFormParagraph: Color.lerp(
+          textFormParagraph,
+          other.textFormParagraph,
+          t,
+        )!,
         textFormTitle: Color.lerp(textFormTitle, other.textFormTitle, t)!,
       );
     }
   }
+
+  List<Color> get _values => [
+    datecellBackground100,
+    datecellBackground200,
+    datecellBackground300,
+    datecellBackground600,
+    datecellBackgroundDefault,
+    datecellBackgroundDisabled,
+    datecellBackgroundFocused,
+    datecellBackgroundHovered,
+    datecellBackgroundPressed,
+    datecellTodayBackgroundDefault,
+    datecellTodayBackgroundFocused,
+    datecellTodayBackgroundHovered,
+    datecellTodayBackgroundPressed,
+    fieldBackgroundDarker,
+    fieldBackgroundDefault,
+    fieldBackgroundLighter,
+    fieldBackgroundPressed,
+    fieldBorderDefault,
+    fieldBorderError,
+    fieldBorderHovered,
+    fieldBorderPressed,
+    fieldTextFilled,
+    fieldTextFocused,
+    fieldTextHelper,
+    fieldTextHovered,
+    fieldTextLabel,
+    fieldTextPlaceholder,
+    fieldTextPressed,
+    fieldTextReadonly,
+    optionBackgroundHover,
+    optionBackgroundPressed,
+    textareaScrollbarBar,
+    textFormParagraph,
+    textFormTitle,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FormColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Provides global color values used across the application.
@@ -1496,27 +1992,27 @@ class GlobalColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   GlobalColorScheme.light()
-      : backgroundDisabled = SDGAColors.neutral.shade200,
-        backgroundDisabledPrimary = SDGAColors.primary.shade200,
-        backgroundInverseDisabled = SDGAColors.neutral.shade100,
-        borderDisabled = SDGAColors.neutral.shade400,
-        controlDisabled = SDGAColors.neutral.shade400,
-        iconDefaultDisabled = SDGAColors.neutral.shade400,
-        iconDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40,
-        textDefaultDisabled = SDGAColors.neutral.shade400,
-        textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
+    : backgroundDisabled = SDGAColors.neutral.shade200,
+      backgroundDisabledPrimary = SDGAColors.primary.shade200,
+      backgroundInverseDisabled = SDGAColors.neutral.shade100,
+      borderDisabled = SDGAColors.neutral.shade400,
+      controlDisabled = SDGAColors.neutral.shade400,
+      iconDefaultDisabled = SDGAColors.neutral.shade400,
+      iconDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40,
+      textDefaultDisabled = SDGAColors.neutral.shade400,
+      textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   GlobalColorScheme.dark()
-      : backgroundDisabled = SDGAColors.neutral.shade700,
-        backgroundDisabledPrimary = SDGAColors.primary.shade700,
-        backgroundInverseDisabled = SDGAColors.neutral.shade700,
-        borderDisabled = SDGAColors.neutral.shade400,
-        controlDisabled = SDGAColors.whiteAlpha.alpha30,
-        iconDefaultDisabled = SDGAColors.neutral.shade400,
-        iconDefaultOnColorDisabled = SDGAColors.white,
-        textDefaultDisabled = SDGAColors.neutral.shade400,
-        textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
+    : backgroundDisabled = SDGAColors.neutral.shade700,
+      backgroundDisabledPrimary = SDGAColors.primary.shade700,
+      backgroundInverseDisabled = SDGAColors.neutral.shade700,
+      borderDisabled = SDGAColors.neutral.shade400,
+      controlDisabled = SDGAColors.whiteAlpha.alpha30,
+      iconDefaultDisabled = SDGAColors.neutral.shade400,
+      iconDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40,
+      textDefaultDisabled = SDGAColors.neutral.shade400,
+      textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
   /// {@macro sdga.color_scheme.lerp}
   GlobalColorScheme lerp(GlobalColorScheme other, double t) {
@@ -1526,25 +2022,66 @@ class GlobalColorScheme {
       return other;
     } else {
       return GlobalColorScheme(
-        backgroundDisabled:
-            Color.lerp(backgroundDisabled, other.backgroundDisabled, t)!,
+        backgroundDisabled: Color.lerp(
+          backgroundDisabled,
+          other.backgroundDisabled,
+          t,
+        )!,
         backgroundDisabledPrimary: Color.lerp(
-            backgroundDisabledPrimary, other.backgroundDisabledPrimary, t)!,
+          backgroundDisabledPrimary,
+          other.backgroundDisabledPrimary,
+          t,
+        )!,
         backgroundInverseDisabled: Color.lerp(
-            backgroundInverseDisabled, other.backgroundInverseDisabled, t)!,
+          backgroundInverseDisabled,
+          other.backgroundInverseDisabled,
+          t,
+        )!,
         borderDisabled: Color.lerp(borderDisabled, other.borderDisabled, t)!,
         controlDisabled: Color.lerp(controlDisabled, other.controlDisabled, t)!,
-        iconDefaultDisabled:
-            Color.lerp(iconDefaultDisabled, other.iconDefaultDisabled, t)!,
+        iconDefaultDisabled: Color.lerp(
+          iconDefaultDisabled,
+          other.iconDefaultDisabled,
+          t,
+        )!,
         iconDefaultOnColorDisabled: Color.lerp(
-            iconDefaultOnColorDisabled, other.iconDefaultOnColorDisabled, t)!,
-        textDefaultDisabled:
-            Color.lerp(textDefaultDisabled, other.textDefaultDisabled, t)!,
+          iconDefaultOnColorDisabled,
+          other.iconDefaultOnColorDisabled,
+          t,
+        )!,
+        textDefaultDisabled: Color.lerp(
+          textDefaultDisabled,
+          other.textDefaultDisabled,
+          t,
+        )!,
         textDefaultOnColorDisabled: Color.lerp(
-            textDefaultOnColorDisabled, other.textDefaultOnColorDisabled, t)!,
+          textDefaultOnColorDisabled,
+          other.textDefaultOnColorDisabled,
+          t,
+        )!,
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundDisabled,
+    backgroundDisabledPrimary,
+    backgroundInverseDisabled,
+    borderDisabled,
+    controlDisabled,
+    iconDefaultDisabled,
+    iconDefaultOnColorDisabled,
+    textDefaultDisabled,
+    textDefaultOnColorDisabled,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GlobalColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for icon elements throughout the interface.
@@ -1614,63 +2151,63 @@ class IconColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   IconColorScheme.light()
-      : backgroundBrandLight = SDGAColors.primary.shade50,
-        backgroundErrorLight = SDGAColors.red.shade50,
-        backgroundInfoLight = SDGAColors.blue.shade50,
-        backgroundSuccessLight = SDGAColors.green.shade50,
-        backgroundWarningLight = SDGAColors.yellow.shade50,
-        defaultColor = SDGAColors.black,
-        default400 = SDGAColors.neutral.shade400,
-        default500 = SDGAColors.neutral.shade500,
-        error = SDGAColors.red.shade700,
-        errorLight = SDGAColors.red.shade50,
-        info = SDGAColors.blue.shade700,
-        infoLight = SDGAColors.blue.shade50,
-        neutral = SDGAColors.neutral.shade700,
-        neutralLight = SDGAColors.neutral.shade50,
-        onColor = SDGAColors.white,
-        primary = SDGAColors.primary,
-        primary400 = SDGAColors.primary.shade400,
-        primaryLight = SDGAColors.primary.shade50,
-        secondary = SDGAColors.secondaryGold,
-        secondaryLight = SDGAColors.secondaryGold.shade50,
-        success = SDGAColors.green.shade700,
-        successLight = SDGAColors.green.shade50,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade50,
-        warning = SDGAColors.yellow.shade700,
-        warningLight = SDGAColors.yellow.shade50,
-        unselectedTabIcon = SDGAColors.neutral.shade700;
+    : backgroundBrandLight = SDGAColors.primary.shade50,
+      backgroundErrorLight = SDGAColors.red.shade50,
+      backgroundInfoLight = SDGAColors.blue.shade50,
+      backgroundSuccessLight = SDGAColors.green.shade50,
+      backgroundWarningLight = SDGAColors.yellow.shade50,
+      defaultColor = SDGAColors.black,
+      default400 = SDGAColors.neutral.shade400,
+      default500 = SDGAColors.neutral.shade500,
+      error = SDGAColors.red.shade700,
+      errorLight = SDGAColors.red.shade50,
+      info = SDGAColors.blue.shade700,
+      infoLight = SDGAColors.blue.shade50,
+      neutral = SDGAColors.neutral.shade700,
+      neutralLight = SDGAColors.neutral.shade50,
+      onColor = SDGAColors.white,
+      primary = SDGAColors.primary,
+      primary400 = SDGAColors.primary.shade400,
+      primaryLight = SDGAColors.primary.shade50,
+      secondary = SDGAColors.secondaryGold,
+      secondaryLight = SDGAColors.secondaryGold.shade50,
+      success = SDGAColors.green.shade700,
+      successLight = SDGAColors.green.shade50,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade50,
+      warning = SDGAColors.yellow.shade700,
+      warningLight = SDGAColors.yellow.shade50,
+      unselectedTabIcon = SDGAColors.neutral.shade700;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   IconColorScheme.dark()
-      : backgroundBrandLight = const Color(0x19166A45),
-        backgroundErrorLight = const Color(0x19B42318),
-        backgroundInfoLight = const Color(0x19175CD3),
-        backgroundSuccessLight = const Color(0x19067647),
-        backgroundWarningLight = const Color(0x19B54708),
-        defaultColor = SDGAColors.white,
-        default400 = SDGAColors.neutral.shade500,
-        default500 = SDGAColors.neutral.shade200,
-        error = SDGAColors.red.shade400,
-        errorLight = SDGAColors.red.shade50,
-        info = SDGAColors.blue.shade400,
-        infoLight = SDGAColors.blue.shade50,
-        neutral = SDGAColors.neutral.shade400,
-        neutralLight = SDGAColors.neutral.shade950,
-        onColor = SDGAColors.white,
-        primary = SDGAColors.primary.shade400,
-        primary400 = SDGAColors.primary.shade200,
-        primaryLight = SDGAColors.primary.shade50,
-        secondary = SDGAColors.secondaryGold.shade400,
-        secondaryLight = SDGAColors.secondaryGold.shade50,
-        success = SDGAColors.green.shade400,
-        successLight = SDGAColors.green.shade50,
-        tertiary = SDGAColors.tertiaryLavender.shade400,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade50,
-        warning = SDGAColors.yellow.shade400,
-        warningLight = SDGAColors.yellow.shade50,
-        unselectedTabIcon = SDGAColors.neutral.shade100;
+    : backgroundBrandLight = const Color(0x19166A45),
+      backgroundErrorLight = const Color(0x19B42318),
+      backgroundInfoLight = const Color(0x19175CD3),
+      backgroundSuccessLight = const Color(0x19067647),
+      backgroundWarningLight = const Color(0x19B54708),
+      defaultColor = SDGAColors.white,
+      default400 = SDGAColors.neutral.shade500,
+      default500 = SDGAColors.neutral.shade200,
+      error = SDGAColors.red.shade400,
+      errorLight = SDGAColors.red.shade50,
+      info = SDGAColors.blue.shade400,
+      infoLight = SDGAColors.blue.shade50,
+      neutral = SDGAColors.neutral.shade400,
+      neutralLight = SDGAColors.neutral.shade950,
+      onColor = SDGAColors.white,
+      primary = SDGAColors.primary.shade400,
+      primary400 = SDGAColors.primary.shade200,
+      primaryLight = SDGAColors.primary.shade50,
+      secondary = SDGAColors.secondaryGold.shade400,
+      secondaryLight = SDGAColors.secondaryGold.shade50,
+      success = SDGAColors.green.shade400,
+      successLight = SDGAColors.green.shade50,
+      tertiary = SDGAColors.tertiaryLavender.shade400,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade50,
+      warning = SDGAColors.yellow.shade400,
+      warningLight = SDGAColors.yellow.shade50,
+      unselectedTabIcon = SDGAColors.neutral.shade100;
 
   /// {@macro sdga.color_scheme.lerp}
   IconColorScheme lerp(IconColorScheme other, double t) {
@@ -1680,16 +2217,31 @@ class IconColorScheme {
       return other;
     } else {
       return IconColorScheme(
-        backgroundBrandLight:
-            Color.lerp(backgroundBrandLight, other.backgroundBrandLight, t)!,
-        backgroundErrorLight:
-            Color.lerp(backgroundErrorLight, other.backgroundErrorLight, t)!,
-        backgroundInfoLight:
-            Color.lerp(backgroundInfoLight, other.backgroundInfoLight, t)!,
+        backgroundBrandLight: Color.lerp(
+          backgroundBrandLight,
+          other.backgroundBrandLight,
+          t,
+        )!,
+        backgroundErrorLight: Color.lerp(
+          backgroundErrorLight,
+          other.backgroundErrorLight,
+          t,
+        )!,
+        backgroundInfoLight: Color.lerp(
+          backgroundInfoLight,
+          other.backgroundInfoLight,
+          t,
+        )!,
         backgroundSuccessLight: Color.lerp(
-            backgroundSuccessLight, other.backgroundSuccessLight, t)!,
+          backgroundSuccessLight,
+          other.backgroundSuccessLight,
+          t,
+        )!,
         backgroundWarningLight: Color.lerp(
-            backgroundWarningLight, other.backgroundWarningLight, t)!,
+          backgroundWarningLight,
+          other.backgroundWarningLight,
+          t,
+        )!,
         defaultColor: Color.lerp(defaultColor, other.defaultColor, t)!,
         default400: Color.lerp(default400, other.default400, t)!,
         default500: Color.lerp(default500, other.default500, t)!,
@@ -1711,11 +2263,52 @@ class IconColorScheme {
         tertiaryLight: Color.lerp(tertiaryLight, other.tertiaryLight, t)!,
         warning: Color.lerp(warning, other.warning, t)!,
         warningLight: Color.lerp(warningLight, other.warningLight, t)!,
-        unselectedTabIcon:
-            Color.lerp(unselectedTabIcon, other.unselectedTabIcon, t)!,
+        unselectedTabIcon: Color.lerp(
+          unselectedTabIcon,
+          other.unselectedTabIcon,
+          t,
+        )!,
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundBrandLight,
+    backgroundErrorLight,
+    backgroundInfoLight,
+    backgroundSuccessLight,
+    backgroundWarningLight,
+    defaultColor,
+    default400,
+    default500,
+    error,
+    errorLight,
+    info,
+    infoLight,
+    neutral,
+    neutralLight,
+    onColor,
+    primary,
+    primary400,
+    primaryLight,
+    secondary,
+    secondaryLight,
+    success,
+    successLight,
+    tertiary,
+    tertiaryLight,
+    warning,
+    warningLight,
+    unselectedTabIcon,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is IconColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for hyperlink elements and their states.
@@ -1829,107 +2422,107 @@ class LinkColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   LinkColorScheme.light()
-      : danger = SDGAColors.red,
-        dangerFocused = SDGAColors.red,
-        dangerHovered = SDGAColors.red.shade700,
-        dangerPressed = SDGAColors.red.shade900,
-        dangerVisited = SDGAColors.red.shade800,
-        disabled = SDGAColors.neutral.shade400,
-        iconDangerFocused = SDGAColors.red,
-        iconDangerHovered = SDGAColors.red.shade700,
-        iconDangerPressed = SDGAColors.red.shade900,
-        iconDangerVisited = SDGAColors.red.shade800,
-        iconNeutralFocused = SDGAColors.neutral.shade700,
-        iconNeutralHovered = SDGAColors.neutral.shade500,
-        iconNeutralPressed = SDGAColors.neutral.shade400,
-        iconNeutralVisited = SDGAColors.neutral,
-        iconOnColorDisabled = SDGAColors.whiteAlpha.alpha30,
-        iconOnColorHovered = SDGAColors.whiteAlpha.alpha80,
-        iconOnColorPressed = SDGAColors.whiteAlpha.alpha60,
-        iconOnColorVisited = SDGAColors.whiteAlpha.alpha90,
-        iconPrimaryFocused = SDGAColors.primary,
-        iconPrimaryHovered = SDGAColors.primary.shade400,
-        iconPrimaryPressed = SDGAColors.primary.shade300,
-        iconPrimaryVisited = SDGAColors.primary.shade800,
-        linkOnColorFocused = SDGAColors.white,
-        neutral = SDGAColors.neutral.shade700,
-        neutralFocused = SDGAColors.neutral.shade700,
-        neutralHovered = SDGAColors.neutral.shade500,
-        neutralPressed = SDGAColors.neutral.shade400,
-        neutralVisited = SDGAColors.neutral,
-        onColor = SDGAColors.white,
-        onColorDisabled = SDGAColors.whiteAlpha.alpha30,
-        onColorFocused = SDGAColors.white,
-        onColorHovered = SDGAColors.whiteAlpha.alpha80,
-        onColorPressed = SDGAColors.whiteAlpha.alpha60,
-        onColorVisited = SDGAColors.whiteAlpha.alpha90,
-        primary = SDGAColors.primary,
-        primaryFocused = SDGAColors.primary,
-        primaryHovered = SDGAColors.primary.shade400,
-        primaryPressed = SDGAColors.primary.shade300,
-        primaryVisited = SDGAColors.primary.shade800,
-        secondary = SDGAColors.secondaryGold,
-        secondaryFocused = SDGAColors.secondaryGold,
-        secondaryHovered = SDGAColors.secondaryGold.shade400,
-        secondaryPressed = SDGAColors.secondaryGold.shade300,
-        secondaryVisited = SDGAColors.secondaryGold.shade900,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryFocused = SDGAColors.tertiaryLavender,
-        tertiaryHovered = SDGAColors.tertiaryLavender.shade400,
-        tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
-        tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
+    : danger = SDGAColors.red,
+      dangerFocused = SDGAColors.red,
+      dangerHovered = SDGAColors.red.shade700,
+      dangerPressed = SDGAColors.red.shade900,
+      dangerVisited = SDGAColors.red.shade800,
+      disabled = SDGAColors.neutral.shade400,
+      iconDangerFocused = SDGAColors.red,
+      iconDangerHovered = SDGAColors.red.shade700,
+      iconDangerPressed = SDGAColors.red.shade900,
+      iconDangerVisited = SDGAColors.red.shade800,
+      iconNeutralFocused = SDGAColors.neutral.shade700,
+      iconNeutralHovered = SDGAColors.neutral.shade500,
+      iconNeutralPressed = SDGAColors.neutral.shade400,
+      iconNeutralVisited = SDGAColors.neutral,
+      iconOnColorDisabled = SDGAColors.whiteAlpha.alpha30,
+      iconOnColorHovered = SDGAColors.whiteAlpha.alpha80,
+      iconOnColorPressed = SDGAColors.whiteAlpha.alpha60,
+      iconOnColorVisited = SDGAColors.whiteAlpha.alpha90,
+      iconPrimaryFocused = SDGAColors.primary,
+      iconPrimaryHovered = SDGAColors.primary.shade400,
+      iconPrimaryPressed = SDGAColors.primary.shade300,
+      iconPrimaryVisited = SDGAColors.primary.shade800,
+      linkOnColorFocused = SDGAColors.white,
+      neutral = SDGAColors.neutral.shade700,
+      neutralFocused = SDGAColors.neutral.shade700,
+      neutralHovered = SDGAColors.neutral.shade500,
+      neutralPressed = SDGAColors.neutral.shade400,
+      neutralVisited = SDGAColors.neutral,
+      onColor = SDGAColors.white,
+      onColorDisabled = SDGAColors.whiteAlpha.alpha30,
+      onColorFocused = SDGAColors.white,
+      onColorHovered = SDGAColors.whiteAlpha.alpha80,
+      onColorPressed = SDGAColors.whiteAlpha.alpha60,
+      onColorVisited = SDGAColors.whiteAlpha.alpha90,
+      primary = SDGAColors.primary,
+      primaryFocused = SDGAColors.primary,
+      primaryHovered = SDGAColors.primary.shade400,
+      primaryPressed = SDGAColors.primary.shade300,
+      primaryVisited = SDGAColors.primary.shade800,
+      secondary = SDGAColors.secondaryGold,
+      secondaryFocused = SDGAColors.secondaryGold,
+      secondaryHovered = SDGAColors.secondaryGold.shade400,
+      secondaryPressed = SDGAColors.secondaryGold.shade300,
+      secondaryVisited = SDGAColors.secondaryGold.shade900,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryFocused = SDGAColors.tertiaryLavender,
+      tertiaryHovered = SDGAColors.tertiaryLavender.shade400,
+      tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
+      tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   LinkColorScheme.dark()
-      : danger = SDGAColors.red,
-        dangerFocused = SDGAColors.red,
-        dangerHovered = SDGAColors.red.shade700,
-        dangerPressed = SDGAColors.red.shade900,
-        dangerVisited = SDGAColors.red.shade800,
-        disabled = SDGAColors.white,
-        iconDangerFocused = SDGAColors.red,
-        iconDangerHovered = SDGAColors.red.shade700,
-        iconDangerPressed = SDGAColors.red.shade900,
-        iconDangerVisited = SDGAColors.red.shade800,
-        iconNeutralFocused = SDGAColors.neutral.shade200,
-        iconNeutralHovered = SDGAColors.neutral.shade400,
-        iconNeutralPressed = SDGAColors.neutral.shade500,
-        iconNeutralVisited = SDGAColors.neutral.shade300,
-        iconOnColorDisabled = SDGAColors.blackAlpha.alpha30,
-        iconOnColorHovered = SDGAColors.blackAlpha.alpha80,
-        iconOnColorPressed = SDGAColors.blackAlpha.alpha60,
-        iconOnColorVisited = SDGAColors.blackAlpha.alpha90,
-        iconPrimaryFocused = SDGAColors.primary,
-        iconPrimaryHovered = SDGAColors.primary.shade400,
-        iconPrimaryPressed = SDGAColors.primary.shade300,
-        iconPrimaryVisited = SDGAColors.primary.shade800,
-        linkOnColorFocused = SDGAColors.white,
-        neutral = SDGAColors.neutral.shade200,
-        neutralFocused = SDGAColors.neutral.shade200,
-        neutralHovered = SDGAColors.neutral.shade400,
-        neutralPressed = SDGAColors.neutral.shade500,
-        neutralVisited = SDGAColors.neutral.shade300,
-        onColor = SDGAColors.white,
-        onColorDisabled = SDGAColors.whiteAlpha.alpha30,
-        onColorFocused = SDGAColors.white,
-        onColorHovered = SDGAColors.whiteAlpha.alpha80,
-        onColorPressed = SDGAColors.whiteAlpha.alpha60,
-        onColorVisited = SDGAColors.whiteAlpha.alpha90,
-        primary = SDGAColors.primary,
-        primaryFocused = SDGAColors.primary,
-        primaryHovered = SDGAColors.primary.shade400,
-        primaryPressed = SDGAColors.primary.shade300,
-        primaryVisited = SDGAColors.primary.shade800,
-        secondary = SDGAColors.secondaryGold,
-        secondaryFocused = SDGAColors.secondaryGold,
-        secondaryHovered = SDGAColors.secondaryGold.shade400,
-        secondaryPressed = SDGAColors.secondaryGold.shade300,
-        secondaryVisited = SDGAColors.secondaryGold.shade900,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryFocused = SDGAColors.tertiaryLavender,
-        tertiaryHovered = SDGAColors.tertiaryLavender.shade400,
-        tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
-        tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
+    : danger = SDGAColors.red,
+      dangerFocused = SDGAColors.red,
+      dangerHovered = SDGAColors.red.shade700,
+      dangerPressed = SDGAColors.red.shade900,
+      dangerVisited = SDGAColors.red.shade800,
+      disabled = SDGAColors.neutral.shade400,
+      iconDangerFocused = SDGAColors.red,
+      iconDangerHovered = SDGAColors.red.shade700,
+      iconDangerPressed = SDGAColors.red.shade900,
+      iconDangerVisited = SDGAColors.red.shade800,
+      iconNeutralFocused = SDGAColors.neutral.shade200,
+      iconNeutralHovered = SDGAColors.neutral.shade400,
+      iconNeutralPressed = SDGAColors.neutral.shade500,
+      iconNeutralVisited = SDGAColors.neutral.shade300,
+      iconOnColorDisabled = SDGAColors.blackAlpha.alpha30,
+      iconOnColorHovered = SDGAColors.blackAlpha.alpha80,
+      iconOnColorPressed = SDGAColors.blackAlpha.alpha60,
+      iconOnColorVisited = SDGAColors.blackAlpha.alpha90,
+      iconPrimaryFocused = SDGAColors.primary,
+      iconPrimaryHovered = SDGAColors.primary.shade400,
+      iconPrimaryPressed = SDGAColors.primary.shade300,
+      iconPrimaryVisited = SDGAColors.primary.shade800,
+      linkOnColorFocused = SDGAColors.white,
+      neutral = SDGAColors.neutral.shade200,
+      neutralFocused = SDGAColors.neutral.shade200,
+      neutralHovered = SDGAColors.neutral.shade400,
+      neutralPressed = SDGAColors.neutral.shade500,
+      neutralVisited = SDGAColors.neutral.shade300,
+      onColor = SDGAColors.white,
+      onColorDisabled = SDGAColors.whiteAlpha.alpha30,
+      onColorFocused = SDGAColors.white,
+      onColorHovered = SDGAColors.whiteAlpha.alpha80,
+      onColorPressed = SDGAColors.whiteAlpha.alpha60,
+      onColorVisited = SDGAColors.whiteAlpha.alpha90,
+      primary = SDGAColors.primary,
+      primaryFocused = SDGAColors.primary,
+      primaryHovered = SDGAColors.primary.shade400,
+      primaryPressed = SDGAColors.primary.shade300,
+      primaryVisited = SDGAColors.primary.shade800,
+      secondary = SDGAColors.secondaryGold,
+      secondaryFocused = SDGAColors.secondaryGold,
+      secondaryHovered = SDGAColors.secondaryGold.shade400,
+      secondaryPressed = SDGAColors.secondaryGold.shade300,
+      secondaryVisited = SDGAColors.secondaryGold.shade900,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryFocused = SDGAColors.tertiaryLavender,
+      tertiaryHovered = SDGAColors.tertiaryLavender.shade400,
+      tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
+      tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
 
   /// {@macro sdga.color_scheme.lerp}
   LinkColorScheme lerp(LinkColorScheme other, double t) {
@@ -1945,40 +2538,91 @@ class LinkColorScheme {
         dangerPressed: Color.lerp(dangerPressed, other.dangerPressed, t)!,
         dangerVisited: Color.lerp(dangerVisited, other.dangerVisited, t)!,
         disabled: Color.lerp(disabled, other.disabled, t)!,
-        iconDangerFocused:
-            Color.lerp(iconDangerFocused, other.iconDangerFocused, t)!,
-        iconDangerHovered:
-            Color.lerp(iconDangerHovered, other.iconDangerHovered, t)!,
-        iconDangerPressed:
-            Color.lerp(iconDangerPressed, other.iconDangerPressed, t)!,
-        iconDangerVisited:
-            Color.lerp(iconDangerVisited, other.iconDangerVisited, t)!,
-        iconNeutralFocused:
-            Color.lerp(iconNeutralFocused, other.iconNeutralFocused, t)!,
-        iconNeutralHovered:
-            Color.lerp(iconNeutralHovered, other.iconNeutralHovered, t)!,
-        iconNeutralPressed:
-            Color.lerp(iconNeutralPressed, other.iconNeutralPressed, t)!,
-        iconNeutralVisited:
-            Color.lerp(iconNeutralVisited, other.iconNeutralVisited, t)!,
-        iconOnColorDisabled:
-            Color.lerp(iconOnColorDisabled, other.iconOnColorDisabled, t)!,
-        iconOnColorHovered:
-            Color.lerp(iconOnColorHovered, other.iconOnColorHovered, t)!,
-        iconOnColorPressed:
-            Color.lerp(iconOnColorPressed, other.iconOnColorPressed, t)!,
-        iconOnColorVisited:
-            Color.lerp(iconOnColorVisited, other.iconOnColorVisited, t)!,
-        iconPrimaryFocused:
-            Color.lerp(iconPrimaryFocused, other.iconPrimaryFocused, t)!,
-        iconPrimaryHovered:
-            Color.lerp(iconPrimaryHovered, other.iconPrimaryHovered, t)!,
-        iconPrimaryPressed:
-            Color.lerp(iconPrimaryPressed, other.iconPrimaryPressed, t)!,
-        iconPrimaryVisited:
-            Color.lerp(iconPrimaryVisited, other.iconPrimaryVisited, t)!,
-        linkOnColorFocused:
-            Color.lerp(linkOnColorFocused, other.linkOnColorFocused, t)!,
+        iconDangerFocused: Color.lerp(
+          iconDangerFocused,
+          other.iconDangerFocused,
+          t,
+        )!,
+        iconDangerHovered: Color.lerp(
+          iconDangerHovered,
+          other.iconDangerHovered,
+          t,
+        )!,
+        iconDangerPressed: Color.lerp(
+          iconDangerPressed,
+          other.iconDangerPressed,
+          t,
+        )!,
+        iconDangerVisited: Color.lerp(
+          iconDangerVisited,
+          other.iconDangerVisited,
+          t,
+        )!,
+        iconNeutralFocused: Color.lerp(
+          iconNeutralFocused,
+          other.iconNeutralFocused,
+          t,
+        )!,
+        iconNeutralHovered: Color.lerp(
+          iconNeutralHovered,
+          other.iconNeutralHovered,
+          t,
+        )!,
+        iconNeutralPressed: Color.lerp(
+          iconNeutralPressed,
+          other.iconNeutralPressed,
+          t,
+        )!,
+        iconNeutralVisited: Color.lerp(
+          iconNeutralVisited,
+          other.iconNeutralVisited,
+          t,
+        )!,
+        iconOnColorDisabled: Color.lerp(
+          iconOnColorDisabled,
+          other.iconOnColorDisabled,
+          t,
+        )!,
+        iconOnColorHovered: Color.lerp(
+          iconOnColorHovered,
+          other.iconOnColorHovered,
+          t,
+        )!,
+        iconOnColorPressed: Color.lerp(
+          iconOnColorPressed,
+          other.iconOnColorPressed,
+          t,
+        )!,
+        iconOnColorVisited: Color.lerp(
+          iconOnColorVisited,
+          other.iconOnColorVisited,
+          t,
+        )!,
+        iconPrimaryFocused: Color.lerp(
+          iconPrimaryFocused,
+          other.iconPrimaryFocused,
+          t,
+        )!,
+        iconPrimaryHovered: Color.lerp(
+          iconPrimaryHovered,
+          other.iconPrimaryHovered,
+          t,
+        )!,
+        iconPrimaryPressed: Color.lerp(
+          iconPrimaryPressed,
+          other.iconPrimaryPressed,
+          t,
+        )!,
+        iconPrimaryVisited: Color.lerp(
+          iconPrimaryVisited,
+          other.iconPrimaryVisited,
+          t,
+        )!,
+        linkOnColorFocused: Color.lerp(
+          linkOnColorFocused,
+          other.linkOnColorFocused,
+          t,
+        )!,
         neutral: Color.lerp(neutral, other.neutral, t)!,
         neutralFocused: Color.lerp(neutralFocused, other.neutralFocused, t)!,
         neutralHovered: Color.lerp(neutralHovered, other.neutralHovered, t)!,
@@ -1996,14 +2640,26 @@ class LinkColorScheme {
         primaryPressed: Color.lerp(primaryPressed, other.primaryPressed, t)!,
         primaryVisited: Color.lerp(primaryVisited, other.primaryVisited, t)!,
         secondary: Color.lerp(secondary, other.secondary, t)!,
-        secondaryFocused:
-            Color.lerp(secondaryFocused, other.secondaryFocused, t)!,
-        secondaryHovered:
-            Color.lerp(secondaryHovered, other.secondaryHovered, t)!,
-        secondaryPressed:
-            Color.lerp(secondaryPressed, other.secondaryPressed, t)!,
-        secondaryVisited:
-            Color.lerp(secondaryVisited, other.secondaryVisited, t)!,
+        secondaryFocused: Color.lerp(
+          secondaryFocused,
+          other.secondaryFocused,
+          t,
+        )!,
+        secondaryHovered: Color.lerp(
+          secondaryHovered,
+          other.secondaryHovered,
+          t,
+        )!,
+        secondaryPressed: Color.lerp(
+          secondaryPressed,
+          other.secondaryPressed,
+          t,
+        )!,
+        secondaryVisited: Color.lerp(
+          secondaryVisited,
+          other.secondaryVisited,
+          t,
+        )!,
         tertiary: Color.lerp(tertiary, other.tertiary, t)!,
         tertiaryFocused: Color.lerp(tertiaryFocused, other.tertiaryFocused, t)!,
         tertiaryHovered: Color.lerp(tertiaryHovered, other.tertiaryHovered, t)!,
@@ -2012,6 +2668,66 @@ class LinkColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    danger,
+    dangerFocused,
+    dangerHovered,
+    dangerPressed,
+    dangerVisited,
+    disabled,
+    iconDangerFocused,
+    iconDangerHovered,
+    iconDangerPressed,
+    iconDangerVisited,
+    iconNeutralFocused,
+    iconNeutralHovered,
+    iconNeutralPressed,
+    iconNeutralVisited,
+    iconOnColorDisabled,
+    iconOnColorHovered,
+    iconOnColorPressed,
+    iconOnColorVisited,
+    iconPrimaryFocused,
+    iconPrimaryHovered,
+    iconPrimaryPressed,
+    iconPrimaryVisited,
+    linkOnColorFocused,
+    neutral,
+    neutralFocused,
+    neutralHovered,
+    neutralPressed,
+    neutralVisited,
+    onColor,
+    onColorDisabled,
+    onColorFocused,
+    onColorHovered,
+    onColorPressed,
+    onColorVisited,
+    primary,
+    primaryFocused,
+    primaryHovered,
+    primaryPressed,
+    primaryVisited,
+    secondary,
+    secondaryFocused,
+    secondaryHovered,
+    secondaryPressed,
+    secondaryVisited,
+    tertiary,
+    tertiaryFocused,
+    tertiaryHovered,
+    tertiaryPressed,
+    tertiaryVisited,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for stepper components and their states.
@@ -2057,39 +2773,39 @@ class StepperColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   StepperColorScheme.light()
-      : buttonBackground = SDGAColors.white,
-        buttonCompleted = SDGAColors.primary,
-        buttonCompletedHovered = SDGAColors.primary.shade700,
-        buttonCurrent = SDGAColors.primary,
-        buttonCurrentHovered = SDGAColors.primary.shade700,
-        buttonUpcomming = SDGAColors.neutral.shade300,
-        buttonUpcommingHovered = SDGAColors.neutral.shade400,
-        lineCompleted = SDGAColors.primary,
-        lineCompletedHovered = SDGAColors.primary.shade700,
-        lineCurrent = SDGAColors.neutral.shade300,
-        lineUpcomming = SDGAColors.neutral.shade300,
-        lineUpcommingHovered = SDGAColors.neutral.shade400,
-        textPrimary = SDGAColors.neutral.shade800,
-        textSecondary = SDGAColors.neutral.shade700,
-        textTertiary = SDGAColors.neutral.shade500;
+    : buttonBackground = SDGAColors.white,
+      buttonCompleted = SDGAColors.primary,
+      buttonCompletedHovered = SDGAColors.primary.shade700,
+      buttonCurrent = SDGAColors.primary,
+      buttonCurrentHovered = SDGAColors.primary.shade700,
+      buttonUpcomming = SDGAColors.neutral.shade300,
+      buttonUpcommingHovered = SDGAColors.neutral.shade400,
+      lineCompleted = SDGAColors.primary,
+      lineCompletedHovered = SDGAColors.primary.shade700,
+      lineCurrent = SDGAColors.neutral.shade300,
+      lineUpcomming = SDGAColors.neutral.shade300,
+      lineUpcommingHovered = SDGAColors.neutral.shade400,
+      textPrimary = SDGAColors.neutral.shade800,
+      textSecondary = SDGAColors.neutral.shade700,
+      textTertiary = SDGAColors.neutral.shade500;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   StepperColorScheme.dark()
-      : buttonBackground = SDGAColors.white,
-        buttonCompleted = SDGAColors.green,
-        buttonCompletedHovered = SDGAColors.primary.shade700,
-        buttonCurrent = SDGAColors.green,
-        buttonCurrentHovered = SDGAColors.primary.shade700,
-        buttonUpcomming = SDGAColors.neutral,
-        buttonUpcommingHovered = SDGAColors.neutral,
-        lineCompleted = SDGAColors.primary,
-        lineCompletedHovered = SDGAColors.primary.shade700,
-        lineCurrent = SDGAColors.neutral.shade700,
-        lineUpcomming = SDGAColors.neutral.shade700,
-        lineUpcommingHovered = SDGAColors.neutral.shade700,
-        textPrimary = SDGAColors.white,
-        textSecondary = SDGAColors.neutral.shade100,
-        textTertiary = SDGAColors.neutral.shade200;
+    : buttonBackground = SDGAColors.white,
+      buttonCompleted = SDGAColors.primary,
+      buttonCompletedHovered = SDGAColors.primary.shade700,
+      buttonCurrent = SDGAColors.primary,
+      buttonCurrentHovered = SDGAColors.primary.shade700,
+      buttonUpcomming = SDGAColors.neutral,
+      buttonUpcommingHovered = SDGAColors.neutral,
+      lineCompleted = SDGAColors.primary,
+      lineCompletedHovered = SDGAColors.primary.shade700,
+      lineCurrent = SDGAColors.neutral.shade700,
+      lineUpcomming = SDGAColors.neutral.shade700,
+      lineUpcommingHovered = SDGAColors.neutral.shade700,
+      textPrimary = SDGAColors.white,
+      textSecondary = SDGAColors.neutral.shade100,
+      textTertiary = SDGAColors.neutral.shade200;
 
   /// {@macro sdga.color_scheme.lerp}
   StepperColorScheme lerp(StepperColorScheme other, double t) {
@@ -2099,30 +2815,74 @@ class StepperColorScheme {
       return other;
     } else {
       return StepperColorScheme(
-        buttonBackground:
-            Color.lerp(buttonBackground, other.buttonBackground, t)!,
+        buttonBackground: Color.lerp(
+          buttonBackground,
+          other.buttonBackground,
+          t,
+        )!,
         buttonCompleted: Color.lerp(buttonCompleted, other.buttonCompleted, t)!,
         buttonCompletedHovered: Color.lerp(
-            buttonCompletedHovered, other.buttonCompletedHovered, t)!,
+          buttonCompletedHovered,
+          other.buttonCompletedHovered,
+          t,
+        )!,
         buttonCurrent: Color.lerp(buttonCurrent, other.buttonCurrent, t)!,
-        buttonCurrentHovered:
-            Color.lerp(buttonCurrentHovered, other.buttonCurrentHovered, t)!,
+        buttonCurrentHovered: Color.lerp(
+          buttonCurrentHovered,
+          other.buttonCurrentHovered,
+          t,
+        )!,
         buttonUpcomming: Color.lerp(buttonUpcomming, other.buttonUpcomming, t)!,
         buttonUpcommingHovered: Color.lerp(
-            buttonUpcommingHovered, other.buttonUpcommingHovered, t)!,
+          buttonUpcommingHovered,
+          other.buttonUpcommingHovered,
+          t,
+        )!,
         lineCompleted: Color.lerp(lineCompleted, other.lineCompleted, t)!,
-        lineCompletedHovered:
-            Color.lerp(lineCompletedHovered, other.lineCompletedHovered, t)!,
+        lineCompletedHovered: Color.lerp(
+          lineCompletedHovered,
+          other.lineCompletedHovered,
+          t,
+        )!,
         lineCurrent: Color.lerp(lineCurrent, other.lineCurrent, t)!,
         lineUpcomming: Color.lerp(lineUpcomming, other.lineUpcomming, t)!,
-        lineUpcommingHovered:
-            Color.lerp(lineUpcommingHovered, other.lineUpcommingHovered, t)!,
+        lineUpcommingHovered: Color.lerp(
+          lineUpcommingHovered,
+          other.lineUpcommingHovered,
+          t,
+        )!,
         textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
         textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
         textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
       );
     }
   }
+
+  List<Color> get _values => [
+    buttonBackground,
+    buttonCompleted,
+    buttonCompletedHovered,
+    buttonCurrent,
+    buttonCurrentHovered,
+    buttonUpcomming,
+    buttonUpcommingHovered,
+    lineCompleted,
+    lineCompletedHovered,
+    lineCurrent,
+    lineUpcomming,
+    lineUpcommingHovered,
+    textPrimary,
+    textSecondary,
+    textTertiary,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StepperColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for table components and their states.
@@ -2164,35 +2924,35 @@ class TableColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   TableColorScheme.light()
-      : backgroundDisabled = SDGAColors.neutral.shade200,
-        backgroundHeader = SDGAColors.neutral.shade100,
-        backgroundHoverSelected = SDGAColors.neutral.shade50,
-        backgroundRow = SDGAColors.neutral.shade50,
-        backgroundRowAlt = SDGAColors.neutral.shade50,
-        backgroundRowHovered = SDGAColors.neutral.shade100,
-        backgroundRowSelect = SDGAColors.primary.shade50,
-        backgroundRowSelectedHovered = SDGAColors.primary.shade50,
-        boarderRowSelectedHovered = SDGAColors.neutral.shade100,
-        cellBorder = SDGAColors.neutral.shade300,
-        cellBorderInverse = SDGAColors.black,
-        textBody = SDGAColors.black,
-        textHead = SDGAColors.neutral.shade700;
+    : backgroundDisabled = SDGAColors.neutral.shade200,
+      backgroundHeader = SDGAColors.neutral.shade100,
+      backgroundHoverSelected = SDGAColors.neutral.shade50,
+      backgroundRow = SDGAColors.neutral.shade50,
+      backgroundRowAlt = SDGAColors.neutral.shade50,
+      backgroundRowHovered = SDGAColors.neutral.shade100,
+      backgroundRowSelect = SDGAColors.primary.shade50,
+      backgroundRowSelectedHovered = SDGAColors.primary.shade50,
+      boarderRowSelectedHovered = SDGAColors.neutral.shade100,
+      cellBorder = SDGAColors.neutral.shade300,
+      cellBorderInverse = SDGAColors.black,
+      textBody = SDGAColors.black,
+      textHead = SDGAColors.neutral.shade700;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   TableColorScheme.dark()
-      : backgroundDisabled = SDGAColors.neutral.shade700,
-        backgroundHeader = SDGAColors.neutral.shade900,
-        backgroundHoverSelected = SDGAColors.neutral.shade900,
-        backgroundRow = SDGAColors.neutral.shade900,
-        backgroundRowAlt = const Color(0xFFFFFFFF),
-        backgroundRowHovered = SDGAColors.neutral.shade100,
-        backgroundRowSelect = SDGAColors.primary.shade50,
-        backgroundRowSelectedHovered = SDGAColors.primary.shade50,
-        boarderRowSelectedHovered = SDGAColors.neutral.shade100,
-        cellBorder = SDGAColors.neutral,
-        cellBorderInverse = SDGAColors.white,
-        textBody = SDGAColors.white,
-        textHead = SDGAColors.neutral.shade300;
+    : backgroundDisabled = SDGAColors.neutral.shade700,
+      backgroundHeader = SDGAColors.neutral.shade900,
+      backgroundHoverSelected = SDGAColors.neutral.shade900,
+      backgroundRow = SDGAColors.neutral.shade900,
+      backgroundRowAlt = SDGAColors.neutral.shade900,
+      backgroundRowHovered = SDGAColors.neutral.shade800,
+      backgroundRowSelect = SDGAColors.primary.shade900,
+      backgroundRowSelectedHovered = SDGAColors.primary.shade900,
+      boarderRowSelectedHovered = SDGAColors.neutral.shade800,
+      cellBorder = SDGAColors.neutral,
+      cellBorderInverse = SDGAColors.white,
+      textBody = SDGAColors.white,
+      textHead = SDGAColors.neutral.shade300;
 
   /// {@macro sdga.color_scheme.lerp}
   TableColorScheme lerp(TableColorScheme other, double t) {
@@ -2202,31 +2962,82 @@ class TableColorScheme {
       return other;
     } else {
       return TableColorScheme(
-        backgroundDisabled:
-            Color.lerp(backgroundDisabled, other.backgroundDisabled, t)!,
-        backgroundHeader:
-            Color.lerp(backgroundHeader, other.backgroundHeader, t)!,
+        backgroundDisabled: Color.lerp(
+          backgroundDisabled,
+          other.backgroundDisabled,
+          t,
+        )!,
+        backgroundHeader: Color.lerp(
+          backgroundHeader,
+          other.backgroundHeader,
+          t,
+        )!,
         backgroundHoverSelected: Color.lerp(
-            backgroundHoverSelected, other.backgroundHoverSelected, t)!,
+          backgroundHoverSelected,
+          other.backgroundHoverSelected,
+          t,
+        )!,
         backgroundRow: Color.lerp(backgroundRow, other.backgroundRow, t)!,
-        backgroundRowAlt:
-            Color.lerp(backgroundRowAlt, other.backgroundRowAlt, t)!,
-        backgroundRowHovered:
-            Color.lerp(backgroundRowHovered, other.backgroundRowHovered, t)!,
-        backgroundRowSelect:
-            Color.lerp(backgroundRowSelect, other.backgroundRowSelect, t)!,
-        backgroundRowSelectedHovered: Color.lerp(backgroundRowSelectedHovered,
-            other.backgroundRowSelectedHovered, t)!,
+        backgroundRowAlt: Color.lerp(
+          backgroundRowAlt,
+          other.backgroundRowAlt,
+          t,
+        )!,
+        backgroundRowHovered: Color.lerp(
+          backgroundRowHovered,
+          other.backgroundRowHovered,
+          t,
+        )!,
+        backgroundRowSelect: Color.lerp(
+          backgroundRowSelect,
+          other.backgroundRowSelect,
+          t,
+        )!,
+        backgroundRowSelectedHovered: Color.lerp(
+          backgroundRowSelectedHovered,
+          other.backgroundRowSelectedHovered,
+          t,
+        )!,
         boarderRowSelectedHovered: Color.lerp(
-            boarderRowSelectedHovered, other.boarderRowSelectedHovered, t)!,
+          boarderRowSelectedHovered,
+          other.boarderRowSelectedHovered,
+          t,
+        )!,
         cellBorder: Color.lerp(cellBorder, other.cellBorder, t)!,
-        cellBorderInverse:
-            Color.lerp(cellBorderInverse, other.cellBorderInverse, t)!,
+        cellBorderInverse: Color.lerp(
+          cellBorderInverse,
+          other.cellBorderInverse,
+          t,
+        )!,
         textBody: Color.lerp(textBody, other.textBody, t)!,
         textHead: Color.lerp(textHead, other.textHead, t)!,
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundDisabled,
+    backgroundHeader,
+    backgroundHoverSelected,
+    backgroundRow,
+    backgroundRowAlt,
+    backgroundRowHovered,
+    backgroundRowSelect,
+    backgroundRowSelectedHovered,
+    boarderRowSelectedHovered,
+    cellBorder,
+    cellBorderInverse,
+    textBody,
+    textHead,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TableColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for tag/chip components.
@@ -2308,75 +3119,75 @@ class TagColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   TagColorScheme.light()
-      : backgroundError = SDGAColors.red,
-        backgroundErrorLight = SDGAColors.red.shade50,
-        backgroundInfo = SDGAColors.blue,
-        backgroundInfoLight = SDGAColors.blue.shade50,
-        backgroundNeutral = SDGAColors.neutral,
-        backgroundNeutralLight = SDGAColors.neutral.shade50,
-        backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
-        backgroundSuccess = SDGAColors.green.shade700,
-        backgroundSuccessLight = SDGAColors.green.shade50,
-        backgroundWarning = SDGAColors.yellow.shade700,
-        backgroundWarningLight = SDGAColors.yellow.shade50,
-        borderError = SDGAColors.red.shade700,
-        borderErrorLight = SDGAColors.red.shade200,
-        borderInfo = SDGAColors.blue.shade700,
-        borderInfoLight = SDGAColors.blue.shade200,
-        borderNeutral = SDGAColors.neutral,
-        borderNeutralLight = SDGAColors.neutral.shade50,
-        borderOnColor = SDGAColors.whiteAlpha.alpha60,
-        borderSuccess = SDGAColors.green.shade700,
-        borderSuccessLight = SDGAColors.green.shade200,
-        borderWarning = SDGAColors.yellow.shade700,
-        borderWarningLight = SDGAColors.yellow.shade200,
-        dot = SDGAColors.whiteAlpha.alpha60,
-        iconError = SDGAColors.red.shade800,
-        iconInfo = SDGAColors.blue.shade800,
-        iconNeutral = SDGAColors.neutral.shade800,
-        iconSuccess = SDGAColors.green.shade800,
-        iconWarning = SDGAColors.yellow.shade800,
-        textError = SDGAColors.red.shade800,
-        textInfo = SDGAColors.blue.shade800,
-        textNeutral = SDGAColors.neutral.shade800,
-        textSuccess = SDGAColors.green.shade800,
-        textWarning = SDGAColors.yellow.shade800;
+    : backgroundError = SDGAColors.red,
+      backgroundErrorLight = SDGAColors.red.shade50,
+      backgroundInfo = SDGAColors.blue,
+      backgroundInfoLight = SDGAColors.blue.shade50,
+      backgroundNeutral = SDGAColors.neutral,
+      backgroundNeutralLight = SDGAColors.neutral.shade50,
+      backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
+      backgroundSuccess = SDGAColors.green.shade700,
+      backgroundSuccessLight = SDGAColors.green.shade50,
+      backgroundWarning = SDGAColors.yellow.shade700,
+      backgroundWarningLight = SDGAColors.yellow.shade50,
+      borderError = SDGAColors.red.shade700,
+      borderErrorLight = SDGAColors.red.shade200,
+      borderInfo = SDGAColors.blue.shade700,
+      borderInfoLight = SDGAColors.blue.shade200,
+      borderNeutral = SDGAColors.neutral,
+      borderNeutralLight = SDGAColors.neutral.shade50,
+      borderOnColor = SDGAColors.whiteAlpha.alpha60,
+      borderSuccess = SDGAColors.green.shade700,
+      borderSuccessLight = SDGAColors.green.shade200,
+      borderWarning = SDGAColors.yellow.shade700,
+      borderWarningLight = SDGAColors.yellow.shade200,
+      dot = SDGAColors.whiteAlpha.alpha60,
+      iconError = SDGAColors.red.shade800,
+      iconInfo = SDGAColors.blue.shade800,
+      iconNeutral = SDGAColors.neutral.shade800,
+      iconSuccess = SDGAColors.green.shade800,
+      iconWarning = SDGAColors.yellow.shade800,
+      textError = SDGAColors.red.shade800,
+      textInfo = SDGAColors.blue.shade800,
+      textNeutral = SDGAColors.neutral.shade800,
+      textSuccess = SDGAColors.green.shade800,
+      textWarning = SDGAColors.yellow.shade800;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   TagColorScheme.dark()
-      : backgroundError = SDGAColors.red,
-        backgroundErrorLight = SDGAColors.red.shade50,
-        backgroundInfo = SDGAColors.blue,
-        backgroundInfoLight = SDGAColors.blue.shade50,
-        backgroundNeutral = SDGAColors.primary,
-        backgroundNeutralLight = SDGAColors.neutral.shade800,
-        backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
-        backgroundSuccess = SDGAColors.green.shade700,
-        backgroundSuccessLight = SDGAColors.green.shade50,
-        backgroundWarning = SDGAColors.yellow.shade700,
-        backgroundWarningLight = SDGAColors.yellow.shade50,
-        borderError = SDGAColors.red.shade700,
-        borderErrorLight = SDGAColors.red.shade200,
-        borderInfo = SDGAColors.blue.shade700,
-        borderInfoLight = SDGAColors.blue.shade200,
-        borderNeutral = SDGAColors.neutral.shade300,
-        borderNeutralLight = SDGAColors.neutral.shade800,
-        borderOnColor = SDGAColors.whiteAlpha.alpha60,
-        borderSuccess = SDGAColors.green.shade700,
-        borderSuccessLight = SDGAColors.green.shade200,
-        borderWarning = SDGAColors.red.shade700,
-        borderWarningLight = SDGAColors.yellow.shade200,
-        dot = SDGAColors.whiteAlpha.alpha60,
-        iconError = SDGAColors.red.shade800,
-        iconInfo = SDGAColors.blue.shade800,
-        iconNeutral = SDGAColors.neutral.shade100,
-        iconSuccess = SDGAColors.green.shade800,
-        iconWarning = SDGAColors.yellow.shade800,
-        textError = SDGAColors.red.shade800,
-        textInfo = SDGAColors.blue.shade800,
-        textNeutral = SDGAColors.neutral.shade100,
-        textSuccess = SDGAColors.green.shade800,
-        textWarning = SDGAColors.yellow.shade800;
+    : backgroundError = SDGAColors.red,
+      backgroundErrorLight = SDGAColors.red.shade50,
+      backgroundInfo = SDGAColors.blue,
+      backgroundInfoLight = SDGAColors.blue.shade50,
+      backgroundNeutral = SDGAColors.neutral,
+      backgroundNeutralLight = SDGAColors.neutral.shade800,
+      backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
+      backgroundSuccess = SDGAColors.green.shade700,
+      backgroundSuccessLight = SDGAColors.green.shade50,
+      backgroundWarning = SDGAColors.yellow.shade700,
+      backgroundWarningLight = SDGAColors.yellow.shade50,
+      borderError = SDGAColors.red.shade700,
+      borderErrorLight = SDGAColors.red.shade200,
+      borderInfo = SDGAColors.blue.shade700,
+      borderInfoLight = SDGAColors.blue.shade200,
+      borderNeutral = SDGAColors.neutral.shade300,
+      borderNeutralLight = SDGAColors.neutral.shade800,
+      borderOnColor = SDGAColors.whiteAlpha.alpha60,
+      borderSuccess = SDGAColors.green.shade700,
+      borderSuccessLight = SDGAColors.green.shade200,
+      borderWarning = SDGAColors.yellow.shade700,
+      borderWarningLight = SDGAColors.yellow.shade200,
+      dot = SDGAColors.whiteAlpha.alpha60,
+      iconError = SDGAColors.red.shade800,
+      iconInfo = SDGAColors.blue.shade800,
+      iconNeutral = SDGAColors.neutral.shade100,
+      iconSuccess = SDGAColors.green.shade800,
+      iconWarning = SDGAColors.yellow.shade800,
+      textError = SDGAColors.red.shade800,
+      textInfo = SDGAColors.blue.shade800,
+      textNeutral = SDGAColors.neutral.shade100,
+      textSuccess = SDGAColors.green.shade800,
+      textWarning = SDGAColors.yellow.shade800;
 
   /// {@macro sdga.color_scheme.lerp}
   TagColorScheme lerp(TagColorScheme other, double t) {
@@ -2387,40 +3198,79 @@ class TagColorScheme {
     } else {
       return TagColorScheme(
         backgroundError: Color.lerp(backgroundError, other.backgroundError, t)!,
-        backgroundErrorLight:
-            Color.lerp(backgroundErrorLight, other.backgroundErrorLight, t)!,
+        backgroundErrorLight: Color.lerp(
+          backgroundErrorLight,
+          other.backgroundErrorLight,
+          t,
+        )!,
         backgroundInfo: Color.lerp(backgroundInfo, other.backgroundInfo, t)!,
-        backgroundInfoLight:
-            Color.lerp(backgroundInfoLight, other.backgroundInfoLight, t)!,
-        backgroundNeutral:
-            Color.lerp(backgroundNeutral, other.backgroundNeutral, t)!,
+        backgroundInfoLight: Color.lerp(
+          backgroundInfoLight,
+          other.backgroundInfoLight,
+          t,
+        )!,
+        backgroundNeutral: Color.lerp(
+          backgroundNeutral,
+          other.backgroundNeutral,
+          t,
+        )!,
         backgroundNeutralLight: Color.lerp(
-            backgroundNeutralLight, other.backgroundNeutralLight, t)!,
-        backgroundOnColor:
-            Color.lerp(backgroundOnColor, other.backgroundOnColor, t)!,
-        backgroundSuccess:
-            Color.lerp(backgroundSuccess, other.backgroundSuccess, t)!,
+          backgroundNeutralLight,
+          other.backgroundNeutralLight,
+          t,
+        )!,
+        backgroundOnColor: Color.lerp(
+          backgroundOnColor,
+          other.backgroundOnColor,
+          t,
+        )!,
+        backgroundSuccess: Color.lerp(
+          backgroundSuccess,
+          other.backgroundSuccess,
+          t,
+        )!,
         backgroundSuccessLight: Color.lerp(
-            backgroundSuccessLight, other.backgroundSuccessLight, t)!,
-        backgroundWarning:
-            Color.lerp(backgroundWarning, other.backgroundWarning, t)!,
+          backgroundSuccessLight,
+          other.backgroundSuccessLight,
+          t,
+        )!,
+        backgroundWarning: Color.lerp(
+          backgroundWarning,
+          other.backgroundWarning,
+          t,
+        )!,
         backgroundWarningLight: Color.lerp(
-            backgroundWarningLight, other.backgroundWarningLight, t)!,
+          backgroundWarningLight,
+          other.backgroundWarningLight,
+          t,
+        )!,
         borderError: Color.lerp(borderError, other.borderError, t)!,
-        borderErrorLight:
-            Color.lerp(borderErrorLight, other.borderErrorLight, t)!,
+        borderErrorLight: Color.lerp(
+          borderErrorLight,
+          other.borderErrorLight,
+          t,
+        )!,
         borderInfo: Color.lerp(borderInfo, other.borderInfo, t)!,
         borderInfoLight: Color.lerp(borderInfoLight, other.borderInfoLight, t)!,
         borderNeutral: Color.lerp(borderNeutral, other.borderNeutral, t)!,
-        borderNeutralLight:
-            Color.lerp(borderNeutralLight, other.borderNeutralLight, t)!,
+        borderNeutralLight: Color.lerp(
+          borderNeutralLight,
+          other.borderNeutralLight,
+          t,
+        )!,
         borderOnColor: Color.lerp(borderOnColor, other.borderOnColor, t)!,
         borderSuccess: Color.lerp(borderSuccess, other.borderSuccess, t)!,
-        borderSuccessLight:
-            Color.lerp(borderSuccessLight, other.borderSuccessLight, t)!,
+        borderSuccessLight: Color.lerp(
+          borderSuccessLight,
+          other.borderSuccessLight,
+          t,
+        )!,
         borderWarning: Color.lerp(borderWarning, other.borderWarning, t)!,
-        borderWarningLight:
-            Color.lerp(borderWarningLight, other.borderWarningLight, t)!,
+        borderWarningLight: Color.lerp(
+          borderWarningLight,
+          other.borderWarningLight,
+          t,
+        )!,
         dot: Color.lerp(dot, other.dot, t)!,
         iconError: Color.lerp(iconError, other.iconError, t)!,
         iconInfo: Color.lerp(iconInfo, other.iconInfo, t)!,
@@ -2435,6 +3285,50 @@ class TagColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundError,
+    backgroundErrorLight,
+    backgroundInfo,
+    backgroundInfoLight,
+    backgroundNeutral,
+    backgroundNeutralLight,
+    backgroundOnColor,
+    backgroundSuccess,
+    backgroundSuccessLight,
+    backgroundWarning,
+    backgroundWarningLight,
+    borderError,
+    borderErrorLight,
+    borderInfo,
+    borderInfoLight,
+    borderNeutral,
+    borderNeutralLight,
+    borderOnColor,
+    borderSuccess,
+    borderSuccessLight,
+    borderWarning,
+    borderWarningLight,
+    dot,
+    iconError,
+    iconInfo,
+    iconNeutral,
+    iconSuccess,
+    iconWarning,
+    textError,
+    textInfo,
+    textNeutral,
+    textSuccess,
+    textWarning,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TagColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for text elements throughout the application.
@@ -2486,45 +3380,45 @@ class TextColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   TextColorScheme.light()
-      : defaultColor = SDGAColors.black,
-        display = SDGAColors.neutral.shade800,
-        error = SDGAColors.red.shade700,
-        info = SDGAColors.blue.shade700,
-        onColorPrimary = SDGAColors.white,
-        onColorSecondary = SDGAColors.whiteAlpha.alpha80,
-        onColorTertiary = SDGAColors.whiteAlpha.alpha70,
-        primary = SDGAColors.primary,
-        primaryLight = SDGAColors.primary.shade300,
-        primaryParagraph = SDGAColors.neutral.shade700,
-        primarySaFlag = SDGAColors.primary.shade800,
-        secondary = SDGAColors.secondaryGold,
-        secondaryLight = SDGAColors.secondaryGold.shade300,
-        secondaryParagraph = SDGAColors.neutral.shade500,
-        success = SDGAColors.green.shade700,
-        tertiary = SDGAColors.tertiaryLavender,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade300,
-        warning = SDGAColors.yellow.shade700;
+    : defaultColor = SDGAColors.black,
+      display = SDGAColors.neutral.shade800,
+      error = SDGAColors.red.shade700,
+      info = SDGAColors.blue.shade700,
+      onColorPrimary = SDGAColors.white,
+      onColorSecondary = SDGAColors.whiteAlpha.alpha80,
+      onColorTertiary = SDGAColors.whiteAlpha.alpha70,
+      primary = SDGAColors.primary,
+      primaryLight = SDGAColors.primary.shade300,
+      primaryParagraph = SDGAColors.neutral.shade700,
+      primarySaFlag = SDGAColors.primary.shade800,
+      secondary = SDGAColors.secondaryGold,
+      secondaryLight = SDGAColors.secondaryGold.shade300,
+      secondaryParagraph = SDGAColors.neutral.shade500,
+      success = SDGAColors.green.shade700,
+      tertiary = SDGAColors.tertiaryLavender,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade300,
+      warning = SDGAColors.yellow.shade700;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   TextColorScheme.dark()
-      : defaultColor = SDGAColors.white,
-        display = SDGAColors.neutral.shade50,
-        error = SDGAColors.red.shade400,
-        info = SDGAColors.blue.shade400,
-        onColorPrimary = SDGAColors.white,
-        onColorSecondary = SDGAColors.blackAlpha.alpha80,
-        onColorTertiary = SDGAColors.blackAlpha.alpha70,
-        primary = SDGAColors.primary.shade400,
-        primaryLight = SDGAColors.primary.shade400,
-        primaryParagraph = SDGAColors.neutral.shade100,
-        primarySaFlag = SDGAColors.primary.shade100,
-        secondary = SDGAColors.secondaryGold.shade400,
-        secondaryLight = SDGAColors.secondaryGold.shade400,
-        secondaryParagraph = SDGAColors.neutral.shade200,
-        success = SDGAColors.green.shade400,
-        tertiary = SDGAColors.tertiaryLavender.shade400,
-        tertiaryLight = SDGAColors.tertiaryLavender.shade400,
-        warning = SDGAColors.yellow.shade400;
+    : defaultColor = SDGAColors.white,
+      display = SDGAColors.neutral.shade50,
+      error = SDGAColors.red.shade400,
+      info = SDGAColors.blue.shade400,
+      onColorPrimary = SDGAColors.white,
+      onColorSecondary = SDGAColors.blackAlpha.alpha80,
+      onColorTertiary = SDGAColors.blackAlpha.alpha70,
+      primary = SDGAColors.primary.shade400,
+      primaryLight = SDGAColors.primary.shade400,
+      primaryParagraph = SDGAColors.neutral.shade100,
+      primarySaFlag = SDGAColors.primary.shade100,
+      secondary = SDGAColors.secondaryGold.shade400,
+      secondaryLight = SDGAColors.secondaryGold.shade400,
+      secondaryParagraph = SDGAColors.neutral.shade200,
+      success = SDGAColors.green.shade400,
+      tertiary = SDGAColors.tertiaryLavender.shade400,
+      tertiaryLight = SDGAColors.tertiaryLavender.shade400,
+      warning = SDGAColors.yellow.shade400;
 
   /// {@macro sdga.color_scheme.lerp}
   TextColorScheme lerp(TextColorScheme other, double t) {
@@ -2539,18 +3433,27 @@ class TextColorScheme {
         error: Color.lerp(error, other.error, t)!,
         info: Color.lerp(info, other.info, t)!,
         onColorPrimary: Color.lerp(onColorPrimary, other.onColorPrimary, t)!,
-        onColorSecondary:
-            Color.lerp(onColorSecondary, other.onColorSecondary, t)!,
+        onColorSecondary: Color.lerp(
+          onColorSecondary,
+          other.onColorSecondary,
+          t,
+        )!,
         onColorTertiary: Color.lerp(onColorTertiary, other.onColorTertiary, t)!,
         primary: Color.lerp(primary, other.primary, t)!,
         primaryLight: Color.lerp(primaryLight, other.primaryLight, t)!,
-        primaryParagraph:
-            Color.lerp(primaryParagraph, other.primaryParagraph, t)!,
+        primaryParagraph: Color.lerp(
+          primaryParagraph,
+          other.primaryParagraph,
+          t,
+        )!,
         primarySaFlag: Color.lerp(primarySaFlag, other.primarySaFlag, t)!,
         secondary: Color.lerp(secondary, other.secondary, t)!,
         secondaryLight: Color.lerp(secondaryLight, other.secondaryLight, t)!,
-        secondaryParagraph:
-            Color.lerp(secondaryParagraph, other.secondaryParagraph, t)!,
+        secondaryParagraph: Color.lerp(
+          secondaryParagraph,
+          other.secondaryParagraph,
+          t,
+        )!,
         success: Color.lerp(success, other.success, t)!,
         tertiary: Color.lerp(tertiary, other.tertiary, t)!,
         tertiaryLight: Color.lerp(tertiaryLight, other.tertiaryLight, t)!,
@@ -2558,6 +3461,35 @@ class TextColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+    defaultColor,
+    display,
+    error,
+    info,
+    onColorPrimary,
+    onColorSecondary,
+    onColorTertiary,
+    primary,
+    primaryLight,
+    primaryParagraph,
+    primarySaFlag,
+    secondary,
+    secondaryLight,
+    secondaryParagraph,
+    success,
+    tertiary,
+    tertiaryLight,
+    warning,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TextColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for tooltip components.
@@ -2585,21 +3517,21 @@ class TooltipColorScheme {
 
   /// {@macro sdga.color_scheme.light_constructor}
   TooltipColorScheme.light()
-      : backgroundDark = SDGAColors.neutral.shade800,
-        backgroundLight = SDGAColors.white,
-        textHeadingDark = SDGAColors.neutral.shade50,
-        textHeadingLight = SDGAColors.neutral.shade800,
-        textParagraphDark = SDGAColors.neutral.shade100,
-        textParagraphLight = SDGAColors.neutral.shade700;
+    : backgroundDark = SDGAColors.neutral.shade800,
+      backgroundLight = SDGAColors.white,
+      textHeadingDark = SDGAColors.neutral.shade50,
+      textHeadingLight = SDGAColors.neutral.shade800,
+      textParagraphDark = SDGAColors.neutral.shade100,
+      textParagraphLight = SDGAColors.neutral.shade700;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   TooltipColorScheme.dark()
-      : backgroundDark = SDGAColors.white,
-        backgroundLight = SDGAColors.neutral.shade800,
-        textHeadingDark = SDGAColors.neutral.shade800,
-        textHeadingLight = SDGAColors.neutral.shade50,
-        textParagraphDark = SDGAColors.neutral.shade700,
-        textParagraphLight = SDGAColors.neutral.shade100;
+    : backgroundDark = SDGAColors.white,
+      backgroundLight = SDGAColors.neutral.shade800,
+      textHeadingDark = SDGAColors.neutral.shade800,
+      textHeadingLight = SDGAColors.neutral.shade50,
+      textParagraphDark = SDGAColors.neutral.shade700,
+      textParagraphLight = SDGAColors.neutral.shade100;
 
   /// {@macro sdga.color_scheme.lerp}
   TooltipColorScheme lerp(TooltipColorScheme other, double t) {
@@ -2612,13 +3544,39 @@ class TooltipColorScheme {
         backgroundDark: Color.lerp(backgroundDark, other.backgroundDark, t)!,
         backgroundLight: Color.lerp(backgroundLight, other.backgroundLight, t)!,
         textHeadingDark: Color.lerp(textHeadingDark, other.textHeadingDark, t)!,
-        textHeadingLight:
-            Color.lerp(textHeadingLight, other.textHeadingLight, t)!,
-        textParagraphDark:
-            Color.lerp(textParagraphDark, other.textParagraphDark, t)!,
-        textParagraphLight:
-            Color.lerp(textParagraphLight, other.textParagraphLight, t)!,
+        textHeadingLight: Color.lerp(
+          textHeadingLight,
+          other.textHeadingLight,
+          t,
+        )!,
+        textParagraphDark: Color.lerp(
+          textParagraphDark,
+          other.textParagraphDark,
+          t,
+        )!,
+        textParagraphLight: Color.lerp(
+          textParagraphLight,
+          other.textParagraphLight,
+          t,
+        )!,
       );
     }
   }
+
+  List<Color> get _values => [
+    backgroundDark,
+    backgroundLight,
+    textHeadingDark,
+    textHeadingLight,
+    textParagraphDark,
+    textParagraphLight,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TooltipColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -51,8 +53,8 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.outlineBorder = false,
     this.useTriangle = false,
     this.iconFillColor,
-  })  : iconColor = null,
-        _dimension = null;
+  }) : iconColor = null,
+       _dimension = null;
 
   /// Creates an [SDGAFeedbackIcon] widget with a custom color.
   const SDGAFeedbackIcon.customColor({
@@ -61,11 +63,11 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.size = SDGAWidgetSize.large,
     this.useTriangle = false,
     required Color this.iconColor,
-  })  : _dimension = null,
-        iconFillColor = null,
-        addRing = false,
-        outlineBorder = true,
-        color = SDGAWidgetColor.success;
+  }) : _dimension = null,
+       iconFillColor = null,
+       addRing = false,
+       outlineBorder = true,
+       color = SDGAWidgetColor.success;
 
   /// Creates an [SDGAFeedbackIcon] widget with a custom size.
   const SDGAFeedbackIcon.customSize({
@@ -77,9 +79,9 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.outlineBorder = false,
     this.useTriangle = false,
     this.iconFillColor,
-  })  : iconColor = null,
-        _dimension = size,
-        size = SDGAWidgetSize.small;
+  }) : iconColor = null,
+       _dimension = size,
+       size = SDGAWidgetSize.small;
 
   /// The type of feedback icon to display.
   final SDGAFeedbackIconType type;
@@ -131,22 +133,23 @@ class SDGAFeedbackIcon extends StatelessWidget {
 
   Color? _getRingColor(SDGAColorScheme colors) {
     if (!addRing || outlineBorder) return null;
+    // Theme tokens, so that the ring follows the dark (and any custom) scheme.
     switch (color) {
       case SDGAWidgetColor.neutral:
-        return SDGAColors.neutral.shade100;
+        return colors.backgrounds.neutral100;
       case SDGAWidgetColor.info:
-        return SDGAColors.blue.shade100;
+        return colors.backgrounds.info50;
       case SDGAWidgetColor.success:
-        return SDGAColors.primary.shade100;
+        return colors.backgrounds.success50;
       case SDGAWidgetColor.warning:
-        return SDGAColors.yellow.shade100;
+        return colors.backgrounds.warning50;
       case SDGAWidgetColor.error:
-        return SDGAColors.red.shade100;
+        return colors.backgrounds.error50;
     }
   }
 
   double _getDimension() {
-    if (_dimension != null) return _dimension!;
+    if (_dimension != null) return _dimension;
     switch (size) {
       case SDGAWidgetSize.small:
         return 16.0;
@@ -184,17 +187,17 @@ class _FeedbackIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale =
-        Matrix4.diagonal3Values(size.width / 24, size.height / 24, 0).storage;
+    final scale = Matrix4.diagonal3Values(
+      size.width / 24,
+      size.height / 24,
+      0,
+    ).storage;
     if (ringColor != null) {
       final ring = triangle ? _getTriangleRing() : _getCircleRing();
 
-      canvas.drawPath(
-        ring.transform(scale),
-        Paint()
-          ..color = ringColor!
-          ..blendMode = BlendMode.multiply,
-      );
+      // Painted with the normal blend mode: multiplying onto a dark surface
+      // made the ring disappear.
+      canvas.drawPath(ring.transform(scale), Paint()..color = ringColor!);
     }
     Path path;
     switch (type) {
@@ -230,7 +233,9 @@ class _FeedbackIconPainter extends CustomPainter {
     if (outline) {
       if (triangle) {
         canvas.drawPath(
-            _getTriangleOutline().transform(scale), Paint()..color = color);
+          _getTriangleOutline().transform(scale),
+          Paint()..color = color,
+        );
 
         canvas.drawPath(path.transform(scale), Paint()..color = color);
       } else {
@@ -263,6 +268,7 @@ class _FeedbackIconPainter extends CustomPainter {
   bool shouldRepaint(_FeedbackIconPainter oldPainter) {
     return oldPainter.ringColor != ringColor ||
         oldPainter.color != color ||
+        oldPainter.fillColor != fillColor ||
         oldPainter.type != type ||
         oldPainter.outline != outline ||
         oldPainter.triangle != triangle;

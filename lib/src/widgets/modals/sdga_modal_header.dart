@@ -41,13 +41,31 @@ class _ModalHeader
   SlottedContainerRenderObjectMixin<_HeaderSlot, RenderBox> createRenderObject(
     BuildContext context,
   ) {
-    return _RenderModalHeader();
+    return _RenderModalHeader(textDirection: Directionality.of(context));
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderModalHeader renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
   }
 }
 
 class _RenderModalHeader extends RenderBox
     with SlottedContainerRenderObjectMixin<_HeaderSlot, RenderBox> {
-  _RenderModalHeader();
+  _RenderModalHeader({required TextDirection textDirection})
+    : _textDirection = textDirection;
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
   // Getters to simplify accessing the slotted children.
   RenderBox? get _notch => childForSlot(_HeaderSlot.notch);
   RenderBox? get _title => childForSlot(_HeaderSlot.title);
@@ -57,12 +75,7 @@ class _RenderModalHeader extends RenderBox
   // Returns children in hit test order.
   @override
   Iterable<RenderBox> get children {
-    return <RenderBox>[
-      if (_notch != null) _notch!,
-      if (_leading != null) _leading!,
-      if (_trailing != null) _trailing!,
-      if (_title != null) _title!,
-    ];
+    return <RenderBox>[?_notch, ?_leading, ?_trailing, ?_title];
   }
 
   @override
@@ -84,21 +97,28 @@ class _RenderModalHeader extends RenderBox
 
     if (titleWidth == double.infinity) titleWidth = titleSize.width;
     final double height = math.max(
-        titleSize.height, math.max(leadingSize.height, trailingSize.height));
+      titleSize.height,
+      math.max(leadingSize.height, trailingSize.height),
+    );
     final double width = titleWidth + actionWidth * 2 + _kPadding * 2;
 
-    _positionChild(
-      _notch,
-      Offset((width - notchSize.width) / 2, 0),
-    );
+    _positionChild(_notch, Offset((width - notchSize.width) / 2, 0));
+    // Leading sits at the start and trailing at the end of the reading
+    // direction.
+    final bool isRtl = textDirection == TextDirection.rtl;
     _positionChild(
       _leading,
-      Offset(0, (height - leadingSize.height) / 2 + notchSize.height),
+      Offset(
+        isRtl ? width - leadingSize.width : 0,
+        (height - leadingSize.height) / 2 + notchSize.height,
+      ),
     );
     _positionChild(
       _trailing,
-      Offset(width - trailingSize.width,
-          (height - trailingSize.height) / 2 + notchSize.height),
+      Offset(
+        isRtl ? 0 : width - trailingSize.width,
+        (height - trailingSize.height) / 2 + notchSize.height,
+      ),
     );
     _positionChild(
       _title,
@@ -162,23 +182,42 @@ class _ModalNotch extends StatefulWidget {
 class _ModalNotchState extends State<_ModalNotch>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 250));
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
+  );
   bool _isGrabbing = false;
+  _ModalExtent? _extent;
 
   @override
   void initState() {
-    _controller.addListener(
-      () {
-        final _ModalExtent? extent =
-            _ModalExtentWrapper.maybeOf(context)?.extent;
-        extent?._currentSize.value = _controller.value;
-      },
-    );
     super.initState();
+    _controller.addListener(
+      () => _extent?._currentSize.value = _controller.value,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final _ModalExtent? extent = _ModalExtentWrapper.maybeOf(context)?.extent;
+    if (extent != _extent) {
+      _detachFromExtent();
+      _extent = extent;
+    }
+  }
+
+  // Stops the extent from driving this handle's controller once the handle
+  // is gone, so it never touches a disposed controller.
+  void _detachFromExtent() {
+    if (_extent?.animationController == _controller) {
+      _extent!.animationController = null;
+    }
   }
 
   @override
   void dispose() {
+    _detachFromExtent();
+    _extent = null;
     _controller.dispose();
     super.dispose();
   }
@@ -186,7 +225,7 @@ class _ModalNotchState extends State<_ModalNotch>
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final _ModalExtent? extent = _ModalExtentWrapper.maybeOf(context)?.extent;
+    final _ModalExtent? extent = _extent;
     extent?.animationController = _controller;
     final Widget child = Container(
       margin: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
@@ -207,22 +246,24 @@ class _ModalNotchState extends State<_ModalNotch>
       return child;
     }
     return MouseRegion(
-      cursor:
-          _isGrabbing ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+      cursor: _isGrabbing
+          ? SystemMouseCursors.grabbing
+          : SystemMouseCursors.grab,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragStart: (details) {
           setState(() => _isGrabbing = true);
         },
         onVerticalDragEnd: (details) {
-          if ((details.velocity.pixelsPerSecond.dy > 1500 &&
-                  extent.shouldCloseOnMinExtent) ||
-              (extent.currentSize < extent.minSize * 0.8)) {
+          if (extent.shouldCloseOnMinExtent &&
+              (details.velocity.pixelsPerSecond.dy > 1500 ||
+                  extent.currentSize < extent.minSize * 0.8)) {
             Navigator.pop(context);
             return;
           } else if (extent.snap) {
-            final snapTo =
-                extent.getSnapSize(details.velocity.pixelsPerSecond.dy);
+            final snapTo = extent.getSnapSize(
+              details.velocity.pixelsPerSecond.dy,
+            );
             if (extent.currentSize != snapTo) {
               _controller.value = extent.currentSize;
               _controller.animateTo(snapTo);
@@ -245,8 +286,10 @@ class _ModalNotchState extends State<_ModalNotch>
   }
 
   void _onVerticalDragUpdate(DragUpdateDetails details, _ModalExtent extent) {
+    if (extent.availablePixels == 0) return;
     double current = extent._currentSize.value ?? extent.maxSize;
-    current -= details.delta.dy / extent.availablePixels;
+    // Same pixel to size conversion as the scroll (mobile) drag path.
+    current -= extent.pixelsToSize(details.delta.dy);
     extent._currentSize.value = current.clamp(0, extent.maxSize);
   }
 }

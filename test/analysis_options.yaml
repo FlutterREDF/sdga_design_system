@@ -1,0 +1,11 @@
+include: ../analysis_options.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.47+ deprecates package:flutter/material.dart in favour of
+    # material_ui; the package (and its tests) still target the old import.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    public_member_api_docs: false

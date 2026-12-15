@@ -1,4 +1,9 @@
+// Derived from Flutter 3.50.3: `TextFormField`
+// (packages/flutter/lib/src/material/text_form_field.dart).
+
 import 'package:flutter/gestures.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -32,6 +37,14 @@ export 'package:flutter/services.dart' show SmartDashesType, SmartQuotesType;
 /// are discarded.
 ///
 /// For a documentation about the various parameters, see [SDGATextField].
+///
+/// By default the [validator]'s error string is shown with the standard SDGA
+/// error styling (an [SDGAInputHelper] below the field). To show a custom
+/// widget instead, provide [errorBuilder]; its result is passed to
+/// [SDGAInputDecoration.error], so the field keeps its error state (border,
+/// label and helper colors) and the error is still announced to assistive
+/// technologies. An [SDGAInputHelper] returned by the builder picks up the
+/// error colors automatically.
 ///
 /// ```dart
 /// SDGATextFormField(
@@ -98,16 +111,19 @@ class SDGATextFormField extends FormField<String> {
     GestureTapCallback? onTap,
     bool onTapAlwaysCalled = false,
     TapRegionCallback? onTapOutside,
+    TapRegionUpCallback? onTapUpOutside,
     VoidCallback? onEditingComplete,
     ValueChanged<String>? onFieldSubmitted,
     ValueChanged<bool>? onFocusChanged,
     super.onSaved,
     super.validator,
+    super.errorBuilder,
     List<TextInputFormatter>? inputFormatters,
     bool? enabled,
     bool? ignorePointers,
     Brightness? keyboardAppearance,
     bool? enableInteractiveSelection,
+    bool? selectAllOnFocus,
     TextSelectionControls? selectionControls,
     InputCounterWidgetBuilder? buildCounter,
     ScrollPhysics? scrollPhysics,
@@ -126,104 +142,134 @@ class SDGATextFormField extends FormField<String> {
     ContentInsertionConfiguration? contentInsertionConfiguration,
     WidgetStatesController? statesController,
     Clip clipBehavior = Clip.hardEdge,
+    bool stylusHandwritingEnabled =
+        EditableText.defaultStylusHandwritingEnabled,
     bool canRequestFocus = true,
-  })  : assert(initialValue == null || controller == null),
-        assert(obscuringCharacter.length == 1),
-        assert(maxLines == null || maxLines > 0),
-        assert(minLines == null || minLines > 0),
-        assert(
-          (maxLines == null) || (minLines == null) || (maxLines >= minLines),
-          "minLines can't be greater than maxLines",
-        ),
-        assert(
-          !expands || (maxLines == null && minLines == null),
-          'minLines and maxLines must be null when expands is true.',
-        ),
-        assert(!obscureText || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        assert(maxLength == null ||
-            maxLength == SDGATextField.noMaxLength ||
-            maxLength > 0),
-        super(
-          initialValue:
-              controller != null ? controller.text : (initialValue ?? ''),
-          enabled: enabled ?? decoration.enabled,
-          autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
-          builder: (FormFieldState<String> field) {
-            final _TextFormFieldState state = field as _TextFormFieldState;
-            void onChangedHandler(String value) {
-              field.didChange(value);
-              onChanged?.call(value);
-            }
+    List<Locale>? hintLocales,
+  }) : assert(initialValue == null || controller == null),
+       assert(obscuringCharacter.length == 1),
+       assert(maxLines == null || maxLines > 0),
+       assert(minLines == null || minLines > 0),
+       assert(
+         (maxLines == null) || (minLines == null) || (maxLines >= minLines),
+         "minLines can't be greater than maxLines",
+       ),
+       assert(
+         !expands || (maxLines == null && minLines == null),
+         'minLines and maxLines must be null when expands is true.',
+       ),
+       assert(
+         !obscureText || maxLines == 1,
+         'Obscured fields cannot be multiline.',
+       ),
+       assert(
+         maxLength == null ||
+             maxLength == SDGATextField.noMaxLength ||
+             maxLength > 0,
+       ),
+       assert(
+         errorBuilder == null || decoration.errorText == null,
+         'Declaring both errorBuilder and decoration.errorText is not supported.',
+       ),
+       super(
+         initialValue: controller != null
+             ? controller.text
+             : (initialValue ?? ''),
+         enabled: enabled ?? decoration.enabled,
+         autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
+         builder: (FormFieldState<String> field) {
+           final _TextFormFieldState state = field as _TextFormFieldState;
+           SDGAInputDecoration effectiveDecoration = decoration;
+           final String? errorText = field.errorText;
+           // A custom error widget on the decoration already puts the field
+           // in its error state and cannot be combined with errorText, so it
+           // wins.
+           if (errorText != null && decoration.error == null) {
+             effectiveDecoration = errorBuilder != null
+                 ? decoration.copyWith(
+                     error: errorBuilder(state.context, errorText),
+                   )
+                 : decoration.copyWith(errorText: errorText);
+           }
+           void onChangedHandler(String value) {
+             field.didChange(value);
+             onChanged?.call(value);
+           }
 
-            return UnmanagedRestorationScope(
-              bucket: field.bucket,
-              child: SDGATextField(
-                groupId: groupId,
-                restorationId: restorationId,
-                controller: state._effectiveController,
-                focusNode: focusNode,
-                decoration: decoration.copyWith(errorText: field.errorText),
-                keyboardType: keyboardType,
-                textInputAction: textInputAction,
-                textAlign: textAlign,
-                textAlignVertical: textAlignVertical,
-                textDirection: textDirection,
-                textCapitalization: textCapitalization,
-                autofocus: autofocus,
-                statesController: statesController,
-                readOnly: readOnly,
-                showCursor: showCursor,
-                obscuringCharacter: obscuringCharacter,
-                obscureText: obscureText,
-                autocorrect: autocorrect,
-                smartDashesType: smartDashesType ??
-                    (obscureText
-                        ? SmartDashesType.disabled
-                        : SmartDashesType.enabled),
-                smartQuotesType: smartQuotesType ??
-                    (obscureText
-                        ? SmartQuotesType.disabled
-                        : SmartQuotesType.enabled),
-                enableSuggestions: enableSuggestions,
-                maxLengthEnforcement: maxLengthEnforcement,
-                maxLines: maxLines,
-                minLines: minLines,
-                expands: expands,
-                maxLength: maxLength,
-                onChanged: onChangedHandler,
-                onTap: onTap,
-                onTapAlwaysCalled: onTapAlwaysCalled,
-                onTapOutside: onTapOutside,
-                onEditingComplete: onEditingComplete,
-                onSubmitted: onFieldSubmitted,
-                onFocusChanged: onFocusChanged,
-                inputFormatters: inputFormatters,
-                enabled: enabled ?? decoration.enabled,
-                ignorePointers: ignorePointers,
-                scrollPhysics: scrollPhysics,
-                keyboardAppearance: keyboardAppearance,
-                enableInteractiveSelection:
-                    enableInteractiveSelection ?? (!obscureText || !readOnly),
-                selectionControls: selectionControls,
-                buildCounter: buildCounter,
-                autofillHints: autofillHints,
-                scrollController: scrollController,
-                enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
-                mouseCursor: mouseCursor,
-                contextMenuBuilder: contextMenuBuilder,
-                spellCheckConfiguration: spellCheckConfiguration,
-                magnifierConfiguration: magnifierConfiguration,
-                undoController: undoController,
-                onAppPrivateCommand: onAppPrivateCommand,
-                dragStartBehavior: dragStartBehavior,
-                contentInsertionConfiguration: contentInsertionConfiguration,
-                clipBehavior: clipBehavior,
-                canRequestFocus: canRequestFocus,
-              ),
-            );
-          },
-        );
+           return UnmanagedRestorationScope(
+             bucket: field.bucket,
+             child: SDGATextField(
+               groupId: groupId,
+               restorationId: restorationId,
+               controller: state._effectiveController,
+               focusNode: focusNode,
+               decoration: effectiveDecoration,
+               keyboardType: keyboardType,
+               textInputAction: textInputAction,
+               textAlign: textAlign,
+               textAlignVertical: textAlignVertical,
+               textDirection: textDirection,
+               textCapitalization: textCapitalization,
+               autofocus: autofocus,
+               statesController: statesController,
+               readOnly: readOnly,
+               showCursor: showCursor,
+               obscuringCharacter: obscuringCharacter,
+               obscureText: obscureText,
+               autocorrect: autocorrect,
+               smartDashesType:
+                   smartDashesType ??
+                   (obscureText
+                       ? SmartDashesType.disabled
+                       : SmartDashesType.enabled),
+               smartQuotesType:
+                   smartQuotesType ??
+                   (obscureText
+                       ? SmartQuotesType.disabled
+                       : SmartQuotesType.enabled),
+               enableSuggestions: enableSuggestions,
+               maxLengthEnforcement: maxLengthEnforcement,
+               maxLines: maxLines,
+               minLines: minLines,
+               expands: expands,
+               maxLength: maxLength,
+               onChanged: onChangedHandler,
+               onTap: onTap,
+               onTapAlwaysCalled: onTapAlwaysCalled,
+               onTapOutside: onTapOutside,
+               onTapUpOutside: onTapUpOutside,
+               onEditingComplete: onEditingComplete,
+               onSubmitted: onFieldSubmitted,
+               onFocusChanged: onFocusChanged,
+               inputFormatters: inputFormatters,
+               enabled: enabled ?? decoration.enabled,
+               ignorePointers: ignorePointers,
+               scrollPhysics: scrollPhysics,
+               keyboardAppearance: keyboardAppearance,
+               enableInteractiveSelection:
+                   enableInteractiveSelection ?? (!obscureText || !readOnly),
+               selectAllOnFocus: selectAllOnFocus,
+               selectionControls: selectionControls,
+               buildCounter: buildCounter,
+               autofillHints: autofillHints,
+               scrollController: scrollController,
+               enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
+               mouseCursor: mouseCursor,
+               contextMenuBuilder: contextMenuBuilder,
+               spellCheckConfiguration: spellCheckConfiguration,
+               magnifierConfiguration: magnifierConfiguration,
+               undoController: undoController,
+               onAppPrivateCommand: onAppPrivateCommand,
+               dragStartBehavior: dragStartBehavior,
+               contentInsertionConfiguration: contentInsertionConfiguration,
+               clipBehavior: clipBehavior,
+               stylusHandwritingEnabled: stylusHandwritingEnabled,
+               canRequestFocus: canRequestFocus,
+               hintLocales: hintLocales,
+             ),
+           );
+         },
+       );
 
   /// Controls the text being edited.
   ///
@@ -244,6 +290,7 @@ class SDGATextFormField extends FormField<String> {
 
 class _TextFormFieldState extends FormFieldState<String> {
   RestorableTextEditingController? _controller;
+  late final String? _initialValue;
 
   TextEditingController get _effectiveController =>
       _textFormField.controller ?? _controller!.value;
@@ -280,12 +327,16 @@ class _TextFormFieldState extends FormFieldState<String> {
   void initState() {
     super.initState();
     if (_textFormField.controller == null) {
-      _createLocalController(widget.initialValue != null
-          ? TextEditingValue(text: widget.initialValue!)
-          : null);
+      _createLocalController(
+        widget.initialValue != null
+            ? TextEditingValue(text: widget.initialValue!)
+            : null,
+      );
     } else {
       _textFormField.controller!.addListener(_handleControllerChanged);
     }
+    _initialValue =
+        _textFormField.initialValue ?? _textFormField.controller?.text;
   }
 
   @override
@@ -330,7 +381,7 @@ class _TextFormFieldState extends FormFieldState<String> {
   void reset() {
     // Set the controller value before calling super.reset() to let
     // _handleControllerChanged suppress the change.
-    _effectiveController.text = widget.initialValue ?? '';
+    _effectiveController.text = _initialValue ?? '';
     super.reset();
     _textFormField.onChanged?.call(_effectiveController.text);
   }

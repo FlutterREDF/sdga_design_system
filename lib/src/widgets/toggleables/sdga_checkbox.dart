@@ -1,3 +1,8 @@
+// Derived from Flutter 3.50.3: `Checkbox`
+// (packages/flutter/lib/src/material/checkbox.dart).
+
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -49,12 +54,12 @@ class SDGACheckbox extends StatefulWidget {
     this.semanticLabel,
     this.disableRipple = false,
     this.disableFocusBorder = false,
-  })  : label = null,
-        labelText = null,
-        alertMessage = null,
-        helperText = null,
-        alertType = SDGAAlertType.error,
-        assert(tristate || value != null);
+  }) : label = null,
+       labelText = null,
+       alertMessage = null,
+       helperText = null,
+       alertType = SDGAAlertType.error,
+       assert(tristate || value != null);
 
   /// Creates a SDGA Design checkbox with label and additional layout options.
   ///
@@ -84,9 +89,11 @@ class SDGACheckbox extends StatefulWidget {
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
-  })  : assert(tristate || value != null),
-        assert(label != null || labelText != null,
-            'You need to provide either label or labelText');
+  }) : assert(tristate || value != null),
+       assert(
+         label != null || labelText != null,
+         'You need to provide either label or labelText',
+       );
 
   /// Whether this checkbox is checked.
   ///
@@ -240,6 +247,9 @@ class _SDGACheckboxState extends State<SDGACheckbox>
       widget.readonly ? null : widget.onChanged;
 
   @override
+  bool get isReadonly => widget.readonly;
+
+  @override
   bool get tristate => widget.tristate;
 
   @override
@@ -254,10 +264,12 @@ class _SDGACheckboxState extends State<SDGACheckbox>
 
     final WidgetStateProperty<MouseCursor> effectiveMouseCursor =
         WidgetStateProperty.resolveWith<MouseCursor>((Set<WidgetState> states) {
-      return CheckboxTheme.of(context).mouseCursor?.resolve(states) ??
-          WidgetStateProperty.resolveAs<MouseCursor>(
-              WidgetStateMouseCursor.clickable, states);
-    });
+          return CheckboxTheme.of(context).mouseCursor?.resolve(states) ??
+              WidgetStateProperty.resolveAs<MouseCursor>(
+                WidgetStateMouseCursor.clickable,
+                states,
+              );
+        });
     final bool hasLabel = widget.label != null || widget.labelText != null;
 
     Widget child = CustomPaint(
@@ -298,7 +310,10 @@ class _SDGACheckboxState extends State<SDGACheckbox>
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
-        states: states,
+        // A read-only control is not disabled, so its label keeps its colour.
+        states: widget.readonly
+            ? states.difference(const <WidgetState>{WidgetState.disabled})
+            : states,
         toggleableWidth: widget.size.size,
       );
     }
@@ -349,10 +364,16 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGACheckboxStyle> {
       position.value,
     )!;
     Color color = Color.lerp(
-        style.activeColor..withAlpha(0), style.activeColor, position.value)!;
+      style.activeColor.withAlpha(0),
+      style.activeColor,
+      position.value,
+    )!;
     void lerp(Color active, double t) {
-      final focusColor =
-          Color.lerp(active..withAlpha(0), active, position.value)!;
+      final focusColor = Color.lerp(
+        active.withAlpha(0),
+        active,
+        position.value,
+      )!;
       color = Color.lerp(color, focusColor, t)!;
     }
 
@@ -445,7 +466,9 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGACheckboxStyle> {
     // Press circle
     if (!reaction.isDismissed && position.isDismissed) {
       canvas.drawRRect(
-          roundedRect, Paint()..color = style.inactivePressedBackgroundColor);
+        roundedRect,
+        Paint()..color = style.inactivePressedBackgroundColor,
+      );
     }
 
     // Focus border
@@ -588,21 +611,21 @@ class _SDGACheckboxStyle {
 
   @override
   int get hashCode => Object.hashAll([
-        disableFocusBorder,
-        focusBorderColor,
-        activeColor,
-        activeHoveredColor,
-        activeFocusedColor,
-        activePressedColor,
-        inactivePressedBackgroundColor,
-        activeDisabledColor,
-        activeBorderDisabledColor,
-        inactiveDisabledColor,
-        iconColor,
-        rippleColor,
-        inactiveBorderColor,
-        iconStrokeWidth,
-      ]);
+    disableFocusBorder,
+    focusBorderColor,
+    activeColor,
+    activeHoveredColor,
+    activeFocusedColor,
+    activePressedColor,
+    inactivePressedBackgroundColor,
+    activeDisabledColor,
+    activeBorderDisabledColor,
+    inactiveDisabledColor,
+    iconColor,
+    rippleColor,
+    inactiveBorderColor,
+    iconStrokeWidth,
+  ]);
 
   @override
   bool operator ==(Object other) {

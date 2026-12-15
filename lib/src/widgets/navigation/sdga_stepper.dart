@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -19,7 +21,7 @@ enum SDGAStepperStyle {
   circle,
 
   /// Displays a dot indicator for each step.
-  dot
+  dot,
 }
 
 /// Represents a single step in the [SDGAStepper].
@@ -55,33 +57,28 @@ class SDGAStep {
 /// {@tool sample}
 ///
 /// ```dart
-/// SDGAStepper<int>(
+/// SDGAStepper(
 ///   direction: Axis.horizontal,
 ///   steps: [
-///     SDGAStep<int>(
-///       value: 1,
+///     SDGAStep(
 ///       title: 'Step 1',
 ///       description: 'Description for Step 1',
-///       state: SDGAStepperState.completed,
 ///     ),
-///     SDGAStep<int>(
-///       value: 2,
+///     SDGAStep(
 ///       title: 'Step 2',
 ///       description: 'Description for Step 2',
-///       state: SDGAStepperState.current,
 ///     ),
-///     SDGAStep<int>(
-///       value: 3,
+///     SDGAStep(
 ///       title: 'Step 3',
 ///       description: 'Description for Step 3',
-///       state: SDGAStepperState.upcoming,
 ///     ),
 ///   ],
 ///   style: SDGAStepperStyle.circle,
 ///   canPressCompletedSteps: true,
 ///   canPressUpcomingSteps: false,
-///   currentStep: 2,
-///   onStepSelected: (step) {
+///   // Steps before index 1 are completed, steps after it are upcoming.
+///   currentStepIndex: 1,
+///   onStepSelected: (index) {
 ///     // Handle step selection
 ///   },
 /// )
@@ -191,11 +188,14 @@ class _SDGAStepperState extends State<SDGAStepper>
     _selectedStepController = AnimationController(
       vsync: this,
       value: 1,
-      duration:
-          widget.enableAnimations ? _kSelectedStepDuration : Duration.zero,
+      duration: widget.enableAnimations
+          ? _kSelectedStepDuration
+          : Duration.zero,
     );
-    _currentStepController =
-        AnimationController(vsync: this, value: _currentStepNormalized);
+    _currentStepController = AnimationController(
+      vsync: this,
+      value: _currentStepNormalized,
+    );
     _currentStep = Tween<double>(
       begin: 0,
       end: widget.steps.length.toDouble(),
@@ -208,10 +208,20 @@ class _SDGAStepperState extends State<SDGAStepper>
   void didUpdateWidget(covariant SDGAStepper oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enableAnimations != oldWidget.enableAnimations) {
-      _selectedStepController.duration =
-          widget.enableAnimations ? _kSelectedStepDuration : Duration.zero;
+      _selectedStepController.duration = widget.enableAnimations
+          ? _kSelectedStepDuration
+          : Duration.zero;
     }
     if (widget.steps.length != oldWidget.steps.length) {
+      // Rescale the controller's value, which is normalized to the old number
+      // of steps, so the indicator keeps its position before animating.
+      if (widget.steps.isNotEmpty) {
+        _currentStepController.value =
+            (_currentStepController.value *
+                    oldWidget.steps.length /
+                    widget.steps.length)
+                .clamp(0.0, 1.0);
+      }
       _currentStep = Tween<double>(
         begin: 0,
         end: widget.steps.length.toDouble(),
@@ -240,37 +250,37 @@ class _SDGAStepperState extends State<SDGAStepper>
       padding: widget.padding,
       direction: widget.direction,
       constraints: widget.constraints,
-      children: List.generate(
-        widget.steps.length,
-        (index) {
-          final bool canGoNext =
-              index < widget.currentStepIndex && widget.canPressCompletedSteps;
-          final bool canGoBack =
-              index > widget.currentStepIndex && widget.canPressUpcomingSteps;
-          final bool canGoCurrent = index == widget.currentStepIndex &&
-              widget.selectedStepIndex != null;
-          final bool intractable = widget.onStepSelected != null &&
-              widget.selectedStepIndex != index &&
-              (canGoNext || canGoBack || canGoCurrent);
+      children: List.generate(widget.steps.length, (index) {
+        final bool canGoNext =
+            index < widget.currentStepIndex && widget.canPressCompletedSteps;
+        final bool canGoBack =
+            index > widget.currentStepIndex && widget.canPressUpcomingSteps;
+        final bool canGoCurrent =
+            index == widget.currentStepIndex &&
+            widget.selectedStepIndex != null;
+        final bool intractable =
+            widget.onStepSelected != null &&
+            widget.selectedStepIndex != index &&
+            (canGoNext || canGoBack || canGoCurrent);
 
-          return _Step(
-            key: SaltedKey(context, index),
-            index: index,
-            currentStepIndex: _currentStep,
-            selectedValue: _selectedStepController,
-            step: widget.steps[index],
-            direction: widget.direction,
-            isCircle: widget.style == SDGAStepperStyle.circle,
-            lastStep: index == widget.steps.length - 1,
-            currentIndex: widget.currentStepIndex,
-            selectedIndex: widget.selectedStepIndex,
-            lastSelectedIndex: _oldSelectedStep,
-            scrollAlignment: widget.scrollAlignment,
-            onSelected:
-                intractable ? () => widget.onStepSelected?.call(index) : null,
-          );
-        },
-      ),
+        return _Step(
+          key: SaltedKey(context, index),
+          index: index,
+          currentStepIndex: _currentStep,
+          selectedValue: _selectedStepController,
+          step: widget.steps[index],
+          direction: widget.direction,
+          isCircle: widget.style == SDGAStepperStyle.circle,
+          lastStep: index == widget.steps.length - 1,
+          currentIndex: widget.currentStepIndex,
+          selectedIndex: widget.selectedStepIndex,
+          lastSelectedIndex: _oldSelectedStep,
+          scrollAlignment: widget.scrollAlignment,
+          onSelected: intractable
+              ? () => widget.onStepSelected?.call(index)
+              : null,
+        );
+      }),
     );
   }
 }

@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -9,7 +11,6 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// ```dart
 /// SDGAAvatarGroup(
 ///   avatars: [avatar1, avatar2, avatar3],
-///   type: SDGAAvatarType.initials,
 ///   size: SDGAAvatarSizes.medium,
 /// )
 /// ```
@@ -18,7 +19,11 @@ class SDGAAvatarGroup extends StatelessWidget {
   const SDGAAvatarGroup({
     super.key,
     required this.avatars,
-    required this.type,
+    @Deprecated(
+      'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
+      'This feature was deprecated after v1.2.0.',
+    )
+    this.type,
     this.size = SDGAAvatarSizes.tiny,
     this.stacked = true,
     this.square = false,
@@ -29,10 +34,21 @@ class SDGAAvatarGroup extends StatelessWidget {
   final List<SDGAAvatar> avatars;
 
   /// The size preset for all avatars in the group.
+  ///
+  /// Every avatar in [avatars] is drawn at this size, whatever size it was
+  /// created with, so that the stacked overlap and the "+N" bubble line up.
   final SDGAAvatarSizes size;
 
-  /// The type of content to display in the avatars.
-  final SDGAAvatarType type;
+  /// The type of content shown by the avatars.
+  ///
+  /// This does not change the avatars: each avatar in [avatars] keeps the
+  /// content type it was created with. The value is not used for layout or
+  /// painting.
+  @Deprecated(
+    'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
+    'This feature was deprecated after v1.2.0.',
+  )
+  final SDGAAvatarType? type;
 
   /// Whether to display the avatars in a stacked layout.
   ///
@@ -41,52 +57,77 @@ class SDGAAvatarGroup extends StatelessWidget {
   final bool stacked;
 
   /// Whether the avatars should be rendered as squares instead of circles.
+  ///
+  /// This applies to every avatar in [avatars] and to the "+N" bubble.
   final bool square;
 
   /// The alignment of the avatar group within its container.
+  ///
+  /// When the group is given an unbounded width (for example as a child of a
+  /// [Row]), it sizes itself to fit all of its avatars and this has no effect.
   final AlignmentGeometry alignment;
+
+  SDGAAvatar _resize(SDGAAvatar avatar) => SDGAAvatar(
+    key: avatar.key,
+    type: avatar.type,
+    size: size,
+    square: square,
+    initials: avatar.initials,
+    initialsWidget: avatar.initialsWidget,
+    icon: avatar.icon,
+    image: avatar.image,
+  );
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: size.size,
-      width: double.infinity,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final totalWidth = constraints.biggest.width;
-          final width =
-              stacked ? size.size * 0.8 : size.size + SDGANumbers.spacingSM;
-          var totalShown =
-              (totalWidth / width).floor().clamp(1, avatars.length);
-          var extra = (totalWidth - ((totalShown - 1) * width + size.size));
-          if (extra < 0 && totalShown > 1) {
-            totalShown--;
-            extra = (totalWidth - ((totalShown - 1) * width + size.size));
-          }
-          extra *= (alignment.resolve(Directionality.of(context)).x + 1) / 2;
-          return Stack(
+    if (avatars.isEmpty) {
+      return SizedBox(height: size.size);
+    }
+    final width = stacked ? size.size * 0.8 : size.size + SDGANumbers.spacingSM;
+    final naturalWidth = (avatars.length - 1) * width + size.size;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final totalWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : naturalWidth;
+        var totalShown = (totalWidth / width).floor().clamp(1, avatars.length);
+        var extra = (totalWidth - ((totalShown - 1) * width + size.size));
+        if (extra < 0 && totalShown > 1) {
+          totalShown--;
+          extra = (totalWidth - ((totalShown - 1) * width + size.size));
+        }
+        // `extra` is the free space. Split it by the resolved (left/right)
+        // alignment, then convert the left offset to a start offset, since
+        // PositionedDirectional measures `start` from the right in RTL.
+        final textDirection = Directionality.of(context);
+        final left = extra * (alignment.resolve(textDirection).x + 1) / 2;
+        final start = textDirection == TextDirection.rtl ? extra - left : left;
+        return SizedBox(
+          height: size.size,
+          width: totalWidth,
+          child: Stack(
             children: [
               for (var i = 0; i < totalShown; i++) ...[
                 if (i < totalShown - 1 || totalShown == avatars.length) ...[
                   PositionedDirectional(
-                    start: extra + i * width,
-                    child: avatars[i],
+                    start: start + i * width,
+                    child: _resize(avatars[i]),
                   ),
                 ] else ...[
                   PositionedDirectional(
-                    start: extra + i * width,
+                    start: start + i * width,
                     child: SDGAAvatar.initials(
                       size: size,
                       square: square,
                       initials: '+${avatars.length - totalShown + 1}',
                     ),
                   ),
-                ]
-              ]
+                ],
+              ],
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

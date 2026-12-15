@@ -2,6 +2,15 @@ import 'package:example/example.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+enum _TooltipPlacement {
+  auto('Auto (Preferred Position)'),
+  beside('Beside Target (Position Delegate)');
+
+  final String text;
+
+  const _TooltipPlacement(this.text);
+}
+
 class TooltipPage extends BaseComponentsPage {
   const TooltipPage({super.key});
 
@@ -15,6 +24,8 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
   bool _showTitle = true;
   bool _showBeak = true;
   bool _inverted = true;
+  bool _wide = false;
+  _TooltipPlacement _placement = _TooltipPlacement.auto;
 
   @override
   Widget buildContent() {
@@ -48,17 +59,41 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
     );
   }
 
+  /// Places the bubble beside the target, vertically centred on it, on the
+  /// right if it fits there and on the left otherwise.
+  Offset _placeBesideTarget(TooltipPositionContext position) {
+    // verticalOffset is half the target's height plus the beak's length.
+    final double gap = position.verticalOffset - position.targetSize.height / 2;
+    final double halfWidth = position.targetSize.width / 2;
+    final Size bubble = position.tooltipSize;
+    double x = position.target.dx + halfWidth + gap;
+    if (x + bubble.width > position.overlaySize.width) {
+      x = position.target.dx - halfWidth - gap - bubble.width;
+    }
+    final double maxY = position.overlaySize.height - bubble.height;
+    final double y = (position.target.dy - bubble.height / 2).clamp(
+      0.0,
+      maxY < 0 ? 0.0 : maxY,
+    );
+    return Offset(x, y);
+  }
+
   Widget _wrapWithTooltip({Key? key, required Widget child}) {
+    final String message = _wide
+        ? AppLocalizations.of(context)!.tooltipWideBody
+        : "Max width of tooltips is 240px - text will wrap automatically";
     return SDGATooltip(
       key: key,
       inverted: _inverted,
       showBeak: _showBeak,
       triggerMode: TooltipTriggerMode.tap,
-      semanticMessage:
-          "Max width of tooltips is 240px - text will wrap automatically",
+      constraints: _wide ? const BoxConstraints(maxWidth: 320) : null,
+      positionDelegate: _placement == _TooltipPlacement.beside
+          ? _placeBesideTarget
+          : null,
+      semanticMessage: message,
       title: _showTitle ? const Text("Tooltip title") : null,
-      body: const Text(
-          "Max width of tooltips is 240px - text will wrap automatically"),
+      body: Text(message),
       icon: _showIcon
           ? const SDGAFeedbackIcon.customSize(
               size: 18,
@@ -79,6 +114,8 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
       _buildShowTitleProperty(),
       _buildShowBeakProperty(),
       _buildInvertedProperty(),
+      _buildPlacementProperty(),
+      _buildWideProperty(),
     ];
   }
 
@@ -120,6 +157,24 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
       value: _inverted,
       title: const Text('Inverted'),
       onChanged: (value) => setState(() => _inverted = value),
+    );
+  }
+
+  Widget _buildPlacementProperty() {
+    return buildSelectionProperty(
+      title: 'Placement',
+      value: _placement.text,
+      values: _TooltipPlacement.values,
+      getText: (item) => item.text,
+      onSelected: (item) => setState(() => _placement = item),
+    );
+  }
+
+  Widget _buildWideProperty() {
+    return SDGASwitchListTile(
+      value: _wide,
+      title: const Text('Wide Bubble (Constraints, max 320px)'),
+      onChanged: (value) => setState(() => _wide = value),
     );
   }
 }

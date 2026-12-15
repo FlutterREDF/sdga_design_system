@@ -1,7 +1,12 @@
+// Derived from Flutter 3.50.3: `Switch`
+// (packages/flutter/lib/src/material/switch.dart).
+
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -44,12 +49,12 @@ class SDGASwitch extends StatefulWidget {
     this.dragStartBehavior = DragStartBehavior.start,
     this.focusNode,
     this.autofocus = false,
-  })  : label = null,
-        labelText = null,
-        alertMessage = null,
-        helperText = null,
-        trailSwitch = false,
-        alertType = SDGAAlertType.error;
+  }) : label = null,
+       labelText = null,
+       alertMessage = null,
+       helperText = null,
+       trailSwitch = false,
+       alertType = SDGAAlertType.error;
 
   /// Creates a SDGA Design switch with additional layout options.
   ///
@@ -71,8 +76,10 @@ class SDGASwitch extends StatefulWidget {
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
     this.trailSwitch = false,
-  }) : assert(label != null || labelText != null,
-            'You need to provide either label or labelText');
+  }) : assert(
+         label != null || labelText != null,
+         'You need to provide either label or labelText',
+       );
 
   /// Whether this switch is on or off.
   final bool value;
@@ -147,11 +154,22 @@ class SDGASwitch extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(FlagProperty('value',
-        value: value, ifTrue: 'on', ifFalse: 'off', showName: true));
-    properties.add(ObjectFlagProperty<ValueChanged<bool>>(
-        'onChanged', onChanged,
-        ifNull: 'disabled'));
+    properties.add(
+      FlagProperty(
+        'value',
+        value: value,
+        ifTrue: 'on',
+        ifFalse: 'off',
+        showName: true,
+      ),
+    );
+    properties.add(
+      ObjectFlagProperty<ValueChanged<bool>>(
+        'onChanged',
+        onChanged,
+        ifNull: 'disabled',
+      ),
+    );
   }
 }
 
@@ -169,6 +187,13 @@ class _SDGASwitchState extends State<SDGASwitch>
   void didUpdateWidget(SDGASwitch oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
+      // During a drag we may have modified the curve, reset it if its possible
+      // to do without visual discontinuation.
+      if (position.value == 0.0 || position.value == 1.0) {
+        position
+          ..curve = Curves.easeIn
+          ..reverseCurve = Curves.easeOut;
+      }
       animateToValue();
     }
   }
@@ -248,10 +273,12 @@ class _SDGASwitchState extends State<SDGASwitch>
 
     final WidgetStateProperty<MouseCursor> effectiveMouseCursor =
         WidgetStateProperty.resolveWith<MouseCursor>((Set<WidgetState> states) {
-      return SwitchTheme.of(context).mouseCursor?.resolve(states) ??
-          WidgetStateProperty.resolveAs<MouseCursor>(
-              WidgetStateMouseCursor.clickable, states);
-    });
+          return SwitchTheme.of(context).mouseCursor?.resolve(states) ??
+              WidgetStateProperty.resolveAs<MouseCursor>(
+                WidgetStateMouseCursor.clickable,
+                states,
+              );
+        });
     final bool hasLabel = widget.label != null || widget.labelText != null;
 
     Widget child = GestureDetector(
@@ -337,11 +364,17 @@ class _SwitchPainter extends SDGAToggleablePainter<_SDGASwitchStyle> {
     }
 
     Color color = _lerpByPosition(
-        style.activeColor.withValues(alpha: 0), style.activeColor);
-    Color outlineColor =
-        _lerpByPosition(style.inactiveColor, style.inactiveColor.withAlpha(0));
-    Color thumbColor =
-        _lerpByPosition(style.inactiveColor, style.activeThumbColor);
+      style.activeColor.withValues(alpha: 0),
+      style.activeColor,
+    );
+    Color outlineColor = _lerpByPosition(
+      style.inactiveColor,
+      style.inactiveColor.withAlpha(0),
+    );
+    Color thumbColor = _lerpByPosition(
+      style.inactiveColor,
+      style.activeThumbColor,
+    );
     void lerp(Color active, Color inactive, double t) {
       final newColor = _lerpByPosition(active.withAlpha(0), active);
       final newThumbColor = _lerpByPosition(inactive, style.activeThumbColor);
@@ -352,16 +385,25 @@ class _SwitchPainter extends SDGAToggleablePainter<_SDGASwitchStyle> {
     }
 
     if (isFocused) {
-      lerp(style.activeFocusedColor, style.inactiveFocusedColor,
-          reactionFocusFade.value);
+      lerp(
+        style.activeFocusedColor,
+        style.inactiveFocusedColor,
+        reactionFocusFade.value,
+      );
     }
     if (isHovered) {
-      lerp(style.activeHoveredColor, style.inactiveHoveredColor,
-          reactionHoverFade.value);
+      lerp(
+        style.activeHoveredColor,
+        style.inactiveHoveredColor,
+        reactionHoverFade.value,
+      );
     }
     if (isPressed) {
       lerp(
-          style.activePressedColor, style.inactivePressedColor, reaction.value);
+        style.activePressedColor,
+        style.inactivePressedColor,
+        reaction.value,
+      );
     }
     if (isDisabled) {
       lerp(style.activeDisabledColor, style.inactiveDisabledColor, 1);
@@ -371,7 +413,9 @@ class _SwitchPainter extends SDGAToggleablePainter<_SDGASwitchStyle> {
     if (!reactionHoverFade.isDismissed &&
         (!style.disableFocusBorder || !isFocused)) {
       canvas.drawRRect(
-          roundedRect.inflate(4), Paint()..color = style.rippleColor);
+        roundedRect.inflate(4),
+        Paint()..color = style.rippleColor,
+      );
     }
 
     // Outline
@@ -435,37 +479,37 @@ class _SDGASwitchStyle {
   _SDGASwitchStyle({
     required SDGAColorScheme colors,
     this.disableFocusBorder = false,
-  })  : focusBorderColor = colors.borders.black,
-        activeColor = colors.controls.primaryChecked,
-        inactiveColor = colors.controls.neutralChecked,
-        activeHoveredColor = colors.controls.primaryHovered,
-        inactiveHoveredColor = colors.controls.neutralHovered,
-        activeFocusedColor = colors.controls.primaryFocused,
-        inactiveFocusedColor = colors.controls.neutralFocused,
-        activePressedColor = colors.controls.primaryPressed,
-        inactivePressedColor = colors.controls.neutralPressed,
-        activeDisabledColor = colors.globals.backgroundDisabledPrimary,
-        inactiveDisabledColor = colors.globals.backgroundDisabled,
-        activeThumbColor = colors.backgrounds.surfaceOnColor,
-        rippleColor = colors.controls.rippleEffect;
+  }) : focusBorderColor = colors.borders.black,
+       activeColor = colors.controls.primaryChecked,
+       inactiveColor = colors.controls.neutralChecked,
+       activeHoveredColor = colors.controls.primaryHovered,
+       inactiveHoveredColor = colors.controls.neutralHovered,
+       activeFocusedColor = colors.controls.primaryFocused,
+       inactiveFocusedColor = colors.controls.neutralFocused,
+       activePressedColor = colors.controls.primaryPressed,
+       inactivePressedColor = colors.controls.neutralPressed,
+       activeDisabledColor = colors.globals.backgroundDisabledPrimary,
+       inactiveDisabledColor = colors.globals.backgroundDisabled,
+       activeThumbColor = colors.backgrounds.surfaceOnColor,
+       rippleColor = colors.controls.rippleEffect;
 
   @override
   int get hashCode => Object.hashAll([
-        disableFocusBorder,
-        focusBorderColor,
-        activeColor,
-        inactiveColor,
-        activeHoveredColor,
-        inactiveHoveredColor,
-        activeFocusedColor,
-        inactiveFocusedColor,
-        activePressedColor,
-        inactivePressedColor,
-        activeDisabledColor,
-        inactiveDisabledColor,
-        activeThumbColor,
-        rippleColor,
-      ]);
+    disableFocusBorder,
+    focusBorderColor,
+    activeColor,
+    inactiveColor,
+    activeHoveredColor,
+    inactiveHoveredColor,
+    activeFocusedColor,
+    inactiveFocusedColor,
+    activePressedColor,
+    inactivePressedColor,
+    activeDisabledColor,
+    inactiveDisabledColor,
+    activeThumbColor,
+    rippleColor,
+  ]);
 
   @override
   bool operator ==(Object other) {

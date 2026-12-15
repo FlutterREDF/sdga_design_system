@@ -7,8 +7,7 @@ enum _SDGAListType {
   tile('Normal List Tile'),
   switchTile('Switch List Tile'),
   radioTile('Radio List Tile'),
-  checkboxTile('Checkbox List Tile'),
-  ;
+  checkboxTile('Checkbox List Tile');
 
   final String text;
 
@@ -30,6 +29,7 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
   bool _leadingIcon = false;
   bool _showDescription = false;
   bool _selected = false;
+  int? _radioValue;
   bool _intermediate = false;
   bool? _checked = false;
 
@@ -46,8 +46,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           focusNode: focusNode,
           enabled: !_disabled,
           onTap: () {},
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,
@@ -57,23 +58,40 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
         );
         break;
       case _SDGAListType.radioTile:
-        child = SDGARadioListTile<bool>(
-          title: const Text("Title"),
-          focusNode: focusNode,
-          value: true,
-          groupValue: _selected,
-          toggleable: true,
-          style: _style,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
-          leading: _leadingIcon
-              ? const SDGAIcon(SDGAIconsStroke.settingsError01)
-              : null,
-          onChanged: _disabled
-              ? null
-              : (value) {
-                  setState(() => _selected = value ?? false);
-                },
+        // Several tiles in one RadioGroup, so the arrow keys can move the
+        // selection between them.
+        final l10n = AppLocalizations.of(context)!;
+        final titles = [l10n.cityRiyadh, l10n.cityJeddah, l10n.cityDammam];
+        child = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RadioGroup<int>(
+              groupValue: _radioValue,
+              onChanged: (value) => setState(() => _radioValue = value),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < titles.length; i++)
+                    SDGARadioListTile<int>(
+                      title: Text(titles[i]),
+                      focusNode: i == 0 ? focusNode : null,
+                      value: i,
+                      toggleable: true,
+                      enabled: !_disabled,
+                      style: _style,
+                      subtitle: _showDescription
+                          ? const Text("Description goes here")
+                          : null,
+                      leading: _leadingIcon
+                          ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: SDGANumbers.spacingXL),
+            buildHintText(l10n.radioKeyboardHint),
+          ],
         );
         break;
       case _SDGAListType.checkboxTile:
@@ -83,8 +101,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           value: _checked,
           tristate: _intermediate,
           style: _style,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,
@@ -96,8 +115,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           title: const Text("Title"),
           focusNode: focusNode,
           value: _selected,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,
@@ -131,6 +151,8 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
       ] else if (_type == _SDGAListType.checkboxTile) ...[
         _buildCheckedProperty(),
         _buildIntermediateProperty(),
+      ] else if (_type == _SDGAListType.radioTile) ...[
+        _buildRadioSelectedProperty(),
       ] else ...[
         _buildSelectedProperty(),
       ],
@@ -184,6 +206,14 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
       value: _selected,
       title: const Text('Selected'),
       onChanged: (value) => setState(() => _selected = value),
+    );
+  }
+
+  Widget _buildRadioSelectedProperty() {
+    return SDGASwitchListTile(
+      value: _radioValue != null,
+      title: const Text('Selected'),
+      onChanged: (value) => setState(() => _radioValue = value ? 0 : null),
     );
   }
 

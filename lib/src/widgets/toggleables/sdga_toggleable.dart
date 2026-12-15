@@ -1,5 +1,6 @@
-// This is the a copy of the flutter's toggleable.dart file with some modifications
-// to meet our needs like the press state when pressing the toggleable
+// Derived from Flutter 3.50.3: `ToggleableStateMixin`
+// (packages/flutter/lib/src/widgets/toggleable.dart).
+// Modified to meet our needs, like the press state when pressing the toggleable.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -10,6 +11,9 @@ const Duration _kToggleDuration = Duration(milliseconds: 200);
 
 // Duration of the fade animation for the reaction when focus and hover occur.
 const Duration _kReactionFadeDuration = Duration(milliseconds: 50);
+
+// Default duration of the radial reaction animation.
+const Duration _kReactionAnimationDuration = Duration(milliseconds: 100);
 
 /// A mixin for [StatefulWidget]s that implement toggleable
 /// controls with toggle animations (e.g. [Switch]es, [CupertinoSwitch]es,
@@ -91,8 +95,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// The amount of time a circular ink response should take to expand to its
   /// full size if a radial reaction is drawn using
   /// [SDGAToggleablePainter.paintRadialReaction].
-  Duration? get reactionAnimationDuration => _reactionAnimationDuration;
-  final Duration _reactionAnimationDuration = const Duration(milliseconds: 100);
+  Duration? get reactionAnimationDuration => _kReactionAnimationDuration;
 
   /// Whether [value] of this control can be changed by user interaction.
   ///
@@ -101,6 +104,13 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// non-interactive. A disabled checkbox, for example, is displayed using a
   /// grey color and its value cannot be changed.
   bool get isInteractive => onChanged != null;
+
+  /// Whether this control is read-only.
+  ///
+  /// A read-only control cannot be changed, so [onChanged] returns null, but
+  /// it is not disabled: it is announced to assistive technologies as enabled
+  /// and read-only rather than as disabled. Defaults to false.
+  bool get isReadonly => false;
 
   late final Map<Type, Action<Intent>> _actionMap = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _handleTap),
@@ -149,7 +159,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
       reverseCurve: Curves.easeOut,
     );
     _reactionController = AnimationController(
-      duration: _reactionAnimationDuration,
+      duration: reactionAnimationDuration ?? _kReactionAnimationDuration,
       vsync: this,
     );
     _reaction = CurvedAnimation(
@@ -293,12 +303,12 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   ///  * [WidgetState.focused], if the SDGAToggleable has input focus
   ///  * [WidgetState.selected], if [value] is true or null
   Set<WidgetState> get states => <WidgetState>{
-        if (!isInteractive) WidgetState.disabled,
-        if (_downPosition != null) WidgetState.pressed,
-        if (_hovering) WidgetState.hovered,
-        if (_focused) WidgetState.focused,
-        if (value ?? true) WidgetState.selected,
-      };
+    if (!isInteractive) WidgetState.disabled,
+    if (_downPosition != null) WidgetState.pressed,
+    if (_hovering) WidgetState.hovered,
+    if (_focused) WidgetState.focused,
+    if (value ?? true) WidgetState.selected,
+  };
 
   /// Typically wraps a `painter` that draws the actual visuals of the
   /// SDGAToggleable with logic to toggle it.
@@ -345,7 +355,8 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
         onTapUp: isInteractive ? _handleTapEnd : null,
         onTapCancel: isInteractive ? _handleTapEnd : null,
         child: Semantics(
-          enabled: isInteractive,
+          enabled: isInteractive || isReadonly,
+          readOnly: isReadonly ? true : null,
           child: child,
         ),
       ),

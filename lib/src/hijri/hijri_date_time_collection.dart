@@ -10,10 +10,21 @@ const List<String> _easternArabicNumerals = [
   '٦',
   '٧',
   '٨',
-  '٩'
+  '٩',
 ];
 
-/// Umm al-quara based array, to convert the date to hijri date time.
+/// Umm al-Qura month starts, from 1 Muharram 1343 to 1 Muharram 1501.
+///
+/// Each entry is the Julian Day Number of the first day of a Hijri month
+/// minus 2400000 (that is, the Modified Julian Day plus one). Entry `i` is
+/// the start of the month `i` months after 1 Muharram 1343, and the last
+/// entry (1 Muharram 1501) only marks the end of 1500 AH.
+///
+/// The data is R.H. van Gent's Umm al-Qura table (the same data as the
+/// `hijridate` package). Twelve entries in 1343-1364 AH, which produced
+/// impossible 28- and 31-day months, were replaced with the values of the
+/// JDK's Umm al-Qura `HijrahChronology` data, between the nearest entries on
+/// which both sources agree.
 const List<int> _kDateCollection = <int>[
   23999,
   24029,
@@ -22,8 +33,8 @@ const List<int> _kDateCollection = <int>[
   24118,
   24147,
   24177,
-  24207,
-  24237,
+  24206,
+  24236,
   24265,
   24295,
   24325,
@@ -43,11 +54,11 @@ const List<int> _kDateCollection = <int>[
   24738,
   24767,
   24797,
-  24826,
+  24827,
   24857,
   24886,
   24916,
-  24944,
+  24945,
   24974,
   25004,
   25033,
@@ -84,12 +95,12 @@ const List<int> _kDateCollection = <int>[
   25948,
   25978,
   26008,
-  26037,
-  26066,
+  26038,
+  26068,
   26097,
-  26125,
-  26155,
-  26184,
+  26126,
+  26156,
+  26185,
   26214,
   26243,
   26273,
@@ -97,7 +108,7 @@ const List<int> _kDateCollection = <int>[
   26332,
   26362,
   26392,
-  26420,
+  26422,
   26451,
   26481,
   26510,
@@ -275,8 +286,8 @@ const List<int> _kDateCollection = <int>[
   31589,
   31618,
   31648,
-  31676,
-  31706,
+  31677,
+  31707,
   31736,
   31766,
   31795,
@@ -1911,5 +1922,5 @@ const List<int> _kDateCollection = <int>[
   79900,
   79930,
   79960,
-  79990
+  79990,
 ];

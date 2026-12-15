@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -31,8 +33,9 @@ class SDGADatePickerStyles {
             ? colors.buttons.backgroundPrimaryDefault
             : colors.texts.defaultColor,
         selected: colors.texts.onColorPrimary,
-        hovered:
-            colors.isDark && isCurrentDate ? colors.texts.onColorPrimary : null,
+        hovered: colors.isDark && isCurrentDate
+            ? colors.texts.onColorPrimary
+            : null,
         disabled: isSelected
             ? colors.texts.onColorPrimary
             : colors.globals.textDefaultDisabled,
@@ -59,20 +62,22 @@ class SDGADatePickerStyles {
     return WidgetStateProperty.resolveWith(
       (states) => SDGAUtils.resolveWidgetState(
         states,
-        fallback:
-            isSelected ? colors.forms.datecellBackgroundDefault : transparent,
-        disabled:
-            isSelected ? colors.globals.backgroundDisabledPrimary : transparent,
+        fallback: isSelected
+            ? colors.forms.datecellBackgroundDefault
+            : transparent,
+        disabled: isSelected
+            ? colors.globals.backgroundDisabledPrimary
+            : transparent,
         pressed: isSelected
             ? colors.forms.datecellBackgroundPressed
             : isCurrentDate
-                ? colors.forms.datecellBackground200
-                : colors.forms.datecellTodayBackgroundPressed,
+            ? colors.forms.datecellBackground200
+            : colors.forms.datecellTodayBackgroundPressed,
         hovered: isSelected
             ? colors.forms.datecellBackgroundHovered
             : isCurrentDate
-                ? colors.forms.datecellBackground100
-                : colors.forms.datecellTodayBackgroundHovered,
+            ? colors.forms.datecellBackground100
+            : colors.forms.datecellTodayBackgroundHovered,
         focused: isSelected
             ? colors.forms.datecellBackgroundFocused
             : colors.forms.datecellTodayBackgroundFocused,
@@ -100,27 +105,21 @@ class SDGADatePickerStyles {
       (states) => SDGAUtils.resolveWidgetState(
         states,
         fallback: isCurrentDate
-            ? Border.all(
-                color: colors.borders.primary,
-                width: 2,
-              )
+            ? Border.all(color: colors.borders.primary, width: 2)
             : null,
         disabled: isCurrentDate
             ? isSelected
-                ? SDGADoubleBorder(
-                    firstBorder: Border.all(
-                      color: colors.texts.onColorPrimary,
-                      width: 4,
-                    ),
-                    secondBorder: Border.all(
-                      color: colors.globals.backgroundDisabledPrimary,
-                      width: 2,
-                    ),
-                  )
-                : Border.all(
-                    color: colors.borders.disabled,
-                    width: 2,
-                  )
+                  ? SDGADoubleBorder(
+                      firstBorder: Border.all(
+                        color: colors.texts.onColorPrimary,
+                        width: 4,
+                      ),
+                      secondBorder: Border.all(
+                        color: colors.globals.backgroundDisabledPrimary,
+                        width: 2,
+                      ),
+                    )
+                  : Border.all(color: colors.borders.disabled, width: 2)
             : null,
         selected: isCurrentDate
             ? SDGADoubleBorder(
@@ -130,10 +129,10 @@ class SDGADatePickerStyles {
                 ),
                 secondBorder: Border.all(
                   color: background(
-                          colors: colors,
-                          isCurrentDate: isCurrentDate,
-                          isSelected: isSelected)
-                      .resolve(states),
+                    colors: colors,
+                    isCurrentDate: isCurrentDate,
+                    isSelected: isSelected,
+                  ).resolve(states),
                   width: 2,
                 ),
               )
@@ -144,15 +143,9 @@ class SDGADatePickerStyles {
                   color: colors.texts.onColorPrimary,
                   width: 4,
                 ),
-                secondBorder: Border.all(
-                  color: colors.borders.black,
-                  width: 2,
-                ),
+                secondBorder: Border.all(color: colors.borders.black, width: 2),
               )
-            : Border.all(
-                color: colors.borders.black,
-                width: 2,
-              ),
+            : Border.all(color: colors.borders.black, width: 2),
       ),
     );
   }

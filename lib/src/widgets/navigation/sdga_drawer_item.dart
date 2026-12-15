@@ -14,10 +14,10 @@ class SDGADrawerItem extends StatefulWidget {
     this.excludeTrailingFocus = true,
     this.excludeLeadingFocus = true,
     this.selected = false,
-  })  : _type = _SDGADrawerItemType.link,
-        enabled = onTap != null,
-        initiallyExpanded = false,
-        items = null;
+  }) : _type = _SDGADrawerItemType.link,
+       enabled = onTap != null,
+       initiallyExpanded = false,
+       items = null;
 
   /// Creates an expandable drawer item.
   const SDGADrawerItem.expandable({
@@ -27,26 +27,26 @@ class SDGADrawerItem extends StatefulWidget {
     required String this.label,
     this.enabled = true,
     required List<SDGADrawerSubItem> this.items,
-  })  : _type = _SDGADrawerItemType.expandable,
-        selected = false,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        trailing = null,
-        onTap = null;
+  }) : _type = _SDGADrawerItemType.expandable,
+       selected = false,
+       excludeTrailingFocus = true,
+       excludeLeadingFocus = true,
+       trailing = null,
+       onTap = null;
 
   /// Creates a divider between items.
   const SDGADrawerItem.divider({super.key})
-      : _type = _SDGADrawerItemType.divider,
-        selected = false,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        enabled = true,
-        initiallyExpanded = false,
-        leading = null,
-        label = null,
-        trailing = null,
-        items = null,
-        onTap = null;
+    : _type = _SDGADrawerItemType.divider,
+      selected = false,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      enabled = true,
+      initiallyExpanded = false,
+      leading = null,
+      label = null,
+      trailing = null,
+      items = null,
+      onTap = null;
 
   /// A widget to display before the label.
   ///
@@ -158,13 +158,16 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
               firstChild: const SizedBox(width: double.infinity),
               secondChild: Column(children: widget.items ?? []),
               firstCurve: const Interval(0.0, 0.6, curve: Curves.fastOutSlowIn),
-              secondCurve:
-                  const Interval(0.4, 1.0, curve: Curves.fastOutSlowIn),
+              secondCurve: const Interval(
+                0.4,
+                1.0,
+                curve: Curves.fastOutSlowIn,
+              ),
               sizeCurve: Curves.fastOutSlowIn,
               crossFadeState: _isExpanded
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,
-            )
+            ),
           ],
         );
       case _SDGADrawerItemType.divider:
@@ -175,8 +178,9 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
   Widget _buildDivider(SDGAColorScheme colors) {
     return Container(
       height: 1,
-      color:
-          _onColor ? colors.alphas.white30 : colors.borders.backgroundNeutral,
+      color: _onColor
+          ? colors.alphas.white30
+          : colors.borders.backgroundNeutral,
       margin: const EdgeInsets.symmetric(
         vertical: SDGANumbers.spacingLG,
         horizontal: SDGANumbers.spacingXL,
@@ -200,8 +204,9 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
     return SDGAAction(
       selected: widget.selected,
       onTap: onTap,
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       border: _getBorder(colors, onColor, expandable),
       backgroundColor: _getBackgroundColor(colors, onColor),
       textColor: _getTextColor(colors, onColor),
@@ -292,8 +297,9 @@ class SDGADrawerSubItem extends StatelessWidget with _SDGADrawerItemStyle {
     return SDGAAction(
       selected: selected,
       onTap: onTap,
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       border: _getBorder(colors, onColor),
       backgroundColor: _getBackgroundColor(colors, onColor),
       textColor: _getTextColor(colors, onColor),
@@ -334,79 +340,77 @@ mixin _SDGADrawerItemStyle {
   WidgetStateProperty<Color?> _getBackgroundColor(
     SDGAColorScheme colors,
     bool onColor,
-  ) =>
-      WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback: null,
-          pressed: onColor
-              ? colors.buttons.backgroundTransparentPressed
-              : colors.buttons.backgroundNeutralPressed,
-          hovered: onColor
-              ? colors.buttons.backgroundTransparentHovered
-              : colors.buttons.backgroundNeutralHovered,
-          selected: onColor
-              ? colors.buttons.backgroundTransparentSelected
-              : colors.buttons.backgroundNeutralSelected,
-        ),
-      );
+  ) => WidgetStateProperty.resolveWith(
+    (states) => SDGAUtils.resolveWidgetState(
+      states,
+      fallback: null,
+      pressed: onColor
+          ? colors.buttons.backgroundTransparentPressed
+          : colors.buttons.backgroundNeutralPressed,
+      hovered: onColor
+          ? colors.buttons.backgroundTransparentHovered
+          : colors.buttons.backgroundNeutralHovered,
+      selected: onColor
+          ? colors.buttons.backgroundTransparentSelected
+          : colors.buttons.backgroundNeutralSelected,
+    ),
+  );
 
   WidgetStateProperty<Color?> _getTextColor(
     SDGAColorScheme colors,
     bool onColor,
-  ) =>
-      WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback:
-              onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
-          selected:
-              onColor ? colors.texts.onColorPrimary : colors.texts.primary,
-          pressed:
-              onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
-          disabled: onColor
-              ? colors.globals.textDefaultOnColorDisabled
-              : colors.globals.textDefaultDisabled,
-        ),
-      );
+  ) => WidgetStateProperty.resolveWith(
+    (states) => SDGAUtils.resolveWidgetState(
+      states,
+      fallback: onColor
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
+      selected: onColor ? colors.texts.onColorPrimary : colors.texts.primary,
+      pressed: onColor
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
+      disabled: onColor
+          ? colors.globals.textDefaultOnColorDisabled
+          : colors.globals.textDefaultDisabled,
+    ),
+  );
 
   WidgetStateProperty<BoxBorder?> _getBorder(
     SDGAColorScheme colors,
     bool onColor, [
     bool expandable = false,
-  ]) =>
-      WidgetStateProperty.resolveWith(
-        (states) => SDGAUtils.resolveWidgetState(
-          states,
-          fallback: null,
-          focused: Border.all(
-            color: onColor ? colors.borders.white : colors.borders.black,
-            width: 2,
+  ]) => WidgetStateProperty.resolveWith(
+    (states) => SDGAUtils.resolveWidgetState(
+      states,
+      fallback: null,
+      focused: Border.all(
+        color: onColor ? colors.borders.white : colors.borders.black,
+        width: 2,
+      ),
+      selected: SDGAIndicatorBorder(
+        padding: 6,
+        border: BorderDirectional(
+          start: BorderSide(
+            width: 6,
+            color: onColor
+                ? colors.backgrounds.white
+                : colors.backgrounds.primary,
           ),
-          selected: SDGAIndicatorBorder(
-            padding: 6,
-            border: BorderDirectional(
-              start: BorderSide(
-                width: 6,
-                color: onColor
-                    ? colors.backgrounds.white
-                    : colors.backgrounds.primary,
-              ),
-            ),
-          ),
-          pressed: !expandable
-              ? SDGAIndicatorBorder(
-                  padding: 6,
-                  border: BorderDirectional(
-                    start: BorderSide(
-                      width: 6,
-                      color: onColor
-                          ? colors.alphas.white60
-                          : colors.backgrounds.neutral800,
-                    ),
-                  ),
-                )
-              : null,
         ),
-      );
+      ),
+      pressed: !expandable
+          ? SDGAIndicatorBorder(
+              padding: 6,
+              border: BorderDirectional(
+                start: BorderSide(
+                  width: 6,
+                  color: onColor
+                      ? colors.alphas.white60
+                      : colors.backgrounds.neutral800,
+                ),
+              ),
+            )
+          : null,
+    ),
+  );
 }

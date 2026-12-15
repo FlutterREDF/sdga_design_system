@@ -19,41 +19,41 @@ class SDGAMenuItem extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
-  })  : _type = _SDGAMenuItemType.item,
-        enabled = onTap != null;
+  }) : _type = _SDGAMenuItemType.item,
+       enabled = onTap != null;
 
   /// Creates a group title.
   const SDGAMenuItem.groupTitle(Widget this.label, {super.key})
-      : _type = _SDGAMenuItemType.title,
-        enabled = true,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        leading = null,
-        trailing = null,
-        autofocus = false,
-        enableFeedback = null,
-        focusNode = null,
-        onFocusChange = null,
-        selected = null,
-        onTap = null,
-        onLongPress = null;
+    : _type = _SDGAMenuItemType.title,
+      enabled = true,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      leading = null,
+      trailing = null,
+      autofocus = false,
+      enableFeedback = null,
+      focusNode = null,
+      onFocusChange = null,
+      selected = null,
+      onTap = null,
+      onLongPress = null;
 
   /// Creates a divider between items.
   const SDGAMenuItem.divider({super.key})
-      : _type = _SDGAMenuItemType.divider,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        enabled = true,
-        leading = null,
-        label = null,
-        trailing = null,
-        autofocus = false,
-        enableFeedback = null,
-        focusNode = null,
-        onFocusChange = null,
-        selected = null,
-        onTap = null,
-        onLongPress = null;
+    : _type = _SDGAMenuItemType.divider,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      enabled = true,
+      leading = null,
+      label = null,
+      trailing = null,
+      autofocus = false,
+      enableFeedback = null,
+      focusNode = null,
+      onFocusChange = null,
+      selected = null,
+      onTap = null,
+      onLongPress = null;
 
   /// A widget to display before the label.
   ///
@@ -111,6 +111,10 @@ class SDGAMenuItem extends StatelessWidget {
   /// Whether this menu item is selected or not.
   ///
   /// This is passed to [Semantics] widget to indicate that this item is selected.
+  ///
+  /// Inside an [SDGAMenu], an item is announced as a menu item
+  /// ([SemanticsRole.menuItem]) and a button, with its [enabled] state, its
+  /// label and, when this is not null, this selected state.
   final bool? selected;
 
   /// {@macro flutter.material.inkwell.onFocusChange}
@@ -136,11 +140,12 @@ class SDGAMenuItem extends StatelessWidget {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     switch (_type) {
       case _SDGAMenuItemType.item:
-        return _buildItem(colors);
+        return _buildItem(context, colors);
       case _SDGAMenuItemType.title:
         return AnimatedDefaultTextStyle(
-          style: SDGATextStyles.textExtraSmallBold
-              .copyWith(color: colors.texts.secondaryParagraph),
+          style: SDGATextStyles.textExtraSmallBold.copyWith(
+            color: colors.texts.secondaryParagraph,
+          ),
           duration: kThemeChangeDuration,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(
@@ -163,7 +168,7 @@ class SDGAMenuItem extends StatelessWidget {
     }
   }
 
-  Widget _buildItem(SDGAColorScheme colors) {
+  Widget _buildItem(BuildContext context, SDGAColorScheme colors) {
     final TextStyle mainStyle = SDGATextStyles.textMediumRegular.copyWith(
       color: enabled
           ? colors.texts.defaultColor
@@ -193,11 +198,12 @@ class SDGAMenuItem extends StatelessWidget {
         child: trailing!,
       );
     }
-    return Padding(
+    final Widget item = Padding(
       padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
       child: SDGAAction(
-        borderRadius:
-            const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SDGANumbers.radiusSmall),
+        ),
         border: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState<Border?>(
             states,
@@ -227,8 +233,9 @@ class SDGAMenuItem extends StatelessWidget {
           child: SafeArea(
             top: false,
             bottom: false,
-            minimum:
-                const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+            minimum: const EdgeInsets.symmetric(
+              horizontal: SDGANumbers.spacingMD,
+            ),
             child: SDGAAnimatedWidget<IconThemeData>(
               duration: kThemeChangeDuration,
               value: IconThemeData(
@@ -239,10 +246,7 @@ class SDGAMenuItem extends StatelessWidget {
               ),
               lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
               builder: (context, value, child) {
-                return IconTheme.merge(
-                  data: value,
-                  child: child!,
-                );
+                return IconTheme.merge(data: value, child: child!);
               },
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 40),
@@ -264,6 +268,17 @@ class SDGAMenuItem extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    // Like PopupMenuItem (and MenuItemButton on the web): one node per item
+    // that is a button with an enabled state, and a menu item inside a menu.
+    return MergeSemantics(
+      child: Semantics(
+        role: _SDGAMenuPanelScope.isIn(context) ? SemanticsRole.menuItem : null,
+        button: true,
+        selected: selected,
+        enabled: enabled,
+        child: item,
       ),
     );
   }

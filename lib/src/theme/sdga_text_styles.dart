@@ -36,10 +36,7 @@ class SDGATextStyle extends TextStyle {
     super.debugLabel,
     super.fontFamilyFallback,
     super.overflow,
-  }) : super(
-          fontFamily: 'IBMPlexSansArabic',
-          package: 'sdga_design_system',
-        );
+  }) : super(fontFamily: 'IBMPlexSansArabic', package: 'sdga_design_system');
 }
 
 /// Defines the complete set of text styles used in the SDGA design system.
@@ -62,6 +59,8 @@ class SDGATextStyles {
     These styles are optimized for headings and large text elements.
     They feature larger sizes and specific letter spacing adjustments
     for better visual impact.
+    The design token's letter spacing is -2% (em). Flutter's letterSpacing
+    is in logical pixels, so it is expressed as -0.02 * fontSize.
   */
 
   /// Extra Extra Large Display - Medium (72px)
@@ -69,7 +68,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraExtraLargeMedium = SDGATextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 72,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 72,
     height: 90 / 72,
   );
 
@@ -78,7 +77,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraExtraLargeSemiBold = SDGATextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 72,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 72,
     height: 90 / 72,
   );
 
@@ -87,7 +86,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraExtraLargeBold = SDGATextStyle(
     fontWeight: FontWeight.w700,
     fontSize: 72,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 72,
     height: 90 / 72,
   );
 
@@ -96,7 +95,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraExtraLargeRegular = SDGATextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 72,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 72,
     height: 90 / 72,
   );
 
@@ -105,7 +104,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraLargeRegular = SDGATextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 60,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 60,
     height: 72 / 60,
   );
 
@@ -114,7 +113,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraLargeMedium = SDGATextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 60,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 60,
     height: 72 / 60,
   );
 
@@ -123,7 +122,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraLargeSemiBold = SDGATextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 60,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 60,
     height: 72 / 60,
   );
 
@@ -132,7 +131,7 @@ class SDGATextStyles {
   static const TextStyle displayExtraLargeBold = SDGATextStyle(
     fontWeight: FontWeight.w700,
     fontSize: 60,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 60,
     height: 72 / 60,
   );
 
@@ -141,7 +140,7 @@ class SDGATextStyles {
   static const TextStyle displayLargeRegular = SDGATextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 48,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 48,
     height: 60 / 48,
   );
 
@@ -150,7 +149,7 @@ class SDGATextStyles {
   static const TextStyle displayLargeMedium = SDGATextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 48,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 48,
     height: 60 / 48,
   );
 
@@ -159,7 +158,7 @@ class SDGATextStyles {
   static const TextStyle displayLargeSemiBold = SDGATextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 48,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 48,
     height: 60 / 48,
   );
 
@@ -168,7 +167,7 @@ class SDGATextStyles {
   static const TextStyle displayLargeBold = SDGATextStyle(
     fontWeight: FontWeight.w700,
     fontSize: 48,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 48,
     height: 60 / 48,
   );
 
@@ -177,7 +176,7 @@ class SDGATextStyles {
   static const TextStyle displayMediumRegular = SDGATextStyle(
     fontWeight: FontWeight.w400,
     fontSize: 36,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 36,
     height: 44 / 36,
   );
 
@@ -186,7 +185,7 @@ class SDGATextStyles {
   static const TextStyle displayMediumMedium = SDGATextStyle(
     fontWeight: FontWeight.w500,
     fontSize: 36,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 36,
     height: 44 / 36,
   );
 
@@ -195,7 +194,7 @@ class SDGATextStyles {
   static const TextStyle displayMediumSemiBold = SDGATextStyle(
     fontWeight: FontWeight.w600,
     fontSize: 36,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 36,
     height: 44 / 36,
   );
 
@@ -204,7 +203,7 @@ class SDGATextStyles {
   static const TextStyle displayMediumBold = SDGATextStyle(
     fontWeight: FontWeight.w700,
     fontSize: 36,
-    letterSpacing: -0.02,
+    letterSpacing: -0.02 * 36,
     height: 44 / 36,
   );
 

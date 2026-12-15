@@ -47,20 +47,14 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
             hasScrollBody: false,
             child: Container(
               color: backgroundColor,
-              child: Center(
-                key: contentKey,
-                child: buildContent(),
-              ),
+              child: Center(key: contentKey, child: buildContent()),
             ),
           )
         else
           SliverToBoxAdapter(
             child: Container(
               color: backgroundColor,
-              child: Center(
-                key: contentKey,
-                child: buildContent(),
-              ),
+              child: Center(key: contentKey, child: buildContent()),
             ),
           ),
       ],
@@ -81,9 +75,7 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
                     horizontal: SDGANumbers.spacingLG,
                     vertical: SDGANumbers.spacingMD,
                   ),
-                  sliver: SliverList.list(
-                    children: buildProperties(),
-                  ),
+                  sliver: SliverList.list(children: buildProperties()),
                 ),
               ],
             ),
@@ -95,8 +87,9 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
 
     return SplitView(
       gripColor: SDGAColorScheme.of(context).buttons.backgroundNeutralDefault,
-      gripColorActive:
-          SDGAColorScheme.of(context).buttons.backgroundNeutralPressed,
+      gripColorActive: SDGAColorScheme.of(
+        context,
+      ).buttons.backgroundNeutralPressed,
       gripSize: 14,
       indicator: Transform.translate(
         offset: const Offset(0, -9),
@@ -111,9 +104,7 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
                 horizontal: SDGANumbers.spacingLG,
                 vertical: SDGANumbers.spacingMD,
               ),
-              sliver: SliverList.list(
-                children: buildProperties(),
-              ),
+              sliver: SliverList.list(children: buildProperties()),
             ),
           ],
         ),
@@ -150,11 +141,19 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
     return result;
   }
 
-  Widget buildFocusProperty() {
-    return SDGAListTile(
-      title: const Text("Request Focus"),
-      onTap: focus,
+  /// A short, secondary note shown next to a demo, e.g. keyboard usage.
+  Widget buildHintText(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: SDGATextStyles.textSmallRegular.copyWith(
+        color: SDGAColorScheme.of(context).texts.secondaryParagraph,
+      ),
     );
+  }
+
+  Widget buildFocusProperty() {
+    return SDGAListTile(title: const Text("Request Focus"), onTap: focus);
   }
 
   Widget buildSelectionProperty<K>({

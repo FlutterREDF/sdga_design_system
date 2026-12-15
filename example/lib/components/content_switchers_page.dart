@@ -33,8 +33,9 @@ class _ContentSwitchersPageState
         scrollable: _scrollable,
         onColor: _onColor,
         padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-        onChanged:
-            _disabled ? null : (item) => setState(() => _selectedItem = item),
+        onChanged: _disabled
+            ? null
+            : (item) => setState(() => _selectedItem = item),
       ),
     );
   }

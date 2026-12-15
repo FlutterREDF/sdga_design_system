@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -145,17 +147,19 @@ class SDGADrawerHeader extends StatelessWidget {
                       if (title != null)
                         DefaultTextStyle(
                           style: SDGATextStyles.textSmallSemiBold.copyWith(
-                              color: onColor
-                                  ? colors.texts.onColorPrimary
-                                  : colors.texts.display),
+                            color: onColor
+                                ? colors.texts.onColorPrimary
+                                : colors.texts.display,
+                          ),
                           child: title!,
                         ),
                       if (description != null)
                         DefaultTextStyle(
                           style: SDGATextStyles.textExtraSmallRegular.copyWith(
-                              color: onColor
-                                  ? colors.texts.onColorPrimary
-                                  : colors.texts.secondaryParagraph),
+                            color: onColor
+                                ? colors.texts.onColorPrimary
+                                : colors.texts.secondaryParagraph,
+                          ),
                           child: description!,
                         ),
                     ],

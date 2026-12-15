@@ -1,7 +1,12 @@
+// Derived from Flutter 3.50.3: `CalendarDatePicker`, `_MonthPicker` and `_DayPicker`
+// (packages/flutter/lib/src/material/calendar_date_picker.dart).
+
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -75,9 +80,11 @@ const double _fontSizeToScale = 14.0;
 ///
 /// ```dart
 /// SDGACalendarDatePicker.hijri(
-///   initialDate: HijriDateTime(1445, 6, 10),
-///   firstDate: HijriDateTime(1445, 1, 1),
-///   lastDate: HijriDateTime(1446, 12, 30),
+///   // HijriDateTime(...) takes Gregorian components; use fromHijri for
+///   // Hijri ones.
+///   initialDate: HijriDateTime.fromHijri(1445, 6, 10),
+///   firstDate: HijriDateTime.fromHijri(1445, 1, 1),
+///   lastDate: HijriDateTime.fromHijri(1446, 12, 29),
 ///   useArabicNumerals: true,
 ///   onDateChanged: (HijriDateTime newDate) {
 ///     setState(() => selectedHijriDate = newDate);
@@ -134,12 +141,14 @@ class SDGACalendarDatePicker extends StatefulWidget {
     this.initialCalendarMode = DatePickerMode.day,
     this.selectableDayPredicate,
     this.calendarDelegate = const GregorianCalendarDelegate(),
-  })  : initialDate =
-            initialDate == null ? null : calendarDelegate.dateOnly(initialDate),
-        firstDate = calendarDelegate.dateOnly(firstDate),
-        lastDate = calendarDelegate.dateOnly(lastDate),
-        currentDate =
-            calendarDelegate.dateOnly(currentDate ?? calendarDelegate.now()) {
+  }) : initialDate = initialDate == null
+           ? null
+           : calendarDelegate.dateOnly(initialDate),
+       firstDate = calendarDelegate.dateOnly(firstDate),
+       lastDate = calendarDelegate.dateOnly(lastDate),
+       currentDate = calendarDelegate.dateOnly(
+         currentDate ?? calendarDelegate.now(),
+       ) {
     assert(
       !this.lastDate.isBefore(this.firstDate),
       'lastDate ${this.lastDate} must be on or after firstDate ${this.firstDate}.',
@@ -165,6 +174,9 @@ class SDGACalendarDatePicker extends StatefulWidget {
   /// This factory creates a calendar picker using the Hijri (Islamic) calendar
   /// system instead of Gregorian. All date parameters should be [HijriDateTime]
   /// instances. The [useArabicNumerals] parameter controls numeral display.
+  ///
+  /// The [locale] (such as `'ar'` or `'en'`) sets the language of the month
+  /// and weekday names. When it is null, the app's current locale is used.
   factory SDGACalendarDatePicker.hijri({
     Key? key,
     required HijriDateTime? initialDate,
@@ -176,6 +188,7 @@ class SDGACalendarDatePicker extends StatefulWidget {
     DatePickerMode initialCalendarMode = DatePickerMode.day,
     SelectableDayPredicate? selectableDayPredicate,
     bool useArabicNumerals = false,
+    String? locale,
   }) {
     return SDGACalendarDatePicker(
       key: key,
@@ -189,8 +202,14 @@ class SDGACalendarDatePicker extends StatefulWidget {
       onDisplayedMonthChanged: onDisplayedMonthChanged != null
           ? (date) => onDisplayedMonthChanged(HijriDateTime.fromDatetime(date))
           : null,
-      calendarDelegate:
-          HijriCalendarDelegate(useArabicNumerals: useArabicNumerals),
+      calendarDelegate: locale == null
+          ? _AppLocaleHijriCalendarDelegate(
+              useArabicNumerals: useArabicNumerals,
+            )
+          : HijriCalendarDelegate(
+              locale: locale,
+              useArabicNumerals: useArabicNumerals,
+            ),
     );
   }
 
@@ -266,8 +285,15 @@ class SDGACalendarDatePicker extends StatefulWidget {
   State<SDGACalendarDatePicker> createState() => _SDGACalendarDatePickerState();
 }
 
+/// A [HijriCalendarDelegate] whose language is taken from the app's locale
+/// by [_SDGACalendarDatePickerState].
+class _AppLocaleHijriCalendarDelegate extends HijriCalendarDelegate {
+  const _AppLocaleHijriCalendarDelegate({super.useArabicNumerals});
+}
+
 class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   bool _announcedInitialDate = false;
+  String _announcementText = '';
   late DatePickerMode _mode;
   late DateTime _currentDisplayedMonthDate;
   DateTime? _selectedDate;
@@ -275,6 +301,26 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   final GlobalKey _yearPickerKey = GlobalKey();
   late MaterialLocalizations _localizations;
   late TextDirection _textDirection;
+  CalendarDelegate<DateTime>? _localizedHijriDelegate;
+
+  /// [SDGACalendarDatePicker.calendarDelegate], with the app's language
+  /// filled in when a [SDGACalendarDatePicker.hijri] picker has no `locale`.
+  CalendarDelegate<DateTime> get _calendarDelegate {
+    final CalendarDelegate<DateTime> delegate = widget.calendarDelegate;
+    if (delegate is! _AppLocaleHijriCalendarDelegate) return delegate;
+    final String locale =
+        Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+    final CalendarDelegate<DateTime>? cached = _localizedHijriDelegate;
+    if (cached is HijriCalendarDelegate &&
+        cached.locale == locale &&
+        cached.useArabicNumerals == delegate.useArabicNumerals) {
+      return cached;
+    }
+    return _localizedHijriDelegate = HijriCalendarDelegate(
+      locale: locale,
+      useArabicNumerals: delegate.useArabicNumerals,
+    );
+  }
 
   @override
   void initState() {
@@ -302,15 +348,31 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     if (!_announcedInitialDate && widget.initialDate != null) {
       assert(_selectedDate != null);
       _announcedInitialDate = true;
-      final bool isToday =
-          widget.calendarDelegate.isSameDay(widget.currentDate, _selectedDate);
-      final String semanticLabelSuffix =
-          isToday ? ', ${_localizations.currentDateLabel}' : '';
+      final bool isToday = _calendarDelegate.isSameDay(
+        widget.currentDate,
+        _selectedDate,
+      );
+      final String semanticLabelSuffix = isToday
+          ? ', ${_localizations.currentDateLabel}'
+          : '';
+      _announce(
+        '${_calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
+      );
+    }
+  }
+
+  // Auxiliary method for handling the difference between platforms
+  void _announce(String message) {
+    if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
       SemanticsService.sendAnnouncement(
         View.of(context),
-        '${_localizations.formatFullDate(_selectedDate!)}$semanticLabelSuffix',
-        _textDirection,
-      );
+        message,
+        Directionality.of(context),
+      ).catchError(_reportAnnouncementError);
+    } else {
+      // If SemanticsService.sendAnnouncement is not supported,
+      // we use live region to achieve the announcement effect instead.
+      _announcementText = message;
     }
   }
 
@@ -337,16 +399,19 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
         final String message;
         switch (mode) {
           case DatePickerMode.day:
-            message = widget.calendarDelegate
-                .formatMonthYear(selected, _localizations);
+            message = _calendarDelegate.formatMonthYear(
+              selected,
+              _localizations,
+            );
             break;
           case DatePickerMode.year:
-            message = widget.calendarDelegate
-                .formatYear(selected.year, _localizations);
+            message = _calendarDelegate.formatYear(
+              selected.year,
+              _localizations,
+            );
             break;
         }
-        SemanticsService.sendAnnouncement(
-            View.of(context), message, _textDirection);
+        _announce(message);
       }
     });
   }
@@ -355,8 +420,10 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     setState(() {
       if (_currentDisplayedMonthDate.year != date.year ||
           _currentDisplayedMonthDate.month != date.month) {
-        _currentDisplayedMonthDate =
-            widget.calendarDelegate.getMonth(date.year, date.month);
+        _currentDisplayedMonthDate = _calendarDelegate.getMonth(
+          date.year,
+          date.month,
+        );
         widget.onDisplayedMonthChanged?.call(_currentDisplayedMonthDate);
       }
     });
@@ -365,11 +432,12 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   void _handleYearChanged(DateTime value) {
     _vibrate();
 
-    final int daysInMonth =
-        widget.calendarDelegate.getDaysInMonth(value.year, value.month);
+    final int daysInMonth = _calendarDelegate.getDaysInMonth(
+      value.year,
+      value.month,
+    );
     final int preferredDay = math.min(_selectedDate?.day ?? 1, daysInMonth);
-    value =
-        widget.calendarDelegate.getDay(value.year, value.month, preferredDay);
+    value = _calendarDelegate.getDay(value.year, value.month, preferredDay);
 
     if (value.isBefore(widget.firstDate)) {
       value = widget.firstDate;
@@ -397,15 +465,18 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
         case TargetPlatform.linux:
         case TargetPlatform.macOS:
         case TargetPlatform.windows:
-          final bool isToday = widget.calendarDelegate
-              .isSameDay(widget.currentDate, _selectedDate);
-          final String semanticLabelSuffix =
-              isToday ? ', ${_localizations.currentDateLabel}' : '';
+          final bool isToday = _calendarDelegate.isSameDay(
+            widget.currentDate,
+            _selectedDate,
+          );
+          final String semanticLabelSuffix = isToday
+              ? ', ${_localizations.currentDateLabel}'
+              : '';
           SemanticsService.sendAnnouncement(
             View.of(context),
-            '${_localizations.selectedDateLabel} ${widget.calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
+            '${_localizations.selectedDateLabel} ${_calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
             _textDirection,
-          );
+          ).catchError(_reportAnnouncementError);
           break;
         case TargetPlatform.android:
         case TargetPlatform.iOS:
@@ -424,7 +495,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
       case DatePickerMode.day:
         return _MonthPicker(
           key: _monthPickerKey,
-          calendarDelegate: widget.calendarDelegate,
+          calendarDelegate: _calendarDelegate,
           initialMonth: _currentDisplayedMonthDate,
           currentDate: widget.currentDate,
           firstDate: widget.firstDate,
@@ -439,7 +510,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
           padding: const EdgeInsets.only(top: _subHeaderHeight),
           child: SDGAYearPicker(
             key: _yearPickerKey,
-            calendarDelegate: widget.calendarDelegate,
+            calendarDelegate: _calendarDelegate,
             currentDate: widget.currentDate,
             firstDate: widget.firstDate,
             lastDate: widget.lastDate,
@@ -455,7 +526,8 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     assert(debugCheckHasMaterial(context));
     assert(debugCheckHasMaterialLocalizations(context));
     assert(debugCheckHasDirectionality(context));
-    final double textScaleFactor = MediaQuery.textScalerOf(
+    final double textScaleFactor =
+        MediaQuery.textScalerOf(
           context,
         ).clamp(maxScaleFactor: _kMaxTextScaleFactor).scale(_fontSizeToScale) /
         _fontSizeToScale;
@@ -466,19 +538,30 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     // to scale the text size.
     final double scaledMaxDayPickerHeight = textScaleFactor > 1.3
         ? _maxDayPickerHeight +
-            ((_maxDayPickerRowCount + 1) * ((textScaleFactor - 1) * 8))
+              ((_maxDayPickerRowCount + 1) * ((textScaleFactor - 1) * 8))
         : _maxDayPickerHeight;
+    final Widget picker = SizedBox(
+      height: _subHeaderHeight + scaledMaxDayPickerHeight,
+      child: _buildPicker(),
+    );
     return Stack(
       children: <Widget>[
-        SizedBox(
-            height: _subHeaderHeight + scaledMaxDayPickerHeight,
-            child: _buildPicker()),
+        if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false)
+          picker
+        else
+          Semantics(
+            container: true,
+            liveRegion: true,
+            accessibilityFocusBlockType: AccessibilityFocusBlockType.blockNode,
+            label: _announcementText,
+            child: picker,
+          ),
         // Put the mode toggle button on top so that it won't be covered up by the _MonthPicker
         MediaQuery.withClampedTextScaling(
           maxScaleFactor: _kModeToggleButtonMaxScaleFactor,
           child: _DatePickerModeToggleButton(
             mode: _mode,
-            title: widget.calendarDelegate.formatMonthYear(
+            title: _calendarDelegate.formatMonthYear(
               _currentDisplayedMonthDate,
               _localizations,
             ),
@@ -558,13 +641,16 @@ class _DatePickerModeToggleButtonState
       height: _subHeaderHeight,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
-            start: SDGANumbers.spacingXL, end: SDGANumbers.spacingXL),
+          start: SDGANumbers.spacingXL,
+          end: SDGANumbers.spacingXL,
+        ),
         child: Row(
           children: <Widget>[
             Flexible(
               child: Semantics(
-                label:
-                    MaterialLocalizations.of(context).selectYearSemanticsLabel,
+                label: MaterialLocalizations.of(
+                  context,
+                ).selectYearSemanticsLabel,
                 button: true,
                 container: true,
                 child: SizedBox(
@@ -604,7 +690,8 @@ class _DatePickerModeToggleButtonState
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: SDGANumbers.spacingXL),
+                        horizontal: SDGANumbers.spacingXL,
+                      ),
                       child: Row(
                         spacing: SDGANumbers.spacingMD,
                         children: <Widget>[
@@ -658,9 +745,9 @@ class _MonthPicker extends StatefulWidget {
     required this.onDisplayedMonthChanged,
     required this.calendarDelegate,
     this.selectableDayPredicate,
-  })  : assert(!firstDate.isAfter(lastDate)),
-        assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
-        assert(selectedDate == null || !selectedDate.isAfter(lastDate));
+  }) : assert(!firstDate.isAfter(lastDate)),
+       assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
+       assert(selectedDate == null || !selectedDate.isAfter(lastDate));
 
   /// The initial month to display.
   ///
@@ -708,10 +795,10 @@ class _MonthPicker extends StatefulWidget {
 
 class _MonthPickerState extends State<_MonthPicker> {
   final GlobalKey _pageViewKey = GlobalKey();
+  String _announcementText = '';
   late DateTime _currentMonth;
   late PageController _pageController;
   late MaterialLocalizations _localizations;
-  late TextDirection _textDirection;
   Map<ShortcutActivator, Intent>? _shortcutMap;
   Map<Type, Action<Intent>>? _actionMap;
   late FocusNode _dayGridFocus;
@@ -722,8 +809,10 @@ class _MonthPickerState extends State<_MonthPicker> {
     super.initState();
     _currentMonth = widget.initialMonth;
     _pageController = PageController(
-      initialPage:
-          widget.calendarDelegate.monthDelta(widget.firstDate, _currentMonth),
+      initialPage: widget.calendarDelegate.monthDelta(
+        widget.firstDate,
+        _currentMonth,
+      ),
     );
     _shortcutMap = const <ShortcutActivator, Intent>{
       SingleActivator(LogicalKeyboardKey.arrowLeft): DirectionalFocusIntent(
@@ -735,14 +824,17 @@ class _MonthPickerState extends State<_MonthPicker> {
       SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
         TraversalDirection.down,
       ),
-      SingleActivator(LogicalKeyboardKey.arrowUp):
-          DirectionalFocusIntent(TraversalDirection.up),
+      SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+        TraversalDirection.up,
+      ),
     };
     _actionMap = <Type, Action<Intent>>{
-      NextFocusIntent:
-          CallbackAction<NextFocusIntent>(onInvoke: _handleGridNextFocus),
+      NextFocusIntent: CallbackAction<NextFocusIntent>(
+        onInvoke: _handleGridNextFocus,
+      ),
       PreviousFocusIntent: CallbackAction<PreviousFocusIntent>(
-          onInvoke: _handleGridPreviousFocus),
+        onInvoke: _handleGridPreviousFocus,
+      ),
       DirectionalFocusIntent: CallbackAction<DirectionalFocusIntent>(
         onInvoke: _handleDirectionFocus,
       ),
@@ -754,7 +846,6 @@ class _MonthPickerState extends State<_MonthPicker> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _localizations = MaterialLocalizations.of(context);
-    _textDirection = Directionality.of(context);
   }
 
   @override
@@ -769,6 +860,21 @@ class _MonthPickerState extends State<_MonthPicker> {
     widget.onChanged(selectedDate);
   }
 
+  // Auxiliary method for handling the difference between platforms
+  void _announce(String message) {
+    if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      ).catchError(_reportAnnouncementError);
+    } else {
+      // If SemanticsService.sendAnnouncement is not supported,
+      // we use live region to achieve the announcement effect instead.
+      _announcementText = message;
+    }
+  }
+
   void _handleMonthPageChanged(int monthPage) {
     setState(() {
       final DateTime monthDate = widget.calendarDelegate.addMonthsToMonthDate(
@@ -776,8 +882,10 @@ class _MonthPickerState extends State<_MonthPicker> {
         monthPage,
       );
       if (!widget.calendarDelegate.isSameMonth(_currentMonth, monthDate)) {
-        _currentMonth =
-            widget.calendarDelegate.getMonth(monthDate.year, monthDate.month);
+        _currentMonth = widget.calendarDelegate.getMonth(
+          monthDate.year,
+          monthDate.month,
+        );
         widget.onDisplayedMonthChanged(_currentMonth);
         if (_focusedDay != null &&
             !widget.calendarDelegate.isSameMonth(_focusedDay, _currentMonth)) {
@@ -786,11 +894,11 @@ class _MonthPickerState extends State<_MonthPicker> {
           // the same day of the month.
           _focusedDay = _focusableDayForMonth(_currentMonth, _focusedDay!.day);
         }
-        SemanticsService.sendAnnouncement(
-          View.of(context),
-          widget.calendarDelegate
-              .formatMonthYear(_currentMonth, _localizations),
-          _textDirection,
+        _announce(
+          widget.calendarDelegate.formatMonthYear(
+            _currentMonth,
+            _localizations,
+          ),
         );
       }
     });
@@ -802,8 +910,10 @@ class _MonthPickerState extends State<_MonthPicker> {
   /// otherwise the first selectable day in the month will be returned. If
   /// no dates are selectable in the month, then it will return null.
   DateTime? _focusableDayForMonth(DateTime month, int preferredDay) {
-    final int daysInMonth =
-        widget.calendarDelegate.getDaysInMonth(month.year, month.month);
+    final int daysInMonth = widget.calendarDelegate.getDaysInMonth(
+      month.year,
+      month.month,
+    );
 
     // Can we use the preferred day in this month?
     if (preferredDay <= daysInMonth) {
@@ -819,8 +929,11 @@ class _MonthPickerState extends State<_MonthPicker> {
 
     // Start at the 1st and take the first selectable date.
     for (int day = 1; day <= daysInMonth; day++) {
-      final DateTime newFocus =
-          widget.calendarDelegate.getDay(month.year, month.month, day);
+      final DateTime newFocus = widget.calendarDelegate.getDay(
+        month.year,
+        month.month,
+        day,
+      );
       if (_isSelectable(newFocus)) {
         return newFocus;
       }
@@ -832,7 +945,9 @@ class _MonthPickerState extends State<_MonthPicker> {
   void _handleNextMonth() {
     if (!_isDisplayingLastMonth) {
       _pageController.nextPage(
-          duration: _monthScrollDuration, curve: Curves.ease);
+        duration: _monthScrollDuration,
+        curve: Curves.ease,
+      );
     }
   }
 
@@ -840,35 +955,46 @@ class _MonthPickerState extends State<_MonthPicker> {
   void _handlePreviousMonth() {
     if (!_isDisplayingFirstMonth) {
       _pageController.previousPage(
-          duration: _monthScrollDuration, curve: Curves.ease);
+        duration: _monthScrollDuration,
+        curve: Curves.ease,
+      );
     }
   }
 
   /// Navigate to the given month.
   void _showMonth(DateTime month, {bool jump = false}) {
-    final int monthPage =
-        widget.calendarDelegate.monthDelta(widget.firstDate, month);
+    final int monthPage = widget.calendarDelegate.monthDelta(
+      widget.firstDate,
+      month,
+    );
     if (jump) {
       _pageController.jumpToPage(monthPage);
     } else {
-      _pageController.animateToPage(monthPage,
-          duration: _monthScrollDuration, curve: Curves.ease);
+      _pageController.animateToPage(
+        monthPage,
+        duration: _monthScrollDuration,
+        curve: Curves.ease,
+      );
     }
   }
 
   /// True if the earliest allowable month is displayed.
   bool get _isDisplayingFirstMonth {
     return !_currentMonth.isAfter(
-      widget.calendarDelegate
-          .getMonth(widget.firstDate.year, widget.firstDate.month),
+      widget.calendarDelegate.getMonth(
+        widget.firstDate.year,
+        widget.firstDate.month,
+      ),
     );
   }
 
   /// True if the latest allowable month is displayed.
   bool get _isDisplayingLastMonth {
     return !_currentMonth.isBefore(
-      widget.calendarDelegate
-          .getMonth(widget.lastDate.year, widget.lastDate.month),
+      widget.calendarDelegate.getMonth(
+        widget.lastDate.year,
+        widget.lastDate.month,
+      ),
     );
   }
 
@@ -876,13 +1002,19 @@ class _MonthPickerState extends State<_MonthPicker> {
   void _handleGridFocusChange(bool focused) {
     setState(() {
       if (focused && _focusedDay == null) {
-        if (widget.calendarDelegate
-            .isSameMonth(widget.selectedDate, _currentMonth)) {
+        if (widget.calendarDelegate.isSameMonth(
+          widget.selectedDate,
+          _currentMonth,
+        )) {
           _focusedDay = widget.selectedDate;
-        } else if (widget.calendarDelegate
-            .isSameMonth(widget.currentDate, _currentMonth)) {
-          _focusedDay =
-              _focusableDayForMonth(_currentMonth, widget.currentDate.day);
+        } else if (widget.calendarDelegate.isSameMonth(
+          widget.currentDate,
+          _currentMonth,
+        )) {
+          _focusedDay = _focusableDayForMonth(
+            _currentMonth,
+            widget.currentDate.day,
+          );
         } else {
           _focusedDay = _focusableDayForMonth(_currentMonth, 1);
         }
@@ -914,8 +1046,10 @@ class _MonthPickerState extends State<_MonthPicker> {
   void _handleDirectionFocus(DirectionalFocusIntent intent) {
     assert(_focusedDay != null);
     setState(() {
-      final DateTime? nextDate =
-          _nextDateInDirection(_focusedDay!, intent.direction);
+      final DateTime? nextDate = _nextDateInDirection(
+        _focusedDay!,
+        intent.direction,
+      );
       if (nextDate != null) {
         _focusedDay = nextDate;
         if (!widget.calendarDelegate.isSameMonth(_focusedDay, _currentMonth)) {
@@ -927,14 +1061,16 @@ class _MonthPickerState extends State<_MonthPicker> {
 
   static const Map<TraversalDirection, int> _directionOffset =
       <TraversalDirection, int>{
-    TraversalDirection.up: -DateTime.daysPerWeek,
-    TraversalDirection.right: 1,
-    TraversalDirection.down: DateTime.daysPerWeek,
-    TraversalDirection.left: -1,
-  };
+        TraversalDirection.up: -DateTime.daysPerWeek,
+        TraversalDirection.right: 1,
+        TraversalDirection.down: DateTime.daysPerWeek,
+        TraversalDirection.left: -1,
+      };
 
   int _dayDirectionOffset(
-      TraversalDirection traversalDirection, TextDirection textDirection) {
+    TraversalDirection traversalDirection,
+    TextDirection textDirection,
+  ) {
     // Swap left and right if the text direction if RTL
     if (textDirection == TextDirection.rtl) {
       if (traversalDirection == TraversalDirection.left) {
@@ -970,8 +1106,10 @@ class _MonthPickerState extends State<_MonthPicker> {
   }
 
   Widget _buildItems(BuildContext context, int index) {
-    final DateTime month =
-        widget.calendarDelegate.addMonthsToMonthDate(widget.firstDate, index);
+    final DateTime month = widget.calendarDelegate.addMonthsToMonthDate(
+      widget.firstDate,
+      index,
+    );
     return _DayPicker(
       key: ValueKey<DateTime>(month),
       calendarDelegate: widget.calendarDelegate,
@@ -987,16 +1125,25 @@ class _MonthPickerState extends State<_MonthPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final bool supportsAnnounce =
+        MediaQuery.maybeSupportsAnnounceOf(context) ?? false;
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      liveRegion: !supportsAnnounce,
+      accessibilityFocusBlockType: !supportsAnnounce
+          ? AccessibilityFocusBlockType.blockNode
+          : AccessibilityFocusBlockType.none,
+      label: !supportsAnnounce ? _announcementText : null,
       child: Column(
         children: <Widget>[
           SizedBox(
             height: _subHeaderHeight,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
-                  start: SDGANumbers.spacingXL, end: SDGANumbers.spacingSM),
+                start: SDGANumbers.spacingXL,
+                end: SDGANumbers.spacingSM,
+              ),
               child: Row(
                 children: <Widget>[
                   const Spacer(),
@@ -1011,8 +1158,9 @@ class _MonthPickerState extends State<_MonthPicker> {
                     tooltip: _isDisplayingFirstMonth
                         ? null
                         : _localizations.previousMonthTooltip,
-                    onPressed:
-                        _isDisplayingFirstMonth ? null : _handlePreviousMonth,
+                    onPressed: _isDisplayingFirstMonth
+                        ? null
+                        : _handlePreviousMonth,
                   ),
                   SDGAButton.icon(
                     style: SDGAButtonStyle.subtle,
@@ -1044,8 +1192,11 @@ class _MonthPickerState extends State<_MonthPicker> {
                   key: _pageViewKey,
                   controller: _pageController,
                   itemBuilder: _buildItems,
-                  itemCount: widget.calendarDelegate
-                          .monthDelta(widget.firstDate, widget.lastDate) +
+                  itemCount:
+                      widget.calendarDelegate.monthDelta(
+                        widget.firstDate,
+                        widget.lastDate,
+                      ) +
                       1,
                   onPageChanged: _handleMonthPageChanged,
                 ),
@@ -1063,8 +1214,11 @@ class _MonthPickerState extends State<_MonthPicker> {
 /// This is used by the [_MonthPicker] to let its children [_DayPicker]s know
 /// what the currently focused date (if any) should be.
 class _FocusedDate extends InheritedWidget {
-  const _FocusedDate(
-      {required super.child, required this.calendarDelegate, this.date});
+  const _FocusedDate({
+    required super.child,
+    required this.calendarDelegate,
+    this.date,
+  });
 
   final CalendarDelegate<DateTime> calendarDelegate;
   final DateTime? date;
@@ -1075,8 +1229,8 @@ class _FocusedDate extends InheritedWidget {
   }
 
   static DateTime? maybeOf(BuildContext context) {
-    final _FocusedDate? focusedDate =
-        context.dependOnInheritedWidgetOfExactType<_FocusedDate>();
+    final _FocusedDate? focusedDate = context
+        .dependOnInheritedWidgetOfExactType<_FocusedDate>();
     return focusedDate?.date;
   }
 }
@@ -1097,9 +1251,9 @@ class _DayPicker extends StatefulWidget {
     required this.onChanged,
     required this.calendarDelegate,
     this.selectableDayPredicate,
-  })  : assert(!firstDate.isAfter(lastDate)),
-        assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
-        assert(selectedDate == null || !selectedDate.isAfter(lastDate));
+  }) : assert(!firstDate.isAfter(lastDate)),
+       assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
+       assert(selectedDate == null || !selectedDate.isAfter(lastDate));
 
   /// The currently selected date.
   ///
@@ -1159,8 +1313,10 @@ class _DayPickerState extends State<_DayPicker> {
     // Check to see if the focused date is in this month, if so focus it.
     final DateTime? focusedDate = _FocusedDate.maybeOf(context);
     if (focusedDate != null &&
-        widget.calendarDelegate
-            .isSameMonth(widget.displayedMonth, focusedDate)) {
+        widget.calendarDelegate.isSameMonth(
+          widget.displayedMonth,
+          focusedDate,
+        )) {
       _dayFocusNodes[focusedDate.day - 1].requestFocus();
     }
   }
@@ -1191,11 +1347,15 @@ class _DayPickerState extends State<_DayPicker> {
   ///     4 5 6 7 8 9 10
   ///
   List<Widget> _dayHeaders(
-      TextStyle? headerStyle, MaterialLocalizations localizations) {
+    TextStyle? headerStyle,
+    MaterialLocalizations localizations,
+  ) {
     final List<Widget> result = <Widget>[];
-    for (int i = localizations.firstDayOfWeekIndex;
-        result.length < DateTime.daysPerWeek;
-        i = (i + 1) % DateTime.daysPerWeek) {
+    for (
+      int i = localizations.firstDayOfWeekIndex;
+      result.length < DateTime.daysPerWeek;
+      i = (i + 1) % DateTime.daysPerWeek
+    ) {
       final String weekday = localizations.narrowWeekdays[i];
       result.add(
         ExcludeSemantics(
@@ -1209,10 +1369,12 @@ class _DayPickerState extends State<_DayPicker> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
-    TextStyle weekdayStyle = SDGATextStyles.textMediumRegular
-        .apply(color: colors.texts.secondaryParagraph);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
+    TextStyle weekdayStyle = SDGATextStyles.textMediumRegular.apply(
+      color: colors.texts.secondaryParagraph,
+    );
 
     final Orientation orientation = MediaQuery.orientationOf(context);
     final bool isLandscapeOrientation = orientation == Orientation.landscape;
@@ -1221,8 +1383,11 @@ class _DayPickerState extends State<_DayPicker> {
     final int month = widget.displayedMonth.month;
 
     final int daysInMonth = widget.calendarDelegate.getDaysInMonth(year, month);
-    final int dayOffset =
-        widget.calendarDelegate.firstDayOffset(year, month, localizations);
+    final int dayOffset = widget.calendarDelegate.firstDayOffset(
+      year,
+      month,
+      localizations,
+    );
 
     final List<Widget> dayItems = _dayHeaders(weekdayStyle, localizations);
     // 1-based day of month, e.g. 1-31 for January, and 1-29 for February on
@@ -1233,9 +1398,13 @@ class _DayPickerState extends State<_DayPicker> {
       if (day < 1) {
         dayItems.add(const SizedBox.shrink());
       } else {
-        final DateTime dayToBuild =
-            widget.calendarDelegate.getDay(year, month, day);
-        final bool isDisabled = dayToBuild.isAfter(widget.lastDate) ||
+        final DateTime dayToBuild = widget.calendarDelegate.getDay(
+          year,
+          month,
+          day,
+        );
+        final bool isDisabled =
+            dayToBuild.isAfter(widget.lastDate) ||
             dayToBuild.isBefore(widget.firstDate) ||
             (widget.selectableDayPredicate != null &&
                 !widget.selectableDayPredicate!(dayToBuild));
@@ -1243,8 +1412,10 @@ class _DayPickerState extends State<_DayPicker> {
           widget.selectedDate,
           dayToBuild,
         );
-        final bool isToday =
-            widget.calendarDelegate.isSameDay(widget.currentDate, dayToBuild);
+        final bool isToday = widget.calendarDelegate.isSameDay(
+          widget.currentDate,
+          dayToBuild,
+        );
 
         dayItems.add(
           _Day(
@@ -1273,8 +1444,10 @@ class _DayPickerState extends State<_DayPicker> {
         child: GridView.custom(
           physics: const ClampingScrollPhysics(),
           gridDelegate: _DayPickerGridDelegate(context),
-          childrenDelegate:
-              SliverChildListDelegate(dayItems, addRepaintBoundaries: false),
+          childrenDelegate: SliverChildListDelegate(
+            dayItems,
+            addRepaintBoundaries: false,
+          ),
         ),
       ),
     );
@@ -1309,10 +1482,12 @@ class _DayState extends State<_Day> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
-    final String semanticLabelSuffix =
-        widget.isToday ? ', ${localizations.currentDateLabel}' : '';
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
+    final String semanticLabelSuffix = widget.isToday
+        ? ', ${localizations.currentDateLabel}'
+        : '';
 
     final TextStyle itemStyle = widget.isToday
         ? SDGATextStyles.textMediumBold
@@ -1326,10 +1501,10 @@ class _DayState extends State<_Day> {
 
     final WidgetStateProperty<Color> background =
         SDGADatePickerStyles.background(
-      colors: colors,
-      isCurrentDate: widget.isToday,
-      isSelected: widget.isSelectedDay,
-    );
+          colors: colors,
+          isCurrentDate: widget.isToday,
+          isSelected: widget.isSelectedDay,
+        );
 
     final WidgetStateProperty<BoxBorder?> border = SDGADatePickerStyles.border(
       colors: colors,
@@ -1344,8 +1519,9 @@ class _DayState extends State<_Day> {
           aspectRatio: 1,
           child: SDGAAction(
             key: ValueKey<DateTime>(widget.day),
-            onTap:
-                !widget.isDisabled ? () => widget.onChanged(widget.day) : null,
+            onTap: !widget.isDisabled
+                ? () => widget.onChanged(widget.day)
+                : null,
             selected: widget.isSelectedDay,
             focusNode: widget.focusNode,
             borderRadius: const BorderRadius.all(
@@ -1388,9 +1564,10 @@ class _DayPickerGridDelegate extends SliverGridDelegate {
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
-    final double textScaleFactor = MediaQuery.textScalerOf(context)
-            .clamp(maxScaleFactor: 3.0)
-            .scale(_fontSizeToScale) /
+    final double textScaleFactor =
+        MediaQuery.textScalerOf(
+          context,
+        ).clamp(maxScaleFactor: 3.0).scale(_fontSizeToScale) /
         _fontSizeToScale;
     final double scaledRowHeight = textScaleFactor > 1.3
         ? ((textScaleFactor - 1) * 30) + _dayPickerRowHeight
@@ -1413,4 +1590,15 @@ class _DayPickerGridDelegate extends SliverGridDelegate {
 
   @override
   bool shouldRelayout(_DayPickerGridDelegate oldDelegate) => false;
+}
+
+void _reportAnnouncementError(Object exception, StackTrace stack) {
+  FlutterError.reportError(
+    FlutterErrorDetails(
+      exception: exception,
+      stack: stack,
+      library: 'sdga_design_system',
+      context: ErrorDescription('while sending semantics announcement'),
+    ),
+  );
 }

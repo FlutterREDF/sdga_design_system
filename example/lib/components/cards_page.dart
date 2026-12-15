@@ -46,8 +46,9 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     Widget? description = _showDescription
         ? const Text('Some description about this card')
         : null;
-    Widget? image =
-        _showImage ? Image.asset('assets/flag.jpeg', fit: BoxFit.cover) : null;
+    Widget? image = _showImage
+        ? Image.asset('assets/flag.jpeg', fit: BoxFit.cover)
+        : null;
     Widget? icon = _showIcon
         ? const SDGAFeaturedIcon(
             icon: SDGAIcon(SDGAIconsStroke.checkmarkCircle02),
@@ -93,9 +94,9 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
                     Text(
                       '12 reviews',
                       style: SDGATextStyles.textExtraSmallRegular.copyWith(
-                        color: SDGAColorScheme.of(context)
-                            .links
-                            .iconNeutralVisited,
+                        color: SDGAColorScheme.of(
+                          context,
+                        ).links.iconNeutralVisited,
                       ),
                     ),
                   ],
@@ -144,8 +145,9 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
           padExpandedChildHorizontally: false,
           expandedChild: child!,
           isExpanded: _expanded,
-          onExpandedChanged:
-              _disabled ? null : (value) => setState(() => _expanded = value),
+          onExpandedChanged: _disabled
+              ? null
+              : (value) => setState(() => _expanded = value),
         );
 
       case _SDGACardType.selectable:
@@ -158,8 +160,9 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
           description: description,
           padChildHorizontally: false,
           isSelected: _selected,
-          onSelectionChanged:
-              _disabled ? null : (value) => setState(() => _selected = value),
+          onSelectionChanged: _disabled
+              ? null
+              : (value) => setState(() => _selected = value),
           child: child,
         );
     }
@@ -177,9 +180,7 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     return [
       _buildTypeProperty(),
       _buildEffectProperty(),
-      if (_type == _SDGACardType.selectable) ...[
-        buildFocusProperty(),
-      ],
+      if (_type == _SDGACardType.selectable) ...[buildFocusProperty()],
       _buildDisabledProperty(),
       _buildShowImageProperty(),
       _buildShowIconProperty(),
@@ -194,9 +195,7 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         _buildShowChildProperty(),
         _buildSelectedProperty(),
       ],
-      if (_type == _SDGACardType.expandable) ...[
-        _buildExpandedProperty(),
-      ],
+      if (_type == _SDGACardType.expandable) ...[_buildExpandedProperty()],
     ];
   }
 

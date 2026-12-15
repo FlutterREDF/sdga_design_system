@@ -1,3 +1,5 @@
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -33,10 +35,14 @@ class SDGAPagination extends StatelessWidget {
     this.currentPage = 1,
     this.totalPageCount = 1,
     this.size = SDGAWidgetSize.medium,
-  })  : assert(totalPageCount >= 1,
-            "The [totalPageCount] must be at least 1 or more"),
-        assert(currentPage >= 1 && currentPage <= totalPageCount,
-            "The [currentPage] must be between 1 <= $currentPage <= $totalPageCount");
+  }) : assert(
+         totalPageCount >= 1,
+         "The [totalPageCount] must be at least 1 or more",
+       ),
+       assert(
+         currentPage >= 1 && currentPage <= totalPageCount,
+         "The [currentPage] must be between 1 <= $currentPage <= $totalPageCount",
+       );
 
   /// A callback function that triggers when the page is changed.
   ///
@@ -66,31 +72,42 @@ class SDGAPagination extends StatelessWidget {
 
     return SizedBox(
       height: _size,
-      child: LayoutBuilder(builder: (context, constraints) {
-        final items = _generateItems(constraints.maxWidth);
-        return ListView.separated(
-          physics: const ClampingScrollPhysics(),
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          scrollDirection: Axis.horizontal,
-          itemCount: items.length + 2,
-          separatorBuilder: (context, index) =>
-              const SizedBox(width: SDGANumbers.spacingMD),
-          itemBuilder: (context, index) {
-            if (index == 0) {
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final items = _generateItems(constraints.maxWidth);
+          return ListView.separated(
+            physics: const ClampingScrollPhysics(),
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            scrollDirection: Axis.horizontal,
+            itemCount: items.length + 2,
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: SDGANumbers.spacingMD),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return _buildButton(
+                  context: context,
+                  colors: colors,
+                  pageIndex: 0,
+                );
+              } else if (index == items.length + 1) {
+                return _buildButton(
+                  context: context,
+                  colors: colors,
+                  pageIndex: -1,
+                );
+              }
+              final int realIndex = (index - 1).clamp(0, items.length - 1);
+              final int? page = items[realIndex];
               return _buildButton(
-                  context: context, colors: colors, pageIndex: 0);
-            } else if (index == items.length + 1) {
-              return _buildButton(
-                  context: context, colors: colors, pageIndex: -1);
-            }
-            final int realIndex = (index - 1).clamp(0, items.length - 1);
-            final int? page = items[realIndex];
-            return _buildButton(
-                context: context, colors: colors, pageIndex: page);
-          },
-        );
-      }),
+                context: context,
+                colors: colors,
+                pageIndex: page,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -100,12 +117,15 @@ class SDGAPagination extends StatelessWidget {
     required SDGAColorScheme colors,
   }) {
     Widget child;
+    String? semanticLabel;
     bool enabled = pageIndex != null && onPageChange != null;
     if (pageIndex == 0) {
       child = const SDGAIcon(SDGAIconsStroke.arrowLeft01, size: 16);
+      semanticLabel = MaterialLocalizations.of(context).previousPageTooltip;
       enabled = enabled && currentPage > 1;
     } else if (pageIndex == -1) {
       child = const SDGAIcon(SDGAIconsStroke.arrowRight01, size: 16);
+      semanticLabel = MaterialLocalizations.of(context).nextPageTooltip;
       enabled = enabled && currentPage < totalPageCount;
     } else if (pageIndex != null) {
       child = Text("$pageIndex");
@@ -113,7 +133,10 @@ class SDGAPagination extends StatelessWidget {
       child = const Text("...");
     }
 
-    return SDGAAction(
+    // Each control is its own button node. The arrows get the localized
+    // "previous/next page" labels; page numbers are labelled by their text.
+    // The "..." gap is not a control.
+    final Widget action = SDGAAction(
       selected: currentPage == pageIndex,
       textColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Color?>(
@@ -122,8 +145,9 @@ class SDGAPagination extends StatelessWidget {
           disabled: colors.globals.textDefaultDisabled,
         ),
       ),
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Color?>(
           states,
@@ -147,10 +171,7 @@ class SDGAPagination extends StatelessWidget {
               ),
             ),
           ),
-          focused: Border.all(
-            color: colors.borders.black,
-            width: 2,
-          ),
+          focused: Border.all(color: colors.borders.black, width: 2),
         ),
       ),
       onTap: enabled
@@ -175,14 +196,23 @@ class SDGAPagination extends StatelessWidget {
         ),
       ),
     );
+    return Semantics(
+      container: true,
+      button: pageIndex != null,
+      enabled: pageIndex != null ? enabled : null,
+      label: semanticLabel,
+      child: action,
+    );
   }
 
   /// A function that generates the page numbers depending on the available width
   List<int?> _generateItems(double width) {
     // Subtract the arrow buttons width and the padding
     final double availableWidth = width - _size * 2 - SDGANumbers.spacingMD;
-    final int totalAvailable =
-        (availableWidth / (_size + SDGANumbers.spacingMD)).floor().clamp(0, 7);
+    // An unbounded width (e.g. inside a Row) fits the maximum number of items.
+    final int totalAvailable = width.isFinite
+        ? (availableWidth / (_size + SDGANumbers.spacingMD)).floor().clamp(0, 7)
+        : 7;
     if (totalPageCount <= totalAvailable) {
       return List.generate(totalPageCount, (index) => index + 1);
     }

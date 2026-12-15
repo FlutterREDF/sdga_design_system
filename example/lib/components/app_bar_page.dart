@@ -73,19 +73,30 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
               color: colors.texts.secondaryParagraph,
             ),
           ),
+          if (_options?.showEndDrawer ?? false) ...[
+            const SizedBox(height: SDGANumbers.spacingMD),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SDGANumbers.spacingLG,
+              ),
+              child: buildHintText(AppLocalizations.of(context)!.endDrawerHint),
+            ),
+          ],
           const SizedBox(height: SDGANumbers.spacing3XL),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Builder(builder: (context) {
-                return SDGAButton(
-                  style: SDGAButtonStyle.secondary,
-                  size: SDGAWidgetSize.large,
-                  trailingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
-                  child: const Text('Open Drawer'),
-                  onPressed: () => Scaffold.of(context).openDrawer(),
-                );
-              }),
+              Builder(
+                builder: (context) {
+                  return SDGAButton(
+                    style: SDGAButtonStyle.secondary,
+                    size: SDGAWidgetSize.large,
+                    trailingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
+                    child: const Text('Open Drawer'),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  );
+                },
+              ),
               const SizedBox(width: SDGANumbers.spacingMD),
               SDGAButton(
                 style: SDGAButtonStyle.secondary,
@@ -117,12 +128,15 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
       _buildShowActionsProperty(),
       if (_options!.showActions) _buildActionsCountProperty(),
       _buildShowTabBarProperty(),
+      _buildShowEndDrawerProperty(),
+      if (_options!.showEndDrawer) _buildAutomaticallyImplyActionsProperty(),
     ];
   }
 
   Widget _buildTypeProperty() {
-    final type =
-        _options!.isMain ? _SDGAAppBarType.main : _SDGAAppBarType.normal;
+    final type = _options!.isMain
+        ? _SDGAAppBarType.main
+        : _SDGAAppBarType.normal;
     return buildSelectionProperty(
       title: 'Type',
       value: type.text,
@@ -171,6 +185,23 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
       values: [1, 2, 3],
       getText: (item) => item.toString(),
       onSelected: (item) => _options!.actionsCount = item,
+    );
+  }
+
+  Widget _buildShowEndDrawerProperty() {
+    return SDGASwitchListTile(
+      value: _options!.showEndDrawer,
+      title: const Text('Show End Drawer'),
+      onChanged: (value) => _options!.showEndDrawer = value,
+    );
+  }
+
+  Widget _buildAutomaticallyImplyActionsProperty() {
+    return SDGASwitchListTile(
+      value: _options!.automaticallyImplyActions,
+      title: const Text('Auto Imply Actions'),
+      subtitle: const Text('Shown when Show Actions is off'),
+      onChanged: (value) => _options!.automaticallyImplyActions = value,
     );
   }
 

@@ -1,5 +1,11 @@
+// Derived from Flutter 3.50.3: `SimpleDialog`
+// (packages/flutter/lib/src/material/dialog.dart).
+
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -64,6 +70,7 @@ class SDGAContentDialog extends StatelessWidget {
     this.centerTitle = false,
     this.showCloseButton = false,
     this.constrainWidth = true,
+    this.constraints,
   });
 
   /// The (optional) title of the dialog is displayed in a large font at the top
@@ -129,15 +136,22 @@ class SDGAContentDialog extends StatelessWidget {
   /// of 560 pixels to maintain readability and follow design best practices.
   /// When false, the dialog width will only be constrained by its content
   /// and the screen size.
+  ///
+  /// Ignored when [constraints] is non-null.
   final bool constrainWidth;
+
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the dialog is at least 280 logical pixels wide and, when
+  /// [constrainWidth] is true, at most 560 logical pixels wide.
+  final BoxConstraints? constraints;
 
   @override
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
-    final ThemeData theme = Theme.of(context);
 
     String? label = semanticLabel;
-    switch (theme.platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.macOS:
       case TargetPlatform.iOS:
         break;
@@ -151,14 +165,15 @@ class SDGAContentDialog extends StatelessWidget {
 
     // The paddingScaleFactor is used to adjust the padding of Dialog
     // children.
-    final TextStyle defaultTextStyle =
-        SDGATextStyles.textLargeSemiBold.copyWith(color: colors.texts.display);
+    final TextStyle defaultTextStyle = SDGATextStyles.textLargeSemiBold
+        .copyWith(color: colors.texts.display);
     final double fontSize = defaultTextStyle.fontSize ?? kDefaultFontSize;
-    final double fontSizeToScale =
-        fontSize == 0.0 ? kDefaultFontSize : fontSize;
+    final double fontSizeToScale = fontSize == 0.0
+        ? kDefaultFontSize
+        : fontSize;
     final double effectiveTextScale =
         MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
-            fontSizeToScale;
+        fontSizeToScale;
     final double paddingScaleFactor = _scalePadding(effectiveTextScale);
 
     Widget? titleWidget;
@@ -175,7 +190,8 @@ class SDGAContentDialog extends StatelessWidget {
           child: Semantics(
             // For iOS platform, the focus always lands on the title.
             // Set nameRoute to false to avoid title being announce twice.
-            namesRoute: label == null && theme.platform != TargetPlatform.iOS,
+            namesRoute:
+                label == null && defaultTargetPlatform != TargetPlatform.iOS,
             container: true,
             child: title,
           ),
@@ -183,9 +199,10 @@ class SDGAContentDialog extends StatelessWidget {
       );
       if (showCloseButton) {
         titleWidget = Padding(
+          // Reserve room for the close button (32px, 12px from the end).
           padding: centerTitle
-              ? const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL)
-              : const EdgeInsetsDirectional.only(end: SDGANumbers.spacingXL),
+              ? const EdgeInsets.symmetric(horizontal: SDGANumbers.spacing4XL)
+              : const EdgeInsetsDirectional.only(end: SDGANumbers.spacing4XL),
           child: titleWidget,
         );
       }
@@ -215,24 +232,27 @@ class SDGAContentDialog extends StatelessWidget {
       );
     }
 
-    Widget dialogChild = IntrinsicWidth(
-      stepWidth: 56.0,
-      child: ConstrainedBox(
+    Widget dialogChild = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (title != null) titleWidget!,
+        if (child != null) contentWidget!,
+        if (actions != null) actionsWidget!,
+      ],
+    );
+    // Custom constraints are applied by [SDGADialog]; otherwise keep the SDGA
+    // default width range.
+    if (constraints == null) {
+      dialogChild = ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: 280.0,
           maxWidth: constrainWidth ? 560.0 : double.infinity,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title != null) titleWidget!,
-            if (child != null) contentWidget!,
-            if (actions != null) actionsWidget!,
-          ],
-        ),
-      ),
-    );
+        child: dialogChild,
+      );
+    }
+    dialogChild = IntrinsicWidth(stepWidth: 56.0, child: dialogChild);
 
     if (showCloseButton) {
       dialogChild = Stack(
@@ -244,8 +264,9 @@ class SDGAContentDialog extends StatelessWidget {
             top: 0,
             child: SDGATooltip(
               body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage:
-                  MaterialLocalizations.of(context).closeButtonTooltip,
+              semanticMessage: MaterialLocalizations.of(
+                context,
+              ).closeButtonTooltip,
               child: SDGAButton.close(
                 removeBackground: true,
                 size: SDGACloseButtonSize.medium,
@@ -269,6 +290,7 @@ class SDGAContentDialog extends StatelessWidget {
     return SDGADialog(
       insetPadding: insetPadding,
       alignment: alignment,
+      constraints: constraints,
       child: dialogChild,
     );
   }

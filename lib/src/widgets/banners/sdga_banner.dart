@@ -28,8 +28,10 @@ class SDGABanner extends StatelessWidget {
     this.onButtonPressed,
     this.linkChild,
     this.buttonChild,
-  }) : assert(content != null || contentWidget != null,
-            'You must provide a [content] or [contentWidget]');
+  }) : assert(
+         content != null || contentWidget != null,
+         'You must provide a [content] or [contentWidget]',
+       );
 
   /// The type of banner to display, which determines the color scheme.
   final SDGAAlertType type;
@@ -67,6 +69,8 @@ class SDGABanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    final bool hasContent = content != null || contentWidget != null;
+    final bool hasActions = linkChild != null || buttonChild != null;
     final child = Container(
       decoration: BoxDecoration(
         color: type.color.getLightColor(colors),
@@ -92,8 +96,9 @@ class SDGABanner extends StatelessWidget {
                 ],
                 if (title != null || titleWidget != null)
                   DefaultTextStyle(
-                    style: SDGATextStyles.textMediumBold
-                        .copyWith(color: type.color.getTextColor(colors)),
+                    style: SDGATextStyles.textMediumBold.copyWith(
+                      color: type.color.getTextColor(colors),
+                    ),
                     child: Expanded(child: titleWidget ?? Text(title!)),
                   ),
                 if (onDismissPressed != null)
@@ -101,40 +106,45 @@ class SDGABanner extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: SDGANumbersNotifications.gap),
-          if (content != null || contentWidget != null)
+          if (hasContent) ...[
+            const SizedBox(height: SDGANumbersNotifications.gap),
             DefaultTextStyle(
-              style: SDGATextStyles.textMediumRegular
-                  .copyWith(color: type.color.getTextColor(colors)),
+              style: SDGATextStyles.textMediumRegular.copyWith(
+                color: type.color.getTextColor(colors),
+              ),
               child: contentWidget ?? Text(content!),
             ),
-          const SizedBox(height: SDGANumbersNotifications.gap),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 24.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (linkChild != null) ...[
-                  SDGALink(
-                    onPressed: onLinkPressed,
-                    inline: true,
-                    style: SDGAWidgetStyle.neutral,
-                    child: linkChild,
-                  ),
-                  if (buttonChild != null)
-                    const SizedBox(width: SDGAConstants.spacing2),
+          ],
+          // The action row is only reserved when there is an action to show.
+          if (hasActions) ...[
+            const SizedBox(height: SDGANumbersNotifications.gap),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 24.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (linkChild != null) ...[
+                    SDGALink(
+                      onPressed: onLinkPressed,
+                      inline: true,
+                      style: SDGAWidgetStyle.neutral,
+                      child: linkChild,
+                    ),
+                    if (buttonChild != null)
+                      const SizedBox(width: SDGAConstants.spacing2),
+                  ],
+                  if (buttonChild != null) ...[
+                    SDGAButton(
+                      size: SDGAWidgetSize.small,
+                      style: SDGAButtonStyle.primaryNeutral,
+                      onPressed: onButtonPressed,
+                      child: buttonChild,
+                    ),
+                  ],
                 ],
-                if (buttonChild != null) ...[
-                  SDGAButton(
-                    size: SDGAWidgetSize.small,
-                    style: SDGAButtonStyle.primaryNeutral,
-                    onPressed: onButtonPressed,
-                    child: buttonChild,
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

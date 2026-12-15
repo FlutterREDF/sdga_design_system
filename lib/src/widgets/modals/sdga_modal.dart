@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -48,7 +50,7 @@ class SDGAModal extends StatelessWidget {
   /// {@macro flutter.widgets.ProxyWidget.child}
   final Widget child;
 
-  /// The title of the accordion.
+  /// The title of the modal, shown in its header.
   ///
   /// Typically a [Text] widget.
   ///
@@ -98,16 +100,16 @@ class SDGAModal extends StatelessWidget {
   /// ```
   final Widget? headerTrailingAction;
 
-  /// The direction in which to place the actions
+  /// The direction in which to place the actions.
   ///
-  /// It's only recommended that you use [Axis.vertical] if you have more
-  /// than two actions.
+  /// Defaults to [Axis.vertical].
   ///
-  /// If this is set to [Axis.horizontal] actions will be placed within a
-  /// [Column] with padding between each action.
+  /// If this is set to [Axis.vertical] actions will be stacked in a
+  /// [Column], stretched to the full width, with padding between each action.
   ///
-  /// If this is set to [Axis.vertical] actions will be placed within a
-  /// [Row] and each action will be wrapped with [Expanded].
+  /// If this is set to [Axis.horizontal] actions will be placed side by side
+  /// in a [Row] and each action will be wrapped with [Expanded]. This works
+  /// best with one or two short actions.
   final Axis actionsDirection;
 
   /// Whether to show the close button next to the [title]  or not.
@@ -181,9 +183,18 @@ class SDGAModal extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: padChildHorizontally ? SDGANumbers.spacingXL : 0,
-              vertical: SDGANumbers.spacingMD,
+            padding: EdgeInsets.only(
+              left: padChildHorizontally ? SDGANumbers.spacingXL : 0,
+              right: padChildHorizontally ? SDGANumbers.spacingXL : 0,
+              top: SDGANumbers.spacingMD,
+              // Without actions the body is last, so it keeps clear of the
+              // bottom safe area (for example the home indicator).
+              bottom: actions == null
+                  ? math.max(
+                      MediaQuery.paddingOf(context).bottom,
+                      SDGANumbers.spacingMD,
+                    )
+                  : SDGANumbers.spacingMD,
             ),
             child: DefaultTextStyle.merge(
               style: SDGATextStyles.textSmallRegular,
@@ -218,21 +229,18 @@ class SDGAModal extends StatelessWidget {
     final bool vertical = actionsDirection == Axis.vertical;
     if (actions == null || actions.isEmpty) return actions;
     if (actions.length == 1 && !vertical) return [Expanded(child: actions[0])];
-    return List.generate(
-      actions.length * 2 - 1,
-      (index) {
-        final int itemIndex = index ~/ 2;
-        if (index.isEven) {
-          return vertical
-              ? actions[itemIndex]
-              : Expanded(child: actions[itemIndex]);
-        }
-        if (vertical) {
-          return const SizedBox(height: SDGANumbers.spacingMD);
-        } else {
-          return const SizedBox(width: SDGANumbers.spacingMD);
-        }
-      },
-    );
+    return List.generate(actions.length * 2 - 1, (index) {
+      final int itemIndex = index ~/ 2;
+      if (index.isEven) {
+        return vertical
+            ? actions[itemIndex]
+            : Expanded(child: actions[itemIndex]);
+      }
+      if (vertical) {
+        return const SizedBox(height: SDGANumbers.spacingMD);
+      } else {
+        return const SizedBox(width: SDGANumbers.spacingMD);
+      }
+    });
   }
 }

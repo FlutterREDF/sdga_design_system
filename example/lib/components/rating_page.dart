@@ -24,8 +24,9 @@ class _RatingPageState extends BaseComponentsPageState<RatingPage> {
       value: _rating,
       allowFractions: _allowFractions,
       useBrandColors: _useBrandColors,
-      onChanged:
-          _intractable ? (rating) => setState(() => _rating = rating) : null,
+      onChanged: _intractable
+          ? (rating) => setState(() => _rating = rating)
+          : null,
     );
   }
 

@@ -1,3 +1,9 @@
+// Derived from Flutter 3.50.3: `AlertDialog`
+// (packages/flutter/lib/src/material/dialog.dart).
+
+import 'package:flutter/foundation.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -89,6 +95,7 @@ class SDGAAlertDialog extends StatelessWidget {
     this.scrollable = false,
     this.centerTitle = false,
     this.showCloseButton = true,
+    this.constraints,
   });
 
   /// An optional icon to display at the top of the dialog.
@@ -167,14 +174,18 @@ class SDGAAlertDialog extends StatelessWidget {
   /// obscuring the [title].
   final bool showCloseButton;
 
+  /// {@macro sdga.dialog.constraints}
+  ///
+  /// If null, the default is `const BoxConstraints(minWidth: 280.0)`.
+  final BoxConstraints? constraints;
+
   @override
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final ThemeData theme = Theme.of(context);
 
     String? label = semanticLabel;
-    switch (theme.platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
         break;
@@ -192,8 +203,9 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (icon != null) {
       iconWidget = Align(
-        alignment:
-            centerTitle ? Alignment.center : AlignmentDirectional.centerStart,
+        alignment: centerTitle
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
         child: IconTheme(
           data: IconThemeData(color: colors.icons.defaultColor, size: 24),
           child: icon!,
@@ -203,21 +215,24 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (title != null) {
       titleWidget = DefaultTextStyle(
-        style: SDGATextStyles.textLargeSemiBold
-            .copyWith(color: colors.texts.display),
+        style: SDGATextStyles.textLargeSemiBold.copyWith(
+          color: colors.texts.display,
+        ),
         textAlign: centerTitle ? TextAlign.center : TextAlign.start,
         child: Semantics(
           // For iOS platform, the focus always lands on the title.
           // Set nameRoute to false to avoid title being announce twice.
-          namesRoute: label == null && theme.platform != TargetPlatform.iOS,
+          namesRoute:
+              label == null && defaultTargetPlatform != TargetPlatform.iOS,
           container: true,
           child: title,
         ),
       );
       if (showCloseButton) {
         titleWidget = Padding(
-          padding:
-              const EdgeInsetsDirectional.only(end: SDGANumbers.spacing4XL),
+          padding: const EdgeInsetsDirectional.only(
+            end: SDGANumbers.spacing4XL,
+          ),
           child: titleWidget,
         );
       }
@@ -225,8 +240,9 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (content != null) {
       contentWidget = DefaultTextStyle(
-        style: SDGATextStyles.textSmallRegular
-            .copyWith(color: colors.texts.primaryParagraph),
+        style: SDGATextStyles.textSmallRegular.copyWith(
+          color: colors.texts.primaryParagraph,
+        ),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -298,8 +314,9 @@ class SDGAAlertDialog extends StatelessWidget {
             top: 18,
             child: SDGATooltip(
               body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage:
-                  MaterialLocalizations.of(context).closeButtonTooltip,
+              semanticMessage: MaterialLocalizations.of(
+                context,
+              ).closeButtonTooltip,
               child: SDGAButton.close(
                 removeBackground: true,
                 size: SDGACloseButtonSize.medium,
@@ -324,6 +341,8 @@ class SDGAAlertDialog extends StatelessWidget {
       padding: EdgeInsets.zero,
       insetPadding: insetPadding,
       alignment: alignment,
+      semanticsRole: SemanticsRole.alertDialog,
+      constraints: constraints,
       child: dialogChild,
     );
   }
