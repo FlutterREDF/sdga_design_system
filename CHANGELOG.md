@@ -1,5 +1,5 @@
 ## 1.2.0
-* **Requirements**: The package now declares a real, tested minimum: **Flutter 3.41.0 / Dart 3.11.0**. Version 1.1.0 declared `>=3.10.0` but actually needed Flutter 3.44. This release removes that 3.44-only API, so it supports older Flutter than 1.1.0 did. The test suite passes on both Flutter 3.41 and 3.50, and imports still use `package:flutter/material.dart`.
+* **Requirements**: The package now declares a real, tested minimum: **Flutter 3.41.0 / Dart 3.11.0**. Version 1.1.0 declared `>=3.10.0` but actually needed Flutter 3.44. This release removes that 3.44-only API, so it supports older Flutter than 1.1.0 did. The test suite passes on both Flutter 3.41 and 3.50 (CI runs both), and imports still use `package:flutter/material.dart`.
 * **Upstream Flutter sync**: widgets derived from Flutter framework widgets were reviewed against upstream changes through Flutter 3.50.3, and 29 bug fixes were ported. Each derived file now starts with a `// Derived from Flutter 3.50.3: ...` header.
   * Text fields: no double long-press haptic or force-press toolbar, no selection handles for mouse input, `Form.reset()` works with a `controller`, prefix and suffix icons have their own semantics, and error text is announced.
   * Tooltip: Escape dismisses open tooltips, and the "RenderBox was not laid out" crash during route transitions is fixed.
@@ -7,6 +7,23 @@
   * Modals: no collapse after an overscroll bounce, and snapping sheets close reliably.
   * Date range dialog: no longer crashes in input-only mode without `currentDate`.
   * Accessibility: dialogs, tappable list tiles, the spinner and disabled Cupertino picker items now report the right semantics.
+* **New features** (these mirror the matching Flutter APIs, so Material users will find familiar names):
+  * **Radio groups**: `SDGARadio` and `SDGARadioListTile` work inside Flutter's `RadioGroup<T>`.
+    * Arrow keys move the selection, wrapping around and skipping disabled and read-only radios.
+    * Space selects, and Tab enters the group on the selected radio.
+    * The group has radio-group semantics.
+    * New `enabled` (both widgets) and `groupRegistry` (`SDGARadio`) parameters.
+  * **Dropdown keyboard navigation**: `SDGADropdownInput`.
+    * Up and Down move a highlight, skipping group titles, dividers and disabled items.
+    * Enter selects (or toggles in multiselect), and Escape closes.
+    * In the searchable variant, typing highlights the first match.
+  * **Menu semantics**: menus and their items are announced as menus and menu items, with enabled, selected and checked state.
+  * **Text fields**: `hintLocales` (opens the keyboard in a given language), `selectAllOnFocus`, `onTapUpOutside` and `stylusHandwritingEnabled` on `SDGATextField` and `SDGATextFormField`. Also `maintainHintSize` and `maintainLabelSize` on `SDGAInputDecoration`, and `SDGATextFormField.errorBuilder` for a custom error widget. The field keeps its error styling, and the error is still announced.
+  * **Tooltip**: `SDGATooltip.positionDelegate`, `constraints` and `ignorePointer`.
+  * **Dialogs**: `showSDGADialog(requestFocus:)`, and `constraints` on `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGAContentDialog`.
+  * **App bar**: `SDGAAppBar.automaticallyImplyActions`, which adds the end-drawer button automatically, and `useDefaultSemanticsOrder`.
+  * **List tiles**: `SDGAListTile.statesController`, also on `SDGACheckboxListTile` and `SDGASwitchListTile`.
+* **Deprecations**: `SDGARadio.groupValue` and `onChanged`, and `SDGARadioListTile.groupValue`, `onChanged` and `checked`. Wrap the radios in a `RadioGroup` instead. The old parameters still work, as in Flutter.
 * **New APIs**:
   * `SDGATheme.copyWith({colorScheme})`. It used to throw. `SDGATheme`, `SDGAColorScheme` and every sub-scheme now have value equality, so rebuilding `MaterialApp` no longer re-animates the theme.
   * `SDGACard()` accepts `focusNode`, `autofocus` and `onFocusChange`. Cards with `onTap` can be focused with the keyboard.
@@ -26,7 +43,7 @@
   * Destructive buttons honour `onColor`.
   * Display text styles use -2% (em) letter spacing, so large headings render slightly tighter, as in the design spec.
   * Compact Hijri dates are zero-padded (`05/08/1446`). `HijriDateTime.toString()` and `toIso8601String()` return the Gregorian ISO string, and `HijriDateFormat('G')` prints AH / هـ.
-* **Dark mode**: corrected token values that were copy-paste errors: `tags.borderWarning` (was red), `tags.backgroundNeutral` (was brand green), `links.disabled` (was white), `globals.iconDefaultOnColorDisabled`, the `tables.*` row backgrounds, `alphas.black0` / `white0`, `steppers.buttonCompleted` / `buttonCurrent` and `borders.primaryLight`.
+* **Dark mode**: corrected token values that were copy-paste errors: `tags.borderWarning` (was red), `tags.backgroundNeutral` (was brand green), `links.disabled` (was white), `globals.iconDefaultOnColorDisabled`, the `tables.*` row backgrounds, `alphas.black0` / `white0`, `steppers.buttonCompleted` / `buttonCurrent`, `borders.primaryLight` and `tables.boarderRowSelectedHovered`.
 * **Hijri calendar**:
   * Fixed months showing a day short in time zones with daylight saving (e.g. the US and Europe).
   * Fixed 12 Umm al-Qura table entries (1343–1364 AH) that produced 28- or 31-day months.
@@ -46,8 +63,11 @@
   * The `SDGAContentDialog` close button no longer overlaps the title.
   * Disabled simple-dialog options, input icons and placeholders render correctly.
   * `SDGADashedBorder` no longer hangs on zero-length intervals.
+  * A `GlobalKey<ScaffoldState>` on `SDGAScaffold` now reaches the inner `Scaffold`, so `openDrawer()` works through the key.
+  * `SDGATextField` focus styling keeps working when `focusNode` changes.
+  * `SDGASwitch` animations use the normal curve again after the thumb has been dragged.
   * Many doc examples that didn't compile are fixed.
-* **Tests**: added a test suite of more than 2,600 tests. It covers every widget in light and dark and LTR and RTL, Hijri conversion across the whole table, and a regression test for each fixed issue.
+* **Tests**: added a test suite of more than 2,700 tests. It covers every widget in light and dark and LTR and RTL, Hijri conversion across the whole table, and a regression test for each fixed issue.
 * **AI assistant skill**: added an Agent Skill (`skills/sdga-design-system/`) that teaches AI coding assistants to use this package correctly. See the README.
 
 ## 1.1.0
