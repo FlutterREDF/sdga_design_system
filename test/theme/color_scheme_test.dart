@@ -95,4 +95,13 @@ void main() {
     expect(
         dark.borders.primaryLight, isInSwatch(SDGAColors.primary, 'primary'));
   });
+
+  test('dark tables.boarderRowSelectedHovered is a dark neutral, like its row '
+      'siblings', () {
+    final border = dark.tables.boarderRowSelectedHovered;
+    expect(border, isInSwatch(SDGAColors.neutral, 'neutral'));
+    expect(border.toARGB32(),
+        isNot(light.tables.boarderRowSelectedHovered.toARGB32()));
+    expect(border.computeLuminance(), lessThan(0.2));
+  });
 }

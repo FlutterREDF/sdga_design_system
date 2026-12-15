@@ -2633,7 +2633,7 @@ class TableColorScheme {
         backgroundRowHovered = SDGAColors.neutral.shade800,
         backgroundRowSelect = SDGAColors.primary.shade900,
         backgroundRowSelectedHovered = SDGAColors.primary.shade900,
-        boarderRowSelectedHovered = SDGAColors.neutral.shade100,
+        boarderRowSelectedHovered = SDGAColors.neutral.shade800,
         cellBorder = SDGAColors.neutral,
         cellBorderInverse = SDGAColors.white,
         textBody = SDGAColors.white,
