@@ -1,3 +1,4 @@
+export 'sdga_autocomplete.dart';
 export 'sdga_dropdown_input.dart';
 export 'sdga_file_input.dart';
 export 'sdga_input_affix.dart';
