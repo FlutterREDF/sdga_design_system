@@ -376,8 +376,12 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   }
 
   void onDateChanged(DateTime date) {
+    // Convert a Hijri date to its Gregorian DateTime first: a HijriDateTime's
+    // year/month/day getters return Hijri values.
+    final DateTime gregorian = date is HijriDateTime ? date.toDateTime() : date;
+
     // Compare only the date part, ignoring time
-    final dateOnly = DateTime(date.year, date.month, date.day);
+    final dateOnly = DateTime(gregorian.year, gregorian.month, gregorian.day);
     final firstDateOnly =
         DateTime(_firstDate.year, _firstDate.month, _firstDate.day);
     final lastDateOnly =
@@ -386,11 +390,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
     if (dateOnly.isAfter(firstDateOnly) && dateOnly.isBefore(lastDateOnly) ||
         dateOnly.isAtSameMomentAs(firstDateOnly) ||
         dateOnly.isAtSameMomentAs(lastDateOnly)) {
-      if (date is HijriDateTime) {
-        setState(() => _selectedDate = date.toDateTime());
-      } else {
-        setState(() => _selectedDate = date);
-      }
+      setState(() => _selectedDate = gregorian);
     }
   }
 }

@@ -8,7 +8,7 @@ import '../helpers/helpers.dart';
 final _tableStart = DateTime(1924, 8, 1);
 final _tableEnd = DateTime(2077, 11, 16);
 
-/// Months whose table entries are 28 or 31 days long (REVIEW Dates M1).
+/// Months whose table entries used to be 28 or 31 days long (REVIEW Dates M1).
 const _malformedMonths = {
   (1343, 9), (1345, 5), (1345, 8), (1348, 11),
   (1348, 12), (1349, 10), (1349, 11), (1364, 8),
@@ -61,9 +61,7 @@ void main() {
       }
       if (h.hWeekday != d.weekday) failures.add('weekday ${_g(d)}');
 
-      final inBadMonth = _malformedMonths.contains((h.hYear, h.hMonth)) ||
-          (prev != null && _malformedMonths.contains((prev.hYear, prev.hMonth)));
-      if (!inBadMonth) {
+      {
         if (h.hDay < 1 || h.hDay > 30) failures.add('day ${_g(d)} -> ${_h(h)}');
         if (prev != null) {
           final sameMonth = h.hYear == prev.hYear &&
@@ -90,7 +88,7 @@ void main() {
     for (var y = 1343; y <= 1500; y++) {
       for (var m = 1; m <= 12; m++) {
         final len = _utcDaysInMonth(y, m);
-        if (!_malformedMonths.contains((y, m)) && (len < 29 || len > 30)) {
+        if (len < 29 || len > 30) {
           failures.add('length $y/$m = $len');
         }
         for (var d = 1; d <= len; d++) {
@@ -116,7 +114,7 @@ void main() {
     expect(h.hDay, lessThanOrEqualTo(30), reason: _h(h));
     final d29 = HijriDateTime.fromHijri(1343, 9, 29);
     expect(_h(d29), '1343/9/29');
-  }, skip: 'REVIEW Dates M1');
+  });
 
   reviewTest('Dates M2: dates after the table end never get day > 30', () {
     final failures = <String>[];
@@ -134,7 +132,7 @@ void main() {
     expect(failures.take(5), isEmpty, reason: '${failures.length} failures');
     final first = HijriDateTime.fromHijri(1501, 2, 1);
     expect(_h(first), '1501/2/1');
-  }, skip: 'REVIEW Dates M2');
+  });
 
   reviewTest('Dates M9: dates just before 1 Muharram 1343 get valid days', () {
     for (var d = DateTime(1924, 7, 15);
@@ -146,5 +144,5 @@ void main() {
     }
     final h = HijriDateTime.fromHijri(1342, 12, 20);
     expect(_h(h), '1342/12/20');
-  }, skip: 'REVIEW Dates M9');
+  });
 }

@@ -1,6 +1,6 @@
-/// Provides formatting and parsing capabilities for Hijri (Islamic) dates.
+/// Provides formatting for Hijri (Islamic) dates.
 ///
-/// This file contains utilities for formatting and parsing dates in the Hijri
+/// This file contains utilities for formatting dates in the Hijri
 /// calendar system. It works in conjunction with [HijriDateTime] to provide
 /// a complete Hijri date handling solution.
 ///
@@ -13,11 +13,7 @@
 ///
 /// - When formatting dates, Hijri values (`.year`, `.month`, `.day`) are used
 ///   for display purposes.
-/// - When performing calendar calculations (day of year, leap years), Gregorian
-///   values (`.gYear`, `.gMonth`, `.gDay`) are used since these calculations
-///   follow Gregorian calendar logic.
-/// - When constructing dates from parsed input, Hijri values are converted to
-///   Gregorian before creating the [HijriDateTime] instance.
+/// - The day of year (`D`) counts days from 1 Muharram of the Hijri year.
 ///
 /// ## Usage Example
 ///
@@ -249,8 +245,7 @@ class _DateFormatPatternField extends _DateFormatField {
   }
 
   String formatDayOfYear(HijriDateTime date) =>
-      // Use Gregorian values since _dayOfYear uses Gregorian calendar logic
-      padTo(width, _dayOfYear(date.gMonth, date.gDay, _isLeapYear(date)));
+      padTo(width, _hijriDayOfYear(date));
 
   String formatDayOfWeek(HijriDateTime date) {
     // Note that Dart's weekday returns 1 for Monday and 7 for Sunday.
@@ -268,39 +263,51 @@ class _DateFormatPatternField extends _DateFormatField {
   }
 
   String formatTimeZoneId(HijriDateTime date) {
-    throw UnimplementedError();
+    return date.timeZoneName;
   }
 
   String formatTimeZone(HijriDateTime date) {
-    throw UnimplementedError();
+    return date.timeZoneName;
   }
 
+  /// RFC 822 offset, such as `+0300`.
   String formatTimeZoneRFC(HijriDateTime date) {
-    throw UnimplementedError();
+    final int minutes = date.timeZoneOffset.inMinutes;
+    final String sign = minutes < 0 ? '-' : '+';
+    final int abs = minutes.abs();
+    return '$sign${padTo(2, abs ~/ 60)}${padTo(2, abs % 60)}';
   }
 
   String padTo(int width, Object toBePrinted) =>
       parent._localizeDigits('$toBePrinted'.padLeft(width, '0'));
 }
 
-/// A formatter and parser for Hijri (Islamic) calendar dates.
+/// A formatter for Hijri (Islamic) calendar dates.
 ///
-/// This class provides locale-aware formatting and parsing of [HijriDateTime]
+/// This class provides locale-aware formatting of [HijriDateTime]
 /// instances. It supports various date and time patterns similar to
 /// [DateFormat] from the `intl` package, but specifically designed for the
 /// Hijri calendar system.
 ///
 /// ## Supported Format Patterns
 ///
-/// - `yyyy` - 4-digit year (e.g., "1446")
-/// - `yy` - 2-digit year (e.g., "46")
-/// - `MM` or `MMMM` - Month name
-/// - `M` or `mm` - Month number
-/// - `dd` - Day of month with leading zero
-/// - `d` - Day of month without leading zero
-/// - `HH` - Hour (24-hour format)
-/// - `mm` - Minutes
-/// - `ss` - Seconds
+/// The pattern letters follow `DateFormat` from the `intl` package, with
+/// Hijri values for the date fields:
+///
+/// - `y` / `yyyy` - Hijri year (e.g., "1446"); `yy` - 2-digit year ("46")
+/// - `M` / `MM` - Month number (e.g., "8" / "08")
+/// - `MMM` / `MMMM` / `MMMMM` - Short, full and narrow month name
+/// - `d` / `dd` - Day of month, without / with leading zero
+/// - `D` - Day of the Hijri year
+/// - `E` / `EEEE` - Short and full weekday name
+/// - `G` - Era ("AH" / "هـ")
+/// - `Q` - Quarter of the Hijri year
+/// - `H` / `h` / `K` / `k`, `m`, `s`, `S`, `a` - Time fields
+/// - `z` / `v` - Time zone name; `Z` - RFC 822 offset (e.g., "+0300")
+/// - Text in single quotes is copied as-is
+///
+/// The locale `ar`, or any regional Arabic locale such as `ar_SA`, uses
+/// Arabic names. Every other locale uses English names.
 ///
 /// ## Example Usage
 ///
@@ -311,14 +318,14 @@ class _DateFormatPatternField extends _DateFormatField {
 /// // Format a date
 /// final date = HijriDateTime.fromHijri(1446, 8, 15);
 /// print(formatter.format(date)); // "15/08/1446"
-///
-/// // Parse a date string
-/// final parsed = formatter.parse('20/09/1446');
 /// ```
+///
+/// This class only formats. To read a Hijri date string, use
+/// [HijriDateTime.parse] or [HijriCalendarDelegate.parseCompactDate].
 class HijriDateFormat {
   /// Creates a Hijri date format with the specified [pattern] and optional [locale].
   ///
-  /// The [pattern] defines how dates should be formatted or parsed.
+  /// The [pattern] defines how dates should be formatted.
   /// The [locale] determines the language for month and day names (defaults to "en").
   ///
   /// Example:
@@ -368,7 +375,7 @@ class HijriDateFormat {
   /// The pattern string used for formatting dates.
   ///
   /// This is the pattern provided in the constructor that defines how
-  /// dates should be formatted or parsed.
+  /// dates should be formatted.
   final String pattern;
   late final List<_DateFormatField> _formatFields;
 
@@ -383,7 +390,9 @@ class HijriDateFormat {
   /// Provides localized strings for formatting dates, including month names,
   /// weekday names, era names, and other locale-specific symbols.
   DateSymbols get dateSymbols {
-    if (_locale == "ar") {
+    if (_locale == 'ar' ||
+        _locale.startsWith('ar_') ||
+        _locale.startsWith('ar-')) {
       return _hijriArSymbols;
     } else {
       return _hijriEnSymbols;
@@ -510,8 +519,8 @@ class HijriDateFormat {
 
 final DateSymbols _hijriEnSymbols = DateSymbols(
     NAME: 'en_US',
-    ERAS: const <String>['BC', 'AD'],
-    ERANAMES: const <String>['Before Christ', 'Anno Domini'],
+    ERAS: const <String>['BH', 'AH'],
+    ERANAMES: const <String>['Before Hijrah', 'Anno Hegirae'],
     NARROWMONTHS: const <String>[
       'M',
       'S',
@@ -665,21 +674,21 @@ final DateSymbols _hijriEnSymbols = DateSymbols(
     ]);
 final DateSymbols _hijriArSymbols = DateSymbols(
   NAME: "ar",
-  ERAS: <String>["ق.م", "م"],
-  ERANAMES: <String>["قبل الميلاد", "ميلادي"],
+  ERAS: <String>["ق.هـ", "هـ"],
+  ERANAMES: <String>["قبل الهجرة", "هجري"],
   NARROWMONTHS: <String>[
-    "ي",
-    "ف",
     "م",
-    "أ",
-    "و",
-    "ن",
-    "ل",
-    "غ",
-    "س",
-    "ك",
-    "ب",
-    "د"
+    "ص",
+    "ر",
+    "ر",
+    "ج",
+    "ج",
+    "ر",
+    "ش",
+    "ر",
+    "ش",
+    "ذ",
+    "ذ"
   ],
   STANDALONENARROWMONTHS: <String>[
     "م",
@@ -812,18 +821,11 @@ final DateSymbols _hijriArSymbols = DateSymbols(
   ZERODIGIT: "٠",
 );
 
-int _dayOfYear(int month, int day, bool leapYear) {
-  if (month == 1) return day;
-  if (month == 2) return day + 31;
-  return _ordinalDayFromMarchFirst(month, day) + 59 + (leapYear ? 1 : 0);
+/// The day of the Hijri year of [date], counting 1 Muharram as day 1.
+int _hijriDayOfYear(HijriDateTime date) {
+  final HijriDateTime start = HijriDateTime.fromHijri(date.hYear, 1, 1);
+  return DateTime.utc(date.gYear, date.gMonth, date.gDay)
+          .difference(DateTime.utc(start.gYear, start.gMonth, start.gDay))
+          .inDays +
+      1;
 }
-
-bool _isLeapYear(DateTime date) {
-  // Use Gregorian year for leap year calculation
-  final int gregorianYear = date is HijriDateTime ? date.gYear : date.year;
-  DateTime feb29 = DateTime(gregorianYear, 2, 29);
-  return feb29.month == 2;
-}
-
-int _ordinalDayFromMarchFirst(int month, int day) =>
-    ((30.6 * month) - 91.4).floor() + day;

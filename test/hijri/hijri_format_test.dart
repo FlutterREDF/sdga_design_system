@@ -10,7 +10,7 @@ void main() {
     test('English names and numbers', () {
       expect(d5.formatHijri('DDDD d MMMM yyyy', 'en', false),
           "Tuesday 5 Sha'aban 1446");
-      expect(d5.formatHijri('DD, MMMM dd', 'en', false), "Tue, Sha'aban 5");
+      expect(d5.formatHijri('DD, MMMM d', 'en', false), "Tue, Sha'aban 5");
       expect(d5.formatHijri('yyyy/m/d', 'en', false), '1446/8/5');
       expect(d5.formatHijri('yy', 'en', false), '46');
       expect(HijriDateTime.fromHijri(1446, 9, 1).formatHijri('MMMM yyyy', 'en', false),
@@ -19,7 +19,7 @@ void main() {
 
     test('Arabic names and Eastern Arabic digits', () {
       expect(d5.formatHijri('DDDD MMMM yyyy', 'ar', false), 'الثلاثاء شعبان 1446');
-      expect(d5.formatHijri('DD dd/mm/yy', 'ar', true), 'ثلاثاء ٥/٨/٤٦');
+      expect(d5.formatHijri('DD dd/mm/yy', 'ar', true), 'ثلاثاء ٠٥/٠٨/٤٦');
       expect(d5.formatHijri('MMMM yyyy', 'ar', true), 'شعبان ١٤٤٦');
       // Any locale other than exactly 'ar' is English.
       expect(d5.formatHijri('MMMM', 'fr', false), "Sha'aban");
@@ -34,7 +34,7 @@ void main() {
       final early = HijriDateTime(1440, 1, 1);
       expect(early.hYear, lessThan(1000));
       expect(() => early.formatHijri('yy', 'en', false), returnsNormally);
-    }, skip: 'REVIEW Dates L5');
+    });
   });
 
   group('HijriDateFormat', () {
@@ -71,6 +71,6 @@ void main() {
       expect(HijriDateFormat('MMMMM', 'ar').format(d5), 'ش');
       // Regional Arabic locales are Arabic, not English.
       expect(HijriDateFormat('MMMM', 'ar_SA').format(d5), 'شعبان');
-    }, skip: 'REVIEW Dates L6');
+    });
   });
 }

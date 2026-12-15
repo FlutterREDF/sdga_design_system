@@ -2,14 +2,117 @@ import 'package:flutter/material.dart';
 
 part 'hijri_date_time_collection.dart';
 
-String _convertWesternNumberToEastern(int? easternNumber) {
-  String englishNumber = easternNumber.toString();
+String _convertWesternNumberToEastern(String westernNumber) {
   StringBuffer stringBuffer = StringBuffer();
-  for (int rune in englishNumber.runes) {
+  for (int rune in westernNumber.runes) {
     String character = String.fromCharCode(rune);
-    stringBuffer.write(_easternArabicNumerals[int.parse(character)]);
+    final int? digit = int.tryParse(character);
+    stringBuffer.write(digit == null ? character : _easternArabicNumerals[digit]);
   }
   return stringBuffer.toString();
+}
+
+/// Whether [locale] is an Arabic locale code, such as `ar`, `ar_SA` or `ar-EG`.
+bool _isArabicLocale(String locale) =>
+    locale == 'ar' || locale.startsWith('ar_') || locale.startsWith('ar-');
+
+// ---------------------------------------------------------------------------
+// Calendar arithmetic.
+//
+// Days are counted as Julian Day Numbers (JDN), months as the number of
+// months elapsed since 1 Muharram 1 AH: `(year - 1) * 12 + (month - 1)`.
+// ---------------------------------------------------------------------------
+
+/// JDN of 1970-01-01.
+const int _kEpochJdn = 2440588;
+
+/// Months elapsed before 1 Muharram 1343, the first month of the table.
+const int _kTableFirstMonth = 1342 * 12;
+
+/// Offset between a table entry and a JDN.
+const int _kTableJdnOffset = 2400000;
+
+/// Floor division for a positive [b].
+int _floorDiv(int a, int b) => (a - a % b) ~/ b;
+
+/// JDN of the Gregorian calendar date [year]-[month]-[day].
+int _gregorianToJdn(int year, int month, int day) =>
+    DateTime.utc(year, month, day).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay +
+    _kEpochJdn;
+
+/// The Gregorian calendar date (as a UTC midnight) of [jdn].
+DateTime _jdnToGregorian(int jdn) => DateTime.utc(1970, 1, 1 + jdn - _kEpochJdn);
+
+/// JDN of the first day of [month] (0-based) of [year] in the arithmetic
+/// (tabular, civil epoch) Islamic calendar.
+int _arithmeticMonthStart(int year, int month) =>
+    (59 * month + 1) ~/ 2 +
+    (year - 1) * 354 +
+    _floorDiv(3 + 11 * year, 30) +
+    1948440;
+
+int _arithmeticMonthStartOf(int monthIndex) => _arithmeticMonthStart(
+    _floorDiv(monthIndex, 12) + 1, monthIndex - 12 * _floorDiv(monthIndex, 12));
+
+/// Shift applied to the arithmetic calendar before the table, so that the
+/// fallback joins the table exactly at 1 Muharram 1343.
+final int _kLowShift = _kDateCollection.first +
+    _kTableJdnOffset -
+    _arithmeticMonthStartOf(_kTableFirstMonth);
+
+/// Shift applied to the arithmetic calendar after the table, so that the
+/// fallback joins the table exactly at 1 Muharram 1501.
+final int _kHighShift = _kDateCollection.last +
+    _kTableJdnOffset -
+    _arithmeticMonthStartOf(_kTableFirstMonth + _kDateCollection.length - 1);
+
+/// JDN of the first day of the Hijri month [monthIndex].
+int _hijriMonthStart(int monthIndex) {
+  final int i = monthIndex - _kTableFirstMonth;
+  if (i < 0) return _arithmeticMonthStartOf(monthIndex) + _kLowShift;
+  if (i >= _kDateCollection.length) {
+    return _arithmeticMonthStartOf(monthIndex) + _kHighShift;
+  }
+  return _kDateCollection[i] + _kTableJdnOffset;
+}
+
+/// The Hijri month index and day (1-based) that contain [jdn].
+(int, int) _jdnToHijri(int jdn) {
+  final int tableStart = _kDateCollection.first + _kTableJdnOffset;
+  final int tableEnd = _kDateCollection.last + _kTableJdnOffset;
+  if (jdn >= tableStart && jdn < tableEnd) {
+    // Binary search for the last month start on or before jdn.
+    int lo = 0;
+    int hi = _kDateCollection.length - 1;
+    final int value = jdn - _kTableJdnOffset;
+    while (hi - lo > 1) {
+      final int mid = (lo + hi) >> 1;
+      if (_kDateCollection[mid] <= value) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return (_kTableFirstMonth + lo, value - _kDateCollection[lo] + 1);
+  }
+  // Arithmetic calendar, shifted to join the table.
+  final int shifted = jdn - (jdn < tableStart ? _kLowShift : _kHighShift);
+  int year = _floorDiv(30 * (shifted - 1948440) + 10646, 10631);
+  while (shifted < _arithmeticMonthStart(year, 0)) {
+    year--;
+  }
+  while (shifted >= _arithmeticMonthStart(year + 1, 0)) {
+    year++;
+  }
+  int month = 0;
+  while (month < 11 && shifted >= _arithmeticMonthStart(year, month + 1)) {
+    month++;
+  }
+  return (
+    (year - 1) * 12 + month,
+    shifted - _arithmeticMonthStart(year, month) + 1,
+  );
 }
 
 /// A [DateTime] extension that provides Hijri (Islamic) calendar support.
@@ -21,9 +124,22 @@ String _convertWesternNumberToEastern(int? easternNumber) {
 /// The internal representation uses Gregorian dates, with Hijri components
 /// automatically calculated and kept in sync.
 ///
-/// **Accuracy Note:** Dates are most accurate within the Hijri year range 1343-1500
-/// (Gregorian 1924-2077), which uses tabular astronomical data. Dates outside this
-/// range use a calculated fallback method and may be less accurate.
+/// **Supported range:** Dates from 1 Muharram 1343 to 29 Dhu al-Hijjah 1500
+/// (1 August 1924 to 16 November 2077) use the Umm al-Qura table. Dates
+/// outside this range use the arithmetic (tabular) Islamic calendar, shifted
+/// by at most a few days so that it joins the table without a gap or overlap.
+/// Every date therefore converts to a valid Hijri date (months of 29 or 30
+/// days), but dates outside the table can differ from the official Umm
+/// al-Qura calendar by a day or two.
+///
+/// **Calendar fields:** [year], [month], [day] and [weekday] return the
+/// *Hijri* values so that [HijriDateTime] works with a [CalendarDelegate].
+/// Use [gYear], [gMonth] and [gDay], or [toDateTime], for the Gregorian
+/// values. Code that is not Hijri-aware and rebuilds a [DateTime] from
+/// `year`/`month`/`day` (such as `DateUtils.dateOnly`, or the
+/// `DateTime.copyWith` extension when the static type is [DateTime]) gets a
+/// wrong date; convert with [toDateTime] before passing a [HijriDateTime] to
+/// such code.
 ///
 /// Example usage:
 /// ```dart
@@ -36,7 +152,7 @@ String _convertWesternNumberToEastern(int? easternNumber) {
 /// print('Gregorian: ${date2.year}/${date2.month}/${date2.day}');
 ///
 /// // Format as Hijri
-/// print(date2.formatHijri('dd MMMM yyyy', false)); // "15 Sha'ban 1446"
+/// print(date2.formatHijri('d MMMM yyyy', 'en', false)); // "15 Sha'aban 1446"
 /// ```
 class HijriDateTime extends DateTime {
   /// The Hijri year component.
@@ -154,8 +270,9 @@ class HijriDateTime extends DateTime {
   /// "Unix epoch" 1970-01-01T00:00:00Z (UTC).
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [millisecondsSinceEpoch] ms
-  /// in the given time zone (local or UTC).
-  HijriDateTime.fromMillisecondsSinceEpoch(super.millisecondsSinceEpoch)
+  /// in the local time zone, or in UTC if [isUtc] is true.
+  HijriDateTime.fromMillisecondsSinceEpoch(super.millisecondsSinceEpoch,
+      {super.isUtc = false})
       : super.fromMillisecondsSinceEpoch() {
     _updateHijriDate();
   }
@@ -164,8 +281,9 @@ class HijriDateTime extends DateTime {
   /// "Unix epoch" 1970-01-01T00:00:00Z (UTC).
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [microsecondsSinceEpoch] us
-  /// in the given time zone (local or UTC).
-  HijriDateTime.fromMicrosecondsSinceEpoch(super.microsecondsSinceEpoch)
+  /// in the local time zone, or in UTC if [isUtc] is true.
+  HijriDateTime.fromMicrosecondsSinceEpoch(super.microsecondsSinceEpoch,
+      {super.isUtc = false})
       : super.fromMicrosecondsSinceEpoch() {
     _updateHijriDate();
   }
@@ -175,10 +293,9 @@ class HijriDateTime extends DateTime {
   /// The [year], [month], and [day] parameters represent a Hijri date which
   /// is then converted to the corresponding Gregorian date.
   ///
-  /// **Accuracy Note:** Dates are most accurate within the Hijri year range
-  /// 1343-1500 (Gregorian 1924-2077), which uses tabular astronomical data.
-  /// Dates outside this range use a calculated fallback method and may be
-  /// less accurate.
+  /// **Accuracy Note:** Hijri years 1343-1500 (Gregorian 1924-2077) use the
+  /// Umm al-Qura table. Other years use the arithmetic Islamic calendar,
+  /// joined to the table without a gap; see [HijriDateTime].
   ///
   /// Example:
   /// ```dart
@@ -190,47 +307,11 @@ class HijriDateTime extends DateTime {
     assert(month != 0);
     if (day < 1) day = 1;
 
-    int iy = year;
-    int im = month;
-    int id = day;
-    int ii = iy - 1;
-    int iln = (ii * 12) + 1 + (im - 1);
-    int i = iln - 16104;
-
-    int julianDate;
-    final int minI = 1;
-    final int maxI = _kDateCollection.length;
-
-    if (i >= minI && i <= maxI) {
-      int mcjdn = id + _kDateCollection[i - 1] - 1;
-      julianDate = mcjdn + 2400000;
-    } else {
-      // Astronomical fallback
-      const double iYear = 10631.0 / 30.0;
-      int cyc = iy ~/ 30;
-      int j = iy - 30 * cyc;
-      int z = cyc * 10631 +
-          (j * iYear + 0.1335).floor() +
-          (29.5001 * im - 29).floor() +
-          id; // <-- id directly, not id-1
-      julianDate = z + 1948084;
-    }
-
-    int z = (julianDate + 0.5).floor();
-    int a = ((z - 1867216.25) / 36524.25).floor();
-    a = z + 1 + a - (a / 4).floor();
-    int b = a + 1524;
-    int c = ((b - 122.1) / 365.25).floor();
-    int d = (365.25 * c).floor();
-    int e = ((b - d) / 30.6001).floor();
-    int gDay = b - d - (e * 30.6001).floor();
-    int gMonth = e - (e > 13.5 ? 13 : 1);
-    int gYear = c - (gMonth > 2.5 ? 4716 : 4715);
-    /* istanbul ignore next */
-    if (gYear <= 0) {
-      gMonth--;
-    } // No year zero
-    return HijriDateTime(gYear, gMonth, gDay);
+    // Months outside 1..12 roll into the neighbouring years, and days past
+    // the end of the month roll into the following month.
+    final int jdn = _hijriMonthStart((year - 1) * 12 + (month - 1)) + day - 1;
+    final DateTime g = _jdnToGregorian(jdn);
+    return HijriDateTime(g.year, g.month, g.day);
   }
 
   /// Constructs a [HijriDateTime] from a [DateTime] instance.
@@ -243,9 +324,10 @@ class HijriDateTime extends DateTime {
   /// final gregorianDate = DateTime(2024, 2, 15);
   /// final hijriDate = HijriDateTime.fromDatetime(gregorianDate);
   /// ```
+  /// The result is in UTC if [date] is in UTC, and in local time otherwise.
   static HijriDateTime fromDatetime(DateTime date) {
-    return HijriDateTime.fromMicrosecondsSinceEpoch(
-        date.microsecondsSinceEpoch);
+    return HijriDateTime.fromMicrosecondsSinceEpoch(date.microsecondsSinceEpoch,
+        isUtc: date.isUtc);
   }
 
   /// Constructs a new [HijriDateTime] instance based on [formattedString].
@@ -287,22 +369,50 @@ class HijriDateTime extends DateTime {
   ///
   /// The date part is interpreted as a Hijri date (year, month, day),
   /// which is then converted to the corresponding Gregorian date.
+  /// The month must be 1-12 and the day 1-30, otherwise a [FormatException]
+  /// is thrown. An undelimited 8-digit date is read as YYYYMMDD when that
+  /// gives a valid month and day, and as DDMMYYYY otherwise.
   /// The time and timezone parts follow the same rules as [DateTime.parse].
   ///
-  /// **Accuracy Note:** Dates are most accurate within the Hijri year range
-  /// 1343-1500 (Gregorian 1924-2077). Dates outside this range may be less accurate.
+  /// **Accuracy Note:** Hijri years 1343-1500 (Gregorian 1924-2077) use the
+  /// Umm al-Qura table. Other years use the arithmetic Islamic calendar,
+  /// joined to the table without a gap; see [HijriDateTime].
   static HijriDateTime parse(String formattedString) {
-    // Regular expression matching ISO 8601 format for Hijri dates
-    final RegExp parseFormat = RegExp(
-      r'^(?:'
-      r'([+-]?\d{4,6})-?(\d\d)-?(\d\d)|' // Pattern 1: YYYY-MM-DD
-      r'(\d\d)-?(\d\d)-?([+-]?\d{4,6})' // Pattern 2: DD-MM-YYYY
-      r')'
-      r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?' // Time part (starts at group 7)
-      r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$', // Timezone part
-    );
+    // Time and time-zone part, shared by both date patterns (groups 4-11).
+    const String timePart =
+        r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?'
+        r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$';
+    // Pattern 1: YYYY-MM-DD. Pattern 2: DD-MM-YYYY.
+    final RegExp yearFirst =
+        RegExp(r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)' + timePart);
+    final RegExp dayFirst =
+        RegExp(r'^(\d\d)-?(\d\d)-?([+-]?\d{4,6})' + timePart);
 
-    Match? match = parseFormat.firstMatch(formattedString);
+    // Whether each field is in range. Like DateTime.parse, day 30 of a
+    // 29-day month is accepted and rolls into the next month.
+    bool isValidDate(int year, int month, int day) =>
+        year != 0 && month >= 1 && month <= 12 && day >= 1 && day <= 30;
+
+    // Try YYYY-MM-DD first, then DD-MM-YYYY, so that an undelimited
+    // "15081446" is read as 15/08/1446 rather than an invalid 1508/14/46.
+    Match? match;
+    int hYear = 0, hMonth = 0, hDay = 0;
+    final Match? yearFirstMatch = yearFirst.firstMatch(formattedString);
+    if (yearFirstMatch != null) {
+      hYear = int.parse(yearFirstMatch[1]!);
+      hMonth = int.parse(yearFirstMatch[2]!);
+      hDay = int.parse(yearFirstMatch[3]!);
+      if (isValidDate(hYear, hMonth, hDay)) match = yearFirstMatch;
+    }
+    if (match == null) {
+      final Match? dayFirstMatch = dayFirst.firstMatch(formattedString);
+      if (dayFirstMatch != null) {
+        hDay = int.parse(dayFirstMatch[1]!);
+        hMonth = int.parse(dayFirstMatch[2]!);
+        hYear = int.parse(dayFirstMatch[3]!);
+        if (isValidDate(hYear, hMonth, hDay)) match = dayFirstMatch;
+      }
+    }
     if (match == null) {
       throw FormatException("Invalid Hijri date format", formattedString);
     }
@@ -325,40 +435,24 @@ class HijriDateTime extends DateTime {
       return result;
     }
 
-    // Parse Hijri date components
-    int hYear, hMonth, hDay;
-
-    // Check which date pattern matched
-    if (match[1] != null) {
-      // It matched YYYY-MM-DD
-      hYear = int.parse(match[1]!);
-      hMonth = int.parse(match[2]!);
-      hDay = int.parse(match[3]!);
-    } else {
-      // It matched DD-MM-YYYY
-      hDay = int.parse(match[4]!);
-      hMonth = int.parse(match[5]!);
-      hYear = int.parse(match[6]!);
-    }
-
     // Parse time components
-    int hour = parseIntOrZero(match[7]);
-    int minute = parseIntOrZero(match[8]);
-    int second = parseIntOrZero(match[9]);
-    int milliAndMicroseconds = parseMilliAndMicroseconds(match[10]);
+    int hour = parseIntOrZero(match[4]);
+    int minute = parseIntOrZero(match[5]);
+    int second = parseIntOrZero(match[6]);
+    int milliAndMicroseconds = parseMilliAndMicroseconds(match[7]);
     int millisecond = milliAndMicroseconds ~/ 1000;
     int microsecond = milliAndMicroseconds.remainder(1000);
 
     // Parse timezone
     bool isUtc = false;
-    if (match[11] != null) {
+    if (match[8] != null) {
       isUtc = true;
-      String? tzSign = match[12];
+      String? tzSign = match[9];
       if (tzSign != null) {
         int sign = (tzSign == '-') ? -1 : 1;
-        int hourDifference = int.parse(match[13]!);
+        int hourDifference = int.parse(match[10]!);
         int minuteDifference =
-            parseIntOrZero(match[14]) + (60 * hourDifference);
+            parseIntOrZero(match[11]) + (60 * hourDifference);
         minute -= sign * minuteDifference;
       }
     }
@@ -466,6 +560,75 @@ class HijriDateTime extends DateTime {
     return fromDatetime(super.toUtc());
   }
 
+  /// Returns a copy of this date with the given fields replaced.
+  ///
+  /// As with the getters, [year], [month] and [day] are *Hijri* values. A day
+  /// past the end of the month rolls into the following month, like
+  /// [fromHijri]. The time fields and [isUtc] work like
+  /// [DateTime.copyWith]: the result is built from the fields, not converted
+  /// to another time zone.
+  ///
+  /// ```dart
+  /// final date = HijriDateTime.fromHijri(1446, 8, 15);
+  /// final atFive = date.copyWith(hour: 5); // 15 Sha'aban 1446, 05:00
+  /// final ramadan = date.copyWith(month: 9, day: 1); // 1 Ramadan 1446
+  /// ```
+  HijriDateTime copyWith({
+    int? year,
+    int? month,
+    int? day,
+    int? hour,
+    int? minute,
+    int? second,
+    int? millisecond,
+    int? microsecond,
+    bool? isUtc,
+  }) {
+    int gregorianYear = gYear;
+    int gregorianMonth = gMonth;
+    int gregorianDay = gDay;
+    if (year != null || month != null || day != null) {
+      final HijriDateTime date =
+          fromHijri(year ?? hYear, month ?? hMonth, day ?? hDay);
+      gregorianYear = date.gYear;
+      gregorianMonth = date.gMonth;
+      gregorianDay = date.gDay;
+    }
+    return (isUtc ?? this.isUtc)
+        ? HijriDateTime.utc(
+            gregorianYear,
+            gregorianMonth,
+            gregorianDay,
+            hour ?? this.hour,
+            minute ?? this.minute,
+            second ?? this.second,
+            millisecond ?? this.millisecond,
+            microsecond ?? this.microsecond,
+          )
+        : HijriDateTime(
+            gregorianYear,
+            gregorianMonth,
+            gregorianDay,
+            hour ?? this.hour,
+            minute ?? this.minute,
+            second ?? this.second,
+            millisecond ?? this.millisecond,
+            microsecond ?? this.microsecond,
+          );
+  }
+
+  /// Returns the *Gregorian* date and time in the same format as
+  /// [DateTime.toString], so that [DateTime.parse] reads back the same
+  /// instant. Use [formatHijri] or [HijriDateFormat] for a Hijri string.
+  @override
+  String toString() => toDateTime().toString();
+
+  /// Returns the *Gregorian* date and time as an ISO 8601 string, like
+  /// [DateTime.toIso8601String]. Use [formatHijri] or [HijriDateFormat] for
+  /// a Hijri string.
+  @override
+  String toIso8601String() => toDateTime().toIso8601String();
+
   /// Returns true if the current time is before this date plus [seconds] seconds.
   ///
   /// Example:
@@ -489,80 +652,20 @@ class HijriDateTime extends DateTime {
   }
 
   void _updateHijriDate() {
-    int day = super.day;
-    int month = super.month;
-    int year = super.year;
-    int tMonth = month;
-    int tYear = year;
-    if (tMonth < 3) {
-      tYear -= 1;
-      tMonth += 12;
-    }
-    int yPrefix = (tYear / 100).floor();
-    int julianOffset = yPrefix - (yPrefix / 4.0).floor() - 2;
-    int julianNumber = (365.25 * (tYear + 4716)).floor() +
-        (30.6001 * (tMonth + 1)).floor() +
-        day -
-        julianOffset -
-        1524;
-    yPrefix = ((julianNumber - 1867216.25) / 36524.25).floor();
-    julianOffset = yPrefix - (yPrefix / 4.0).floor() + 1;
-    int b = julianNumber + julianOffset + 1524;
-    int c = ((b - 122.1) / 365.25).floor();
-    int d = (365.25 * c).floor();
-    int tempMonth = ((b - d) / 30.6001).floor();
-    day = (b - d) - (30.6001 * tempMonth).floor();
-    month = ((b - d) / 20.6001).floor();
-    if (month > 13) {
-      c += 1;
-      month -= 12;
-    }
-    month -= 1;
-    year = c - 4716;
-    int modifiedJulianDate = julianNumber - 2400000;
-    // date calculation for year after 2077
-    const double iYear = 10631.0 / 30.0;
-    int z = julianNumber - 1948084;
-    int cyc = (z / 10631.0).floor();
-    z = z - 10631 * cyc;
-    int j = ((z - 0.1335) / iYear).floor();
-    int iy = 30 * cyc + j;
-    z = z - (j * iYear + 0.1335).floor();
-    int im = ((z + 28.5001) / 29.5).floor();
-    /* istanbul ignore next */
-    if (im == 13) {
-      im = 12;
-    }
-
-    int tempDay = z - (29.5001 * im - 29).floor();
-    int i = 0;
-    for (; i < _kDateCollection.length; i++) {
-      if (_kDateCollection[i] > modifiedJulianDate) {
-        break;
-      }
-    }
-    if (i == 0) i = 1;
-    int iln = i + 16104;
-    int ii = ((iln - 1) / 12).floor();
-    int hYear = ii + 1;
-    int hMonth = iln - 12 * ii;
-
-    int hDate = modifiedJulianDate - _kDateCollection[i - 1] + 1;
-    if ('$hDate'.length > 2) {
-      hDate = tempDay;
-      hMonth = im;
-      hYear = iy;
-    }
-    this.hYear = hYear;
-    this.hMonth = hMonth;
-    hDay = hDate;
-    int wd = (((julianNumber + 1) % 7) + 7) % 7;
-    hWeekday = wd == 0 ? 7 : wd;
+    // The Hijri fields follow this value's own calendar date (local or UTC).
+    final (int monthIndex, int hijriDay) =
+        _jdnToHijri(_gregorianToJdn(super.year, super.month, super.day));
+    final int hijriYear = _floorDiv(monthIndex, 12) + 1;
+    hYear = hijriYear;
+    hMonth = monthIndex - (hijriYear - 1) * 12 + 1;
+    hDay = hijriDay;
+    hWeekday = super.weekday;
   }
 
   /// Formats the Hijri date according to the given [format] string.
   ///
-  /// The [format] string can contain the following tokens:
+  /// The [format] string can contain the following tokens (each is replaced
+  /// once, at its first occurrence):
   /// - `dd` - Day with leading zero (01-30)
   /// - `d` - Day without leading zero (1-30)
   /// - `DDDD` - Full day name (e.g., "Monday" or "الإثنين")
@@ -575,42 +678,36 @@ class HijriDateTime extends DateTime {
   /// - `yy` - Two digit year (e.g., "46")
   ///
   /// The [locale] parameter determines the language for month and day names
-  /// (defaults to 'en' for English). Use 'ar' for Arabic.
+  /// (defaults to 'en' for English). Use 'ar' (or a regional Arabic locale
+  /// such as 'ar_SA') for Arabic.
   ///
-  /// If [useArabicNumerals] is true, the output will use Arabic (Eastern Arabic)
-  /// numerals. Otherwise, Western numerals are used.
+  /// If [useArabicNumerals] is true, every number in the output uses Eastern
+  /// Arabic numerals. Otherwise, Western numerals are used.
   ///
   /// Example:
   /// ```dart
-  /// final hijriDate = HijriDateTime.fromHijri(1446, 8, 15);
-  /// print(hijriDate.formatHijri('dd MMMM yyyy', 'en', false)); // "15 Sha'ban 1446"
-  /// print(hijriDate.formatHijri('dd MMMM yyyy', 'ar', true));  // "١٥ شعبان ١٤٤٦"
+  /// final hijriDate = HijriDateTime.fromHijri(1446, 8, 5);
+  /// print(hijriDate.formatHijri('dd MMMM yyyy', 'en', false)); // "05 Sha'aban 1446"
+  /// print(hijriDate.formatHijri('d MMMM yyyy', 'ar', true));   // "٥ شعبان ١٤٤٦"
   /// ```
   String formatHijri(String format, String locale, bool useArabicNumerals) {
-    _HijriLocalization localization = locale == 'ar'
+    _HijriLocalization localization = _isArabicLocale(locale)
         ? _HijriLocalizationArabic()
         : _HijriLocalizationEnglish();
     String newFormat = format;
 
-    String dayString;
-    String monthString;
-    String yearString;
-
-    if (useArabicNumerals) {
-      dayString = _convertWesternNumberToEastern(hDay);
-      monthString = _convertWesternNumberToEastern(hMonth);
-      yearString = _convertWesternNumberToEastern(hYear);
-    } else {
-      dayString = hDay.toString();
-      monthString = hMonth.toString();
-      yearString = hYear.toString();
+    String number(int value, [int width = 1]) {
+      final String western = value.toString().padLeft(width, '0');
+      return useArabicNumerals
+          ? _convertWesternNumberToEastern(western)
+          : western;
     }
 
     if (newFormat.contains("dd")) {
-      newFormat = newFormat.replaceFirst("dd", dayString);
+      newFormat = newFormat.replaceFirst("dd", number(hDay, 2));
     } else {
       if (newFormat.contains("d")) {
-        newFormat = newFormat.replaceFirst("d", hDay.toString());
+        newFormat = newFormat.replaceFirst("d", number(hDay));
       }
     }
 
@@ -618,38 +715,38 @@ class HijriDateTime extends DateTime {
     // Friday
     if (newFormat.contains("DDDD")) {
       newFormat = newFormat.replaceFirst(
-          "DDDD", localization.getLongDay(hWeekday) ?? dayString);
+          "DDDD", localization.getLongDay(hWeekday) ?? number(hDay));
 
       // Fri
     } else if (newFormat.contains("DD")) {
       newFormat = newFormat.replaceFirst(
-          "DD", localization.getShortDay(hWeekday) ?? dayString);
+          "DD", localization.getShortDay(hWeekday) ?? number(hDay));
     }
 
     //============== Month ========================//
     // 1
     if (newFormat.contains("mm")) {
-      newFormat = newFormat.replaceFirst("mm", monthString);
+      newFormat = newFormat.replaceFirst("mm", number(hMonth, 2));
     } else {
-      newFormat = newFormat.replaceFirst("m", monthString);
+      newFormat = newFormat.replaceFirst("m", number(hMonth));
     }
 
     // Muharram
     if (newFormat.contains("MMMM")) {
       newFormat = newFormat.replaceFirst(
-          "MMMM", localization.getLongMonth(hMonth) ?? monthString);
+          "MMMM", localization.getLongMonth(hMonth) ?? number(hMonth));
     } else {
       if (newFormat.contains("MM")) {
         newFormat = newFormat.replaceFirst(
-            "MM", localization.getShortMonth(hMonth) ?? monthString);
+            "MM", localization.getShortMonth(hMonth) ?? number(hMonth));
       }
     }
 
     //================= Year ========================//
     if (newFormat.contains("yyyy")) {
-      newFormat = newFormat.replaceFirst("yyyy", yearString);
+      newFormat = newFormat.replaceFirst("yyyy", number(hYear));
     } else {
-      newFormat = newFormat.replaceFirst("yy", yearString.substring(2, 4));
+      newFormat = newFormat.replaceFirst("yy", number(hYear.abs() % 100, 2));
     }
     return newFormat;
   }

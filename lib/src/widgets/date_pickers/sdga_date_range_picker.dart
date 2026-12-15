@@ -116,9 +116,15 @@ Future<DateTimeRange?> showSDGADateRangePicker({
   CalendarDelegate<DateTime> calendarDelegate =
       const GregorianCalendarDelegate(),
 }) async {
+  // Not calendarDelegate.datesOnly: a delegate such as HijriCalendarDelegate
+  // only accepts a DateTimeRange<HijriDateTime>, but the range returned by
+  // this function (or written inline) is typed DateTimeRange<DateTime>.
   initialDateRange = initialDateRange == null
       ? null
-      : calendarDelegate.datesOnly(initialDateRange);
+      : DateTimeRange<DateTime>(
+          start: calendarDelegate.dateOnly(initialDateRange.start),
+          end: calendarDelegate.dateOnly(initialDateRange.end),
+        );
   firstDate = calendarDelegate.dateOnly(firstDate);
   lastDate = calendarDelegate.dateOnly(lastDate);
   assert(
@@ -453,11 +459,12 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
       _RestorableDatePickerEntryMode(
     widget.initialEntryMode,
   );
-  late final RestorableDateTimeN _selectedStart = RestorableDateTimeN(
+  late final _RestorableCalendarDateTimeN _selectedStart =
+      _RestorableCalendarDateTimeN(
     widget.initialDateRange?.start,
   );
-  late final RestorableDateTimeN _selectedEnd =
-      RestorableDateTimeN(widget.initialDateRange?.end);
+  late final _RestorableCalendarDateTimeN _selectedEnd =
+      _RestorableCalendarDateTimeN(widget.initialDateRange?.end);
   final RestorableBool _autoValidate = RestorableBool(false);
   final GlobalKey _calendarPickerKey = GlobalKey();
   final GlobalKey<_InputDateRangePickerState> _inputPickerKey =

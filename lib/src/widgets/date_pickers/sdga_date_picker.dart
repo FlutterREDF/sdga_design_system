@@ -426,8 +426,8 @@ class SDGADatePickerDialog extends StatefulWidget {
 
 class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
     with RestorationMixin {
-  late final RestorableDateTimeN _selectedDate =
-      RestorableDateTimeN(widget.initialDate);
+  late final _RestorableCalendarDateTimeN _selectedDate =
+      _RestorableCalendarDateTimeN(widget.initialDate);
   late final _RestorableDatePickerEntryMode _entryMode =
       _RestorableDatePickerEntryMode(
     widget.initialEntryMode,
@@ -820,6 +820,51 @@ class _RestorableDatePickerEntryMode
 // A restorable [AutovalidateMode] value.
 //
 // This serializes each entry as a unique `int` value.
+/// Like [RestorableDateTimeN], but a [HijriDateTime] is restored as a
+/// [HijriDateTime] instead of a plain [DateTime], so that it still matches
+/// a [HijriCalendarDelegate] after state restoration.
+class _RestorableCalendarDateTimeN extends RestorableValue<DateTime?> {
+  _RestorableCalendarDateTimeN(DateTime? defaultValue)
+      : _defaultValue = defaultValue;
+
+  final DateTime? _defaultValue;
+
+  @override
+  DateTime? createDefaultValue() => _defaultValue;
+
+  @override
+  void didUpdateValue(DateTime? oldValue) {
+    assert(debugIsSerializableForRestoration(toPrimitives()));
+    notifyListeners();
+  }
+
+  @override
+  DateTime? fromPrimitives(Object? data) {
+    if (data == null) return null;
+    if (data is List<Object?>) {
+      // [millisecondsSinceEpoch, isUtc, isHijri]
+      final int milliseconds = data[0]! as int;
+      final bool isUtc = data[1] == 1;
+      return data[2] == 1
+          ? HijriDateTime.fromMillisecondsSinceEpoch(milliseconds,
+              isUtc: isUtc)
+          : DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: isUtc);
+    }
+    return DateTime.fromMillisecondsSinceEpoch(data as int);
+  }
+
+  @override
+  Object? toPrimitives() {
+    final DateTime? date = value;
+    if (date == null) return null;
+    return <int>[
+      date.millisecondsSinceEpoch,
+      if (date.isUtc) 1 else 0,
+      if (date is HijriDateTime) 1 else 0,
+    ];
+  }
+}
+
 class _RestorableAutovalidateMode extends RestorableValue<AutovalidateMode> {
   _RestorableAutovalidateMode(AutovalidateMode defaultValue)
       : _defaultValue = defaultValue;

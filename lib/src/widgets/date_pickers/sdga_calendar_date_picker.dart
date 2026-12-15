@@ -78,9 +78,11 @@ const double _fontSizeToScale = 14.0;
 ///
 /// ```dart
 /// SDGACalendarDatePicker.hijri(
-///   initialDate: HijriDateTime(1445, 6, 10),
-///   firstDate: HijriDateTime(1445, 1, 1),
-///   lastDate: HijriDateTime(1446, 12, 30),
+///   // HijriDateTime(...) takes Gregorian components; use fromHijri for
+///   // Hijri ones.
+///   initialDate: HijriDateTime.fromHijri(1445, 6, 10),
+///   firstDate: HijriDateTime.fromHijri(1445, 1, 1),
+///   lastDate: HijriDateTime.fromHijri(1446, 12, 29),
 ///   useArabicNumerals: true,
 ///   onDateChanged: (HijriDateTime newDate) {
 ///     setState(() => selectedHijriDate = newDate);
@@ -168,6 +170,9 @@ class SDGACalendarDatePicker extends StatefulWidget {
   /// This factory creates a calendar picker using the Hijri (Islamic) calendar
   /// system instead of Gregorian. All date parameters should be [HijriDateTime]
   /// instances. The [useArabicNumerals] parameter controls numeral display.
+  ///
+  /// The [locale] (such as `'ar'` or `'en'`) sets the language of the month
+  /// and weekday names. When it is null, the app's current locale is used.
   factory SDGACalendarDatePicker.hijri({
     Key? key,
     required HijriDateTime? initialDate,
@@ -179,6 +184,7 @@ class SDGACalendarDatePicker extends StatefulWidget {
     DatePickerMode initialCalendarMode = DatePickerMode.day,
     SelectableDayPredicate? selectableDayPredicate,
     bool useArabicNumerals = false,
+    String? locale,
   }) {
     return SDGACalendarDatePicker(
       key: key,
@@ -192,8 +198,11 @@ class SDGACalendarDatePicker extends StatefulWidget {
       onDisplayedMonthChanged: onDisplayedMonthChanged != null
           ? (date) => onDisplayedMonthChanged(HijriDateTime.fromDatetime(date))
           : null,
-      calendarDelegate:
-          HijriCalendarDelegate(useArabicNumerals: useArabicNumerals),
+      calendarDelegate: locale == null
+          ? _AppLocaleHijriCalendarDelegate(
+              useArabicNumerals: useArabicNumerals)
+          : HijriCalendarDelegate(
+              locale: locale, useArabicNumerals: useArabicNumerals),
     );
   }
 
@@ -269,6 +278,12 @@ class SDGACalendarDatePicker extends StatefulWidget {
   State<SDGACalendarDatePicker> createState() => _SDGACalendarDatePickerState();
 }
 
+/// A [HijriCalendarDelegate] whose language is taken from the app's locale
+/// by [_SDGACalendarDatePickerState].
+class _AppLocaleHijriCalendarDelegate extends HijriCalendarDelegate {
+  const _AppLocaleHijriCalendarDelegate({super.useArabicNumerals});
+}
+
 class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   bool _announcedInitialDate = false;
   String _announcementText = '';
@@ -279,6 +294,26 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   final GlobalKey _yearPickerKey = GlobalKey();
   late MaterialLocalizations _localizations;
   late TextDirection _textDirection;
+  CalendarDelegate<DateTime>? _localizedHijriDelegate;
+
+  /// [SDGACalendarDatePicker.calendarDelegate], with the app's language
+  /// filled in when a [SDGACalendarDatePicker.hijri] picker has no `locale`.
+  CalendarDelegate<DateTime> get _calendarDelegate {
+    final CalendarDelegate<DateTime> delegate = widget.calendarDelegate;
+    if (delegate is! _AppLocaleHijriCalendarDelegate) return delegate;
+    final String locale =
+        Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+    final CalendarDelegate<DateTime>? cached = _localizedHijriDelegate;
+    if (cached is HijriCalendarDelegate &&
+        cached.locale == locale &&
+        cached.useArabicNumerals == delegate.useArabicNumerals) {
+      return cached;
+    }
+    return _localizedHijriDelegate = HijriCalendarDelegate(
+      locale: locale,
+      useArabicNumerals: delegate.useArabicNumerals,
+    );
+  }
 
   @override
   void initState() {
@@ -307,11 +342,11 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
       assert(_selectedDate != null);
       _announcedInitialDate = true;
       final bool isToday =
-          widget.calendarDelegate.isSameDay(widget.currentDate, _selectedDate);
+          _calendarDelegate.isSameDay(widget.currentDate, _selectedDate);
       final String semanticLabelSuffix =
           isToday ? ', ${_localizations.currentDateLabel}' : '';
       _announce(
-        '${_localizations.formatFullDate(_selectedDate!)}$semanticLabelSuffix',
+        '${_calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
       );
     }
   }
@@ -354,11 +389,11 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
         final String message;
         switch (mode) {
           case DatePickerMode.day:
-            message = widget.calendarDelegate
+            message = _calendarDelegate
                 .formatMonthYear(selected, _localizations);
             break;
           case DatePickerMode.year:
-            message = widget.calendarDelegate
+            message = _calendarDelegate
                 .formatYear(selected.year, _localizations);
             break;
         }
@@ -372,7 +407,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
       if (_currentDisplayedMonthDate.year != date.year ||
           _currentDisplayedMonthDate.month != date.month) {
         _currentDisplayedMonthDate =
-            widget.calendarDelegate.getMonth(date.year, date.month);
+            _calendarDelegate.getMonth(date.year, date.month);
         widget.onDisplayedMonthChanged?.call(_currentDisplayedMonthDate);
       }
     });
@@ -382,10 +417,10 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     _vibrate();
 
     final int daysInMonth =
-        widget.calendarDelegate.getDaysInMonth(value.year, value.month);
+        _calendarDelegate.getDaysInMonth(value.year, value.month);
     final int preferredDay = math.min(_selectedDate?.day ?? 1, daysInMonth);
     value =
-        widget.calendarDelegate.getDay(value.year, value.month, preferredDay);
+        _calendarDelegate.getDay(value.year, value.month, preferredDay);
 
     if (value.isBefore(widget.firstDate)) {
       value = widget.firstDate;
@@ -413,13 +448,13 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
         case TargetPlatform.linux:
         case TargetPlatform.macOS:
         case TargetPlatform.windows:
-          final bool isToday = widget.calendarDelegate
+          final bool isToday = _calendarDelegate
               .isSameDay(widget.currentDate, _selectedDate);
           final String semanticLabelSuffix =
               isToday ? ', ${_localizations.currentDateLabel}' : '';
           SemanticsService.sendAnnouncement(
             View.of(context),
-            '${_localizations.selectedDateLabel} ${widget.calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
+            '${_localizations.selectedDateLabel} ${_calendarDelegate.formatFullDate(_selectedDate!, _localizations)}$semanticLabelSuffix',
             _textDirection,
           ).catchError(_reportAnnouncementError);
           break;
@@ -440,7 +475,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
       case DatePickerMode.day:
         return _MonthPicker(
           key: _monthPickerKey,
-          calendarDelegate: widget.calendarDelegate,
+          calendarDelegate: _calendarDelegate,
           initialMonth: _currentDisplayedMonthDate,
           currentDate: widget.currentDate,
           firstDate: widget.firstDate,
@@ -455,7 +490,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
           padding: const EdgeInsets.only(top: _subHeaderHeight),
           child: SDGAYearPicker(
             key: _yearPickerKey,
-            calendarDelegate: widget.calendarDelegate,
+            calendarDelegate: _calendarDelegate,
             currentDate: widget.currentDate,
             firstDate: widget.firstDate,
             lastDate: widget.lastDate,
@@ -505,7 +540,7 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
           maxScaleFactor: _kModeToggleButtonMaxScaleFactor,
           child: _DatePickerModeToggleButton(
             mode: _mode,
-            title: widget.calendarDelegate.formatMonthYear(
+            title: _calendarDelegate.formatMonthYear(
               _currentDisplayedMonthDate,
               _localizations,
             ),

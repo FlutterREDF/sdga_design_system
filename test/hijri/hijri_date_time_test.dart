@@ -63,7 +63,7 @@ void main() {
       // as DDMMYYYY or rejected, never turned into 1509/3/17.
       final p = HijriDateTime.tryParse('15081446');
       if (p != null) expect(_h(p), '1446/8/15');
-    }, skip: 'REVIEW Dates L7');
+    });
 
     reviewTest('Dates M3: UTC values stay UTC', () {
       final u = HijriDateTime.utc(2024, 3, 10, 22, 30);
@@ -79,17 +79,31 @@ void main() {
       expect(DateTime.utc(2024, 3, 10, 22, 30).toHijri().isUtc, isTrue);
       expect(HijriDateTime.parse('1445-08-30T22:30Z').isUtc, isTrue);
       expect(u.toLocal().isUtc, isFalse);
-    }, skip: 'REVIEW Dates M3');
+    });
 
-    reviewTest(
-        'Dates L8: inherited DateTime members keep the Gregorian instant', () {
+    test('Dates L8: inherited DateTime members keep the Gregorian instant', () {
       final h = HijriDateTime.fromHijri(1446, 8, 15); // 2025-02-14
       final g = DateTime(2025, 2, 14);
       expect(DateTime.parse(h.toIso8601String()), g);
       expect(DateTime.parse(h.toString()), g);
-      expect(DateUtils.dateOnly(h), g);
       final withHour = h.copyWith(hour: 5);
+      expect(withHour, isA<HijriDateTime>());
       expect(withHour.millisecondsSinceEpoch, DateTime(2025, 2, 14, 5).millisecondsSinceEpoch);
+      // copyWith's year/month/day are Hijri, like the getters.
+      expect(_h(h.copyWith(month: 9, day: 1)), '1446/9/1');
+      expect(h.copyWith(month: 9, day: 1).hour, 0);
+      final u = HijriDateTime.utc(2025, 2, 14, 10);
+      expect(u.copyWith(minute: 30).isUtc, isTrue);
+      expect(_h(u.copyWith(minute: 30)), _h(u));
+    });
+
+    // Deferred: DateUtils.dateOnly and the DateTime.copyWith extension (when
+    // the static type is DateTime) rebuild a DateTime from year/month/day,
+    // which HijriDateTime overrides with Hijri values. Fixing this needs a
+    // breaking change to the getters.
+    reviewTest('Dates L8: DateUtils.dateOnly keeps the Gregorian date', () {
+      final h = HijriDateTime.fromHijri(1446, 8, 15); // 2025-02-14
+      expect(DateUtils.dateOnly(h), DateTime(2025, 2, 14));
     }, skip: 'REVIEW Dates L8');
   });
 }

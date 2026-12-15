@@ -9,9 +9,11 @@ import 'package:sdga_design_system/src/hijri/hijri_date_time.dart';
 /// calendar for internal date representation.
 ///
 /// Any date can be used with this delegate. Dates within the Hijri year range
-/// 1343 to 1500 (approximately 1924 to 2077 CE) use Umm al-Quara tabular data
-/// and are most accurate. Dates outside this range fall back to an algorithmic
-/// calculation and may be less precise.
+/// 1343 to 1500 (1 August 1924 to 16 November 2077) use the Umm al-Qura
+/// table. Dates outside this range use the arithmetic (tabular) Islamic
+/// calendar, joined to the table without a gap, so every month has 29 or 30
+/// days but may differ from the official calendar by a day or two. See
+/// [HijriDateTime].
 ///
 /// Example:
 /// ```dart
@@ -62,26 +64,26 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
 
   @override
   HijriDateTime addMonthsToMonthDate(HijriDateTime monthDate, int monthsToAdd) {
-    // Calculate new Hijri month and year
-    int totalMonths = monthDate.month + monthsToAdd;
-    int newYear = monthDate.year + (totalMonths - 1) ~/ 12;
-    int newMonth = ((totalMonths - 1) % 12) + 1;
-
-    // Handle negative month values
-    if (totalMonths <= 0) {
-      newYear = monthDate.year + (totalMonths ~/ 12) - 1;
-      newMonth = 12 + (totalMonths % 12);
-      if (newMonth == 0) {
-        newMonth = 12;
-      }
-    }
+    // Count months from 1 Muharram 1 AH. Dart's % is never negative, so this
+    // works for negative offsets too.
+    final int totalMonths =
+        monthDate.year * 12 + (monthDate.month - 1) + monthsToAdd;
+    final int newMonth = totalMonths % 12 + 1;
+    final int newYear = (totalMonths - (newMonth - 1)) ~/ 12;
 
     return HijriDateTime.fromHijri(newYear, newMonth, 1);
   }
 
   @override
   HijriDateTime addDaysToDate(HijriDateTime date, int days) {
-    return date.add(Duration(days: days));
+    // Add calendar days, not 24-hour durations, so DST changes cannot move
+    // the time of day or land on the same day.
+    return date.isUtc
+        ? HijriDateTime.utc(date.gYear, date.gMonth, date.gDay + days,
+            date.hour, date.minute, date.second, date.millisecond,
+            date.microsecond)
+        : HijriDateTime(date.gYear, date.gMonth, date.gDay + days, date.hour,
+            date.minute, date.second, date.millisecond, date.microsecond);
   }
 
   @override
@@ -106,9 +108,9 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
 
   @override
   int getDaysInMonth(int year, int month) {
-    // In the Hijri calendar, months alternate between 29 and 30 days
-    // However, the exact number depends on moon sighting
-    // We'll calculate by checking the actual difference between months
+    // Hijri months have 29 or 30 days, depending on the Umm al-Qura data.
+    // Count the calendar days between this month's start and the next one's
+    // on UTC dates, so a DST change cannot shorten the result.
     final HijriDateTime firstDay = HijriDateTime.fromHijri(year, month, 1);
     final HijriDateTime nextMonth = HijriDateTime.fromHijri(
       month == 12 ? year + 1 : year,
@@ -116,7 +118,9 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
       1,
     );
 
-    return nextMonth.difference(firstDay).inDays;
+    return DateTime.utc(nextMonth.gYear, nextMonth.gMonth, nextMonth.gDay)
+        .difference(DateTime.utc(firstDay.gYear, firstDay.gMonth, firstDay.gDay))
+        .inDays;
   }
 
   @override
@@ -147,28 +151,28 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
   String formatMediumDate(
       HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "DayOfWeek, Month Day" (e.g., "Wed, Ramadan 15")
-    return date.formatHijri('DD, MMMM dd', locale, useArabicNumerals);
+    return date.formatHijri('DD, MMMM d', locale, useArabicNumerals);
   }
 
   @override
   String formatShortMonthDay(
       HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "Month Day" (e.g., "Ramadan 15" or "Ram 15")
-    return date.formatHijri('MMMM dd', locale, useArabicNumerals);
+    return date.formatHijri('MMMM d', locale, useArabicNumerals);
   }
 
   @override
   String formatShortDate(
       HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "Month Day, Year" (e.g., "Ramadan 15, 1446")
-    return date.formatHijri('MMMM dd, yyyy', locale, useArabicNumerals);
+    return date.formatHijri('MMMM d, yyyy', locale, useArabicNumerals);
   }
 
   @override
   String formatFullDate(
       HijriDateTime date, MaterialLocalizations localizations) {
     // Format as "DayOfWeek, Month Day, Year" (e.g., "Wednesday, Ramadan 15, 1446")
-    return date.formatHijri('DDDD, MMMM dd, yyyy', locale, useArabicNumerals);
+    return date.formatHijri('DDDD, MMMM d, yyyy', locale, useArabicNumerals);
   }
 
   @override
@@ -185,8 +189,22 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
       return null;
     }
 
+    // Accept Eastern Arabic (٠-٩) and Persian (۰-۹) digits as well as ASCII
+    // ones, so the field can read its own output when useArabicNumerals is
+    // true and accepts input from Arabic keyboards. Bidi marks are dropped.
+    final StringBuffer normalized = StringBuffer();
+    for (final int unit in inputString.trim().codeUnits) {
+      if (unit >= 0x0660 && unit <= 0x0669) {
+        normalized.writeCharCode(unit - 0x0660 + 0x30);
+      } else if (unit >= 0x06F0 && unit <= 0x06F9) {
+        normalized.writeCharCode(unit - 0x06F0 + 0x30);
+      } else if (unit != 0x200E && unit != 0x200F && unit != 0x061C) {
+        normalized.writeCharCode(unit);
+      }
+    }
+
     // Try to parse format: DD/MM/YYYY or DD-MM-YYYY
-    final List<String> parts = inputString.split(RegExp(r'[/-]'));
+    final List<String> parts = normalized.toString().split(RegExp(r'[/-]'));
 
     if (parts.length != 3) {
       return null;
@@ -197,8 +215,12 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
       final int month = int.parse(parts[1]);
       final int year = int.parse(parts[2]);
 
-      // Validate ranges
-      if (month < 1 || month > 12 || day < 1 || day > 30) {
+      // Validate ranges, including the real length of the month.
+      if (year == 0 ||
+          month < 1 ||
+          month > 12 ||
+          day < 1 ||
+          day > getDaysInMonth(year, month)) {
         return null;
       }
 

@@ -79,7 +79,7 @@ void main() {
         calendarDelegate: const HijriCalendarDelegate(),
       ).then((v) => result = v);
       await tester.pumpAndSettle();
-      expect(find.text('15/8/1446'), findsOneWidget);
+      expect(find.text('15/08/1446'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(_h(result), '1446/8/15');
@@ -104,12 +104,12 @@ void main() {
         result = v;
       });
       await tester.pumpAndSettle();
-      expect(find.text('١٥/٨/١٤٤٦'), findsOneWidget);
+      expect(find.text('١٥/٠٨/١٤٤٦'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(closed, isTrue, reason: 'dialog rejected its own prefilled text');
       expect(_h(result), '1446/8/15');
-    }, skip: 'REVIEW Dates H2');
+    });
 
     reviewTestWidgets(
         'Dates L1: Hijri date picker dialog survives state restoration',
@@ -129,7 +129,7 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-    }, skip: 'REVIEW Dates L1');
+    });
   });
 
   group('showSDGADateRangePicker', () {
@@ -204,7 +204,7 @@ void main() {
       expect(error, isNull);
       expect(tester.takeException(), isNull);
       expect(find.text('Save'), findsOneWidget);
-    }, skip: 'REVIEW Dates M6');
+    });
   });
 
   group('SDGACalendarDatePicker', () {
@@ -267,9 +267,12 @@ void main() {
             onDateChanged: (d) => picked = d,
           ));
       expect(find.text('Ramadan 1446'), findsOneWidget);
-      // Not day 29: in DST zones the grid currently drops it (Dates H1).
       await tester.tap(find.text('20'));
       expect(_h(picked), '1446/9/20');
+      // Dates H1: the last day is in the grid even in DST zones
+      // (Ramadan 1446 contains the US DST change on 2025-03-09).
+      await tester.tap(find.text('29'));
+      expect(_h(picked), '1446/9/29');
     });
 
     reviewTestWidgets(
@@ -289,7 +292,7 @@ void main() {
       expect(labels, contains("Friday, Sha'aban 15, 1446"));
       expect(labels, isNot(contains('August')));
       handle.dispose();
-    }, skip: 'REVIEW Dates L2');
+    });
 
     reviewTestWidgets(
         'Dates L3: SDGACalendarDatePicker.hijri shows Arabic month names in an Arabic app',
@@ -304,7 +307,7 @@ void main() {
           ),
           locale: const Locale('ar'));
       expect(find.text('رمضان 1446'), findsOneWidget);
-    }, skip: 'REVIEW Dates L3');
+    });
   });
 
   group('other pickers', () {

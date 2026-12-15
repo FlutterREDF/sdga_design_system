@@ -69,7 +69,7 @@ void main() {
       expect(_h(_en.addMonthsToMonthDate(base, -14)), '1445/1/1');
       expect(_h(_en.addMonthsToMonthDate(base, -15)), '1444/12/1');
       expect(_h(_en.addMonthsToMonthDate(base, -27)), '1443/12/1');
-    }, skip: 'REVIEW Dates M5');
+    });
 
     test('addDaysToDate moves by whole days', () {
       final d = HijriDateTime.fromHijri(1446, 8, 29);
@@ -104,7 +104,7 @@ void main() {
       }
       expect(mismatches, isEmpty);
       expect(_en.getDaysInMonth(1446, 9), 29); // contains 2025-03-09 (US DST)
-    }, skip: 'REVIEW Dates H1');
+    });
 
     // Only fails in a timezone with DST (e.g. TZ=America/New_York).
     reviewTest('Dates L4: addDaysToDate adds calendar days, not 24h durations',
@@ -118,7 +118,7 @@ void main() {
             [expected.year, expected.month, expected.day], reason: '$g');
         expect(next.hour, 0, reason: '$g');
       }
-    }, skip: 'REVIEW Dates L4');
+    });
   });
 
   group('formatting', () {
@@ -131,23 +131,23 @@ void main() {
       expect(_en.formatShortMonthDay(h, _loc), 'Ramadan 15');
       expect(_en.formatShortDate(h, _loc), 'Ramadan 15, 1446');
       expect(_en.formatFullDate(h, _loc), 'Saturday, Ramadan 15, 1446');
-      expect(_en.formatCompactDate(h, _loc), '15/9/1446');
+      expect(_en.formatCompactDate(h, _loc), '15/09/1446');
       expect(_en.dateHelpText(_loc), 'dd/mm/yyyy');
     });
 
     test('Arabic', () {
       expect(_ar.formatMonthYear(h, _loc), 'رمضان 1446');
       expect(_ar.formatFullDate(h, _loc), 'السبت, رمضان 15, 1446');
-      expect(_ar.formatCompactDate(h, _loc), '15/9/1446');
+      expect(_ar.formatCompactDate(h, _loc), '15/09/1446');
       expect(_arDigits.formatMonthYear(h, _loc), 'رمضان ١٤٤٦');
       expect(_arDigits.formatYear(1446, _loc), '١٤٤٦');
-      expect(_arDigits.formatCompactDate(h, _loc), '١٥/٩/١٤٤٦');
+      expect(_arDigits.formatCompactDate(h, _loc), '١٥/٠٩/١٤٤٦');
     });
 
     reviewTest('Dates L5: compact format is zero-padded as dd/mm/yyyy', () {
       final d = HijriDateTime.fromHijri(1446, 8, 5);
       expect(_en.formatCompactDate(d, _loc), '05/08/1446');
-    }, skip: 'REVIEW Dates L5');
+    });
   });
 
   group('parseCompactDate', () {
@@ -173,18 +173,18 @@ void main() {
         () {
       final d = HijriDateTime.fromHijri(1446, 8, 15);
       final s = _arDigits.formatCompactDate(d, _loc);
-      expect(s, '١٥/٨/١٤٤٦');
+      expect(s, '١٥/٠٨/١٤٤٦');
       final parsed = _arDigits.parseCompactDate(s, _loc);
       expect(parsed, isNotNull, reason: 'could not parse "$s"');
       expect(_h(parsed), '1446/8/15');
       // Arabic-keyboard input is accepted too.
       expect(_h(_arDigits.parseCompactDate('١/٩/١٤٤٦', _loc)), '1446/9/1');
-    }, skip: 'REVIEW Dates H2');
+    });
 
     reviewTest('Dates M4: day 30 is rejected in a 29-day month', () {
       expect(_en.getDaysInMonth(1446, 1), 29);
       expect(_en.parseCompactDate('30/1/1446', _loc), isNull);
       expect(_h(_en.parseCompactDate('30/2/1446', _loc)), '1446/2/30');
-    }, skip: 'REVIEW Dates M4');
+    });
   });
 }
