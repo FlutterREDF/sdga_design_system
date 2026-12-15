@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Flutter ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The declared minimum in pubspec.yaml (environment: flutter). Keep
+          # these two in sync: this job is what keeps the minimum honest.
+          - name: 3.41.0 (minimum)
+            flutter-version: 3.41.0
+            channel: stable
+          - name: stable (latest)
+            flutter-version: ''
+            channel: stable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          channel: ${{ matrix.channel }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Infos are not fatal: newer Flutter deprecates package:flutter/material.dart,
+      # which this package keeps importing so older Flutter versions keep working.
+      - name: Analyze package
+        run: flutter analyze --no-fatal-infos lib test
+
+      - name: Analyze example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      # Hijri month lengths used to break only in DST timezones.
+      - name: Run date tests in a DST timezone
+        run: flutter test test/hijri test/widgets/date_pickers
+        env:
+          TZ: America/New_York
+
+  web:
+    name: Web-only tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Menu placement on web
+        run: flutter test --platform chrome test/widgets/menu/sdga_menu_web_test.dart
