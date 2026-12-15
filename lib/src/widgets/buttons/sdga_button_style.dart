@@ -1,19 +1,15 @@
 part of 'sdga_button.dart';
 
-BoxConstraints _min(double width, double height) => BoxConstraints(
-      minWidth: width,
-      minHeight: height,
-    );
-BoxConstraints _minSquare(double dimension) => BoxConstraints(
-      minWidth: dimension,
-      minHeight: dimension,
-    );
+BoxConstraints _min(double width, double height) =>
+    BoxConstraints(minWidth: width, minHeight: height);
+BoxConstraints _minSquare(double dimension) =>
+    BoxConstraints(minWidth: dimension, minHeight: dimension);
 BoxConstraints _allSquare(double dimension) => BoxConstraints(
-      minWidth: dimension,
-      minHeight: dimension,
-      maxWidth: dimension,
-      maxHeight: dimension,
-    );
+  minWidth: dimension,
+  minHeight: dimension,
+  maxWidth: dimension,
+  maxHeight: dimension,
+);
 
 BoxConstraints _getButtonConstraints({
   required SDGAWidgetSize size,
@@ -446,8 +442,9 @@ class _SDGAButtonStyle {
         final Color backgroundHovered = onColor
             ? colors.buttons.backgroundTransparentHovered
             : colors.buttons.backgroundDangerSecondaryHovered;
-        final Color focusColor =
-            onColor ? colors.borders.white40 : colors.borders.black;
+        final Color focusColor = onColor
+            ? colors.borders.white40
+            : colors.borders.black;
         switch (destructiveStyle) {
           case SDGADestructiveButtonStyle.primary:
             // Mirrors the on-colour primary buttons: a white fill with the
@@ -575,8 +572,9 @@ class _SDGAButtonStyle {
           backgroundFocused: onColor
               ? colors.buttons.backgroundTransparentSelected
               : colors.buttons.backgroundNeutralFocused,
-          text:
-              onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
+          text: onColor
+              ? colors.texts.onColorPrimary
+              : colors.texts.defaultColor,
           textDisabled: onColor
               ? colors.globals.textDefaultOnColorDisabled
               : colors.globals.textDefaultDisabled,

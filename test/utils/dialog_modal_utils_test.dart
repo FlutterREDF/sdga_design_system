@@ -13,8 +13,9 @@ void main() {
         title: const Text('Delete?'),
         actions: [
           SDGAButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -47,8 +48,9 @@ void main() {
           title: const Text('Share'),
           actions: [
             SDGAButton(
-                onPressed: () => Navigator.pop(ctx, 'copy'),
-                child: const Text('Copy')),
+              onPressed: () => Navigator.pop(ctx, 'copy'),
+              child: const Text('Copy'),
+            ),
           ],
           child: const Text('Body'),
         ),

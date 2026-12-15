@@ -21,52 +21,72 @@ void main() {
 
   test('SDGAUtils.resolveWidgetState priority', () {
     expect(
-        SDGAUtils.resolveWidgetState<int>(
-            {WidgetState.hovered, WidgetState.pressed},
-            fallback: 0, pressed: 1, hovered: 2),
-        1);
+      SDGAUtils.resolveWidgetState<int>(
+        {WidgetState.hovered, WidgetState.pressed},
+        fallback: 0,
+        pressed: 1,
+        hovered: 2,
+      ),
+      1,
+    );
     expect(SDGAUtils.resolveWidgetState<int>({}, fallback: 0, pressed: 1), 0);
   });
 
-  reviewTest('Foundations F12: SDGADashedBorder == compares intervals by value',
-      () {
-    final a = SDGADashedBorder(
-        border: side, circularInterval: List<double>.filled(2, 4));
-    final b = SDGADashedBorder(
-        border: side, circularInterval: List<double>.filled(2, 4));
-    expect(a, b);
-    expect(a.hashCode, b.hashCode);
-  });
+  reviewTest(
+    'Foundations F12: SDGADashedBorder == compares intervals by value',
+    () {
+      final a = SDGADashedBorder(
+        border: side,
+        circularInterval: List<double>.filled(2, 4),
+      );
+      final b = SDGADashedBorder(
+        border: side,
+        circularInterval: List<double>.filled(2, 4),
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    },
+  );
 
   reviewTest(
-      'Foundations F12: empty circularInterval is rejected up front, not in paint',
-      () {
-    SDGADashedBorder border;
-    try {
-      // ignore: prefer_const_constructors
-      border = SDGADashedBorder(border: side, circularInterval: const []);
-    } on AssertionError {
-      return; // rejecting it at construction is fine
-    }
-    expect(() => _paint(border), returnsNormally);
-  });
+    'Foundations F12: empty circularInterval is rejected up front, not in paint',
+    () {
+      SDGADashedBorder border;
+      try {
+        // ignore: prefer_const_constructors
+        border = SDGADashedBorder(border: side, circularInterval: const []);
+      } on AssertionError {
+        return; // rejecting it at construction is fine
+      }
+      expect(() => _paint(border), returnsNormally);
+    },
+  );
 
   reviewTest(
-      'Foundations F12: zero, negative or scaled-to-zero intervals do not hang paint',
-      () {
-    expect(
+    'Foundations F12: zero, negative or scaled-to-zero intervals do not hang paint',
+    () {
+      expect(
         () => _paint(
-            const SDGADashedBorder(border: side, circularInterval: [0, 0])),
-        returnsNormally);
-    expect(
+          const SDGADashedBorder(border: side, circularInterval: [0, 0]),
+        ),
+        returnsNormally,
+      );
+      expect(
         () => _paint(
-            const SDGADashedBorder(border: side, circularInterval: [-4, 0])),
-        returnsNormally);
-    expect(() => _paint(const SDGADashedBorder(border: side).scale(0)),
-        returnsNormally);
-    expect(
-        () => _paint(SDGADashedBorder.lerp(
-            const SDGADashedBorder(border: side), null, 1)!),
-        returnsNormally);
-  });
+          const SDGADashedBorder(border: side, circularInterval: [-4, 0]),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => _paint(const SDGADashedBorder(border: side).scale(0)),
+        returnsNormally,
+      );
+      expect(
+        () => _paint(
+          SDGADashedBorder.lerp(const SDGADashedBorder(border: side), null, 1)!,
+        ),
+        returnsNormally,
+      );
+    },
+  );
 }

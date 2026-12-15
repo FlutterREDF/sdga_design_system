@@ -36,10 +36,7 @@ class _NavigationBarPageState
           icon: SDGAIcon(_getItemIcon(index)),
           selected: isSelected,
           badge: _showBadge && index == 1
-              ? const SDGABadge(
-                  count: 3,
-                  color: SDGATagColor.error,
-                )
+              ? const SDGABadge(count: 3, color: SDGATagColor.error)
               : null,
           onPressed: isDisabled
               ? null

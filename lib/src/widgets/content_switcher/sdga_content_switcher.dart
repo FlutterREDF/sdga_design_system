@@ -44,8 +44,10 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
     this.onColor = false,
     this.physics,
     this.padding,
-  }) : assert(items.length > 0,
-            'The [items] array must contain at least one item');
+  }) : assert(
+         items.length > 0,
+         'The [items] array must contain at least one item',
+       );
 
   /// The list of items to be displayed in the content switcher.
   ///
@@ -94,14 +96,11 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
       height: 32.0,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: List.generate(
-          items.length,
-          (index) {
-            final child = _buildTab(index, colors);
-            if (scrollable) return child;
-            return Expanded(child: child);
-          },
-        ),
+        children: List.generate(items.length, (index) {
+          final child = _buildTab(index, colors);
+          if (scrollable) return child;
+          return Expanded(child: child);
+        }),
       ),
     );
     if (scrollable) {
@@ -129,8 +128,9 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
 
     return SDGAAction(
       key: ValueKey(item),
-      animationDuration:
-          onColor ? Duration.zero : const Duration(milliseconds: 100),
+      animationDuration: onColor
+          ? Duration.zero
+          : const Duration(milliseconds: 100),
       borderRadius: BorderRadiusDirectional.only(
         topStart: startCorner ? radius : Radius.zero,
         bottomStart: startCorner ? radius : Radius.zero,
@@ -167,25 +167,22 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
       states,
       fallback: null,
       focused: onColor
-          ? Border.all(
-              color: colors.borders.white,
-              width: 2,
-            )
+          ? Border.all(color: colors.borders.white, width: 2)
           : SDGADoubleBorder(
               firstBorder: Border.all(
                 color: colors.texts.onColorPrimary,
                 width: 3,
               ),
-              secondBorder: Border.all(
-                color: colors.borders.black,
-                width: 2,
-              ),
+              secondBorder: Border.all(color: colors.borders.black, width: 2),
             ),
     );
   }
 
   Color? _getBackgroundColor(
-      Set<WidgetState> states, SDGAColorScheme colors, bool isSelected) {
+    Set<WidgetState> states,
+    SDGAColorScheme colors,
+    bool isSelected,
+  ) {
     return SDGAUtils.resolveWidgetState(
       states,
       fallback: onColor
@@ -196,34 +193,38 @@ class SDGAContentSwitcher<T> extends StatelessWidget {
           : colors.controls.neutralChecked,
       pressed: isSelected
           ? onColor
-              ? colors.buttons.backgroundPrimaryPressed
-              : colors.buttons.backgroundBlackPressed
+                ? colors.buttons.backgroundPrimaryPressed
+                : colors.buttons.backgroundBlackPressed
           : onColor
-              ? colors.buttons.backgroundTransparentPressed
-              : colors.buttons.backgroundNeutralPressed,
+          ? colors.buttons.backgroundTransparentPressed
+          : colors.buttons.backgroundNeutralPressed,
       focused: isSelected
           ? onColor
-              ? colors.buttons.backgroundPrimaryFocused
-              : colors.buttons.backgroundBlackFocused
+                ? colors.buttons.backgroundPrimaryFocused
+                : colors.buttons.backgroundBlackFocused
           : onColor
-              ? colors.buttons.backgroundOnColorFocused
-              : colors.buttons.backgroundNeutralFocused,
+          ? colors.buttons.backgroundOnColorFocused
+          : colors.buttons.backgroundNeutralFocused,
       hovered: isSelected
           ? onColor
-              ? colors.buttons.backgroundPrimaryHovered
-              : colors.buttons.backgroundBlackHovered
+                ? colors.buttons.backgroundPrimaryHovered
+                : colors.buttons.backgroundBlackHovered
           : onColor
-              ? colors.buttons.backgroundOnColorHovered
-              : colors.buttons.backgroundNeutralHovered,
+          ? colors.buttons.backgroundOnColorHovered
+          : colors.buttons.backgroundNeutralHovered,
     );
   }
 
   Color? _getTextColor(
-      Set<WidgetState> states, SDGAColorScheme colors, bool isSelected) {
+    Set<WidgetState> states,
+    SDGAColorScheme colors,
+    bool isSelected,
+  ) {
     return SDGAUtils.resolveWidgetState(
       states,
-      fallback:
-          onColor ? colors.texts.onColorPrimary : colors.texts.defaultColor,
+      fallback: onColor
+          ? colors.texts.onColorPrimary
+          : colors.texts.defaultColor,
       pressed: (isSelected || onColor)
           ? colors.texts.onColorPrimary
           : colors.texts.defaultColor,

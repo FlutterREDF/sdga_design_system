@@ -53,8 +53,8 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.outlineBorder = false,
     this.useTriangle = false,
     this.iconFillColor,
-  })  : iconColor = null,
-        _dimension = null;
+  }) : iconColor = null,
+       _dimension = null;
 
   /// Creates an [SDGAFeedbackIcon] widget with a custom color.
   const SDGAFeedbackIcon.customColor({
@@ -63,11 +63,11 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.size = SDGAWidgetSize.large,
     this.useTriangle = false,
     required Color this.iconColor,
-  })  : _dimension = null,
-        iconFillColor = null,
-        addRing = false,
-        outlineBorder = true,
-        color = SDGAWidgetColor.success;
+  }) : _dimension = null,
+       iconFillColor = null,
+       addRing = false,
+       outlineBorder = true,
+       color = SDGAWidgetColor.success;
 
   /// Creates an [SDGAFeedbackIcon] widget with a custom size.
   const SDGAFeedbackIcon.customSize({
@@ -79,9 +79,9 @@ class SDGAFeedbackIcon extends StatelessWidget {
     this.outlineBorder = false,
     this.useTriangle = false,
     this.iconFillColor,
-  })  : iconColor = null,
-        _dimension = size,
-        size = SDGAWidgetSize.small;
+  }) : iconColor = null,
+       _dimension = size,
+       size = SDGAWidgetSize.small;
 
   /// The type of feedback icon to display.
   final SDGAFeedbackIconType type;
@@ -187,8 +187,11 @@ class _FeedbackIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale =
-        Matrix4.diagonal3Values(size.width / 24, size.height / 24, 0).storage;
+    final scale = Matrix4.diagonal3Values(
+      size.width / 24,
+      size.height / 24,
+      0,
+    ).storage;
     if (ringColor != null) {
       final ring = triangle ? _getTriangleRing() : _getCircleRing();
 
@@ -230,7 +233,9 @@ class _FeedbackIconPainter extends CustomPainter {
     if (outline) {
       if (triangle) {
         canvas.drawPath(
-            _getTriangleOutline().transform(scale), Paint()..color = color);
+          _getTriangleOutline().transform(scale),
+          Paint()..color = color,
+        );
 
         canvas.drawPath(path.transform(scale), Paint()..color = color);
       } else {

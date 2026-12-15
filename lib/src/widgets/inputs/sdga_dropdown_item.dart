@@ -17,16 +17,16 @@ class SDGADropdownItem<T> {
 
   /// Creates a group title.
   const SDGADropdownItem.groupTitle({required String this.label})
-      : _type = _SDGADropdownItemType.title,
-        enabled = true,
-        value = null;
+    : _type = _SDGADropdownItemType.title,
+      enabled = true,
+      value = null;
 
   /// Creates a divider.
   const SDGADropdownItem.divider()
-      : _type = _SDGADropdownItemType.divider,
-        label = null,
-        enabled = true,
-        value = null;
+    : _type = _SDGADropdownItemType.divider,
+      label = null,
+      enabled = true,
+      value = null;
 
   /// The value used to identify this item.
   ///
@@ -135,8 +135,9 @@ class RenderDropdownItem<T> extends StatelessWidget {
         return _buildItem(context, colors);
       case _SDGADropdownItemType.title:
         return AnimatedDefaultTextStyle(
-          style: SDGATextStyles.textSmallSemiBold
-              .copyWith(color: colors.forms.fieldTextLabel),
+          style: SDGATextStyles.textSmallSemiBold.copyWith(
+            color: colors.forms.fieldTextLabel,
+          ),
           duration: kThemeChangeDuration,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(
@@ -151,9 +152,7 @@ class RenderDropdownItem<T> extends StatelessWidget {
         return Container(
           height: 1,
           color: colors.borders.backgroundNeutral,
-          margin: const EdgeInsets.symmetric(
-            horizontal: SDGANumbers.spacingXL,
-          ),
+          margin: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL),
         );
     }
   }

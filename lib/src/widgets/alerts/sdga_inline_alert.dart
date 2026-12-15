@@ -128,15 +128,17 @@ class SDGAInlineAlert extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DefaultTextStyle(
-                  style: SDGATextStyles.textMediumSemiBold
-                      .copyWith(color: colors.texts.defaultColor),
+                  style: SDGATextStyles.textMediumSemiBold.copyWith(
+                    color: colors.texts.defaultColor,
+                  ),
                   child: title,
                 ),
                 if (helperText != null) ...[
                   const SizedBox(height: 8),
                   DefaultTextStyle(
-                    style: SDGATextStyles.textSmallRegular
-                        .copyWith(color: colors.texts.secondaryParagraph),
+                    style: SDGATextStyles.textSmallRegular.copyWith(
+                      color: colors.texts.secondaryParagraph,
+                    ),
                     child: helperText!,
                   ),
                 ],
@@ -148,7 +150,7 @@ class SDGAInlineAlert extends StatelessWidget {
             SDGAButton.close(
               size: SDGACloseButtonSize.small,
               onPressed: onDismissPressed,
-            )
+            ),
           ],
         ],
       ),
@@ -166,7 +168,8 @@ class SDGAInlineAlert extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 8),
               child: ListView.separated(
                 padding: const EdgeInsetsDirectional.only(
-                    start: SDGANumbers.spacing3XL + 32),
+                  start: SDGANumbers.spacing3XL + 32,
+                ),
                 scrollDirection: Axis.horizontal,
                 itemCount: actions!.length,
                 itemBuilder: (context, index) => actions![index],
@@ -191,15 +194,9 @@ class SDGAInlineAlert extends StatelessWidget {
           ),
           border: SDGADoubleBorder(
             firstBorder: BorderDirectional(
-              start: BorderSide(
-                width: 8,
-                color: _getColor(colors),
-              ),
+              start: BorderSide(width: 8, color: _getColor(colors)),
             ),
-            secondBorder: Border.all(
-              width: 1,
-              color: _getBorderColor(colors),
-            ),
+            secondBorder: Border.all(width: 1, color: _getBorderColor(colors)),
           ),
         ),
         child: child,

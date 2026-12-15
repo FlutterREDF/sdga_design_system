@@ -70,9 +70,10 @@ class SDGAYearPicker extends StatefulWidget {
     required this.onChanged,
     this.dragStartBehavior = DragStartBehavior.start,
     this.calendarDelegate = const GregorianCalendarDelegate(),
-  })  : assert(!firstDate.isAfter(lastDate)),
-        currentDate =
-            calendarDelegate.dateOnly(currentDate ?? calendarDelegate.now());
+  }) : assert(!firstDate.isAfter(lastDate)),
+       currentDate = calendarDelegate.dateOnly(
+         currentDate ?? calendarDelegate.now(),
+       );
 
   /// The current date (typically today).
   ///
@@ -134,8 +135,9 @@ class _SDGAYearPickerState extends State<SDGAYearPicker> {
   void initState() {
     super.initState();
     _scrollController = ScrollController(
-      initialScrollOffset:
-          _scrollOffsetForYear(widget.selectedDate ?? widget.firstDate),
+      initialScrollOffset: _scrollOffsetForYear(
+        widget.selectedDate ?? widget.firstDate,
+      ),
     );
   }
 
@@ -177,8 +179,9 @@ class _SDGAYearPickerState extends State<SDGAYearPicker> {
         ? SDGATextStyles.textMediumBold
         : SDGATextStyles.textMediumRegular;
 
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
 
     DateTime date = widget.calendarDelegate.getMonth(
       year,
@@ -186,8 +189,10 @@ class _SDGAYearPickerState extends State<SDGAYearPicker> {
     );
     if (!isDisabled) {
       if (date.isBefore(
-        widget.calendarDelegate
-            .getMonth(widget.firstDate.year, widget.firstDate.month),
+        widget.calendarDelegate.getMonth(
+          widget.firstDate.year,
+          widget.firstDate.month,
+        ),
       )) {
         // Ignore firstDate.day because we're just working in years and months here.
         date = widget.calendarDelegate.getMonth(year, widget.firstDate.month);
@@ -205,10 +210,10 @@ class _SDGAYearPickerState extends State<SDGAYearPicker> {
 
     final WidgetStateProperty<Color> background =
         SDGADatePickerStyles.background(
-      colors: colors,
-      isCurrentDate: isCurrentYear,
-      isSelected: isSelected,
-    );
+          colors: colors,
+          isCurrentDate: isCurrentYear,
+          isSelected: isSelected,
+        );
 
     final WidgetStateProperty<BoxBorder?> border = SDGADatePickerStyles.border(
       colors: colors,
@@ -274,9 +279,10 @@ class _YearPickerGridDelegate extends SliverGridDelegate {
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
-    final double textScaleFactor = MediaQuery.textScalerOf(context)
-            .clamp(maxScaleFactor: 3.0)
-            .scale(_fontSizeToScale) /
+    final double textScaleFactor =
+        MediaQuery.textScalerOf(
+          context,
+        ).clamp(maxScaleFactor: 3.0).scale(_fontSizeToScale) /
         _fontSizeToScale;
     final int scaledYearPickerColumnCount = textScaleFactor > 1.65
         ? _yearPickerColumnCount - 1

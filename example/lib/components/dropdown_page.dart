@@ -59,9 +59,10 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
         initialSelections: _selections,
         onFilter: _searchable
             ? (value) => _items
-                .where(
-                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()))
-                .toList()
+                  .where(
+                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()),
+                  )
+                  .toList()
             : null,
       );
     } else {
@@ -81,9 +82,10 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
         initialSelection: _selection,
         onFilter: _searchable
             ? (value) => _items
-                .where(
-                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()))
-                .toList()
+                  .where(
+                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()),
+                  )
+                  .toList()
             : null,
       );
     }
@@ -256,10 +258,7 @@ enum ColorLabel {
 // DropdownMenuEntry labels and values for the second dropdown menu.
 enum IconLabel {
   smile('Smile', Icons.sentiment_satisfied_outlined),
-  cloud(
-    'Cloud',
-    Icons.cloud_outlined,
-  ),
+  cloud('Cloud', Icons.cloud_outlined),
   brush('Brush', Icons.brush_outlined),
   heart('Heart', Icons.favorite);
 
@@ -284,10 +283,7 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.green,
-      ),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
       home: Scaffold(
         body: SafeArea(
           child: Column(
@@ -312,17 +308,19 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
                         });
                       },
                       dropdownMenuEntries: ColorLabel.values
-                          .map<DropdownMenuEntry<ColorLabel>>(
-                              (ColorLabel color) {
-                        return DropdownMenuEntry<ColorLabel>(
-                          value: color,
-                          label: color.label,
-                          enabled: color.label != 'Grey',
-                          style: MenuItemButton.styleFrom(
-                            foregroundColor: color.color,
-                          ),
-                        );
-                      }).toList(),
+                          .map<DropdownMenuEntry<ColorLabel>>((
+                            ColorLabel color,
+                          ) {
+                            return DropdownMenuEntry<ColorLabel>(
+                              value: color,
+                              label: color.label,
+                              enabled: color.label != 'Grey',
+                              style: MenuItemButton.styleFrom(
+                                foregroundColor: color.color,
+                              ),
+                            );
+                          })
+                          .toList(),
                     ),
                     const SizedBox(width: 24),
                     DropdownMenu<IconLabel>(
@@ -340,16 +338,15 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
                           selectedIcon = icon;
                         });
                       },
-                      dropdownMenuEntries:
-                          IconLabel.values.map<DropdownMenuEntry<IconLabel>>(
-                        (IconLabel icon) {
-                          return DropdownMenuEntry<IconLabel>(
-                            value: icon,
-                            label: icon.label,
-                            leadingIcon: Icon(icon.icon),
-                          );
-                        },
-                      ).toList(),
+                      dropdownMenuEntries: IconLabel.values
+                          .map<DropdownMenuEntry<IconLabel>>((IconLabel icon) {
+                            return DropdownMenuEntry<IconLabel>(
+                              value: icon,
+                              label: icon.label,
+                              leadingIcon: Icon(icon.icon),
+                            );
+                          })
+                          .toList(),
                     ),
                   ],
                 ),
@@ -359,18 +356,19 @@ class _DropdownMenuExampleState extends State<DropdownMenuExample> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     Text(
-                        'You selected a ${selectedColor?.label} ${selectedIcon?.label}'),
+                      'You selected a ${selectedColor?.label} ${selectedIcon?.label}',
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: Icon(
                         selectedIcon?.icon,
                         color: selectedColor?.color,
                       ),
-                    )
+                    ),
                   ],
                 )
               else
-                const Text('Please select a color and an icon.')
+                const Text('Please select a color and an icon.'),
             ],
           ),
         ),

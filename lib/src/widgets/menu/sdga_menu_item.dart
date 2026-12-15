@@ -19,41 +19,41 @@ class SDGAMenuItem extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
-  })  : _type = _SDGAMenuItemType.item,
-        enabled = onTap != null;
+  }) : _type = _SDGAMenuItemType.item,
+       enabled = onTap != null;
 
   /// Creates a group title.
   const SDGAMenuItem.groupTitle(Widget this.label, {super.key})
-      : _type = _SDGAMenuItemType.title,
-        enabled = true,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        leading = null,
-        trailing = null,
-        autofocus = false,
-        enableFeedback = null,
-        focusNode = null,
-        onFocusChange = null,
-        selected = null,
-        onTap = null,
-        onLongPress = null;
+    : _type = _SDGAMenuItemType.title,
+      enabled = true,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      leading = null,
+      trailing = null,
+      autofocus = false,
+      enableFeedback = null,
+      focusNode = null,
+      onFocusChange = null,
+      selected = null,
+      onTap = null,
+      onLongPress = null;
 
   /// Creates a divider between items.
   const SDGAMenuItem.divider({super.key})
-      : _type = _SDGAMenuItemType.divider,
-        excludeTrailingFocus = true,
-        excludeLeadingFocus = true,
-        enabled = true,
-        leading = null,
-        label = null,
-        trailing = null,
-        autofocus = false,
-        enableFeedback = null,
-        focusNode = null,
-        onFocusChange = null,
-        selected = null,
-        onTap = null,
-        onLongPress = null;
+    : _type = _SDGAMenuItemType.divider,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      enabled = true,
+      leading = null,
+      label = null,
+      trailing = null,
+      autofocus = false,
+      enableFeedback = null,
+      focusNode = null,
+      onFocusChange = null,
+      selected = null,
+      onTap = null,
+      onLongPress = null;
 
   /// A widget to display before the label.
   ///
@@ -143,8 +143,9 @@ class SDGAMenuItem extends StatelessWidget {
         return _buildItem(context, colors);
       case _SDGAMenuItemType.title:
         return AnimatedDefaultTextStyle(
-          style: SDGATextStyles.textExtraSmallBold
-              .copyWith(color: colors.texts.secondaryParagraph),
+          style: SDGATextStyles.textExtraSmallBold.copyWith(
+            color: colors.texts.secondaryParagraph,
+          ),
           duration: kThemeChangeDuration,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(
@@ -200,8 +201,9 @@ class SDGAMenuItem extends StatelessWidget {
     final Widget item = Padding(
       padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
       child: SDGAAction(
-        borderRadius:
-            const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SDGANumbers.radiusSmall),
+        ),
         border: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState<Border?>(
             states,
@@ -231,8 +233,9 @@ class SDGAMenuItem extends StatelessWidget {
           child: SafeArea(
             top: false,
             bottom: false,
-            minimum:
-                const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+            minimum: const EdgeInsets.symmetric(
+              horizontal: SDGANumbers.spacingMD,
+            ),
             child: SDGAAnimatedWidget<IconThemeData>(
               duration: kThemeChangeDuration,
               value: IconThemeData(
@@ -243,10 +246,7 @@ class SDGAMenuItem extends StatelessWidget {
               ),
               lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
               builder: (context, value, child) {
-                return IconTheme.merge(
-                  data: value,
-                  child: child!,
-                );
+                return IconTheme.merge(data: value, child: child!);
               },
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 40),

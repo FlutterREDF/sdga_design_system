@@ -48,11 +48,7 @@ class SDGABadge extends StatelessWidget {
   /// If [count] is 100 or more, "99+" will be shown.
   ///
   /// The [color] parameter determines the visual style of the badge.
-  const SDGABadge({
-    super.key,
-    this.count,
-    this.color = SDGATagColor.error,
-  });
+  const SDGABadge({super.key, this.count, this.color = SDGATagColor.error});
 
   /// The count to display in the badge.
   ///
@@ -78,10 +74,7 @@ class SDGABadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: _getBackgroundColor(colors),
         borderRadius: BorderRadius.circular(SDGANumbers.radiusFull),
-        border: Border.all(
-          color: _getBorderColor(colors),
-          width: 1,
-        ),
+        border: Border.all(color: _getBorderColor(colors), width: 1),
       ),
       child: badgeStyle.showContent
           ? Center(

@@ -15,5 +15,5 @@ enum SDGACardEffect {
 
   /// Applies a stroke or outline around the card,
   /// creating a border effect.
-  stroke
+  stroke,
 }

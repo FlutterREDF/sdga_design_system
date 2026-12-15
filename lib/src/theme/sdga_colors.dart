@@ -179,19 +179,19 @@ class SDGAColors {
   /// Tertiary lavender color swatch - provides gentle accent colors
   static const SDGAColor tertiaryLavender =
       SDGAColor(_tertiaryLavenderPrimary, {
-    25: Color(0xFFFEFCFF),
-    50: Color(0xFFF9F5FA),
-    100: Color(0xFFF2E9F5),
-    200: Color(0xFFE1CCE8),
-    300: Color(0xFFCCADD9),
-    400: Color(0xFFA57BBA),
-    500: Color(_tertiaryLavenderPrimary),
-    600: Color(0xFF6D428F),
-    700: Color(0xFF532D75),
-    800: Color(0xFF3D1D5E),
-    900: Color(0xFF281047),
-    950: Color(0xFF16072E),
-  });
+        25: Color(0xFFFEFCFF),
+        50: Color(0xFFF9F5FA),
+        100: Color(0xFFF2E9F5),
+        200: Color(0xFFE1CCE8),
+        300: Color(0xFFCCADD9),
+        400: Color(0xFFA57BBA),
+        500: Color(_tertiaryLavenderPrimary),
+        600: Color(0xFF6D428F),
+        700: Color(0xFF532D75),
+        800: Color(0xFF3D1D5E),
+        900: Color(0xFF281047),
+        950: Color(0xFF16072E),
+      });
 
   /// Neutral color swatch - used for text and interface elements
   /// Provides a clean canvas that allows important elements to stand out

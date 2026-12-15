@@ -21,7 +21,7 @@ enum SDGAStepperStyle {
   circle,
 
   /// Displays a dot indicator for each step.
-  dot
+  dot,
 }
 
 /// Represents a single step in the [SDGAStepper].
@@ -188,11 +188,14 @@ class _SDGAStepperState extends State<SDGAStepper>
     _selectedStepController = AnimationController(
       vsync: this,
       value: 1,
-      duration:
-          widget.enableAnimations ? _kSelectedStepDuration : Duration.zero,
+      duration: widget.enableAnimations
+          ? _kSelectedStepDuration
+          : Duration.zero,
     );
-    _currentStepController =
-        AnimationController(vsync: this, value: _currentStepNormalized);
+    _currentStepController = AnimationController(
+      vsync: this,
+      value: _currentStepNormalized,
+    );
     _currentStep = Tween<double>(
       begin: 0,
       end: widget.steps.length.toDouble(),
@@ -205,17 +208,19 @@ class _SDGAStepperState extends State<SDGAStepper>
   void didUpdateWidget(covariant SDGAStepper oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enableAnimations != oldWidget.enableAnimations) {
-      _selectedStepController.duration =
-          widget.enableAnimations ? _kSelectedStepDuration : Duration.zero;
+      _selectedStepController.duration = widget.enableAnimations
+          ? _kSelectedStepDuration
+          : Duration.zero;
     }
     if (widget.steps.length != oldWidget.steps.length) {
       // Rescale the controller's value, which is normalized to the old number
       // of steps, so the indicator keeps its position before animating.
       if (widget.steps.isNotEmpty) {
-        _currentStepController.value = (_currentStepController.value *
-                oldWidget.steps.length /
-                widget.steps.length)
-            .clamp(0.0, 1.0);
+        _currentStepController.value =
+            (_currentStepController.value *
+                    oldWidget.steps.length /
+                    widget.steps.length)
+                .clamp(0.0, 1.0);
       }
       _currentStep = Tween<double>(
         begin: 0,
@@ -245,37 +250,37 @@ class _SDGAStepperState extends State<SDGAStepper>
       padding: widget.padding,
       direction: widget.direction,
       constraints: widget.constraints,
-      children: List.generate(
-        widget.steps.length,
-        (index) {
-          final bool canGoNext =
-              index < widget.currentStepIndex && widget.canPressCompletedSteps;
-          final bool canGoBack =
-              index > widget.currentStepIndex && widget.canPressUpcomingSteps;
-          final bool canGoCurrent = index == widget.currentStepIndex &&
-              widget.selectedStepIndex != null;
-          final bool intractable = widget.onStepSelected != null &&
-              widget.selectedStepIndex != index &&
-              (canGoNext || canGoBack || canGoCurrent);
+      children: List.generate(widget.steps.length, (index) {
+        final bool canGoNext =
+            index < widget.currentStepIndex && widget.canPressCompletedSteps;
+        final bool canGoBack =
+            index > widget.currentStepIndex && widget.canPressUpcomingSteps;
+        final bool canGoCurrent =
+            index == widget.currentStepIndex &&
+            widget.selectedStepIndex != null;
+        final bool intractable =
+            widget.onStepSelected != null &&
+            widget.selectedStepIndex != index &&
+            (canGoNext || canGoBack || canGoCurrent);
 
-          return _Step(
-            key: SaltedKey(context, index),
-            index: index,
-            currentStepIndex: _currentStep,
-            selectedValue: _selectedStepController,
-            step: widget.steps[index],
-            direction: widget.direction,
-            isCircle: widget.style == SDGAStepperStyle.circle,
-            lastStep: index == widget.steps.length - 1,
-            currentIndex: widget.currentStepIndex,
-            selectedIndex: widget.selectedStepIndex,
-            lastSelectedIndex: _oldSelectedStep,
-            scrollAlignment: widget.scrollAlignment,
-            onSelected:
-                intractable ? () => widget.onStepSelected?.call(index) : null,
-          );
-        },
-      ),
+        return _Step(
+          key: SaltedKey(context, index),
+          index: index,
+          currentStepIndex: _currentStep,
+          selectedValue: _selectedStepController,
+          step: widget.steps[index],
+          direction: widget.direction,
+          isCircle: widget.style == SDGAStepperStyle.circle,
+          lastStep: index == widget.steps.length - 1,
+          currentIndex: widget.currentStepIndex,
+          selectedIndex: widget.selectedStepIndex,
+          lastSelectedIndex: _oldSelectedStep,
+          scrollAlignment: widget.scrollAlignment,
+          onSelected: intractable
+              ? () => widget.onStepSelected?.call(index)
+              : null,
+        );
+      }),
     );
   }
 }

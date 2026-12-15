@@ -56,8 +56,9 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   int? _selectedSuffix;
   _TextInputExample _example = _TextInputExample.playground;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _amountController =
-      TextEditingController(text: '1500.00');
+  final TextEditingController _amountController = TextEditingController(
+    text: '1500.00',
+  );
 
   @override
   Key? get contentKey => ValueKey(_example);
@@ -243,8 +244,9 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
                   'Label',
                   required: _required,
                   semiBold: _semiBoldLabel,
-                  size:
-                      _largeLabel ? SDGALabelSize.large : SDGALabelSize.medium,
+                  size: _largeLabel
+                      ? SDGALabelSize.large
+                      : SDGALabelSize.medium,
                 )
               : null,
         ),
@@ -255,10 +257,7 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   @override
   List<Widget> buildProperties() {
     if (_example != _TextInputExample.playground) {
-      return [
-        _buildExampleProperty(),
-        _buildStyleProperty(),
-      ];
+      return [_buildExampleProperty(), _buildStyleProperty()];
     }
     return [
       _buildExampleProperty(),
@@ -299,8 +298,10 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
           onSelected: (value) => setState(() => _selectedPrefix = value),
         );
       case _AffixType.textOnlySubtle:
-        return const SDGAInputTextAffix('Prefix',
-            style: SDGAInputAffixStyle.subtle);
+        return const SDGAInputTextAffix(
+          'Prefix',
+          style: SDGAInputAffixStyle.subtle,
+        );
       case _AffixType.dropdownSubtle:
         return SDGAInputDropdownAffix(
           hint: 'Select',
@@ -327,8 +328,10 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
           onSelected: (value) => setState(() => _selectedSuffix = value),
         );
       case _AffixType.textOnlySubtle:
-        return const SDGAInputTextAffix('Suffix',
-            style: SDGAInputAffixStyle.subtle);
+        return const SDGAInputTextAffix(
+          'Suffix',
+          style: SDGAInputAffixStyle.subtle,
+        );
       case _AffixType.dropdownSubtle:
         return SDGAInputDropdownAffix(
           hint: 'Select',

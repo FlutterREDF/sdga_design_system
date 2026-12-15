@@ -117,9 +117,9 @@ extension ThemeDataEx on ThemeData {
   ///
   /// Returns a new [ThemeData] instance with the SDGA theme extension applied.
   ThemeData applySDGATheme() => copyWith(
-        extensions: [
-          ...extensions.values,
-          brightness == Brightness.light ? SDGATheme.light() : SDGATheme.dark(),
-        ],
-      );
+    extensions: [
+      ...extensions.values,
+      brightness == Brightness.light ? SDGATheme.light() : SDGATheme.dark(),
+    ],
+  );
 }

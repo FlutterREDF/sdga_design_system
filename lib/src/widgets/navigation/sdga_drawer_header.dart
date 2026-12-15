@@ -147,17 +147,19 @@ class SDGADrawerHeader extends StatelessWidget {
                       if (title != null)
                         DefaultTextStyle(
                           style: SDGATextStyles.textSmallSemiBold.copyWith(
-                              color: onColor
-                                  ? colors.texts.onColorPrimary
-                                  : colors.texts.display),
+                            color: onColor
+                                ? colors.texts.onColorPrimary
+                                : colors.texts.display,
+                          ),
                           child: title!,
                         ),
                       if (description != null)
                         DefaultTextStyle(
                           style: SDGATextStyles.textExtraSmallRegular.copyWith(
-                              color: onColor
-                                  ? colors.texts.onColorPrimary
-                                  : colors.texts.secondaryParagraph),
+                            color: onColor
+                                ? colors.texts.onColorPrimary
+                                : colors.texts.secondaryParagraph,
+                          ),
                           child: description!,
                         ),
                     ],

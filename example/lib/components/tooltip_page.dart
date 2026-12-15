@@ -71,8 +71,10 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
       x = position.target.dx - halfWidth - gap - bubble.width;
     }
     final double maxY = position.overlaySize.height - bubble.height;
-    final double y =
-        (position.target.dy - bubble.height / 2).clamp(0.0, maxY < 0 ? 0.0 : maxY);
+    final double y = (position.target.dy - bubble.height / 2).clamp(
+      0.0,
+      maxY < 0 ? 0.0 : maxY,
+    );
     return Offset(x, y);
   }
 
@@ -86,8 +88,9 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
       showBeak: _showBeak,
       triggerMode: TooltipTriggerMode.tap,
       constraints: _wide ? const BoxConstraints(maxWidth: 320) : null,
-      positionDelegate:
-          _placement == _TooltipPlacement.beside ? _placeBesideTarget : null,
+      positionDelegate: _placement == _TooltipPlacement.beside
+          ? _placeBesideTarget
+          : null,
       semanticMessage: message,
       title: _showTitle ? const Text("Tooltip title") : null,
       body: Text(message),

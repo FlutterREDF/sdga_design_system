@@ -62,8 +62,9 @@ class _StepperPageState extends BaseComponentsPageState<StepperPage> {
       case Axis.horizontal:
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding:
-              const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingLG),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingLG,
+          ),
           child: child,
         );
       case Axis.vertical:

@@ -36,11 +36,12 @@ const Widget _startSelectionOverlay =
     SDGACupertinoPickerDefaultSelectionOverlay(capEndEdge: false);
 const Widget _centerSelectionOverlay =
     SDGACupertinoPickerDefaultSelectionOverlay(
+      capStartEdge: false,
+      capEndEdge: false,
+    );
+const Widget _endSelectionOverlay = SDGACupertinoPickerDefaultSelectionOverlay(
   capStartEdge: false,
-  capEndEdge: false,
 );
-const Widget _endSelectionOverlay =
-    SDGACupertinoPickerDefaultSelectionOverlay(capStartEdge: false);
 
 /// An SDGA countdown timer picker widget following the SDGA design system.
 ///
@@ -128,13 +129,13 @@ class SDGACupertinoTimerPicker extends StatefulWidget {
     this.itemExtent = _kItemExtent,
     required this.onTimerDurationChanged,
     this.changeReportingBehavior = ChangeReportingBehavior.onScrollUpdate,
-  })  : assert(initialTimerDuration >= Duration.zero),
-        assert(initialTimerDuration < const Duration(days: 1)),
-        assert(minuteInterval > 0 && 60 % minuteInterval == 0),
-        assert(secondInterval > 0 && 60 % secondInterval == 0),
-        assert(initialTimerDuration.inMinutes % minuteInterval == 0),
-        assert(initialTimerDuration.inSeconds % secondInterval == 0),
-        assert(itemExtent > 0, 'item extent should be greater than 0');
+  }) : assert(initialTimerDuration >= Duration.zero),
+       assert(initialTimerDuration < const Duration(days: 1)),
+       assert(minuteInterval > 0 && 60 % minuteInterval == 0),
+       assert(secondInterval > 0 && 60 % secondInterval == 0),
+       assert(initialTimerDuration.inMinutes % minuteInterval == 0),
+       assert(initialTimerDuration.inSeconds % secondInterval == 0),
+       assert(itemExtent > 0, 'item extent should be greater than 0');
 
   /// The timer picker display mode.
   ///
@@ -219,9 +220,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   late CupertinoLocalizations localizations;
 
   int get textDirectionFactor => switch (textDirection) {
-        TextDirection.ltr => 1,
-        TextDirection.rtl => -1,
-      };
+    TextDirection.ltr => 1,
+    TextDirection.rtl => -1,
+  };
 
   // The currently selected values of the picker.
   int? selectedHour;
@@ -278,8 +279,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
 
   @override
   void dispose() {
-    PaintingBinding.instance.systemFonts
-        .removeListener(_handleSystemFontsChange);
+    PaintingBinding.instance.systemFonts.removeListener(
+      _handleSystemFontsChange,
+    );
     textPainter.dispose();
 
     _hourScrollController?.dispose();
@@ -310,8 +312,10 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
 
   void _measureLabelMetrics() {
     textPainter.textDirection = textDirection;
-    final TextStyle textStyle =
-        _textStyleFrom(context, _kTimerPickerMagnification);
+    final TextStyle textStyle = _textStyleFrom(
+      context,
+      _kTimerPickerMagnification,
+    );
 
     double maxWidth = double.negativeInfinity;
     String? widestNumber;
@@ -333,26 +337,35 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
       }
     }
 
-    textPainter.text =
-        TextSpan(text: '$widestNumber$widestNumber', style: textStyle);
+    textPainter.text = TextSpan(
+      text: '$widestNumber$widestNumber',
+      style: textStyle,
+    );
 
     textPainter.layout();
     numberLabelWidth = textPainter.maxIntrinsicWidth;
     numberLabelHeight = textPainter.height;
-    numberLabelBaseline =
-        textPainter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    numberLabelBaseline = textPainter.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
 
     minuteLabelWidth = _measureLabelsMaxWidth(
-        localizations.timerPickerMinuteLabels, textStyle);
+      localizations.timerPickerMinuteLabels,
+      textStyle,
+    );
 
     if (widget.mode != CupertinoTimerPickerMode.ms) {
       hourLabelWidth = _measureLabelsMaxWidth(
-          localizations.timerPickerHourLabels, textStyle);
+        localizations.timerPickerHourLabels,
+        textStyle,
+      );
     }
 
     if (widget.mode != CupertinoTimerPickerMode.hm) {
       secondLabelWidth = _measureLabelsMaxWidth(
-          localizations.timerPickerSecondLabels, textStyle);
+        localizations.timerPickerSecondLabels,
+        textStyle,
+      );
     }
   }
 
@@ -410,7 +423,10 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   // The picker has to be wider than its content, since the separators
   // are part of the picker.
   Widget _buildPickerNumberLabel(
-      String text, EdgeInsetsDirectional padding, double labelWidth) {
+    String text,
+    EdgeInsetsDirectional padding,
+    double labelWidth,
+  ) {
     final double contentWidth =
         numberLabelWidth + _kTimerPickerLabelPadSize + labelWidth;
     return SizedBox(
@@ -423,8 +439,12 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
             width: numberLabelWidth,
             child: Align(
               alignment: AlignmentDirectional.centerEnd.resolve(textDirection),
-              child: Text(text,
-                  softWrap: false, maxLines: 1, overflow: TextOverflow.visible),
+              child: Text(
+                text,
+                softWrap: false,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+              ),
             ),
           ),
         ),
@@ -433,9 +453,12 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   }
 
   Widget _buildHourPicker(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
-    _hourScrollController ??=
-        FixedExtentScrollController(initialItem: selectedHour!);
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
+    _hourScrollController ??= FixedExtentScrollController(
+      initialItem: selectedHour!,
+    );
     return SDGACupertinoPicker(
       scrollController: _hourScrollController,
       itemExtent: widget.itemExtent,
@@ -446,9 +469,10 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
           selectedHour = index;
           widget.onTimerDurationChanged(
             Duration(
-                hours: selectedHour!,
-                minutes: selectedMinute,
-                seconds: selectedSecond ?? 0),
+              hours: selectedHour!,
+              minutes: selectedMinute,
+              seconds: selectedSecond ?? 0,
+            ),
           );
         });
       },
@@ -462,15 +486,20 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         return Semantics(
           label: semanticsLabel,
           excludeSemantics: true,
-          child: _buildPickerNumberLabel(localizations.timerPickerHour(index),
-              additionalPadding, hourLabelWidth),
+          child: _buildPickerNumberLabel(
+            localizations.timerPickerHour(index),
+            additionalPadding,
+            hourLabelWidth,
+          ),
         );
       }),
     );
   }
 
   Widget _buildHourColumn(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
     additionalPadding = EdgeInsetsDirectional.only(
       start: math.max(additionalPadding.start, 0),
       end: math.max(additionalPadding.end, 0),
@@ -488,8 +517,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
           child: _buildHourPicker(additionalPadding, selectionOverlay),
         ),
         _buildLabel(
-          localizations
-                  .timerPickerHourLabel(lastSelectedHour ?? selectedHour!) ??
+          localizations.timerPickerHourLabel(
+                lastSelectedHour ?? selectedHour!,
+              ) ??
               '',
           additionalPadding,
         ),
@@ -498,7 +528,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   }
 
   Widget _buildMinutePicker(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
     _minuteScrollController ??= FixedExtentScrollController(
       initialItem: selectedMinute ~/ widget.minuteInterval,
     );
@@ -542,7 +574,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   }
 
   Widget _buildMinuteColumn(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
     additionalPadding = EdgeInsetsDirectional.only(
       start: math.max(additionalPadding.start, 0),
       end: math.max(additionalPadding.end, 0),
@@ -561,7 +595,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         ),
         _buildLabel(
           localizations.timerPickerMinuteLabel(
-                  lastSelectedMinute ?? selectedMinute) ??
+                lastSelectedMinute ?? selectedMinute,
+              ) ??
               '',
           additionalPadding,
         ),
@@ -570,7 +605,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   }
 
   Widget _buildSecondPicker(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
     _secondScrollController ??= FixedExtentScrollController(
       initialItem: selectedSecond! ~/ widget.secondInterval,
     );
@@ -585,9 +622,10 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
           selectedSecond = index * widget.secondInterval;
           widget.onTimerDurationChanged(
             Duration(
-                hours: selectedHour ?? 0,
-                minutes: selectedMinute,
-                seconds: selectedSecond!),
+              hours: selectedHour ?? 0,
+              minutes: selectedMinute,
+              seconds: selectedSecond!,
+            ),
           );
         });
       },
@@ -613,7 +651,9 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
   }
 
   Widget _buildSecondColumn(
-      EdgeInsetsDirectional additionalPadding, Widget? selectionOverlay) {
+    EdgeInsetsDirectional additionalPadding,
+    Widget? selectionOverlay,
+  ) {
     additionalPadding = EdgeInsetsDirectional.only(
       start: math.max(additionalPadding.start, 0),
       end: math.max(additionalPadding.end, 0),
@@ -632,7 +672,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         ),
         _buildLabel(
           localizations.timerPickerSecondLabel(
-                  lastSelectedSecond ?? selectedSecond!) ??
+                lastSelectedSecond ?? selectedSecond!,
+              ) ??
               '',
           additionalPadding,
         ),
@@ -684,7 +725,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
             if (hourColumnStartPadding < _kTimerPickerMinHorizontalPadding) {
               hourColumnStartPadding = _kTimerPickerMinHorizontalPadding;
             }
-            final double hourColumnEndPadding = pickerColumnWidth -
+            final double hourColumnEndPadding =
+                pickerColumnWidth -
                 hourColumnStartPadding -
                 hourLabelContentWidth;
 
@@ -693,7 +735,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
             if (minuteColumnEndPadding < _kTimerPickerMinHorizontalPadding) {
               minuteColumnEndPadding = _kTimerPickerMinHorizontalPadding;
             }
-            final double minuteColumnStartPadding = pickerColumnWidth -
+            final double minuteColumnStartPadding =
+                pickerColumnWidth -
                 minuteColumnEndPadding -
                 minuteLabelContentWidth;
 
@@ -726,7 +769,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
             if (minuteColumnStartPadding < _kTimerPickerMinHorizontalPadding) {
               minuteColumnStartPadding = _kTimerPickerMinHorizontalPadding;
             }
-            final double minuteColumnEndPadding = pickerColumnWidth -
+            final double minuteColumnEndPadding =
+                pickerColumnWidth -
                 minuteColumnStartPadding -
                 minuteLabelContentWidth;
 
@@ -735,7 +779,8 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
             if (secondColumnEndPadding < _kTimerPickerMinHorizontalPadding) {
               secondColumnEndPadding = _kTimerPickerMinHorizontalPadding;
             }
-            final double secondColumnStartPadding = pickerColumnWidth -
+            final double secondColumnStartPadding =
+                pickerColumnWidth -
                 secondColumnEndPadding -
                 secondLabelContentWidth;
 
@@ -767,10 +812,11 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
 
             // Hour: pinned to start edge with spacingXL padding.
             final double hourColumnEndPadding = math.max(
-                pickerColumnWidth -
-                    hourLabelContentWidth -
-                    _kTimerPickerMinHorizontalPadding,
-                0);
+              pickerColumnWidth -
+                  hourLabelContentWidth -
+                  _kTimerPickerMinHorizontalPadding,
+              0,
+            );
 
             // Minute: centered within the middle column.
             final double minuteColumnPadding =
@@ -778,10 +824,11 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
 
             // Second: pinned to end edge with spacingXL padding.
             final double secondColumnStartPadding = math.max(
-                pickerColumnWidth -
-                    secondLabelContentWidth -
-                    _kTimerPickerMinHorizontalPadding,
-                0);
+              pickerColumnWidth -
+                  secondLabelContentWidth -
+                  _kTimerPickerMinHorizontalPadding,
+              0,
+            );
 
             Widget? hourSelectionOverlay = _startSelectionOverlay;
             Widget? minuteSelectionOverlay = _centerSelectionOverlay;
@@ -826,9 +873,7 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         );
 
         // Text scaling is fixed to match the native iOS date picker.
-        return MediaQuery.withNoTextScaling(
-          child: contents,
-        );
+        return MediaQuery.withNoTextScaling(child: contents);
       },
     );
   }

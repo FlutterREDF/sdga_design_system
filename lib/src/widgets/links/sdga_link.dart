@@ -16,7 +16,7 @@ enum SDGALinkSize {
   /// This is the default size and is suitable for most use cases, particularly
   /// when the link stands alone or needs to maintain consistent sizing with
   /// other medium-sized components.
-  medium
+  medium,
 }
 
 /// A widget that displays an interactive link with customizable styling.

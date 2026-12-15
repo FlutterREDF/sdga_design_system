@@ -81,18 +81,36 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
     // Add calendar days, not 24-hour durations, so DST changes cannot move
     // the time of day or land on the same day.
     return date.isUtc
-        ? HijriDateTime.utc(date.gYear, date.gMonth, date.gDay + days,
-            date.hour, date.minute, date.second, date.millisecond,
-            date.microsecond)
-        : HijriDateTime(date.gYear, date.gMonth, date.gDay + days, date.hour,
-            date.minute, date.second, date.millisecond, date.microsecond);
+        ? HijriDateTime.utc(
+            date.gYear,
+            date.gMonth,
+            date.gDay + days,
+            date.hour,
+            date.minute,
+            date.second,
+            date.millisecond,
+            date.microsecond,
+          )
+        : HijriDateTime(
+            date.gYear,
+            date.gMonth,
+            date.gDay + days,
+            date.hour,
+            date.minute,
+            date.second,
+            date.millisecond,
+            date.microsecond,
+          );
   }
 
   @override
   int firstDayOffset(int year, int month, MaterialLocalizations localizations) {
     // Get the first day of the Hijri month
-    final HijriDateTime firstDayOfMonth =
-        HijriDateTime.fromHijri(year, month, 1);
+    final HijriDateTime firstDayOfMonth = HijriDateTime.fromHijri(
+      year,
+      month,
+      1,
+    );
 
     // Convert Flutter's weekday (1 = Monday, 7 = Sunday) to calendar offset
     // firstDayOfWeek is 0 for Sunday, 1 for Monday, etc.
@@ -121,7 +139,9 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
     );
 
     return DateTime.utc(nextMonth.gYear, nextMonth.gMonth, nextMonth.gDay)
-        .difference(DateTime.utc(firstDay.gYear, firstDay.gMonth, firstDay.gDay))
+        .difference(
+          DateTime.utc(firstDay.gYear, firstDay.gMonth, firstDay.gDay),
+        )
         .inDays;
   }
 
@@ -137,7 +157,9 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
 
   @override
   String formatMonthYear(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "Month Year" (e.g., "Ramadan 1446")
     return date.formatHijri('MMMM yyyy', locale, useArabicNumerals);
   }
@@ -151,42 +173,54 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
 
   @override
   String formatMediumDate(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "DayOfWeek, Month Day" (e.g., "Wed, Ramadan 15")
     return date.formatHijri('DD, MMMM d', locale, useArabicNumerals);
   }
 
   @override
   String formatShortMonthDay(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "Month Day" (e.g., "Ramadan 15" or "Ram 15")
     return date.formatHijri('MMMM d', locale, useArabicNumerals);
   }
 
   @override
   String formatShortDate(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "Month Day, Year" (e.g., "Ramadan 15, 1446")
     return date.formatHijri('MMMM d, yyyy', locale, useArabicNumerals);
   }
 
   @override
   String formatFullDate(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "DayOfWeek, Month Day, Year" (e.g., "Wednesday, Ramadan 15, 1446")
     return date.formatHijri('DDDD, MMMM d, yyyy', locale, useArabicNumerals);
   }
 
   @override
   String formatCompactDate(
-      HijriDateTime date, MaterialLocalizations localizations) {
+    HijriDateTime date,
+    MaterialLocalizations localizations,
+  ) {
     // Format as "DD/MM/YYYY" for Hijri dates
     return date.formatHijri('dd/mm/yyyy', locale, useArabicNumerals);
   }
 
   @override
   HijriDateTime? parseCompactDate(
-      String? inputString, MaterialLocalizations localizations) {
+    String? inputString,
+    MaterialLocalizations localizations,
+  ) {
     if (inputString == null || inputString.isEmpty) {
       return null;
     }

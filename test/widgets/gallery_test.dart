@@ -23,7 +23,11 @@ const _desktop = Size(1280, 800);
 // navigation/tab_bar_default_controller_test.dart), so the gallery passes an
 // explicit controller.
 TabController _tabController(int length, {int initialIndex = 0}) =>
-    TabController(length: length, initialIndex: initialIndex, vsync: const TestVSync());
+    TabController(
+      length: length,
+      initialIndex: initialIndex,
+      vsync: const TestVSync(),
+    );
 
 /// A gallery entry: a name and a builder (a builder so non-const widgets and
 /// controllers are created per test).
@@ -46,31 +50,68 @@ List<_Entry> _buttons() => [
   ('SDGAButton disabled', () => const SDGAButton(child: Text('Disabled'))),
   (
     'SDGAButton onColor + removeBackground',
-    () => SDGAButton(onColor: true, removeBackground: true, onPressed: _noop, child: const Text('On')),
+    () => SDGAButton(
+      onColor: true,
+      removeBackground: true,
+      onPressed: _noop,
+      child: const Text('On'),
+    ),
   ),
   for (final s in SDGADestructiveButtonStyle.values) ...[
     (
       'SDGAButton.destructive ${s.name}',
-      () => SDGAButton.destructive(style: s, onPressed: _noop, child: const Text('Delete')),
+      () => SDGAButton.destructive(
+        style: s,
+        onPressed: _noop,
+        child: const Text('Delete'),
+      ),
     ),
-    ('SDGAButton.destructiveIcon ${s.name}', () => SDGAButton.destructiveIcon(style: s, onPressed: _noop, icon: _icon)),
+    (
+      'SDGAButton.destructiveIcon ${s.name}',
+      () => SDGAButton.destructiveIcon(style: s, onPressed: _noop, icon: _icon),
+    ),
   ],
   for (final s in SDGAButtonStyle.values)
-    ('SDGAButton.icon ${s.name}', () => SDGAButton.icon(style: s, onPressed: _noop, icon: _icon)),
+    (
+      'SDGAButton.icon ${s.name}',
+      () => SDGAButton.icon(style: s, onPressed: _noop, icon: _icon),
+    ),
   for (final s in SDGAFabButtonStyle.values) ...[
-    ('SDGAButton.fab ${s.name}', () => SDGAButton.fab(style: s, onPressed: _noop, icon: _icon)),
+    (
+      'SDGAButton.fab ${s.name}',
+      () => SDGAButton.fab(style: s, onPressed: _noop, icon: _icon),
+    ),
     (
       'SDGAButton.fab extended ${s.name}',
-      () => SDGAButton.fab(style: s, onPressed: _noop, icon: _icon, child: const Text('New')),
+      () => SDGAButton.fab(
+        style: s,
+        onPressed: _noop,
+        icon: _icon,
+        child: const Text('New'),
+      ),
     ),
   ],
   for (final size in SDGAWidgetSize.values)
-    ('SDGAButton.menu ${size.name}', () => SDGAButton.menu(size: size, onPressed: _noop, child: const Text('Menu'))),
+    (
+      'SDGAButton.menu ${size.name}',
+      () => SDGAButton.menu(
+        size: size,
+        onPressed: _noop,
+        child: const Text('Menu'),
+      ),
+    ),
   for (final size in SDGACloseButtonSize.values)
-    ('SDGAButton.close ${size.name}', () => SDGAButton.close(size: size, onPressed: _noop)),
+    (
+      'SDGAButton.close ${size.name}',
+      () => SDGAButton.close(size: size, onPressed: _noop),
+    ),
   (
     'SDGAButton with tooltip',
-    () => SDGAButton.icon(tooltip: 'Add', onPressed: _noop, icon: const SDGAIcon(SDGAIconsStroke.add01)),
+    () => SDGAButton.icon(
+      tooltip: 'Add',
+      onPressed: _noop,
+      icon: const SDGAIcon(SDGAIconsStroke.add01),
+    ),
   ),
 ];
 
@@ -89,25 +130,49 @@ List<_Entry> _display() => [
       ),
   (
     'SDGALink inline visited',
-    () => SDGALink(inline: true, visited: true, onPressed: _noop, child: const Text('Visited')),
+    () => SDGALink(
+      inline: true,
+      visited: true,
+      onPressed: _noop,
+      child: const Text('Visited'),
+    ),
   ),
   ('SDGALink disabled', () => const SDGALink(child: Text('Disabled'))),
   for (final c in SDGATagColor.values)
     for (final size in SDGATagSize.values) ...[
       (
         'SDGATag ${c.name} ${size.name}',
-        () => SDGATag(color: c, size: size, leadingIcon: _icon, trailingIcon: _icon, label: const Text('Tag')),
+        () => SDGATag(
+          color: c,
+          size: size,
+          leadingIcon: _icon,
+          trailingIcon: _icon,
+          label: const Text('Tag'),
+        ),
       ),
-      ('SDGATag.icon ${c.name} ${size.name}', () => SDGATag.icon(color: c, size: size, icon: _icon)),
+      (
+        'SDGATag.icon ${c.name} ${size.name}',
+        () => SDGATag.icon(color: c, size: size, icon: _icon),
+      ),
     ],
-  ('SDGATag outline rounded', () => const SDGATag(outline: true, rounded: true, label: Text('Tag'))),
+  (
+    'SDGATag outline rounded',
+    () => const SDGATag(outline: true, rounded: true, label: Text('Tag')),
+  ),
   for (final st in SDGATagStatus.values)
     for (final style in SDGATagStyle.values)
       (
         'SDGATag.status ${st.name} ${style.name}',
-        () => SDGATag.status(status: st, style: style, label: const Text('Status')),
+        () => SDGATag.status(
+          status: st,
+          style: style,
+          label: const Text('Status'),
+        ),
       ),
-  ('SDGATag.status hideDot', () => const SDGATag.status(hideDot: true, label: Text('Status'))),
+  (
+    'SDGATag.status hideDot',
+    () => const SDGATag.status(hideDot: true, label: Text('Status')),
+  ),
   (
     'SDGATag.customStatus',
     () => const SDGATag.customStatus(
@@ -118,10 +183,17 @@ List<_Entry> _display() => [
     ),
   ),
   for (final c in SDGATagColor.values)
-    for (final count in [null, 0, 3, 42, 120]) ('SDGABadge ${c.name} $count', () => SDGABadge(color: c, count: count)),
+    for (final count in [null, 0, 3, 42, 120])
+      ('SDGABadge ${c.name} $count', () => SDGABadge(color: c, count: count)),
   for (final size in SDGAAvatarSizes.values) ...[
-    ('SDGAAvatar.initials ${size.name}', () => SDGAAvatar.initials(size: size, initials: 'OG')),
-    ('SDGAAvatar.icon ${size.name} square', () => SDGAAvatar.icon(size: size, square: true, icon: _icon)),
+    (
+      'SDGAAvatar.initials ${size.name}',
+      () => SDGAAvatar.initials(size: size, initials: 'OG'),
+    ),
+    (
+      'SDGAAvatar.icon ${size.name} square',
+      () => SDGAAvatar.icon(size: size, square: true, icon: _icon),
+    ),
     (
       'SDGAAvatar.image ${size.name}',
       () => SDGAAvatar.image(
@@ -130,14 +202,22 @@ List<_Entry> _display() => [
       ),
     ),
   ],
-  ('SDGAAvatar(type: initials)', () => const SDGAAvatar(type: SDGAAvatarType.initials, initials: 'AB')),
-  ('SDGAAvatar initialsWidget', () => const SDGAAvatar.initials(initialsWidget: Text('W'))),
+  (
+    'SDGAAvatar(type: initials)',
+    () => const SDGAAvatar(type: SDGAAvatarType.initials, initials: 'AB'),
+  ),
+  (
+    'SDGAAvatar initialsWidget',
+    () => const SDGAAvatar.initials(initialsWidget: Text('W')),
+  ),
   for (final stacked in [true, false])
     (
       'SDGAAvatarGroup stacked=$stacked',
       () => SDGAAvatarGroup(
         stacked: stacked,
-        avatars: [for (var i = 0; i < 30; i++) SDGAAvatar.initials(initials: 'U$i')],
+        avatars: [
+          for (var i = 0; i < 30; i++) SDGAAvatar.initials(initials: 'U$i'),
+        ],
       ),
     ),
   (
@@ -145,7 +225,9 @@ List<_Entry> _display() => [
     () => SDGAAvatarGroup(
       size: SDGAAvatarSizes.small,
       square: true,
-      avatars: const [SDGAAvatar.icon(size: SDGAAvatarSizes.small, square: true, icon: _icon)],
+      avatars: const [
+        SDGAAvatar.icon(size: SDGAAvatarSizes.small, square: true, icon: _icon),
+      ],
     ),
   ),
   for (final size in SDGAFeaturedIconSizes.values)
@@ -153,26 +235,49 @@ List<_Entry> _display() => [
       for (final c in SDGAWidgetColor.values)
         (
           'SDGAFeaturedIcon ${size.name} ${style.name} ${c.name}',
-          () => SDGAFeaturedIcon(size: size, style: style, color: c, circular: c.index.isEven, icon: _icon),
+          () => SDGAFeaturedIcon(
+            size: size,
+            style: style,
+            color: c,
+            circular: c.index.isEven,
+            icon: _icon,
+          ),
         ),
   for (final t in SDGAFeedbackIconType.values)
     for (final size in SDGAWidgetSize.values) ...[
       (
         'SDGAFeedbackIcon ${t.name} ${size.name}',
-        () => SDGAFeedbackIcon(type: t, size: size, color: SDGAWidgetColor.values[t.index % 5], addRing: true),
+        () => SDGAFeedbackIcon(
+          type: t,
+          size: size,
+          color: SDGAWidgetColor.values[t.index % 5],
+          addRing: true,
+        ),
       ),
       (
         'SDGAFeedbackIcon ${t.name} ${size.name} outline triangle',
-        () => SDGAFeedbackIcon(type: t, size: size, outlineBorder: true, useTriangle: true),
+        () => SDGAFeedbackIcon(
+          type: t,
+          size: size,
+          outlineBorder: true,
+          useTriangle: true,
+        ),
       ),
     ],
   (
     'SDGAFeedbackIcon.customColor',
-    () => const SDGAFeedbackIcon.customColor(iconColor: Color(0xFF6B21A8), type: SDGAFeedbackIconType.info),
+    () => const SDGAFeedbackIcon.customColor(
+      iconColor: Color(0xFF6B21A8),
+      type: SDGAFeedbackIconType.info,
+    ),
   ),
   (
     'SDGAFeedbackIcon.customSize',
-    () => const SDGAFeedbackIcon.customSize(size: 40, iconFillColor: Color(0xFFFFFFFF), addRing: true),
+    () => const SDGAFeedbackIcon.customSize(
+      size: 40,
+      iconFillColor: Color(0xFFFFFFFF),
+      addRing: true,
+    ),
   ),
   for (final style in SDGAWidgetStyle.values)
     for (final size in SDGASpinnerSizes.values)
@@ -186,7 +291,8 @@ List<_Entry> _display() => [
       () => SDGABanner(
         type: t,
         title: 'Title',
-        content: 'Some banner content that is long enough to wrap onto a second line on phones.',
+        content:
+            'Some banner content that is long enough to wrap onto a second line on phones.',
         linkChild: const Text('Details'),
         onLinkPressed: _noop,
         buttonChild: const Text('Action'),
@@ -196,7 +302,11 @@ List<_Entry> _display() => [
     ),
   (
     'SDGABanner minimal widgets',
-    () => const SDGABanner(showIcon: false, titleWidget: Text('T'), contentWidget: Text('C')),
+    () => const SDGABanner(
+      showIcon: false,
+      titleWidget: Text('T'),
+      contentWidget: Text('C'),
+    ),
   ),
 ];
 
@@ -216,11 +326,17 @@ List<_Entry> _containers() => [
           onPressed: _noop,
           child: const Text('Cancel'),
         ),
-        primaryAction: SDGAButton(onPressed: _noop, child: const Text('Continue')),
+        primaryAction: SDGAButton(
+          onPressed: _noop,
+          child: const Text('Continue'),
+        ),
         child: const Text('Child'),
       ),
     ),
-  ('SDGACard disabled', () => const SDGACard(enabled: false, title: Text('Disabled'))),
+  (
+    'SDGACard disabled',
+    () => const SDGACard(enabled: false, title: Text('Disabled')),
+  ),
   for (final sel in [true, false])
     (
       'SDGACard.selectable $sel',
@@ -233,7 +349,11 @@ List<_Entry> _containers() => [
     ),
   (
     'SDGACard.selectable disabled',
-    () => const SDGACard.selectable(title: Text('Plan'), isSelected: false, onSelectionChanged: null),
+    () => const SDGACard.selectable(
+      title: Text('Plan'),
+      isSelected: false,
+      onSelectionChanged: null,
+    ),
   ),
   for (final exp in [true, false])
     (
@@ -256,9 +376,22 @@ List<_Entry> _containers() => [
           flushPadding: size == SDGAWidgetSize.small,
           flushEndPadding: size == SDGAWidgetSize.small,
           children: const [
-            SDGAAccordion(value: 1, title: Text('One', maxLines: 1), body: Text('Body one')),
-            SDGAAccordion(value: 2, title: Text('Two', maxLines: 1), body: Text('Body two')),
-            SDGAAccordion(value: 3, title: Text('Three', maxLines: 1), body: Text('Body'), disabled: true),
+            SDGAAccordion(
+              value: 1,
+              title: Text('One', maxLines: 1),
+              body: Text('Body one'),
+            ),
+            SDGAAccordion(
+              value: 2,
+              title: Text('Two', maxLines: 1),
+              body: Text('Body two'),
+            ),
+            SDGAAccordion(
+              value: 3,
+              title: Text('Three', maxLines: 1),
+              body: Text('Body'),
+              disabled: true,
+            ),
           ],
         ),
       ),
@@ -277,15 +410,32 @@ List<_Entry> _containers() => [
       ),
   (
     'SDGAContentSwitcher disabled',
-    () => SDGAContentSwitcher<int>(items: const [1, 2], selectedItem: null, getText: (i) => '$i', onChanged: null),
+    () => SDGAContentSwitcher<int>(
+      items: const [1, 2],
+      selectedItem: null,
+      getText: (i) => '$i',
+      onChanged: null,
+    ),
   ),
   for (final size in SDGAWidgetSize.values)
     for (final (page, total) in [(1, 1), (1, 5), (50, 99), (99, 99)])
       (
         'SDGAPagination ${size.name} $page/$total',
-        () => SDGAPagination(size: size, currentPage: page, totalPageCount: total, onPageChange: _noop1),
+        () => SDGAPagination(
+          size: size,
+          currentPage: page,
+          totalPageCount: total,
+          onPageChange: _noop1,
+        ),
       ),
-  ('SDGAPagination disabled', () => const SDGAPagination(onPageChange: null, currentPage: 2, totalPageCount: 10)),
+  (
+    'SDGAPagination disabled',
+    () => const SDGAPagination(
+      onPageChange: null,
+      currentPage: 2,
+      totalPageCount: 10,
+    ),
+  ),
   (
     'SDGAAction',
     () => SDGAAction(
@@ -295,17 +445,28 @@ List<_Entry> _containers() => [
       child: const Padding(padding: EdgeInsets.all(16), child: Text('Action')),
     ),
   ),
-  ('SDGADivider', () => const SDGADivider(indent: 8, endIndent: 8, thickness: 2)),
-  ('SDGAVerticalDivider', () => const SizedBox(height: 40, child: SDGAVerticalDivider(indent: 4))),
-  ('SDGAPlaceholder', () => const SDGAPlaceholder(message: 'MAP', fallbackHeight: 120)),
-  for (final e in [true, false]) ('SDGAExpandIcon $e', () => SDGAExpandIcon(isExpanded: e, iconSize: 24)),
+  (
+    'SDGADivider',
+    () => const SDGADivider(indent: 8, endIndent: 8, thickness: 2),
+  ),
+  (
+    'SDGAVerticalDivider',
+    () => const SizedBox(height: 40, child: SDGAVerticalDivider(indent: 4)),
+  ),
+  (
+    'SDGAPlaceholder',
+    () => const SDGAPlaceholder(message: 'MAP', fallbackHeight: 120),
+  ),
+  for (final e in [true, false])
+    ('SDGAExpandIcon $e', () => SDGAExpandIcon(isExpanded: e, iconSize: 24)),
   (
     'SDGAAnimatedWidget',
     () => SDGAAnimatedWidget<double>(
       duration: const Duration(milliseconds: 100),
       value: 10,
       lerp: (a, b, t) => (a ?? 0) + ((b ?? 0) - (a ?? 0)) * t,
-      builder: (context, v, child) => SizedBox(width: v, height: v, child: child),
+      builder: (context, v, child) =>
+          SizedBox(width: v, height: v, child: child),
     ),
   ),
 ];
@@ -325,13 +486,21 @@ List<_Entry> _forms() {
           initialValue: 'Value',
           decoration: SDGAInputDecoration(
             style: style,
-            label: const SDGALabel('Label', required: true, semiBold: true, size: SDGALabelSize.large),
+            label: const SDGALabel(
+              'Label',
+              required: true,
+              semiBold: true,
+              size: SDGALabelSize.large,
+            ),
             hintText: 'Hint',
             helperText: 'Helper',
             prefixIcon: const SDGAIcon(SDGAIconsStroke.search01),
             suffixIcon: const SDGAIcon(SDGAIconsStroke.cancel01),
             prefixText: 'SAR',
-            suffix: const SDGAInputTextAffix('kg', style: SDGAInputAffixStyle.subtle),
+            suffix: const SDGAInputTextAffix(
+              'kg',
+              style: SDGAInputAffixStyle.subtle,
+            ),
           ),
         ),
       ),
@@ -343,14 +512,31 @@ List<_Entry> _forms() {
     ),
     (
       'SDGATextField disabled',
-      () => const SDGATextField(enabled: false, decoration: SDGAInputDecoration(labelText: 'L')),
+      () => const SDGATextField(
+        enabled: false,
+        decoration: SDGAInputDecoration(labelText: 'L'),
+      ),
     ),
     (
       'SDGATextField readOnly obscure',
-      () => const SDGATextField(readOnly: true, obscureText: true, initialValue: 'secret'),
+      () => const SDGATextField(
+        readOnly: true,
+        obscureText: true,
+        initialValue: 'secret',
+      ),
     ),
-    ('SDGATextField multiline maxLength', () => const SDGATextField(maxLines: 4, maxLength: 100, initialValue: 'Text')),
-    ('SDGATextField noMaxLength', () => const SDGATextField(maxLength: SDGATextField.noMaxLength)),
+    (
+      'SDGATextField multiline maxLength',
+      () => const SDGATextField(
+        maxLines: 4,
+        maxLength: 100,
+        initialValue: 'Text',
+      ),
+    ),
+    (
+      'SDGATextField noMaxLength',
+      () => const SDGATextField(maxLength: SDGATextField.noMaxLength),
+    ),
     (
       'SDGATextField dropdown affix',
       () => SDGATextField(
@@ -376,7 +562,10 @@ List<_Entry> _forms() {
           initialValue: 'x',
           autovalidateMode: AutovalidateMode.always,
           validator: (v) => 'Always invalid',
-          decoration: const SDGAInputDecoration(labelText: 'Form field', helperText: 'Helper'),
+          decoration: const SDGAInputDecoration(
+            labelText: 'Form field',
+            helperText: 'Helper',
+          ),
         ),
       ),
     ),
@@ -406,17 +595,29 @@ List<_Entry> _forms() {
       ),
     (
       'SDGADropdownInput error',
-      () => SDGADropdownInput<String>(labelText: 'City', errorText: 'Required', items: items),
+      () => SDGADropdownInput<String>(
+        labelText: 'City',
+        errorText: 'Required',
+        items: items,
+      ),
     ),
-    ('SDGADropdownInput disabled', () => SDGADropdownInput<String>(enabled: false, items: items)),
-    ('SDGADropdownInput readOnly', () => SDGADropdownInput<String>(readOnly: true, value: 'JED', items: items)),
+    (
+      'SDGADropdownInput disabled',
+      () => SDGADropdownInput<String>(enabled: false, items: items),
+    ),
+    (
+      'SDGADropdownInput readOnly',
+      () =>
+          SDGADropdownInput<String>(readOnly: true, value: 'JED', items: items),
+    ),
     (
       'SDGADropdownInput searchable builder',
       () => SDGADropdownInput<String>(
         label: const SDGALabel('City'),
         items: items,
         useBuilder: true,
-        onFilter: (q) => items.where((i) => (i.label ?? '').contains(q)).toList(),
+        onFilter: (q) =>
+            items.where((i) => (i.label ?? '').contains(q)).toList(),
       ),
     ),
     (
@@ -432,7 +633,8 @@ List<_Entry> _forms() {
       'SDGAAutocomplete',
       () => SDGAAutocomplete<String>(
         decoration: const SDGAInputDecoration(labelText: 'Country'),
-        optionsBuilder: (v) => const ['Saudi Arabia', 'Egypt'].where((c) => c.contains(v.text)),
+        optionsBuilder: (v) =>
+            const ['Saudi Arabia', 'Egypt'].where((c) => c.contains(v.text)),
       ),
     ),
     (
@@ -460,26 +662,58 @@ List<_Entry> _forms() {
         onReuploadFile: _noop1,
         files: [
           const SDGAFile(file: 'a', filename: 'done.pdf'),
-          const SDGAFile(file: 'b', filename: 'uploading.pdf', isUploading: true),
-          const SDGAFile(file: 'c', filename: 'error.pdf', errorMessage: 'Too big'),
-          SDGAFile.advanced(file: 'd', filename: 'adv.pdf', getFileState: (_) => const SDGAFileState()),
+          const SDGAFile(
+            file: 'b',
+            filename: 'uploading.pdf',
+            isUploading: true,
+          ),
+          const SDGAFile(
+            file: 'c',
+            filename: 'error.pdf',
+            errorMessage: 'Too big',
+          ),
+          SDGAFile.advanced(
+            file: 'd',
+            filename: 'adv.pdf',
+            getFileState: (_) => const SDGAFileState(),
+          ),
         ],
       ),
     ),
-    ('SDGAFileInput disabled', () => const SDGAFileInput<String>.multiple(label: Text('Upload'), files: null)),
+    (
+      'SDGAFileInput disabled',
+      () => const SDGAFileInput<String>.multiple(
+        label: Text('Upload'),
+        files: null,
+      ),
+    ),
     for (final size in SDGAWidgetSize.values)
       for (final brand in [true, false])
         (
           'SDGARatingBar ${size.name} brand=$brand',
-          () => SDGARatingBar(size: size, useBrandColors: brand, value: 3.5, onChanged: _noop1),
+          () => SDGARatingBar(
+            size: size,
+            useBrandColors: brand,
+            value: 3.5,
+            onChanged: _noop1,
+          ),
         ),
-    ('SDGARatingBar read-only', () => const SDGARatingBar(value: 2, allowFractions: false)),
+    (
+      'SDGARatingBar read-only',
+      () => const SDGARatingBar(value: 2, allowFractions: false),
+    ),
     for (final style in SDGAToggleableStyle.values)
       for (final size in SDGACheckBoxSize.values)
         for (final v in [true, false, null])
           (
             'SDGACheckbox ${style.name} ${size.name} $v',
-            () => SDGACheckbox(style: style, size: size, tristate: true, value: v, onChanged: _noop1),
+            () => SDGACheckbox(
+              style: style,
+              size: size,
+              tristate: true,
+              value: v,
+              onChanged: _noop1,
+            ),
           ),
     (
       'SDGACheckbox disabled/readonly',
@@ -504,7 +738,11 @@ List<_Entry> _forms() {
       ),
     (
       'SDGACheckbox.layout label widget',
-      () => const SDGACheckbox.layout(value: false, label: Text('Widget label'), onChanged: _noop1),
+      () => const SDGACheckbox.layout(
+        value: false,
+        label: Text('Widget label'),
+        onChanged: _noop1,
+      ),
     ),
     for (final style in SDGAToggleableStyle.values)
       (
@@ -584,7 +822,10 @@ List<_Entry> _forms() {
         onTap: _noop,
       ),
     ),
-    ('SDGAListTile disabled', () => const SDGAListTile(enabled: false, title: Text('Disabled'))),
+    (
+      'SDGAListTile disabled',
+      () => const SDGAListTile(enabled: false, title: Text('Disabled')),
+    ),
     for (final v in [true, false, null])
       (
         'SDGACheckboxListTile $v',
@@ -612,12 +853,20 @@ List<_Entry> _forms() {
       ),
     (
       'SDGASwitchListTile',
-      () =>
-          SDGASwitchListTile(value: true, title: const Text('Switch'), subtitle: const Text('Sub'), onChanged: _noop1),
+      () => SDGASwitchListTile(
+        value: true,
+        title: const Text('Switch'),
+        subtitle: const Text('Sub'),
+        onChanged: _noop1,
+      ),
     ),
     (
       'SDGASwitchListTile disabled',
-      () => const SDGASwitchListTile(value: false, title: Text('Switch'), onChanged: null),
+      () => const SDGASwitchListTile(
+        value: false,
+        title: Text('Switch'),
+        onChanged: null,
+      ),
     ),
     (
       'SDGAInputDecorator',
@@ -640,13 +889,23 @@ List<_Entry> _navigation() => [
         title: const Text('Title'),
         subtitle: const Text('Subtitle'),
         actions: const [
-          SDGAAppBarAction.icon(icon: _icon, tooltip: 'Search', onPressed: _noop),
+          SDGAAppBarAction.icon(
+            icon: _icon,
+            tooltip: 'Search',
+            onPressed: _noop,
+          ),
           SDGAAppBarAction(onPressed: _noop, child: Text('Skip')),
         ],
       ),
     ),
   ),
-  ('SDGAAppBar subtitle only', () => SizedBox(height: 100, child: SDGAAppBar(subtitle: const Text('Promoted')))),
+  (
+    'SDGAAppBar subtitle only',
+    () => SizedBox(
+      height: 100,
+      child: SDGAAppBar(subtitle: const Text('Promoted')),
+    ),
+  ),
   (
     'SDGAAppBar.main with tabs',
     () => SizedBox(
@@ -675,7 +934,10 @@ List<_Entry> _navigation() => [
             overlay: overlay,
             header: SDGADrawerHeader(
               onColor: onColor,
-              leading: const SDGAAvatar.initials(initials: 'OG', size: SDGAAvatarSizes.small),
+              leading: const SDGAAvatar.initials(
+                initials: 'OG',
+                size: SDGAAvatarSizes.small,
+              ),
               title: const Text('User'),
               description: const Text('user@example.com'),
               trailing: const SDGATag.status(label: Text('Active')),
@@ -695,7 +957,11 @@ List<_Entry> _navigation() => [
                 label: 'Services',
                 leading: _icon,
                 items: [
-                  SDGADrawerSubItem(label: 'Requests', selected: true, onTap: _noop),
+                  SDGADrawerSubItem(
+                    label: 'Requests',
+                    selected: true,
+                    onTap: _noop,
+                  ),
                   const SDGADrawerSubItem(label: 'Payments'),
                 ],
               ),
@@ -714,7 +980,12 @@ List<_Entry> _navigation() => [
       () => SDGANavigationBar(
         onColor: onColor,
         items: [
-          SDGANavigationBarItem(title: const Text('Home'), icon: _icon, selected: true, onPressed: _noop),
+          SDGANavigationBarItem(
+            title: const Text('Home'),
+            icon: _icon,
+            selected: true,
+            onPressed: _noop,
+          ),
           SDGANavigationBarItem(
             title: const Text('Inbox'),
             icon: _icon,
@@ -748,7 +1019,9 @@ List<_Entry> _navigation() => [
         (
           'SDGAStepper ${style.name} ${dir.name} current=$current',
           () => SingleChildScrollView(
-            scrollDirection: dir == Axis.horizontal ? Axis.horizontal : Axis.vertical,
+            scrollDirection: dir == Axis.horizontal
+                ? Axis.horizontal
+                : Axis.vertical,
             child: SDGAStepper(
               style: style,
               direction: dir,
@@ -767,9 +1040,13 @@ List<_Entry> _navigation() => [
   (
     'SDGAMenu closed anchor',
     () => SDGAMenu(
-      buildItems: (c, _) => [SDGAMenuItem(label: const Text('Item'), onTap: _noop)],
-      builder: (c, controller, _) =>
-          SDGAButton.icon(onPressed: controller.toggle, icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01)),
+      buildItems: (c, _) => [
+        SDGAMenuItem(label: const Text('Item'), onTap: _noop),
+      ],
+      builder: (c, controller, _) => SDGAButton.icon(
+        onPressed: controller.toggle,
+        icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+      ),
     ),
   ),
   for (final inverted in [true, false])
@@ -780,7 +1057,10 @@ List<_Entry> _navigation() => [
           inverted: inverted,
           preferredPosition: pos,
           title: const Text('Title'),
-          icon: const SDGAFeedbackIcon(type: SDGAFeedbackIconType.info, color: SDGAWidgetColor.info),
+          icon: const SDGAFeedbackIcon(
+            type: SDGAFeedbackIconType.info,
+            color: SDGAWidgetColor.info,
+          ),
           semanticMessage: 'Tooltip',
           body: const Text('Body'),
           child: _icon,
@@ -810,7 +1090,10 @@ List<_Entry> _overlays() => [
           ],
         ),
       ),
-  ('SDGAInlineAlert minimal', () => const SDGAInlineAlert(icon: _icon, title: Text('Title'))),
+  (
+    'SDGAInlineAlert minimal',
+    () => const SDGAInlineAlert(icon: _icon, title: Text('Title')),
+  ),
   for (final t in SDGAAlertType.values)
     (
       'SDGANotificationToast ${t.name}',
@@ -820,14 +1103,23 @@ List<_Entry> _overlays() => [
         title: const Text('Saved'),
         helperText: const Text('Helper'),
         onDismissPressed: _noop,
-        actions: [SDGAButton(size: SDGAWidgetSize.small, onPressed: _noop, child: const Text('Undo'))],
+        actions: [
+          SDGAButton(
+            size: SDGAWidgetSize.small,
+            onPressed: _noop,
+            child: const Text('Undo'),
+          ),
+        ],
       ),
     ),
   // Dialog widgets inline (they are also opened as routes below).
   (
     'SDGAAlertDialog inline',
     () => SDGAAlertDialog(
-      icon: const SDGAFeaturedIcon(icon: _icon, size: SDGAFeaturedIconSizes.small),
+      icon: const SDGAFeaturedIcon(
+        icon: _icon,
+        size: SDGAFeaturedIconSizes.small,
+      ),
       title: const Text('Delete?'),
       content: const Text('Cannot be undone'),
       centerTitle: true,
@@ -871,7 +1163,11 @@ List<_Entry> _overlays() => [
         ),
         actions: [
           SDGAButton(onPressed: _noop, child: const Text('Apply')),
-          SDGAButton(style: SDGAButtonStyle.secondaryOutline, onPressed: _noop, child: const Text('Cancel')),
+          SDGAButton(
+            style: SDGAButtonStyle.secondaryOutline,
+            onPressed: _noop,
+            child: const Text('Cancel'),
+          ),
         ],
         child: const Text('Modal body'),
       ),
@@ -975,8 +1271,11 @@ List<_Entry> _dates() {
     ),
     (
       'SDGADatePickerDialog inline',
-      () =>
-          SDGADatePickerDialog(initialDate: DateTime(2025, 1, 15), firstDate: DateTime(2020), lastDate: DateTime(2030)),
+      () => SDGADatePickerDialog(
+        initialDate: DateTime(2025, 1, 15),
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
     ),
     (
       'SDGADatePickerDialog inline input hijri',
@@ -994,7 +1293,10 @@ List<_Entry> _dates() {
         firstDate: DateTime(2020),
         lastDate: DateTime(2030),
         currentDate: DateTime(2025, 1, 10),
-        initialDateRange: DateTimeRange(start: DateTime(2025, 1, 5), end: DateTime(2025, 1, 9)),
+        initialDateRange: DateTimeRange(
+          start: DateTime(2025, 1, 5),
+          end: DateTime(2025, 1, 9),
+        ),
       ),
     ),
     for (final mode in CupertinoDatePickerMode.values)
@@ -1058,7 +1360,12 @@ final Map<String, List<_Entry> Function()> _areas = {
   'dates': _dates,
 };
 
-Future<void> _pumpEntry(WidgetTester tester, Widget child, SDGATestConfig c, Size size) async {
+Future<void> _pumpEntry(
+  WidgetTester tester,
+  Widget child,
+  SDGATestConfig c,
+  Size size,
+) async {
   await pumpSDGA(
     tester,
     SingleChildScrollView(padding: const EdgeInsets.all(16), child: child),
@@ -1082,7 +1389,12 @@ void main() {
             });
           }
           testWidgets('$name [light/ltr desktop]', (tester) async {
-            await _pumpEntry(tester, build(), SDGATestConfig.all.first, _desktop);
+            await _pumpEntry(
+              tester,
+              build(),
+              SDGATestConfig.all.first,
+              _desktop,
+            );
           });
         }
       });
@@ -1104,8 +1416,17 @@ void main() {
             floatingActionButton: SDGAButton.fab(icon: _icon, onPressed: _noop),
             bottomNavigationBar: SDGANavigationBar(
               items: [
-                SDGANavigationBarItem(title: const Text('A'), icon: _icon, selected: true, onPressed: _noop),
-                SDGANavigationBarItem(title: const Text('B'), icon: _icon, onPressed: _noop),
+                SDGANavigationBarItem(
+                  title: const Text('A'),
+                  icon: _icon,
+                  selected: true,
+                  onPressed: _noop,
+                ),
+                SDGANavigationBarItem(
+                  title: const Text('B'),
+                  icon: _icon,
+                  onPressed: _noop,
+                ),
               ],
             ),
             body: const Center(child: Text('Body')),
@@ -1131,15 +1452,23 @@ void main() {
 
   group('interactions', () {
     for (final c in SDGATestConfig.all) {
-      Future<void> pump(WidgetTester tester, Widget child) =>
-          pumpSDGA(tester, child, brightness: c.brightness, textDirection: c.textDirection, surfaceSize: _phone);
+      Future<void> pump(WidgetTester tester, Widget child) => pumpSDGA(
+        tester,
+        child,
+        brightness: c.brightness,
+        textDirection: c.textDirection,
+        surfaceSize: _phone,
+      );
 
       testWidgets('tap SDGAButton [$c]', (tester) async {
         var taps = 0;
         await pump(
           tester,
           Center(
-            child: SDGAButton(onPressed: () => taps++, child: const Text('Tap')),
+            child: SDGAButton(
+              onPressed: () => taps++,
+              child: const Text('Tap'),
+            ),
           ),
         );
         await tester.tap(find.text('Tap'));
@@ -1154,7 +1483,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('toggle SDGACheckbox.layout, SDGASwitch, SDGARadio [$c]', (tester) async {
+      testWidgets('toggle SDGACheckbox.layout, SDGASwitch, SDGARadio [$c]', (
+        tester,
+      ) async {
         bool? checked = false;
         var on = false;
         int? radio;
@@ -1163,7 +1494,11 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => Column(
               children: [
-                SDGACheckbox.layout(value: checked, labelText: 'Check', onChanged: (v) => setState(() => checked = v)),
+                SDGACheckbox.layout(
+                  value: checked,
+                  labelText: 'Check',
+                  onChanged: (v) => setState(() => checked = v),
+                ),
                 SDGASwitch(value: on, onChanged: (v) => setState(() => on = v)),
                 RadioGroup<int>(
                   groupValue: radio,
@@ -1216,7 +1551,9 @@ void main() {
         expect(text, 'hello');
       });
 
-      testWidgets('showSDGADialog returns the popped value [$c]', (tester) async {
+      testWidgets('showSDGADialog returns the popped value [$c]', (
+        tester,
+      ) async {
         await pump(tester, const SizedBox());
         final ctx = scaffoldContext(tester);
         final result = showSDGADialog<bool>(
@@ -1224,7 +1561,12 @@ void main() {
           builder: (dCtx) => SDGAAlertDialog(
             title: const Text('Delete?'),
             content: const Text('Sure?'),
-            actions: [SDGAButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Yes'))],
+            actions: [
+              SDGAButton(
+                onPressed: () => Navigator.pop(dCtx, true),
+                child: const Text('Yes'),
+              ),
+            ],
           ),
         );
         await tester.pumpAndSettle();
@@ -1239,8 +1581,16 @@ void main() {
         await pump(tester, const SizedBox());
         final ctx = scaffoldContext(tester);
         for (final dialog in <Widget>[
-          const SDGAAlertDialog(title: Text('Alert'), scrollable: true, content: Text('C')),
-          const SDGAContentDialog(title: Text('Content'), showCloseButton: true, child: Text('C')),
+          const SDGAAlertDialog(
+            title: Text('Alert'),
+            scrollable: true,
+            content: Text('C'),
+          ),
+          const SDGAContentDialog(
+            title: Text('Content'),
+            showCloseButton: true,
+            child: Text('C'),
+          ),
           const SDGASimpleDialog(
             title: Text('Simple'),
             children: [SDGASimpleDialogOption(child: Text('O'))],
@@ -1266,7 +1616,12 @@ void main() {
             physics: const ClampingScrollPhysics(),
             child: SDGAModal(
               title: const Text('Filters'),
-              actions: [SDGAButton(onPressed: () => Navigator.pop(mCtx, 'apply'), child: const Text('Apply'))],
+              actions: [
+                SDGAButton(
+                  onPressed: () => Navigator.pop(mCtx, 'apply'),
+                  child: const Text('Apply'),
+                ),
+              ],
               child: const Text('Modal content'),
             ),
           ),
@@ -1278,7 +1633,9 @@ void main() {
         expect(await result, 'apply');
       });
 
-      testWidgets('showSDGADatePicker (Gregorian) picks a day [$c]', (tester) async {
+      testWidgets('showSDGADatePicker (Gregorian) picks a day [$c]', (
+        tester,
+      ) async {
         await pump(tester, const SizedBox());
         final ctx = scaffoldContext(tester);
         final result = showSDGADatePicker(
@@ -1288,7 +1645,9 @@ void main() {
           lastDate: DateTime(2030),
         );
         await tester.pumpAndSettle();
-        final loc = MaterialLocalizations.of(tester.element(find.byType(SDGADatePickerDialog)));
+        final loc = MaterialLocalizations.of(
+          tester.element(find.byType(SDGADatePickerDialog)),
+        );
         await tester.tap(find.text(loc.formatDecimal(20)));
         await tester.pump();
         await tester.tap(find.text(loc.okButtonLabel));
@@ -1296,7 +1655,9 @@ void main() {
         expect(await result, DateTime(2025, 1, 20));
       });
 
-      testWidgets('showSDGADatePicker (Hijri) picks a day [$c]', (tester) async {
+      testWidgets('showSDGADatePicker (Hijri) picks a day [$c]', (
+        tester,
+      ) async {
         await pump(tester, const SizedBox());
         final ctx = scaffoldContext(tester);
         final result = showSDGADatePicker(
@@ -1304,10 +1665,14 @@ void main() {
           initialDate: HijriDateTime.fromHijri(1446, 8, 15),
           firstDate: HijriDateTime.fromHijri(1440, 1, 1),
           lastDate: HijriDateTime.fromHijri(1450, 12, 1),
-          calendarDelegate: HijriCalendarDelegate(locale: c.textDirection == TextDirection.rtl ? 'ar' : 'en'),
+          calendarDelegate: HijriCalendarDelegate(
+            locale: c.textDirection == TextDirection.rtl ? 'ar' : 'en',
+          ),
         );
         await tester.pumpAndSettle();
-        final loc = MaterialLocalizations.of(tester.element(find.byType(SDGADatePickerDialog)));
+        final loc = MaterialLocalizations.of(
+          tester.element(find.byType(SDGADatePickerDialog)),
+        );
         await tester.tap(find.text('20'));
         await tester.pump();
         await tester.tap(find.text(loc.okButtonLabel));
@@ -1318,7 +1683,9 @@ void main() {
         expect((h.hYear, h.hMonth, h.hDay), (1446, 8, 20));
       });
 
-      testWidgets('showSDGADatePicker input mode (Gregorian) [$c]', (tester) async {
+      testWidgets('showSDGADatePicker input mode (Gregorian) [$c]', (
+        tester,
+      ) async {
         await pump(tester, const SizedBox());
         final ctx = scaffoldContext(tester);
         final result = showSDGADatePicker(
@@ -1329,35 +1696,51 @@ void main() {
           initialEntryMode: DatePickerEntryMode.input,
         );
         await tester.pumpAndSettle();
-        final loc = MaterialLocalizations.of(tester.element(find.byType(SDGADatePickerDialog)));
+        final loc = MaterialLocalizations.of(
+          tester.element(find.byType(SDGADatePickerDialog)),
+        );
         await tester.tap(find.text(loc.okButtonLabel));
         await tester.pumpAndSettle();
         expect(await result, DateTime(2025, 1, 15));
       });
 
-      testWidgets('showSDGADateRangePicker (Gregorian and Hijri) open and cancel [$c]', (tester) async {
-        await pump(tester, const SizedBox());
-        final ctx = scaffoldContext(tester);
-        for (final hijri in [false, true]) {
-          final result = showSDGADateRangePicker(
-            context: ctx,
-            firstDate: hijri ? HijriDateTime.fromHijri(1445, 1, 1) : DateTime(2024),
-            lastDate: hijri ? HijriDateTime.fromHijri(1447, 12, 1) : DateTime(2026),
-            initialDateRange: hijri
-                ? DateTimeRange<HijriDateTime>(
-                    start: HijriDateTime.fromHijri(1446, 9, 1),
-                    end: HijriDateTime.fromHijri(1446, 9, 10),
-                  )
-                : DateTimeRange(start: DateTime(2025, 3, 1), end: DateTime(2025, 3, 10)),
-            calendarDelegate: hijri ? const HijriCalendarDelegate() : const GregorianCalendarDelegate(),
-          );
-          await tester.pumpAndSettle();
-          expect(find.byType(SDGADateRangePickerDialog), findsOneWidget);
-          Navigator.of(tester.element(find.byType(SDGADateRangePickerDialog))).pop();
-          await tester.pumpAndSettle();
-          expect(await result, isNull);
-        }
-      });
+      testWidgets(
+        'showSDGADateRangePicker (Gregorian and Hijri) open and cancel [$c]',
+        (tester) async {
+          await pump(tester, const SizedBox());
+          final ctx = scaffoldContext(tester);
+          for (final hijri in [false, true]) {
+            final result = showSDGADateRangePicker(
+              context: ctx,
+              firstDate: hijri
+                  ? HijriDateTime.fromHijri(1445, 1, 1)
+                  : DateTime(2024),
+              lastDate: hijri
+                  ? HijriDateTime.fromHijri(1447, 12, 1)
+                  : DateTime(2026),
+              initialDateRange: hijri
+                  ? DateTimeRange<HijriDateTime>(
+                      start: HijriDateTime.fromHijri(1446, 9, 1),
+                      end: HijriDateTime.fromHijri(1446, 9, 10),
+                    )
+                  : DateTimeRange(
+                      start: DateTime(2025, 3, 1),
+                      end: DateTime(2025, 3, 10),
+                    ),
+              calendarDelegate: hijri
+                  ? const HijriCalendarDelegate()
+                  : const GregorianCalendarDelegate(),
+            );
+            await tester.pumpAndSettle();
+            expect(find.byType(SDGADateRangePickerDialog), findsOneWidget);
+            Navigator.of(
+              tester.element(find.byType(SDGADateRangePickerDialog)),
+            ).pop();
+            await tester.pumpAndSettle();
+            expect(await result, isNull);
+          }
+        },
+      );
 
       testWidgets('open SDGAMenu and pick an item [$c]', (tester) async {
         String? picked;
@@ -1378,7 +1761,10 @@ void main() {
                 const SDGAMenuItem.divider(),
                 const SDGAMenuItem(label: Text('Disabled')),
               ],
-              builder: (context, controller, _) => SDGAButton(onPressed: controller.toggle, child: const Text('Open')),
+              builder: (context, controller, _) => SDGAButton(
+                onPressed: controller.toggle,
+                child: const Text('Open'),
+              ),
             ),
           ),
         );
@@ -1391,7 +1777,9 @@ void main() {
         expect(find.text('Rename'), findsNothing);
       });
 
-      testWidgets('expand SDGAAccordionList and SDGACard.expandable [$c]', (tester) async {
+      testWidgets('expand SDGAAccordionList and SDGACard.expandable [$c]', (
+        tester,
+      ) async {
         var expanded = false;
         await pump(
           tester,
@@ -1401,8 +1789,16 @@ void main() {
                 children: [
                   const SDGAAccordionList<int>(
                     children: [
-                      SDGAAccordion(value: 1, title: Text('Acc 1'), body: Text('Body 1')),
-                      SDGAAccordion(value: 2, title: Text('Acc 2'), body: Text('Body 2')),
+                      SDGAAccordion(
+                        value: 1,
+                        title: Text('Acc 1'),
+                        body: Text('Body 1'),
+                      ),
+                      SDGAAccordion(
+                        value: 2,
+                        title: Text('Acc 2'),
+                        body: Text('Body 2'),
+                      ),
                     ],
                   ),
                   SDGACard.expandable(
@@ -1418,13 +1814,20 @@ void main() {
         );
         await tester.tap(find.text('Acc 2'));
         await tester.pumpAndSettle();
-        await tester.tap(find.descendant(of: find.byType(SDGACard), matching: find.byType(SDGAButton)));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(SDGACard),
+            matching: find.byType(SDGAButton),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(expanded, isTrue);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('tap tabs, pagination, content switcher, stepper [$c]', (tester) async {
+      testWidgets('tap tabs, pagination, content switcher, stepper [$c]', (
+        tester,
+      ) async {
         int? page, step;
         String? segment;
         final tabs = _tabController(3);
@@ -1440,7 +1843,11 @@ void main() {
                   SDGATab(text: 'T2'),
                 ],
               ),
-              SDGAPagination(currentPage: 1, totalPageCount: 5, onPageChange: (p) => page = p),
+              SDGAPagination(
+                currentPage: 1,
+                totalPageCount: 5,
+                onPageChange: (p) => page = p,
+              ),
               SDGAContentSwitcher<String>(
                 items: const ['a', 'b'],
                 selectedItem: 'a',

@@ -8,8 +8,10 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-const EdgeInsets _defaultInsetPadding =
-    EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0);
+const EdgeInsets _defaultInsetPadding = EdgeInsets.symmetric(
+  horizontal: 40.0,
+  vertical: 24.0,
+);
 
 /// A customized dialog widget for the SDGA design system.
 ///
@@ -94,7 +96,8 @@ class SDGADialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final EdgeInsets effectivePadding = MediaQuery.viewInsetsOf(context) +
+    final EdgeInsets effectivePadding =
+        MediaQuery.viewInsetsOf(context) +
         (insetPadding ?? _defaultInsetPadding);
 
     final Widget dialogChild = Align(
@@ -110,7 +113,8 @@ class SDGADialog extends StatelessWidget {
             ),
           ),
           child: Padding(
-            padding: padding ??
+            padding:
+                padding ??
                 const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL),
             child: child,
           ),

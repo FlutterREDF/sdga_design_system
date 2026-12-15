@@ -21,7 +21,8 @@ List<SemanticsNode> allSemanticsNodes(WidgetTester tester) {
 /// runs, instead of failing the test. Useful when a widget reports several
 /// layout errors per frame.
 Future<List<FlutterErrorDetails>> collectFlutterErrors(
-    Future<void> Function() body) async {
+  Future<void> Function() body,
+) async {
   final errors = <FlutterErrorDetails>[];
   final old = FlutterError.onError;
   FlutterError.onError = errors.add;

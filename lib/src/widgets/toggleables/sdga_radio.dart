@@ -74,11 +74,11 @@ class SDGARadio<T> extends StatefulWidget {
     this.disableFocusBorder = false,
     this.groupRegistry,
     this.enabled,
-  })  : label = null,
-        labelText = null,
-        alertMessage = null,
-        helperText = null,
-        alertType = SDGAAlertType.error;
+  }) : label = null,
+       labelText = null,
+       alertMessage = null,
+       helperText = null,
+       alertType = SDGAAlertType.error;
 
   /// Creates a SDGA Design radio button with additional layout options.
   ///
@@ -113,8 +113,10 @@ class SDGARadio<T> extends StatefulWidget {
     this.helperText,
     this.alertMessage,
     this.alertType = SDGAAlertType.error,
-  }) : assert(label != null || labelText != null,
-            'You need to provide either label or labelText');
+  }) : assert(
+         label != null || labelText != null,
+         'You need to provide either label or labelText',
+       );
 
   /// The value represented by this radio button.
   ///
@@ -282,8 +284,9 @@ class _SDGARadioState<T> extends State<SDGARadio<T>> {
       return widget.groupRegistry!;
     }
 
-    final RadioGroupRegistry<T>? inheritedRegistry =
-        RadioGroup.maybeOf<T>(context);
+    final RadioGroupRegistry<T>? inheritedRegistry = RadioGroup.maybeOf<T>(
+      context,
+    );
     if (inheritedRegistry != null) {
       return inheritedRegistry;
     }
@@ -434,10 +437,12 @@ class _SDGARawRadioState<T> extends State<_SDGARawRadio<T>>
     final bool selected = value!;
     final WidgetStateProperty<MouseCursor> effectiveMouseCursor =
         WidgetStateProperty.resolveWith<MouseCursor>((Set<WidgetState> states) {
-      return RadioTheme.of(context).mouseCursor?.resolve(states) ??
-          WidgetStateProperty.resolveAs<MouseCursor>(
-              WidgetStateMouseCursor.clickable, states);
-    });
+          return RadioTheme.of(context).mouseCursor?.resolve(states) ??
+              WidgetStateProperty.resolveAs<MouseCursor>(
+                WidgetStateMouseCursor.clickable,
+                states,
+              );
+        });
     final bool hasLabel = radio.label != null || radio.labelText != null;
     final bool? accessibilitySelected;
     String? semanticsHint;
@@ -457,8 +462,9 @@ class _SDGARawRadioState<T> extends State<_SDGARawRadio<T>>
         // of the selected state announcement. Selected state is already
         // announced by iOS via the 'selected' property.
         if (!selected) {
-          semanticsHint =
-              WidgetsLocalizations.of(context).radioButtonUnselectedLabel;
+          semanticsHint = WidgetsLocalizations.of(
+            context,
+          ).radioButtonUnselectedLabel;
         }
     }
 
@@ -519,34 +525,52 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGARadioStyle> {
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = (Offset.zero & size).center;
-    Color color =
-        Color.lerp(style.inactiveColor, style.activeColor, position.value)!;
+    Color color = Color.lerp(
+      style.inactiveColor,
+      style.activeColor,
+      position.value,
+    )!;
     if (isFocused) {
       final focusColor = Color.lerp(
-          style.inactiveColor, style.activeFocusedColor, position.value)!;
+        style.inactiveColor,
+        style.activeFocusedColor,
+        position.value,
+      )!;
       color = Color.lerp(color, focusColor, reactionFocusFade.value)!;
     }
     if (isHovered) {
       final hoverColor = Color.lerp(
-          style.inactiveColor, style.activeHoveredColor, position.value)!;
+        style.inactiveColor,
+        style.activeHoveredColor,
+        position.value,
+      )!;
       color = Color.lerp(color, hoverColor, reactionHoverFade.value)!;
     }
     if (isPressed) {
       final pressedColor = Color.lerp(
-          style.inactiveColor, style.activePressedColor, position.value)!;
+        style.inactiveColor,
+        style.activePressedColor,
+        position.value,
+      )!;
       color = Color.lerp(color, pressedColor, reaction.value)!;
     }
     if (isDisabled) {
-      final disabledColor = Color.lerp(style.inactiveDisabledColor,
-          style.activeDisabledColor, position.value)!;
+      final disabledColor = Color.lerp(
+        style.inactiveDisabledColor,
+        style.activeDisabledColor,
+        position.value,
+      )!;
       color = disabledColor;
     }
 
     // Ripple
     if (!reactionHoverFade.isDismissed &&
         (!style.disableFocusBorder || !isFocused)) {
-      canvas.drawCircle(center, _kRippleRadius * reactionHoverFade.value,
-          Paint()..color = style.rippleColor);
+      canvas.drawCircle(
+        center,
+        _kRippleRadius * reactionHoverFade.value,
+        Paint()..color = style.rippleColor,
+      );
     }
 
     // Outer circle
@@ -567,8 +591,11 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGARadioStyle> {
 
     // Press circle
     if (!reaction.isDismissed && position.isDismissed) {
-      canvas.drawCircle(center, _kOuterRadius,
-          Paint()..color = style.inactivePressedBackgroundColor);
+      canvas.drawCircle(
+        center,
+        _kOuterRadius,
+        Paint()..color = style.inactivePressedBackgroundColor,
+      );
     }
 
     // Focus border
@@ -661,19 +688,19 @@ class _SDGARadioStyle {
 
   @override
   int get hashCode => Object.hashAll([
-        disableFocusBorder,
-        focusBorderColor,
-        activeColor,
-        inactiveColor,
-        activeHoveredColor,
-        activeFocusedColor,
-        activePressedColor,
-        inactivePressedBackgroundColor,
-        activeDisabledColor,
-        activeBorderDisabledColor,
-        inactiveDisabledColor,
-        rippleColor,
-      ]);
+    disableFocusBorder,
+    focusBorderColor,
+    activeColor,
+    inactiveColor,
+    activeHoveredColor,
+    activeFocusedColor,
+    activePressedColor,
+    inactivePressedBackgroundColor,
+    activeDisabledColor,
+    activeBorderDisabledColor,
+    inactiveDisabledColor,
+    rippleColor,
+  ]);
 
   @override
   bool operator ==(Object other) {

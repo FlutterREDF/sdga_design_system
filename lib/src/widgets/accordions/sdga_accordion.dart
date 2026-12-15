@@ -13,8 +13,8 @@ part 'sdga_accordion_enums.dart';
 ///
 /// The position of the accordion within an [SDGAAccordionList] is given by
 /// [accordionIndex].
-typedef SDGAAccordionCallback = void Function(
-    int accordionIndex, bool isExpanded);
+typedef SDGAAccordionCallback =
+    void Function(int accordionIndex, bool isExpanded);
 
 /// The accordion is used to collapse and expand content to
 /// organize it more efficiently. It allows for hiding and
@@ -153,8 +153,10 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
   @override
   void initState() {
     super.initState();
-    assert(_allIdentifiersUnique(),
-        'All SDGAAccordion<T> identifier values must be unique.');
+    assert(
+      _allIdentifiersUnique(),
+      'All SDGAAccordion<T> identifier values must be unique.',
+    );
     if (widget.initialOpenAccordionValue != null) {
       for (final SDGAAccordion<T> accordion in widget.children) {
         if (accordion.value == widget.initialOpenAccordionValue) {
@@ -167,8 +169,10 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
   @override
   void didUpdateWidget(SDGAAccordionList<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    assert(_allIdentifiersUnique(),
-        'All SDGAAccordion<T> identifier values must be unique.');
+    assert(
+      _allIdentifiersUnique(),
+      'All SDGAAccordion<T> identifier values must be unique.',
+    );
   }
 
   bool _allIdentifiersUnique() {
@@ -189,9 +193,11 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
 
     // If another SDGAAccordion<T> was already open, apply its
     // expansionCallback (if any) to false, because it's closing.
-    for (int childIndex = 0;
-        childIndex < widget.children.length;
-        childIndex += 1) {
+    for (
+      int childIndex = 0;
+      childIndex < widget.children.length;
+      childIndex += 1
+    ) {
       final SDGAAccordion<T> child = widget.children[childIndex];
       if (widget.expansionCallback != null &&
           childIndex != index &&
@@ -212,8 +218,9 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
     assert(debugCheckHasMaterial(context));
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
     final EdgeInsets padding = widget.flushPadding
         ? EdgeInsets.zero
         : const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL);
@@ -232,8 +239,9 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
         border: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState(
             states,
-            fallback:
-                Border(top: BorderSide(color: colors.borders.neutralPrimary)),
+            fallback: Border(
+              top: BorderSide(color: colors.borders.neutralPrimary),
+            ),
             focused: Border.all(color: colors.borders.black, width: 2),
           ),
         ),
@@ -279,43 +287,49 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
           ),
         ),
       );
-      items.add(Column(
-        key: SaltedKey<BuildContext, int>(context, index),
-        children: [
-          MergeSemantics(
-            child: Semantics(
-              container: true,
-              button: !child.disabled,
-              label: !child.disabled ? onTapHint : null,
-              onTapHint: !child.disabled ? onTapHint : null,
-              child: header,
-            ),
-          ),
-          AnimatedCrossFade(
-            firstChild: const SizedBox(width: double.infinity),
-            secondChild: Padding(
-              padding: EdgeInsetsDirectional.only(
-                top: SDGANumbers.spacingMD,
-                bottom: SDGANumbers.spacing3XL,
-                start: widget.flushPadding ? 0 : SDGANumbers.spacingXL,
-                end: widget.flushEndPadding
-                    ? (widget.flushPadding ? 0 : SDGANumbers.spacingXL)
-                    : (widget.flushPadding
-                        ? SDGANumbers.spacing4XL
-                        : SDGANumbers.spacing6XL),
+      items.add(
+        Column(
+          key: SaltedKey<BuildContext, int>(context, index),
+          children: [
+            MergeSemantics(
+              child: Semantics(
+                container: true,
+                button: !child.disabled,
+                label: !child.disabled ? onTapHint : null,
+                onTapHint: !child.disabled ? onTapHint : null,
+                child: header,
               ),
-              child: child.body,
             ),
-            firstCurve: const Interval(0.0, 0.6, curve: Curves.fastOutSlowIn),
-            secondCurve: const Interval(0.4, 1.0, curve: Curves.fastOutSlowIn),
-            sizeCurve: Curves.fastOutSlowIn,
-            crossFadeState: _isChildExpanded(index)
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: widget.animationDuration,
-          ),
-        ],
-      ));
+            AnimatedCrossFade(
+              firstChild: const SizedBox(width: double.infinity),
+              secondChild: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  top: SDGANumbers.spacingMD,
+                  bottom: SDGANumbers.spacing3XL,
+                  start: widget.flushPadding ? 0 : SDGANumbers.spacingXL,
+                  end: widget.flushEndPadding
+                      ? (widget.flushPadding ? 0 : SDGANumbers.spacingXL)
+                      : (widget.flushPadding
+                            ? SDGANumbers.spacing4XL
+                            : SDGANumbers.spacing6XL),
+                ),
+                child: child.body,
+              ),
+              firstCurve: const Interval(0.0, 0.6, curve: Curves.fastOutSlowIn),
+              secondCurve: const Interval(
+                0.4,
+                1.0,
+                curve: Curves.fastOutSlowIn,
+              ),
+              sizeCurve: Curves.fastOutSlowIn,
+              crossFadeState: _isChildExpanded(index)
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              duration: widget.animationDuration,
+            ),
+          ],
+        ),
+      );
     }
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -323,9 +337,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
           bottom: BorderSide(color: colors.borders.neutralPrimary),
         ),
       ),
-      child: ListBody(
-        children: items,
-      ),
+      child: ListBody(children: items),
     );
   }
 

@@ -30,15 +30,20 @@ class SDGAAvatar extends StatelessWidget {
     this.initialsWidget,
     this.icon,
     this.image,
-  })  : assert(
-            type != SDGAAvatarType.initials ||
-                initials != null ||
-                initialsWidget != null,
-            'You must provide an [initials] or [initialsWidget]'),
-        assert(type != SDGAAvatarType.icon || icon != null,
-            'You must provide an [icon] when the [type] is icon'),
-        assert(type != SDGAAvatarType.image || image != null,
-            'You must provide an [image] when the [type] is image');
+  }) : assert(
+         type != SDGAAvatarType.initials ||
+             initials != null ||
+             initialsWidget != null,
+         'You must provide an [initials] or [initialsWidget]',
+       ),
+       assert(
+         type != SDGAAvatarType.icon || icon != null,
+         'You must provide an [icon] when the [type] is icon',
+       ),
+       assert(
+         type != SDGAAvatarType.image || image != null,
+         'You must provide an [image] when the [type] is image',
+       );
 
   /// Creates an avatar that displays an icon.
   const SDGAAvatar.icon({
@@ -46,10 +51,10 @@ class SDGAAvatar extends StatelessWidget {
     this.size = SDGAAvatarSizes.tiny,
     this.square = false,
     required Widget this.icon,
-  })  : type = SDGAAvatarType.icon,
-        image = null,
-        initials = null,
-        initialsWidget = null;
+  }) : type = SDGAAvatarType.icon,
+       image = null,
+       initials = null,
+       initialsWidget = null;
 
   /// Creates an avatar that displays an image.
   const SDGAAvatar.image({
@@ -57,10 +62,10 @@ class SDGAAvatar extends StatelessWidget {
     this.size = SDGAAvatarSizes.tiny,
     this.square = false,
     required Widget this.image,
-  })  : type = SDGAAvatarType.image,
-        icon = null,
-        initials = null,
-        initialsWidget = null;
+  }) : type = SDGAAvatarType.image,
+       icon = null,
+       initials = null,
+       initialsWidget = null;
 
   /// Creates an avatar that displays initials.
   const SDGAAvatar.initials({
@@ -69,9 +74,9 @@ class SDGAAvatar extends StatelessWidget {
     this.square = false,
     this.initials,
     this.initialsWidget,
-  })  : type = SDGAAvatarType.initials,
-        icon = null,
-        image = null;
+  }) : type = SDGAAvatarType.initials,
+       icon = null,
+       image = null;
 
   /// Whether the avatar should be rendered as a square instead of circle.
   final bool square;
@@ -126,8 +131,9 @@ class SDGAAvatar extends StatelessWidget {
   Widget _buildContent(BuildContext context, SDGAColorScheme colors) {
     switch (type) {
       case SDGAAvatarType.initials:
-        final child =
-            initials != null ? Text(initials!) : initialsWidget ?? icon;
+        final child = initials != null
+            ? Text(initials!)
+            : initialsWidget ?? icon;
         return DefaultTextStyle(
           style: _style.copyWith(color: colors.texts.defaultColor),
           child: Center(child: child),

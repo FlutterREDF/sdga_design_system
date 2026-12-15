@@ -17,10 +17,16 @@ String _h(DateTime? d) {
 /// The true length of Hijri month (y, m), counted on UTC calendar days.
 int _utcDaysInMonth(int y, int m) {
   final a = HijriDateTime.fromHijri(y, m, 1);
-  final b = HijriDateTime.fromHijri(m == 12 ? y + 1 : y, m == 12 ? 1 : m + 1, 1);
-  return DateTime.utc(b.gYear, b.gMonth, b.gDay)
-      .difference(DateTime.utc(a.gYear, a.gMonth, a.gDay))
-      .inDays;
+  final b = HijriDateTime.fromHijri(
+    m == 12 ? y + 1 : y,
+    m == 12 ? 1 : m + 1,
+    1,
+  );
+  return DateTime.utc(
+    b.gYear,
+    b.gMonth,
+    b.gDay,
+  ).difference(DateTime.utc(a.gYear, a.gMonth, a.gDay)).inDays;
 }
 
 void main() {
@@ -61,15 +67,17 @@ void main() {
       expect(_h(_en.addMonthsToMonthDate(base, -3)), '1445/12/1');
     });
 
-    reviewTest('Dates M5: addMonthsToMonthDate with negative offsets crossing a year',
-        () {
-      final base = HijriDateTime.fromHijri(1446, 3, 1);
-      expect(_h(_en.addMonthsToMonthDate(base, -12)), '1445/3/1');
-      expect(_h(_en.addMonthsToMonthDate(base, -13)), '1445/2/1');
-      expect(_h(_en.addMonthsToMonthDate(base, -14)), '1445/1/1');
-      expect(_h(_en.addMonthsToMonthDate(base, -15)), '1444/12/1');
-      expect(_h(_en.addMonthsToMonthDate(base, -27)), '1443/12/1');
-    });
+    reviewTest(
+      'Dates M5: addMonthsToMonthDate with negative offsets crossing a year',
+      () {
+        final base = HijriDateTime.fromHijri(1446, 3, 1);
+        expect(_h(_en.addMonthsToMonthDate(base, -12)), '1445/3/1');
+        expect(_h(_en.addMonthsToMonthDate(base, -13)), '1445/2/1');
+        expect(_h(_en.addMonthsToMonthDate(base, -14)), '1445/1/1');
+        expect(_h(_en.addMonthsToMonthDate(base, -15)), '1444/12/1');
+        expect(_h(_en.addMonthsToMonthDate(base, -27)), '1443/12/1');
+      },
+    );
 
     test('addDaysToDate moves by whole days', () {
       final d = HijriDateTime.fromHijri(1446, 8, 29);
@@ -93,32 +101,43 @@ void main() {
     // Only fails in a timezone with DST (e.g. TZ=America/New_York); in
     // Asia/Riyadh local midnight differences are always whole days.
     reviewTest(
-        'Dates H1: getDaysInMonth is not shortened by DST transitions', () {
-      final mismatches = <String>[];
-      for (var y = 1440; y <= 1450; y++) {
-        for (var m = 1; m <= 12; m++) {
-          final n = _en.getDaysInMonth(y, m);
-          final real = _utcDaysInMonth(y, m);
-          if (n != real) mismatches.add('$y/$m: $n != $real');
+      'Dates H1: getDaysInMonth is not shortened by DST transitions',
+      () {
+        final mismatches = <String>[];
+        for (var y = 1440; y <= 1450; y++) {
+          for (var m = 1; m <= 12; m++) {
+            final n = _en.getDaysInMonth(y, m);
+            final real = _utcDaysInMonth(y, m);
+            if (n != real) mismatches.add('$y/$m: $n != $real');
+          }
         }
-      }
-      expect(mismatches, isEmpty);
-      expect(_en.getDaysInMonth(1446, 9), 29); // contains 2025-03-09 (US DST)
-    });
+        expect(mismatches, isEmpty);
+        expect(_en.getDaysInMonth(1446, 9), 29); // contains 2025-03-09 (US DST)
+      },
+    );
 
     // Only fails in a timezone with DST (e.g. TZ=America/New_York).
-    reviewTest('Dates L4: addDaysToDate adds calendar days, not 24h durations',
-        () {
-      for (final g in [DateTime(2025, 11, 2), DateTime(2025, 3, 9),
-          DateTime(2025, 3, 30), DateTime(2025, 10, 26)]) {
-        final d = HijriDateTime(g.year, g.month, g.day);
-        final next = _en.addDaysToDate(d, 1);
-        final expected = DateTime(g.year, g.month, g.day + 1);
-        expect([next.gYear, next.gMonth, next.gDay],
-            [expected.year, expected.month, expected.day], reason: '$g');
-        expect(next.hour, 0, reason: '$g');
-      }
-    });
+    reviewTest(
+      'Dates L4: addDaysToDate adds calendar days, not 24h durations',
+      () {
+        for (final g in [
+          DateTime(2025, 11, 2),
+          DateTime(2025, 3, 9),
+          DateTime(2025, 3, 30),
+          DateTime(2025, 10, 26),
+        ]) {
+          final d = HijriDateTime(g.year, g.month, g.day);
+          final next = _en.addDaysToDate(d, 1);
+          final expected = DateTime(g.year, g.month, g.day + 1);
+          expect(
+            [next.gYear, next.gMonth, next.gDay],
+            [expected.year, expected.month, expected.day],
+            reason: '$g',
+          );
+          expect(next.hour, 0, reason: '$g');
+        }
+      },
+    );
   });
 
   group('formatting', () {
@@ -152,34 +171,54 @@ void main() {
 
   group('parseCompactDate', () {
     test('parses its own (Western digit) output and both separators', () {
-      for (final d in [HijriDateTime.fromHijri(1446, 8, 15),
-          HijriDateTime.fromHijri(1446, 1, 1), HijriDateTime.fromHijri(1500, 12, 29)]) {
-        expect(_h(_en.parseCompactDate(_en.formatCompactDate(d, _loc), _loc)), _h(d));
-        expect(_h(_ar.parseCompactDate(_ar.formatCompactDate(d, _loc), _loc)), _h(d));
+      for (final d in [
+        HijriDateTime.fromHijri(1446, 8, 15),
+        HijriDateTime.fromHijri(1446, 1, 1),
+        HijriDateTime.fromHijri(1500, 12, 29),
+      ]) {
+        expect(
+          _h(_en.parseCompactDate(_en.formatCompactDate(d, _loc), _loc)),
+          _h(d),
+        );
+        expect(
+          _h(_ar.parseCompactDate(_ar.formatCompactDate(d, _loc), _loc)),
+          _h(d),
+        );
       }
       expect(_h(_en.parseCompactDate('15-8-1446', _loc)), '1446/8/15');
       expect(_h(_en.parseCompactDate('05/08/1446', _loc)), '1446/8/5');
     });
 
     test('rejects malformed input', () {
-      for (final s in [null, '', 'abc', '15/8', '1/2/3/4', '0/8/1446', '31/8/1446',
-          '15/13/1446', '15/0/1446', 'x/8/1446']) {
+      for (final s in [
+        null,
+        '',
+        'abc',
+        '15/8',
+        '1/2/3/4',
+        '0/8/1446',
+        '31/8/1446',
+        '15/13/1446',
+        '15/0/1446',
+        'x/8/1446',
+      ]) {
         expect(_en.parseCompactDate(s, _loc), isNull, reason: s);
       }
     });
 
     reviewTest(
-        'Dates H2: with useArabicNumerals the delegate parses its own output',
-        () {
-      final d = HijriDateTime.fromHijri(1446, 8, 15);
-      final s = _arDigits.formatCompactDate(d, _loc);
-      expect(s, '١٥/٠٨/١٤٤٦');
-      final parsed = _arDigits.parseCompactDate(s, _loc);
-      expect(parsed, isNotNull, reason: 'could not parse "$s"');
-      expect(_h(parsed), '1446/8/15');
-      // Arabic-keyboard input is accepted too.
-      expect(_h(_arDigits.parseCompactDate('١/٩/١٤٤٦', _loc)), '1446/9/1');
-    });
+      'Dates H2: with useArabicNumerals the delegate parses its own output',
+      () {
+        final d = HijriDateTime.fromHijri(1446, 8, 15);
+        final s = _arDigits.formatCompactDate(d, _loc);
+        expect(s, '١٥/٠٨/١٤٤٦');
+        final parsed = _arDigits.parseCompactDate(s, _loc);
+        expect(parsed, isNotNull, reason: 'could not parse "$s"');
+        expect(_h(parsed), '1446/8/15');
+        // Arabic-keyboard input is accepted too.
+        expect(_h(_arDigits.parseCompactDate('١/٩/١٤٤٦', _loc)), '1446/9/1');
+      },
+    );
 
     reviewTest('Dates M4: day 30 is rejected in a 29-day month', () {
       expect(_en.getDaysInMonth(1446, 1), 29);

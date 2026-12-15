@@ -112,12 +112,15 @@ class SDGADrawer extends StatelessWidget {
       padding: EdgeInsets.only(
         // Without a header, nothing else keeps the items clear of the status
         // bar or notch (SDGADrawerHeader adds this inset itself).
-        top: SDGANumbers.spacingXL +
+        top:
+            SDGANumbers.spacingXL +
             (header == null ? MediaQuery.viewPaddingOf(context).top : 0),
         left: SDGANumbers.spacingXL,
         right: SDGANumbers.spacingXL,
         bottom: max(
-            SDGANumbers.spacing8XL, MediaQuery.viewInsetsOf(context).bottom),
+          SDGANumbers.spacing8XL,
+          MediaQuery.viewInsetsOf(context).bottom,
+        ),
       ),
       child: _SDGADrawerOptions(
         onColor: onColor,
@@ -136,14 +139,14 @@ class SDGADrawer extends StatelessWidget {
       decoration: BoxDecoration(
         boxShadow: overlay
             ? onColor
-                ? SDGAShadows.shadow2XL
-                : SDGAShadows.shadowDrawer
+                  ? SDGAShadows.shadow2XL
+                  : SDGAShadows.shadowDrawer
             : null,
         color: onColor
             ? SDGAColors.primary.shade800
             : overlay
-                ? colors.alphas.white80
-                : colors.backgrounds.menu,
+            ? colors.alphas.white80
+            : colors.backgrounds.menu,
       ),
       child: child,
     );
@@ -170,10 +173,7 @@ class SDGADrawer extends StatelessWidget {
 }
 
 class _SDGADrawerOptions extends InheritedWidget {
-  const _SDGADrawerOptions({
-    required super.child,
-    required this.onColor,
-  });
+  const _SDGADrawerOptions({required super.child, required this.onColor});
 
   final bool onColor;
 

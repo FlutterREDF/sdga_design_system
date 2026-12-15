@@ -218,8 +218,9 @@ class _SDGAActionState extends State<SDGAAction> {
   bool _hovering = false;
   late final Map<Type, Action<Intent>> _actionMap = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activateOnIntent),
-    ButtonActivateIntent:
-        CallbackAction<ButtonActivateIntent>(onInvoke: _activateOnIntent),
+    ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+      onInvoke: _activateOnIntent,
+    ),
   };
   WidgetStatesController? internalStatesController;
 
@@ -436,9 +437,9 @@ class _SDGAActionState extends State<SDGAAction> {
   Widget build(BuildContext context) {
     final MouseCursor effectiveMouseCursor =
         WidgetStateProperty.resolveAs<MouseCursor>(
-      widget.mouseCursor ?? WidgetStateMouseCursor.clickable,
-      _statesController.value,
-    );
+          widget.mouseCursor ?? WidgetStateMouseCursor.clickable,
+          _statesController.value,
+        );
     final textColor = widget.textColor?.resolve(_statesController.value);
     final textStyle = widget.textStyle?.resolve(_statesController.value);
     final color = widget.backgroundColor?.resolve(_statesController.value);
@@ -484,24 +485,29 @@ class _SDGAActionState extends State<SDGAAction> {
                   : _simulateTap,
               onLongPress:
                   widget.excludeFromSemantics || widget.onLongPress == null
-                      ? null
-                      : _simulateLongPress,
+                  ? null
+                  : _simulateLongPress,
               child: GestureDetector(
                 onTapDown: _primaryEnabled ? _handleTapDown : null,
                 onTapUp: _primaryEnabled ? _handleTapUp : null,
                 onTap: _primaryEnabled ? _handleTap : null,
                 onTapCancel: _primaryEnabled ? _handleTapCancel : null,
-                onDoubleTap:
-                    widget.onDoubleTap != null ? _handleDoubleTap : null,
-                onLongPress:
-                    widget.onLongPress != null ? _handleLongPress : null,
-                onSecondaryTapDown:
-                    _secondaryEnabled ? _handleSecondaryTapDown : null,
-                onSecondaryTapUp:
-                    _secondaryEnabled ? _handleSecondaryTapUp : null,
+                onDoubleTap: widget.onDoubleTap != null
+                    ? _handleDoubleTap
+                    : null,
+                onLongPress: widget.onLongPress != null
+                    ? _handleLongPress
+                    : null,
+                onSecondaryTapDown: _secondaryEnabled
+                    ? _handleSecondaryTapDown
+                    : null,
+                onSecondaryTapUp: _secondaryEnabled
+                    ? _handleSecondaryTapUp
+                    : null,
                 onSecondaryTap: _secondaryEnabled ? _handleSecondaryTap : null,
-                onSecondaryTapCancel:
-                    _secondaryEnabled ? _handleSecondaryTapCancel : null,
+                onSecondaryTapCancel: _secondaryEnabled
+                    ? _handleSecondaryTapCancel
+                    : null,
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
                 child: SDGAAnimatedWidget<_StyleData?>(
@@ -513,7 +519,9 @@ class _SDGAActionState extends State<SDGAAction> {
                     if (value == null) return child;
                     if (value.decoration != null) {
                       child = DecoratedBox(
-                          decoration: value.decoration!, child: child);
+                        decoration: value.decoration!,
+                        child: child,
+                      );
                     }
                     if (value.textColor != null) {
                       child = IconTheme.merge(
@@ -585,7 +593,10 @@ class _StyleData {
 
   /// This is a copy of BoxDecoration.lerp with handle to [SDGADoubleBorder]
   static BoxDecoration? _lerpDecoration(
-      BoxDecoration? a, BoxDecoration? b, double t) {
+    BoxDecoration? a,
+    BoxDecoration? b,
+    double t,
+  ) {
     if (identical(a, b)) {
       return a;
     }
@@ -622,8 +633,11 @@ class _StyleData {
       color: Color.lerp(a.color, b.color, t),
       image: DecorationImage.lerp(a.image, b.image, t),
       border: SDGACustomBorder.lerp(a.border, b.border, t),
-      borderRadius:
-          BorderRadiusGeometry.lerp(a.borderRadius, b.borderRadius, t),
+      borderRadius: BorderRadiusGeometry.lerp(
+        a.borderRadius,
+        b.borderRadius,
+        t,
+      ),
       boxShadow: BoxShadow.lerpList(a.boxShadow, b.boxShadow, t),
       gradient: Gradient.lerp(a.gradient, b.gradient, t),
       shape: t < 0.5 ? a.shape : b.shape,

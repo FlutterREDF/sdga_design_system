@@ -47,10 +47,7 @@ class __StepState extends State<_Step> {
       widget.index == widget.selectedIndex;
   void _ensureVisible() {
     if (!mounted) return;
-    Scrollable.ensureVisible(
-      context,
-      alignment: widget.scrollAlignment,
-    );
+    Scrollable.ensureVisible(context, alignment: widget.scrollAlignment);
   }
 
   @override
@@ -154,15 +151,17 @@ class __StepState extends State<_Step> {
           ListenableBuilder(
             listenable: _controller,
             builder: (context, child) {
-              final bool focused =
-                  _controller.value.contains(WidgetState.focused);
+              final bool focused = _controller.value.contains(
+                WidgetState.focused,
+              );
               return DecoratedBox(
                 decoration: BoxDecoration(
                   border: focused
                       ? Border.all(
                           color: colors.borders.black,
                           width: 2,
-                          strokeAlign: -1)
+                          strokeAlign: -1,
+                        )
                       : null,
                 ),
                 child: Padding(
@@ -180,9 +179,10 @@ class __StepState extends State<_Step> {
                     key: SaltedKey(context, 'title'),
                     duration: _kSelectedStepDuration,
                     style: titleStyle.copyWith(
-                        color: _upcoming
-                            ? colors.steppers.textSecondary
-                            : colors.steppers.textPrimary),
+                      color: _upcoming
+                          ? colors.steppers.textSecondary
+                          : colors.steppers.textPrimary,
+                    ),
                     child: Text(widget.step.title!),
                   ),
                 if (widget.step.title != null &&
@@ -192,8 +192,9 @@ class __StepState extends State<_Step> {
                   AnimatedDefaultTextStyle(
                     key: SaltedKey(context, 'description'),
                     duration: _kSelectedStepDuration,
-                    style: SDGATextStyles.textSmallRegular
-                        .copyWith(color: colors.steppers.textSecondary),
+                    style: SDGATextStyles.textSmallRegular.copyWith(
+                      color: colors.steppers.textSecondary,
+                    ),
                     child: Text(widget.step.description!),
                   ),
               ],
@@ -228,7 +229,9 @@ class _StepIndicator extends LeafRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderStep renderObject) {
+    BuildContext context,
+    covariant _RenderStep renderObject,
+  ) {
     renderObject
       ..textDirection = Directionality.maybeOf(context)
       ..data = data
@@ -243,10 +246,10 @@ class _RenderStep extends RenderBox {
     required Animation<double> currentStepIndex,
     required Animation<double> selectedValue,
     TextDirection? textDirection,
-  })  : _data = data,
-        _currentStepIndex = currentStepIndex,
-        _selectedValue = selectedValue,
-        _textDirection = textDirection {
+  }) : _data = data,
+       _currentStepIndex = currentStepIndex,
+       _selectedValue = selectedValue,
+       _textDirection = textDirection {
     currentStepIndex.addListener(_updateCurrentStepIndex);
     selectedValue.addListener(_updateSelectedValue);
     _setupParagraph();
@@ -347,8 +350,10 @@ class _RenderStep extends RenderBox {
       // Animating from upcoming to current
       final double progress = (animationValue * 4).clamp(0, 1);
       final bool isHorizontal = data.direction == Axis.horizontal;
-      final Offset progressOffset =
-          Offset(isHorizontal ? progress : 1, isHorizontal ? 1 : progress);
+      final Offset progressOffset = Offset(
+        isHorizontal ? progress : 1,
+        isHorizontal ? 1 : progress,
+      );
 
       _drawIndicator(context, offset, _State.upcoming);
       _clipRectHandle.layer ??= ClipRectLayer();
@@ -362,11 +367,9 @@ class _RenderStep extends RenderBox {
           dimension * progressOffset.dy,
         );
       } else {
-        _clipRectHandle.layer!.clipRect = adjustedOffset &
-            Size(
-              dimension * progressOffset.dx,
-              dimension * progressOffset.dy,
-            );
+        _clipRectHandle.layer!.clipRect =
+            adjustedOffset &
+            Size(dimension * progressOffset.dx, dimension * progressOffset.dy);
       }
 
       context.pushLayer(_clipRectHandle.layer!, (context, offset) {
@@ -378,8 +381,10 @@ class _RenderStep extends RenderBox {
       // Animating from current to completed
       final double progress = ((animationValue - 0.5) * 4).clamp(0, 1);
       final bool isHorizontal = data.direction == Axis.horizontal;
-      final Offset progressOffset =
-          Offset(isHorizontal ? progress : 1, isHorizontal ? 1 : progress);
+      final Offset progressOffset = Offset(
+        isHorizontal ? progress : 1,
+        isHorizontal ? 1 : progress,
+      );
 
       _drawIndicator(context, offset, _State.current);
       _clipRectHandle.layer ??= ClipRectLayer();
@@ -393,11 +398,9 @@ class _RenderStep extends RenderBox {
           dimension * progressOffset.dy,
         );
       } else {
-        _clipRectHandle.layer!.clipRect = adjustedOffset &
-            Size(
-              dimension * progressOffset.dx,
-              dimension * progressOffset.dy,
-            );
+        _clipRectHandle.layer!.clipRect =
+            adjustedOffset &
+            Size(dimension * progressOffset.dx, dimension * progressOffset.dy);
       }
 
       context.pushLayer(_clipRectHandle.layer!, (context, offset) {
@@ -408,8 +411,12 @@ class _RenderStep extends RenderBox {
     }
   }
 
-  void _drawIndicator(PaintingContext context, Offset offset, _State state,
-      [bool secondLayer = false]) {
+  void _drawIndicator(
+    PaintingContext context,
+    Offset offset,
+    _State state, [
+    bool secondLayer = false,
+  ]) {
     final bool isRTL = textDirection == TextDirection.rtl;
     final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
 
@@ -435,8 +442,9 @@ class _RenderStep extends RenderBox {
         fillColor = data.fillColorUpcoming;
         break;
     }
-    Color textColor =
-        state == _State.completed ? data.textColorCompleted : fillColor;
+    Color textColor = state == _State.completed
+        ? data.textColorCompleted
+        : fillColor;
     bool isAnimating =
         currentStepIndex.isAnimating && currentStepIndex.value < data.index;
 
@@ -452,11 +460,17 @@ class _RenderStep extends RenderBox {
         filled: false,
       );
       if (data.selected) {
-        textColor =
-            Color.lerp(textColor, data.fillColorSelected, selectedValue.value)!;
+        textColor = Color.lerp(
+          textColor,
+          data.fillColorSelected,
+          selectedValue.value,
+        )!;
       } else if (data.wasSelected) {
-        textColor =
-            Color.lerp(data.fillColorSelected, textColor, selectedValue.value)!;
+        textColor = Color.lerp(
+          data.fillColorSelected,
+          textColor,
+          selectedValue.value,
+        )!;
       }
     } else {
       _drawCircle(
@@ -471,11 +485,17 @@ class _RenderStep extends RenderBox {
 
     if (state == _State.upcoming && selected) {
       if (data.selected) {
-        textColor =
-            Color.lerp(textColor, data.fillColorSelected, selectedValue.value)!;
+        textColor = Color.lerp(
+          textColor,
+          data.fillColorSelected,
+          selectedValue.value,
+        )!;
       } else if (data.wasSelected) {
-        textColor =
-            Color.lerp(data.fillColorSelected, textColor, selectedValue.value)!;
+        textColor = Color.lerp(
+          data.fillColorSelected,
+          textColor,
+          selectedValue.value,
+        )!;
       }
     } else if (data.selected &&
         state != _State.completed &&
@@ -493,7 +513,10 @@ class _RenderStep extends RenderBox {
   }
 
   void _drawLine(
-      PaintingContext context, Offset offset, double animationValue) {
+    PaintingContext context,
+    Offset offset,
+    double animationValue,
+  ) {
     if (data.lastStep) return;
     final bool isRTL = textDirection == TextDirection.rtl;
     final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
@@ -520,8 +543,11 @@ class _RenderStep extends RenderBox {
       color = data.lineColorUpcoming;
     } else if (animationValue <= 0.5) {
       final double progress = ((animationValue - 0.25) * 4).clamp(0, 1);
-      color =
-          Color.lerp(data.lineColorUpcoming, data.lineColorSelected, progress)!;
+      color = Color.lerp(
+        data.lineColorUpcoming,
+        data.lineColorSelected,
+        progress,
+      )!;
     } else if (animationValue < 1) {
       final double progress = ((animationValue - 0.75) * 4).clamp(0, 1);
       context.canvas.drawLine(p1, p2, paint..color = data.lineColorSelected);
@@ -529,7 +555,10 @@ class _RenderStep extends RenderBox {
           ? Offset.lerp(p2, p1, progress)!
           : Offset.lerp(p1, p2, progress)!;
       context.canvas.drawLine(
-          isRTL ? p2 : p1, progressP2, paint..color = data.lineColorCompleted);
+        isRTL ? p2 : p1,
+        progressP2,
+        paint..color = data.lineColorCompleted,
+      );
       return;
     } else {
       color = data.lineColorCompleted;
@@ -538,8 +567,13 @@ class _RenderStep extends RenderBox {
     context.canvas.drawLine(p1, p2, paint..color = color);
   }
 
-  void _drawParagraph(PaintingContext context, Offset offset,
-      LayerHandle<ColorFilterLayer> handle, Color color, bool tick) {
+  void _drawParagraph(
+    PaintingContext context,
+    Offset offset,
+    LayerHandle<ColorFilterLayer> handle,
+    Color color,
+    bool tick,
+  ) {
     final bool isRTL = textDirection == TextDirection.rtl;
     final Paragraph? paragraph = tick ? _tickParagraph : _paragraph;
     if (paragraph == null) return;
@@ -555,10 +589,7 @@ class _RenderStep extends RenderBox {
         : offset;
 
     handle.layer ??= ColorFilterLayer();
-    handle.layer!.colorFilter = ColorFilter.mode(
-      color,
-      BlendMode.srcIn,
-    );
+    handle.layer!.colorFilter = ColorFilter.mode(color, BlendMode.srcIn);
     context.pushLayer(handle.layer!, (context, offset) {
       context.canvas.drawParagraph(paragraph, adjustedOffset + Offset(dx, dy));
     }, offset);
@@ -627,8 +658,10 @@ class _RenderStep extends RenderBox {
 
   double _lastAnimationValue = 0.0;
   void _updateCurrentStepIndex() {
-    final double animationValue =
-        (currentStepIndex.value - data.index).clamp(0, 1);
+    final double animationValue = (currentStepIndex.value - data.index).clamp(
+      0,
+      1,
+    );
 
     if (_lastAnimationValue != animationValue) {
       _lastAnimationValue = animationValue;
@@ -682,20 +715,20 @@ class _StepData {
 
   @override
   int get hashCode => Object.hash(
-        index,
-        direction,
-        isCircle,
-        lastStep,
-        selected,
-        wasSelected,
-        textColorCompleted,
-        fillColorCompleted,
-        fillColorSelected,
-        fillColorUpcoming,
-        lineColorCompleted,
-        lineColorSelected,
-        lineColorUpcoming,
-      );
+    index,
+    direction,
+    isCircle,
+    lastStep,
+    selected,
+    wasSelected,
+    textColorCompleted,
+    fillColorCompleted,
+    fillColorSelected,
+    fillColorUpcoming,
+    lineColorCompleted,
+    lineColorSelected,
+    lineColorUpcoming,
+  );
 
   @override
   bool operator ==(Object other) =>

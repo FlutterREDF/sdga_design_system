@@ -10,8 +10,14 @@ final _tableEnd = DateTime(2077, 11, 16);
 
 /// Months whose table entries used to be 28 or 31 days long (REVIEW Dates M1).
 const _malformedMonths = {
-  (1343, 9), (1345, 5), (1345, 8), (1348, 11),
-  (1348, 12), (1349, 10), (1349, 11), (1364, 8),
+  (1343, 9),
+  (1345, 5),
+  (1345, 8),
+  (1348, 11),
+  (1348, 12),
+  (1349, 10),
+  (1349, 11),
+  (1364, 8),
 };
 
 String _h(HijriDateTime h) => '${h.hYear}/${h.hMonth}/${h.hDay}';
@@ -21,10 +27,16 @@ String _g(DateTime d) => '${d.year}-${d.month}-${d.day}';
 /// calendar days so DST cannot shorten it.
 int _utcDaysInMonth(int y, int m) {
   final a = HijriDateTime.fromHijri(y, m, 1);
-  final b = HijriDateTime.fromHijri(m == 12 ? y + 1 : y, m == 12 ? 1 : m + 1, 1);
-  return DateTime.utc(b.gYear, b.gMonth, b.gDay)
-      .difference(DateTime.utc(a.gYear, a.gMonth, a.gDay))
-      .inDays;
+  final b = HijriDateTime.fromHijri(
+    m == 12 ? y + 1 : y,
+    m == 12 ? 1 : m + 1,
+    1,
+  );
+  return DateTime.utc(
+    b.gYear,
+    b.gMonth,
+    b.gDay,
+  ).difference(DateTime.utc(a.gYear, a.gMonth, a.gDay)).inDays;
 }
 
 void main() {
@@ -42,7 +54,11 @@ void main() {
       final h = HijriDateTime.fromHijri(a[0], a[1], a[2]);
       expect([h.gYear, h.gMonth, h.gDay], [a[3], a[4], a[5]], reason: '$a');
       final back = DateTime(a[3], a[4], a[5]).toHijri();
-      expect([back.hYear, back.hMonth, back.hDay], [a[0], a[1], a[2]], reason: '$a');
+      expect(
+        [back.hYear, back.hMonth, back.hDay],
+        [a[0], a[1], a[2]],
+        reason: '$a',
+      );
     }
   });
 
@@ -50,13 +66,17 @@ void main() {
     var days = 0;
     final failures = <String>[];
     HijriDateTime? prev;
-    for (var d = _tableStart;
-        !d.isAfter(_tableEnd);
-        d = DateTime(d.year, d.month, d.day + 1)) {
+    for (
+      var d = _tableStart;
+      !d.isAfter(_tableEnd);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
       days++;
       final h = HijriDateTime(d.year, d.month, d.day);
       final back = HijriDateTime.fromHijri(h.hYear, h.hMonth, h.hDay);
-      if (back.gYear != d.year || back.gMonth != d.month || back.gDay != d.day) {
+      if (back.gYear != d.year ||
+          back.gMonth != d.month ||
+          back.gDay != d.day) {
         failures.add('rt ${_g(d)} -> ${_h(h)} -> ${_g(back.toDateTime())}');
       }
       if (h.hWeekday != d.weekday) failures.add('weekday ${_g(d)}');
@@ -64,13 +84,17 @@ void main() {
       {
         if (h.hDay < 1 || h.hDay > 30) failures.add('day ${_g(d)} -> ${_h(h)}');
         if (prev != null) {
-          final sameMonth = h.hYear == prev.hYear &&
+          final sameMonth =
+              h.hYear == prev.hYear &&
               h.hMonth == prev.hMonth &&
               h.hDay == prev.hDay + 1;
-          final nextMonth = h.hDay == 1 &&
+          final nextMonth =
+              h.hDay == 1 &&
               (prev.hDay == 29 || prev.hDay == 30) &&
               ((h.hYear == prev.hYear && h.hMonth == prev.hMonth + 1) ||
-                  (h.hYear == prev.hYear + 1 && h.hMonth == 1 && prev.hMonth == 12));
+                  (h.hYear == prev.hYear + 1 &&
+                      h.hMonth == 1 &&
+                      prev.hMonth == 12));
           if (!sameMonth && !nextMonth) {
             failures.add('sequence ${_h(prev)} -> ${_h(h)} at ${_g(d)}');
           }
@@ -119,9 +143,11 @@ void main() {
   reviewTest('Dates M2: dates after the table end never get day > 30', () {
     final failures = <String>[];
     HijriDateTime? prev;
-    for (var d = _tableEnd.add(const Duration(days: 1));
-        d.isBefore(DateTime(2078, 6, 1));
-        d = DateTime(d.year, d.month, d.day + 1)) {
+    for (
+      var d = _tableEnd.add(const Duration(days: 1));
+      d.isBefore(DateTime(2078, 6, 1));
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
       final h = d.toHijri();
       if (h.hDay < 1 || h.hDay > 30) failures.add('${_g(d)} -> ${_h(h)}');
       if (prev != null && h.hDay != prev.hDay + 1 && h.hDay != 1) {
@@ -135,9 +161,11 @@ void main() {
   });
 
   reviewTest('Dates M9: dates just before 1 Muharram 1343 get valid days', () {
-    for (var d = DateTime(1924, 7, 15);
-        d.isBefore(_tableStart);
-        d = DateTime(d.year, d.month, d.day + 1)) {
+    for (
+      var d = DateTime(1924, 7, 15);
+      d.isBefore(_tableStart);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
       final h = d.toHijri();
       expect(h.hDay, inInclusiveRange(1, 30), reason: '${_g(d)} -> ${_h(h)}');
       expect((h.hYear, h.hMonth), (1342, 12), reason: '${_g(d)} -> ${_h(h)}');

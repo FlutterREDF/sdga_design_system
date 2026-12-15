@@ -26,95 +26,132 @@ Path _getTriangleOutline() => Path()
   ..relativeCubicTo(-0.455, -0.786, -0.724, -0.987, -0.52, -0.897)
   ..close()
   ..relativeMoveTo(-0.813, -1.828)
-  ..relativeArcToPoint(const Offset(1.6, 0.0),
-      radius: const Radius.circular(2.0))
+  ..relativeArcToPoint(
+    const Offset(1.6, 0.0),
+    radius: const Radius.circular(2.0),
+  )
   ..relativeCubicTo(0.796, 0.354, 0.982, 0.937, 1.437, 1.723)
   ..relativeLineTo(8.225, 14.207)
   ..relativeCubicTo(0.456, 0.788, 0.87, 1.24, 0.779, 2.109)
-  ..relativeArcToPoint(const Offset(-0.8, 1.4),
-      radius: const Radius.circular(2.0))
+  ..relativeArcToPoint(
+    const Offset(-0.8, 1.4),
+    radius: const Radius.circular(2.0),
+  )
   ..relativeCubicTo(-0.706, 0.514, -1.306, 0.383, -2.216, 0.383)
   ..lineTo(3.775, 21.5)
   ..relativeCubicTo(-0.91, 0.0, -1.51, 0.131, -2.216, -0.383)
-  ..relativeArcToPoint(const Offset(-0.8, -1.4),
-      radius: const Radius.circular(2.0))
+  ..relativeArcToPoint(
+    const Offset(-0.8, -1.4),
+    radius: const Radius.circular(2.0),
+  )
   ..relativeCubicTo(-0.09, -0.87, 0.325, -1.321, 0.781, -2.11)
   ..lineTo(9.75, 3.392)
   ..relativeCubicTo(0.455, -0.786, 0.64, -1.369, 1.438, -1.723)
   ..close();
 
 Path _getCircleRing() => Path.combine(
-      PathOperation.reverseDifference,
-      _getCircle(),
-      Path()
-        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 16)),
-    );
+  PathOperation.reverseDifference,
+  _getCircle(),
+  Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 16)),
+);
 
 Path _getTriangleRing() => Path.combine(
-      PathOperation.reverseDifference,
-      _getTriangle(),
-      Path()
-        ..moveTo(13.374, -4.236)
-        ..relativeCubicTo(-0.623, -1.019, -2.126, -1.019, -2.748, 0.0)
-        ..lineTo(-5.769, 22.616)
-        ..cubicTo(-6.41, 23.666, -5.641, 25.0, -4.395, 25.0)
-        ..relativeLineTo(32.79, 0.0)
-        ..relativeCubicTo(1.246, 0.0, 2.015, -1.335, 1.374, -2.384)
-        ..lineTo(13.374, -4.236)
-        ..close(),
-    );
+  PathOperation.reverseDifference,
+  _getTriangle(),
+  Path()
+    ..moveTo(13.374, -4.236)
+    ..relativeCubicTo(-0.623, -1.019, -2.126, -1.019, -2.748, 0.0)
+    ..lineTo(-5.769, 22.616)
+    ..cubicTo(-6.41, 23.666, -5.641, 25.0, -4.395, 25.0)
+    ..relativeLineTo(32.79, 0.0)
+    ..relativeCubicTo(1.246, 0.0, 2.015, -1.335, 1.374, -2.384)
+    ..lineTo(13.374, -4.236)
+    ..close(),
+);
 
 Path _getSuccess() => Path()
   ..moveTo(7.05, 11.121)
-  ..relativeArcToPoint(const Offset(1.4, 0.0),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(1.4, 0.0),
+    radius: const Radius.circular(1.0),
+  )
   ..relativeLineTo(2.122, 2.122)
   ..relativeLineTo(4.95, -4.95)
-  ..relativeArcToPoint(const Offset(1.4, 1.4),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(1.4, 1.4),
+    radius: const Radius.circular(1.0),
+  )
   ..relativeLineTo(-5.657, 5.657)
-  ..relativeArcToPoint(const Offset(-1.4, 0.0),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(-1.4, 0.0),
+    radius: const Radius.circular(1.0),
+  )
   ..lineTo(7.05, 12.536)
-  ..relativeArcToPoint(const Offset(0.0, -1.4),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(0.0, -1.4),
+    radius: const Radius.circular(1.0),
+  )
   ..close();
 
 Path _getConfirm() => Path()
   ..moveTo(11.91, 16.005)
   ..relativeLineTo(0.01, 0.0)
-  ..relativeArcToPoint(const Offset(0.0, 2.0),
-      radius: const Radius.circular(1.0), largeArc: true)
+  ..relativeArcToPoint(
+    const Offset(0.0, 2.0),
+    radius: const Radius.circular(1.0),
+    largeArc: true,
+  )
   ..relativeLineTo(-0.01, 0.0)
-  ..relativeArcToPoint(const Offset(0.0, -2.0),
-      radius: const Radius.circular(1.0), largeArc: true)
+  ..relativeArcToPoint(
+    const Offset(0.0, -2.0),
+    radius: const Radius.circular(1.0),
+    largeArc: true,
+  )
   ..close()
   ..relativeMoveTo(-1.093, -7.73)
-  ..relativeArcToPoint(const Offset(-0.9, 1.1),
-      radius: const Radius.circular(2.0), clockwise: false)
-  ..relativeArcToPoint(const Offset(-1.9, -0.7),
-      radius: const Radius.circular(1.0), largeArc: true)
-  ..relativeArcToPoint(const Offset(7.8, 1.3),
-      radius: const Radius.circular(4.0))
+  ..relativeArcToPoint(
+    const Offset(-0.9, 1.1),
+    radius: const Radius.circular(2.0),
+    clockwise: false,
+  )
+  ..relativeArcToPoint(
+    const Offset(-1.9, -0.7),
+    radius: const Radius.circular(1.0),
+    largeArc: true,
+  )
+  ..relativeArcToPoint(
+    const Offset(7.8, 1.3),
+    radius: const Radius.circular(4.0),
+  )
   ..relativeCubicTo(0.0, 1.53, -1.135, 2.541, -1.945, 3.081)
-  ..relativeArcToPoint(const Offset(-1.7, 0.8),
-      radius: const Radius.circular(8.0))
+  ..relativeArcToPoint(
+    const Offset(-1.7, 0.8),
+    radius: const Radius.circular(8.0),
+  )
   ..relativeLineTo(-0.035, 0.012)
   ..relativeLineTo(-0.01, 0.004)
   ..relativeLineTo(-0.005, 0.001)
   ..relativeLineTo(-0.001, 0.0)
   ..relativeCubicTo(0.0, 0.0, -0.001, 0.001, -0.318, -0.947)
   ..relativeLineTo(0.317, 0.948)
-  ..relativeArcToPoint(const Offset(-0.6, -1.9),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(-0.6, -1.9),
+    radius: const Radius.circular(1.0),
+  )
   ..relativeLineTo(0.015, -0.005)
-  ..relativeArcToPoint(const Offset(0.4, -0.1),
-      radius: const Radius.circular(5.9), clockwise: false)
+  ..relativeArcToPoint(
+    const Offset(0.4, -0.1),
+    radius: const Radius.circular(5.9),
+    clockwise: false,
+  )
   ..relativeCubicTo(0.247, -0.11, 0.568, -0.272, 0.883, -0.482)
   ..relativeCubicTo(0.69, -0.46, 1.054, -0.948, 1.054, -1.417)
   ..relativeLineTo(0.0, -0.002)
-  ..relativeArcToPoint(const Offset(-3.0, -1.7),
-      radius: const Radius.circular(2.0), clockwise: false)
+  ..relativeArcToPoint(
+    const Offset(-3.0, -1.7),
+    radius: const Radius.circular(2.0),
+    clockwise: false,
+  )
   ..close();
 
 Path _getInfo() => Path()
@@ -135,20 +172,32 @@ Path _getInfo() => Path()
 
 Path _getWarning() => Path()
   ..moveTo(12.0, 15.0)
-  ..relativeArcToPoint(const Offset(0.0, 2.0),
-      radius: const Radius.circular(1.0))
-  ..relativeArcToPoint(const Offset(0.0, -2.0),
-      radius: const Radius.circular(1.0), largeArc: true)
+  ..relativeArcToPoint(
+    const Offset(0.0, 2.0),
+    radius: const Radius.circular(1.0),
+  )
+  ..relativeArcToPoint(
+    const Offset(0.0, -2.0),
+    radius: const Radius.circular(1.0),
+    largeArc: true,
+  )
   ..close()
   ..relativeMoveTo(0.0, -8.0)
-  ..relativeArcToPoint(const Offset(1.0, 1.0),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(1.0, 1.0),
+    radius: const Radius.circular(1.0),
+  )
   ..relativeLineTo(0.0, 4.0)
-  ..relativeArcToPoint(const Offset(-2.0, 0.0),
-      radius: const Radius.circular(1.0), largeArc: true)
+  ..relativeArcToPoint(
+    const Offset(-2.0, 0.0),
+    radius: const Radius.circular(1.0),
+    largeArc: true,
+  )
   ..lineTo(11.0, 8.0)
-  ..relativeArcToPoint(const Offset(1.0, -1.0),
-      radius: const Radius.circular(1.0))
+  ..relativeArcToPoint(
+    const Offset(1.0, -1.0),
+    radius: const Radius.circular(1.0),
+  )
   ..close();
 
 Path _getError() => Path()

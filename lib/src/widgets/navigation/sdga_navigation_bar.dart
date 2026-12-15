@@ -71,13 +71,12 @@ class SDGANavigationBar extends StatelessWidget {
   ///
   /// The [items] argument must not be empty and cannot have more than one
   /// selected item at a time.
-  SDGANavigationBar({
-    super.key,
-    required this.items,
-    this.onColor = false,
-  })  : assert(items.isNotEmpty, "You need to have at least 1 item"),
-        assert(items.where((i) => i.selected).length <= 1,
-            "Only 1 item can be selected at a time");
+  SDGANavigationBar({super.key, required this.items, this.onColor = false})
+    : assert(items.isNotEmpty, "You need to have at least 1 item"),
+      assert(
+        items.where((i) => i.selected).length <= 1,
+        "Only 1 item can be selected at a time",
+      );
 
   /// The list of items to display in the navigation bar.
   ///
@@ -132,79 +131,81 @@ class SDGANavigationBar extends StatelessWidget {
       color: onColor ? colors.borders.backgroundWhite : colors.borders.primary,
       strokeAlign: 0,
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      return SDGAAction(
-        onTap: item.onPressed,
-        selected: item.selected,
-        textStyle: const WidgetStatePropertyAll(
-          SDGATextStyles.textExtraSmallMedium,
-        ),
-        textColor: WidgetStateColor.resolveWith(
-          (states) => SDGAUtils.resolveWidgetState(
-            states,
-            fallback: onColor
-                ? colors.alphas.white70
-                : colors.links.iconNeutralVisited,
-            hovered: onColor
-                ? colors.links.iconOnColorHovered
-                : colors.links.iconNeutralHovered,
-            disabled: onColor
-                ? colors.links.iconOnColorDisabled
-                : colors.links.iconNeutralPressed,
-            selected: onColor ? colors.icons.onColor : colors.icons.primary,
-            pressed: onColor
-                ? colors.links.iconOnColorPressed
-                : colors.icons.primary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SDGAAction(
+          onTap: item.onPressed,
+          selected: item.selected,
+          textStyle: const WidgetStatePropertyAll(
+            SDGATextStyles.textExtraSmallMedium,
           ),
-        ),
-        border: WidgetStateProperty.resolveWith(
-          (states) => SDGAUtils.resolveWidgetState(
-            states,
-            fallback: SDGAIndicatorBorder(
-              padding: constraints.maxWidth / 2,
-              border: BorderDirectional(top: side),
-            ),
-            selected: SDGAIndicatorBorder(
-              border: BorderDirectional(top: side),
-            ),
-            pressed: SDGAIndicatorBorder(
-              padding: constraints.maxWidth / 4,
-              border: BorderDirectional(top: side),
+          textColor: WidgetStateColor.resolveWith(
+            (states) => SDGAUtils.resolveWidgetState(
+              states,
+              fallback: onColor
+                  ? colors.alphas.white70
+                  : colors.links.iconNeutralVisited,
+              hovered: onColor
+                  ? colors.links.iconOnColorHovered
+                  : colors.links.iconNeutralHovered,
+              disabled: onColor
+                  ? colors.links.iconOnColorDisabled
+                  : colors.links.iconNeutralPressed,
+              selected: onColor ? colors.icons.onColor : colors.icons.primary,
+              pressed: onColor
+                  ? colors.links.iconOnColorPressed
+                  : colors.icons.primary,
             ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: SDGANumbers.spacingLG,
-                  horizontal: SDGANumbers.spacingMD,
-                ),
-                child: Column(
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints.tightFor(
-                        width: 24,
-                        height: 24,
+          border: WidgetStateProperty.resolveWith(
+            (states) => SDGAUtils.resolveWidgetState(
+              states,
+              fallback: SDGAIndicatorBorder(
+                padding: constraints.maxWidth / 2,
+                border: BorderDirectional(top: side),
+              ),
+              selected: SDGAIndicatorBorder(
+                border: BorderDirectional(top: side),
+              ),
+              pressed: SDGAIndicatorBorder(
+                padding: constraints.maxWidth / 4,
+                border: BorderDirectional(top: side),
+              ),
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: SDGANumbers.spacingLG,
+                    horizontal: SDGANumbers.spacingMD,
+                  ),
+                  child: Column(
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints.tightFor(
+                          width: 24,
+                          height: 24,
+                        ),
+                        child: item.icon,
                       ),
-                      child: item.icon,
-                    ),
-                    const SizedBox(height: SDGANumbers.spacingXS),
-                    item.title,
-                  ],
+                      const SizedBox(height: SDGANumbers.spacingXS),
+                      item.title,
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (item.badge != null)
-              PositionedDirectional(
-                top: SDGANumbers.spacingMD,
-                start: SDGANumbers.spacingXS + constraints.maxWidth / 2,
-                child: item.badge!,
-              ),
-          ],
-        ),
-      );
-    });
+              if (item.badge != null)
+                PositionedDirectional(
+                  top: SDGANumbers.spacingMD,
+                  start: SDGANumbers.spacingXS + constraints.maxWidth / 2,
+                  child: item.badge!,
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

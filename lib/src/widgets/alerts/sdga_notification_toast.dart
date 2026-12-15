@@ -123,15 +123,17 @@ class SDGANotificationToast extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DefaultTextStyle(
-                  style: SDGATextStyles.textMediumSemiBold
-                      .copyWith(color: colors.texts.defaultColor),
+                  style: SDGATextStyles.textMediumSemiBold.copyWith(
+                    color: colors.texts.defaultColor,
+                  ),
                   child: title,
                 ),
                 if (helperText != null) ...[
                   const SizedBox(height: 8),
                   DefaultTextStyle(
-                    style: SDGATextStyles.textSmallRegular
-                        .copyWith(color: colors.texts.secondaryParagraph),
+                    style: SDGATextStyles.textSmallRegular.copyWith(
+                      color: colors.texts.secondaryParagraph,
+                    ),
                     child: helperText!,
                   ),
                 ],
@@ -143,7 +145,7 @@ class SDGANotificationToast extends StatelessWidget {
             SDGAButton.close(
               size: SDGACloseButtonSize.medium,
               onPressed: onDismissPressed,
-            )
+            ),
           ],
         ],
       ),
@@ -161,7 +163,8 @@ class SDGANotificationToast extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 8),
               child: ListView.separated(
                 padding: const EdgeInsetsDirectional.only(
-                    start: SDGANumbers.spacing3XL + 32),
+                  start: SDGANumbers.spacing3XL + 32,
+                ),
                 scrollDirection: Axis.horizontal,
                 itemCount: actions!.length,
                 itemBuilder: (context, index) => actions![index],

@@ -44,11 +44,14 @@ class _FileUploadPageState extends BaseComponentsPageState<FileUploadPage> {
           child: SDGAFileInput.single(
             label: const Text('Upload Files'),
             helperText: const Text(
-                'Maximum file size allowed is 2MB, supported file formats include .jpg, .png, and .pdf.'),
-            onBrowseFile:
-                _disabled ? null : () => setState(() => _hasData = true),
-            onRemoveFile:
-                _disabled ? null : (_) => setState(() => _hasData = false),
+              'Maximum file size allowed is 2MB, supported file formats include .jpg, .png, and .pdf.',
+            ),
+            onBrowseFile: _disabled
+                ? null
+                : () => setState(() => _hasData = true),
+            onRemoveFile: _disabled
+                ? null
+                : (_) => setState(() => _hasData = false),
             file: _hasData
                 ? SDGAFile<String>(
                     file: 'file',
@@ -67,11 +70,14 @@ class _FileUploadPageState extends BaseComponentsPageState<FileUploadPage> {
           child: SDGAFileInput.multiple(
             label: const Text('Upload Files'),
             helperText: const Text(
-                'Maximum file size allowed is 2MB, supported file formats include .jpg, .png, and .pdf.'),
-            onBrowseFile:
-                _disabled ? null : () => setState(() => _hasData = true),
-            onRemoveFile:
-                _disabled ? null : (_) => setState(() => _hasData = false),
+              'Maximum file size allowed is 2MB, supported file formats include .jpg, .png, and .pdf.',
+            ),
+            onBrowseFile: _disabled
+                ? null
+                : () => setState(() => _hasData = true),
+            onRemoveFile: _disabled
+                ? null
+                : (_) => setState(() => _hasData = false),
             files: _hasData
                 ? [
                     SDGAFile<String>(
@@ -91,7 +97,7 @@ class _FileUploadPageState extends BaseComponentsPageState<FileUploadPage> {
                       file: 'file',
                       filename: "file-name.png",
                       errorMessage: "Here goes the helper text.",
-                    )
+                    ),
                   ]
                 : null,
           ),

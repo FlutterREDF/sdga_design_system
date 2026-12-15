@@ -15,8 +15,7 @@ const double _kMaxTitleTextScaleFactor = 1.34;
 
 class _PreferredAppBarSize extends Size {
   _PreferredAppBarSize(this.toolbarHeight, this.bottomHeight)
-      : super.fromHeight(
-            (toolbarHeight ?? kToolbarHeight) + (bottomHeight ?? 0));
+    : super.fromHeight((toolbarHeight ?? kToolbarHeight) + (bottomHeight ?? 0));
 
   final double? toolbarHeight;
   final double? bottomHeight;
@@ -95,9 +94,11 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.systemOverlayStyle,
     this.automaticallyImplyActions = true,
     this.useDefaultSemanticsOrder = true,
-  })  : _isMain = false,
-        preferredSize =
-            _PreferredAppBarSize(_kToolbarHeight, bottom?.preferredSize.height);
+  }) : _isMain = false,
+       preferredSize = _PreferredAppBarSize(
+         _kToolbarHeight,
+         bottom?.preferredSize.height,
+       );
 
   /// Creates an app bar for main/landing pages with a larger title
   ///
@@ -114,13 +115,15 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.systemOverlayStyle,
     this.automaticallyImplyActions = true,
     this.useDefaultSemanticsOrder = true,
-  })  : _isMain = true,
-        leadingWidth = null,
-        leading = null,
-        subtitle = null,
-        automaticallyImplyLeading = false,
-        preferredSize =
-            _PreferredAppBarSize(_kToolbarHeight, bottom?.preferredSize.height);
+  }) : _isMain = true,
+       leadingWidth = null,
+       leading = null,
+       subtitle = null,
+       automaticallyImplyLeading = false,
+       preferredSize = _PreferredAppBarSize(
+         _kToolbarHeight,
+         bottom?.preferredSize.height,
+       );
 
   /// Defines the width of [SDGAAppBar.leading] widget.
   ///
@@ -335,8 +338,10 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class _SDGAAppBarState extends State<SDGAAppBar> {
-  SystemUiOverlayStyle _systemOverlayStyleForBrightness(Brightness brightness,
-      [Color? backgroundColor]) {
+  SystemUiOverlayStyle _systemOverlayStyleForBrightness(
+    Brightness brightness, [
+    Color? backgroundColor,
+  ]) {
     final SystemUiOverlayStyle style = brightness == Brightness.dark
         ? SystemUiOverlayStyle.light
         : SystemUiOverlayStyle.dark;
@@ -364,10 +369,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
 
     const double toolbarHeight = _kToolbarHeight;
 
-    final TextStyle toolbarTextStyle =
-        SDGATextStyles.textExtraSmallMedium.copyWith(
-      color: colors.texts.secondaryParagraph,
-    );
+    final TextStyle toolbarTextStyle = SDGATextStyles.textExtraSmallMedium
+        .copyWith(color: colors.texts.secondaryParagraph);
 
     Widget? leading = widget.leading;
     if (leading == null && widget.automaticallyImplyLeading) {
@@ -405,7 +408,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       title = _AppBarTitleBox(child: title);
       if (!widget.excludeHeaderSemantics) {
         title = Semantics(
-          namesRoute: defaultTargetPlatform == TargetPlatform.iOS ||
+          namesRoute:
+              defaultTargetPlatform == TargetPlatform.iOS ||
                   defaultTargetPlatform == TargetPlatform.macOS
               ? null
               : true,
@@ -416,10 +420,12 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
 
       title = DefaultTextStyle(
         style: widget._isMain
-            ? SDGATextStyles.displayExtraSmallSemiBold
-                .copyWith(color: colors.texts.defaultColor)
-            : SDGATextStyles.textSmallSemiBold
-                .copyWith(color: colors.texts.defaultColor),
+            ? SDGATextStyles.displayExtraSmallSemiBold.copyWith(
+                color: colors.texts.defaultColor,
+              )
+            : SDGATextStyles.textSmallSemiBold.copyWith(
+                color: colors.texts.defaultColor,
+              ),
         softWrap: false,
         overflow: TextOverflow.ellipsis,
         child: title,
@@ -440,8 +446,9 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       subtitle = _AppBarTitleBox(child: subtitle);
 
       subtitle = DefaultTextStyle(
-        style: SDGATextStyles.textExtraSmallMedium
-            .copyWith(color: colors.texts.secondaryParagraph),
+        style: SDGATextStyles.textExtraSmallMedium.copyWith(
+          color: colors.texts.secondaryParagraph,
+        ),
         softWrap: false,
         overflow: TextOverflow.ellipsis,
         child: subtitle,
@@ -466,7 +473,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       if (!widget.excludeHeaderSemantics) {
         title = MergeSemantics(
           child: Semantics(
-            namesRoute: defaultTargetPlatform == TargetPlatform.iOS ||
+            namesRoute:
+                defaultTargetPlatform == TargetPlatform.iOS ||
                     defaultTargetPlatform == TargetPlatform.macOS
                 ? null
                 : true,
@@ -520,14 +528,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
           actions != null,
         ),
         child: IconTheme.merge(
-          data: IconThemeData(
-            color: colors.icons.defaultColor,
-            size: 20,
-          ),
-          child: DefaultTextStyle(
-            style: toolbarTextStyle,
-            child: toolbar,
-          ),
+          data: IconThemeData(color: colors.icons.defaultColor, size: 20),
+          child: DefaultTextStyle(style: toolbarTextStyle, child: toolbar),
         ),
       ),
     );
@@ -541,23 +543,17 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
               child: appBar,
             ),
           ),
-          widget.bottom!
+          widget.bottom!,
         ],
       );
     }
 
     // The padding applies to the toolbar and tabbar, not the flexible space.
     if (widget.primary) {
-      appBar = SafeArea(
-        bottom: false,
-        child: appBar,
-      );
+      appBar = SafeArea(bottom: false, child: appBar);
     }
 
-    appBar = Align(
-      alignment: Alignment.topCenter,
-      child: appBar,
-    );
+    appBar = Align(alignment: Alignment.topCenter, child: appBar);
 
     if (widget.flexibleSpace != null) {
       appBar = Stack(
@@ -577,10 +573,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
             explicitChildNodes: true,
             // Creates a material widget to prevent the flexibleSpace from
             // obscuring the ink splashes produced by appBar children.
-            child: Material(
-              type: MaterialType.transparency,
-              child: appBar,
-            ),
+            child: Material(type: MaterialType.transparency, child: appBar),
           ),
         ],
       );
@@ -588,7 +581,8 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
 
     final Color backgroundColor =
         widget.backgroundColor ?? colors.backgrounds.white;
-    final SystemUiOverlayStyle overlayStyle = widget.systemOverlayStyle ??
+    final SystemUiOverlayStyle overlayStyle =
+        widget.systemOverlayStyle ??
         AppBarTheme.of(context).systemOverlayStyle ??
         _systemOverlayStyleForBrightness(
           ThemeData.estimateBrightnessForColor(backgroundColor),
@@ -624,36 +618,39 @@ class _AppBarTitleBox extends SingleChildRenderObjectWidget {
 
   @override
   _RenderAppBarTitleBox createRenderObject(BuildContext context) {
-    return _RenderAppBarTitleBox(
-      textDirection: Directionality.of(context),
-    );
+    return _RenderAppBarTitleBox(textDirection: Directionality.of(context));
   }
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderAppBarTitleBox renderObject) {
+    BuildContext context,
+    _RenderAppBarTitleBox renderObject,
+  ) {
     renderObject.textDirection = Directionality.of(context);
   }
 }
 
 class _RenderAppBarTitleBox extends RenderAligningShiftedBox {
-  _RenderAppBarTitleBox({
-    super.textDirection,
-  }) : super(alignment: Alignment.center);
+  _RenderAppBarTitleBox({super.textDirection})
+    : super(alignment: Alignment.center);
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final BoxConstraints innerConstraints =
-        constraints.copyWith(maxHeight: double.infinity);
+    final BoxConstraints innerConstraints = constraints.copyWith(
+      maxHeight: double.infinity,
+    );
     final Size childSize = child!.getDryLayout(innerConstraints);
     return constraints.constrain(childSize);
   }
 
   @override
   double? computeDryBaseline(
-      covariant BoxConstraints constraints, TextBaseline baseline) {
-    final BoxConstraints innerConstraints =
-        constraints.copyWith(maxHeight: double.infinity);
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final BoxConstraints innerConstraints = constraints.copyWith(
+      maxHeight: double.infinity,
+    );
     final RenderBox? child = this.child;
     if (child == null) {
       return null;
@@ -671,8 +668,9 @@ class _RenderAppBarTitleBox extends RenderAligningShiftedBox {
 
   @override
   void performLayout() {
-    final BoxConstraints innerConstraints =
-        constraints.copyWith(maxHeight: double.infinity);
+    final BoxConstraints innerConstraints = constraints.copyWith(
+      maxHeight: double.infinity,
+    );
     child!.layout(innerConstraints, parentUsesSize: true);
     size = constraints.constrain(child!.size);
     alignChild();

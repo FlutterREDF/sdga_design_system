@@ -74,22 +74,22 @@ class _SDGAAnimatedWidgetState<T>
 
   @override
   void forEachTween(TweenVisitor<dynamic> visitor) {
-    _value = visitor(
-      _value,
-      widget.value,
-      (dynamic value) =>
-          _SDGAAnimatedTween<T>(begin: value as T, lerpFunction: widget.lerp),
-    ) as _SDGAAnimatedTween<T>?;
+    _value =
+        visitor(
+              _value,
+              widget.value,
+              (dynamic value) => _SDGAAnimatedTween<T>(
+                begin: value as T,
+                lerpFunction: widget.lerp,
+              ),
+            )
+            as _SDGAAnimatedTween<T>?;
   }
 
   @override
   Widget build(BuildContext context) {
     final Animation<double> animation = this.animation;
     _value?.evaluate(animation);
-    return widget.builder(
-      context,
-      _value!.evaluate(animation)!,
-      widget.child,
-    );
+    return widget.builder(context, _value!.evaluate(animation)!, widget.child);
   }
 }

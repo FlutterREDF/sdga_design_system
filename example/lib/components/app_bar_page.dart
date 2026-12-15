@@ -79,24 +79,24 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
               padding: const EdgeInsets.symmetric(
                 horizontal: SDGANumbers.spacingLG,
               ),
-              child: buildHintText(
-                AppLocalizations.of(context)!.endDrawerHint,
-              ),
+              child: buildHintText(AppLocalizations.of(context)!.endDrawerHint),
             ),
           ],
           const SizedBox(height: SDGANumbers.spacing3XL),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Builder(builder: (context) {
-                return SDGAButton(
-                  style: SDGAButtonStyle.secondary,
-                  size: SDGAWidgetSize.large,
-                  trailingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
-                  child: const Text('Open Drawer'),
-                  onPressed: () => Scaffold.of(context).openDrawer(),
-                );
-              }),
+              Builder(
+                builder: (context) {
+                  return SDGAButton(
+                    style: SDGAButtonStyle.secondary,
+                    size: SDGAWidgetSize.large,
+                    trailingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
+                    child: const Text('Open Drawer'),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  );
+                },
+              ),
               const SizedBox(width: SDGANumbers.spacingMD),
               SDGAButton(
                 style: SDGAButtonStyle.secondary,
@@ -134,8 +134,9 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
   }
 
   Widget _buildTypeProperty() {
-    final type =
-        _options!.isMain ? _SDGAAppBarType.main : _SDGAAppBarType.normal;
+    final type = _options!.isMain
+        ? _SDGAAppBarType.main
+        : _SDGAAppBarType.normal;
     return buildSelectionProperty(
       title: 'Type',
       value: type.text,

@@ -203,8 +203,9 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (icon != null) {
       iconWidget = Align(
-        alignment:
-            centerTitle ? Alignment.center : AlignmentDirectional.centerStart,
+        alignment: centerTitle
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
         child: IconTheme(
           data: IconThemeData(color: colors.icons.defaultColor, size: 24),
           child: icon!,
@@ -214,8 +215,9 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (title != null) {
       titleWidget = DefaultTextStyle(
-        style: SDGATextStyles.textLargeSemiBold
-            .copyWith(color: colors.texts.display),
+        style: SDGATextStyles.textLargeSemiBold.copyWith(
+          color: colors.texts.display,
+        ),
         textAlign: centerTitle ? TextAlign.center : TextAlign.start,
         child: Semantics(
           // For iOS platform, the focus always lands on the title.
@@ -228,8 +230,9 @@ class SDGAAlertDialog extends StatelessWidget {
       );
       if (showCloseButton) {
         titleWidget = Padding(
-          padding:
-              const EdgeInsetsDirectional.only(end: SDGANumbers.spacing4XL),
+          padding: const EdgeInsetsDirectional.only(
+            end: SDGANumbers.spacing4XL,
+          ),
           child: titleWidget,
         );
       }
@@ -237,8 +240,9 @@ class SDGAAlertDialog extends StatelessWidget {
 
     if (content != null) {
       contentWidget = DefaultTextStyle(
-        style: SDGATextStyles.textSmallRegular
-            .copyWith(color: colors.texts.primaryParagraph),
+        style: SDGATextStyles.textSmallRegular.copyWith(
+          color: colors.texts.primaryParagraph,
+        ),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -310,8 +314,9 @@ class SDGAAlertDialog extends StatelessWidget {
             top: 18,
             child: SDGATooltip(
               body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage:
-                  MaterialLocalizations.of(context).closeButtonTooltip,
+              semanticMessage: MaterialLocalizations.of(
+                context,
+              ).closeButtonTooltip,
               child: SDGAButton.close(
                 removeBackground: true,
                 size: SDGACloseButtonSize.medium,

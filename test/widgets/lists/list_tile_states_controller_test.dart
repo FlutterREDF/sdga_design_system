@@ -8,10 +8,14 @@ import '../../helpers/helpers.dart';
 void main() {
   // The background colour SDGAAction paints for the tile.
   Color? tileColor(WidgetTester tester) {
-    final box = tester.widget<DecoratedBox>(find
-        .descendant(
-            of: find.byType(SDGAAction), matching: find.byType(DecoratedBox))
-        .first);
+    final box = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(SDGAAction),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
     return (box.decoration as BoxDecoration).color;
   }
 
@@ -59,8 +63,9 @@ void main() {
       expect(controller.value, contains(WidgetState.disabled));
     });
 
-    testWidgets('states set on the controller drive the SDGA styling',
-        (tester) async {
+    testWidgets('states set on the controller drive the SDGA styling', (
+      tester,
+    ) async {
       final controller = WidgetStatesController();
       addTearDown(controller.dispose);
       await pumpSDGA(
@@ -90,8 +95,9 @@ void main() {
       expect(tileColor(tester), isNull);
     });
 
-    testWidgets('SDGACheckboxListTile and SDGASwitchListTile pass it through',
-        (tester) async {
+    testWidgets('SDGACheckboxListTile and SDGASwitchListTile pass it through', (
+      tester,
+    ) async {
       final checkbox = WidgetStatesController();
       final switchController = WidgetStatesController();
       addTearDown(checkbox.dispose);
@@ -118,8 +124,9 @@ void main() {
       expect(checkbox.value, isNot(contains(WidgetState.disabled)));
       expect(switchController.value, contains(WidgetState.disabled));
 
-      final touch =
-          await tester.startGesture(tester.getCenter(find.text('Checkbox')));
+      final touch = await tester.startGesture(
+        tester.getCenter(find.text('Checkbox')),
+      );
       await tester.pump();
       expect(checkbox.value, contains(WidgetState.pressed));
       await touch.up();

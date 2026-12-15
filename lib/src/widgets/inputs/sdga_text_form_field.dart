@@ -146,127 +146,130 @@ class SDGATextFormField extends FormField<String> {
         EditableText.defaultStylusHandwritingEnabled,
     bool canRequestFocus = true,
     List<Locale>? hintLocales,
-  })  : assert(initialValue == null || controller == null),
-        assert(obscuringCharacter.length == 1),
-        assert(maxLines == null || maxLines > 0),
-        assert(minLines == null || minLines > 0),
-        assert(
-          (maxLines == null) || (minLines == null) || (maxLines >= minLines),
-          "minLines can't be greater than maxLines",
-        ),
-        assert(
-          !expands || (maxLines == null && minLines == null),
-          'minLines and maxLines must be null when expands is true.',
-        ),
-        assert(
-          !obscureText || maxLines == 1,
-          'Obscured fields cannot be multiline.',
-        ),
-        assert(
-          maxLength == null ||
-              maxLength == SDGATextField.noMaxLength ||
-              maxLength > 0,
-        ),
-        assert(
-          errorBuilder == null || decoration.errorText == null,
-          'Declaring both errorBuilder and decoration.errorText is not supported.',
-        ),
-        super(
-          initialValue:
-              controller != null ? controller.text : (initialValue ?? ''),
-          enabled: enabled ?? decoration.enabled,
-          autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
-          builder: (FormFieldState<String> field) {
-            final _TextFormFieldState state = field as _TextFormFieldState;
-            SDGAInputDecoration effectiveDecoration = decoration;
-            final String? errorText = field.errorText;
-            // A custom error widget on the decoration already puts the field
-            // in its error state and cannot be combined with errorText, so it
-            // wins.
-            if (errorText != null && decoration.error == null) {
-              effectiveDecoration = errorBuilder != null
-                  ? decoration.copyWith(
-                      error: errorBuilder(state.context, errorText),
-                    )
-                  : decoration.copyWith(errorText: errorText);
-            }
-            void onChangedHandler(String value) {
-              field.didChange(value);
-              onChanged?.call(value);
-            }
+  }) : assert(initialValue == null || controller == null),
+       assert(obscuringCharacter.length == 1),
+       assert(maxLines == null || maxLines > 0),
+       assert(minLines == null || minLines > 0),
+       assert(
+         (maxLines == null) || (minLines == null) || (maxLines >= minLines),
+         "minLines can't be greater than maxLines",
+       ),
+       assert(
+         !expands || (maxLines == null && minLines == null),
+         'minLines and maxLines must be null when expands is true.',
+       ),
+       assert(
+         !obscureText || maxLines == 1,
+         'Obscured fields cannot be multiline.',
+       ),
+       assert(
+         maxLength == null ||
+             maxLength == SDGATextField.noMaxLength ||
+             maxLength > 0,
+       ),
+       assert(
+         errorBuilder == null || decoration.errorText == null,
+         'Declaring both errorBuilder and decoration.errorText is not supported.',
+       ),
+       super(
+         initialValue: controller != null
+             ? controller.text
+             : (initialValue ?? ''),
+         enabled: enabled ?? decoration.enabled,
+         autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
+         builder: (FormFieldState<String> field) {
+           final _TextFormFieldState state = field as _TextFormFieldState;
+           SDGAInputDecoration effectiveDecoration = decoration;
+           final String? errorText = field.errorText;
+           // A custom error widget on the decoration already puts the field
+           // in its error state and cannot be combined with errorText, so it
+           // wins.
+           if (errorText != null && decoration.error == null) {
+             effectiveDecoration = errorBuilder != null
+                 ? decoration.copyWith(
+                     error: errorBuilder(state.context, errorText),
+                   )
+                 : decoration.copyWith(errorText: errorText);
+           }
+           void onChangedHandler(String value) {
+             field.didChange(value);
+             onChanged?.call(value);
+           }
 
-            return UnmanagedRestorationScope(
-              bucket: field.bucket,
-              child: SDGATextField(
-                groupId: groupId,
-                restorationId: restorationId,
-                controller: state._effectiveController,
-                focusNode: focusNode,
-                decoration: effectiveDecoration,
-                keyboardType: keyboardType,
-                textInputAction: textInputAction,
-                textAlign: textAlign,
-                textAlignVertical: textAlignVertical,
-                textDirection: textDirection,
-                textCapitalization: textCapitalization,
-                autofocus: autofocus,
-                statesController: statesController,
-                readOnly: readOnly,
-                showCursor: showCursor,
-                obscuringCharacter: obscuringCharacter,
-                obscureText: obscureText,
-                autocorrect: autocorrect,
-                smartDashesType: smartDashesType ??
-                    (obscureText
-                        ? SmartDashesType.disabled
-                        : SmartDashesType.enabled),
-                smartQuotesType: smartQuotesType ??
-                    (obscureText
-                        ? SmartQuotesType.disabled
-                        : SmartQuotesType.enabled),
-                enableSuggestions: enableSuggestions,
-                maxLengthEnforcement: maxLengthEnforcement,
-                maxLines: maxLines,
-                minLines: minLines,
-                expands: expands,
-                maxLength: maxLength,
-                onChanged: onChangedHandler,
-                onTap: onTap,
-                onTapAlwaysCalled: onTapAlwaysCalled,
-                onTapOutside: onTapOutside,
-                onTapUpOutside: onTapUpOutside,
-                onEditingComplete: onEditingComplete,
-                onSubmitted: onFieldSubmitted,
-                onFocusChanged: onFocusChanged,
-                inputFormatters: inputFormatters,
-                enabled: enabled ?? decoration.enabled,
-                ignorePointers: ignorePointers,
-                scrollPhysics: scrollPhysics,
-                keyboardAppearance: keyboardAppearance,
-                enableInteractiveSelection:
-                    enableInteractiveSelection ?? (!obscureText || !readOnly),
-                selectAllOnFocus: selectAllOnFocus,
-                selectionControls: selectionControls,
-                buildCounter: buildCounter,
-                autofillHints: autofillHints,
-                scrollController: scrollController,
-                enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
-                mouseCursor: mouseCursor,
-                contextMenuBuilder: contextMenuBuilder,
-                spellCheckConfiguration: spellCheckConfiguration,
-                magnifierConfiguration: magnifierConfiguration,
-                undoController: undoController,
-                onAppPrivateCommand: onAppPrivateCommand,
-                dragStartBehavior: dragStartBehavior,
-                contentInsertionConfiguration: contentInsertionConfiguration,
-                clipBehavior: clipBehavior,
-                stylusHandwritingEnabled: stylusHandwritingEnabled,
-                canRequestFocus: canRequestFocus,
-                hintLocales: hintLocales,
-              ),
-            );
-          },
-        );
+           return UnmanagedRestorationScope(
+             bucket: field.bucket,
+             child: SDGATextField(
+               groupId: groupId,
+               restorationId: restorationId,
+               controller: state._effectiveController,
+               focusNode: focusNode,
+               decoration: effectiveDecoration,
+               keyboardType: keyboardType,
+               textInputAction: textInputAction,
+               textAlign: textAlign,
+               textAlignVertical: textAlignVertical,
+               textDirection: textDirection,
+               textCapitalization: textCapitalization,
+               autofocus: autofocus,
+               statesController: statesController,
+               readOnly: readOnly,
+               showCursor: showCursor,
+               obscuringCharacter: obscuringCharacter,
+               obscureText: obscureText,
+               autocorrect: autocorrect,
+               smartDashesType:
+                   smartDashesType ??
+                   (obscureText
+                       ? SmartDashesType.disabled
+                       : SmartDashesType.enabled),
+               smartQuotesType:
+                   smartQuotesType ??
+                   (obscureText
+                       ? SmartQuotesType.disabled
+                       : SmartQuotesType.enabled),
+               enableSuggestions: enableSuggestions,
+               maxLengthEnforcement: maxLengthEnforcement,
+               maxLines: maxLines,
+               minLines: minLines,
+               expands: expands,
+               maxLength: maxLength,
+               onChanged: onChangedHandler,
+               onTap: onTap,
+               onTapAlwaysCalled: onTapAlwaysCalled,
+               onTapOutside: onTapOutside,
+               onTapUpOutside: onTapUpOutside,
+               onEditingComplete: onEditingComplete,
+               onSubmitted: onFieldSubmitted,
+               onFocusChanged: onFocusChanged,
+               inputFormatters: inputFormatters,
+               enabled: enabled ?? decoration.enabled,
+               ignorePointers: ignorePointers,
+               scrollPhysics: scrollPhysics,
+               keyboardAppearance: keyboardAppearance,
+               enableInteractiveSelection:
+                   enableInteractiveSelection ?? (!obscureText || !readOnly),
+               selectAllOnFocus: selectAllOnFocus,
+               selectionControls: selectionControls,
+               buildCounter: buildCounter,
+               autofillHints: autofillHints,
+               scrollController: scrollController,
+               enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
+               mouseCursor: mouseCursor,
+               contextMenuBuilder: contextMenuBuilder,
+               spellCheckConfiguration: spellCheckConfiguration,
+               magnifierConfiguration: magnifierConfiguration,
+               undoController: undoController,
+               onAppPrivateCommand: onAppPrivateCommand,
+               dragStartBehavior: dragStartBehavior,
+               contentInsertionConfiguration: contentInsertionConfiguration,
+               clipBehavior: clipBehavior,
+               stylusHandwritingEnabled: stylusHandwritingEnabled,
+               canRequestFocus: canRequestFocus,
+               hintLocales: hintLocales,
+             ),
+           );
+         },
+       );
 
   /// Controls the text being edited.
   ///
@@ -324,9 +327,11 @@ class _TextFormFieldState extends FormFieldState<String> {
   void initState() {
     super.initState();
     if (_textFormField.controller == null) {
-      _createLocalController(widget.initialValue != null
-          ? TextEditingValue(text: widget.initialValue!)
-          : null);
+      _createLocalController(
+        widget.initialValue != null
+            ? TextEditingValue(text: widget.initialValue!)
+            : null,
+      );
     } else {
       _textFormField.controller!.addListener(_handleControllerChanged);
     }

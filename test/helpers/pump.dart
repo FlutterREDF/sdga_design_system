@@ -24,8 +24,9 @@ class SDGATestConfig {
   final Brightness brightness;
   final TextDirection textDirection;
 
-  Locale get locale =>
-      textDirection == TextDirection.rtl ? const Locale('ar') : const Locale('en');
+  Locale get locale => textDirection == TextDirection.rtl
+      ? const Locale('ar')
+      : const Locale('en');
 
   @override
   String toString() =>
@@ -51,8 +52,11 @@ Widget sdgaApp(
   TargetPlatform? platform,
   MediaQueryData Function(MediaQueryData)? mediaQuery,
 }) {
-  final effectiveLocale = locale ??
-      (textDirection == TextDirection.rtl ? const Locale('ar') : const Locale('en'));
+  final effectiveLocale =
+      locale ??
+      (textDirection == TextDirection.rtl
+          ? const Locale('ar')
+          : const Locale('en'));
   var theme = sdgaTheme(brightness);
   if (platform != null) theme = theme.copyWith(platform: platform);
   return MaterialApp(
@@ -64,7 +68,10 @@ Widget sdgaApp(
     builder: (context, app) {
       Widget result = app!;
       if (mediaQuery != null) {
-        result = MediaQuery(data: mediaQuery(MediaQuery.of(context)), child: result);
+        result = MediaQuery(
+          data: mediaQuery(MediaQuery.of(context)),
+          child: result,
+        );
       }
       if (textDirection != null) {
         result = Directionality(textDirection: textDirection, child: result);
@@ -97,15 +104,17 @@ Future<void> pumpSDGA(
   MediaQueryData Function(MediaQueryData)? mediaQuery,
 }) async {
   if (surfaceSize != null) setSurfaceSize(tester, surfaceSize);
-  await tester.pumpWidget(sdgaApp(
-    child,
-    brightness: brightness,
-    textDirection: textDirection,
-    locale: locale,
-    scaffold: scaffold,
-    platform: platform,
-    mediaQuery: mediaQuery,
-  ));
+  await tester.pumpWidget(
+    sdgaApp(
+      child,
+      brightness: brightness,
+      textDirection: textDirection,
+      locale: locale,
+      scaffold: scaffold,
+      platform: platform,
+      mediaQuery: mediaQuery,
+    ),
+  );
   if (settle) {
     await tester.pumpAndSettle();
   } else {

@@ -117,11 +117,11 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.button,
-        closeSize = SDGACloseButtonSize.large,
-        destructiveStyle = null,
-        fabStyle = null,
-        icon = null;
+  }) : _type = _SDGAButtonType.button,
+       closeSize = SDGACloseButtonSize.large,
+       destructiveStyle = null,
+       fabStyle = null,
+       icon = null;
 
   /// Creates a destructive [SDGAButton] widget.
   const SDGAButton.destructive({
@@ -143,12 +143,12 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.destructiveButton,
-        closeSize = SDGACloseButtonSize.large,
-        destructiveStyle = style,
-        style = null,
-        fabStyle = null,
-        icon = null;
+  }) : _type = _SDGAButtonType.destructiveButton,
+       closeSize = SDGACloseButtonSize.large,
+       destructiveStyle = style,
+       style = null,
+       fabStyle = null,
+       icon = null;
 
   /// Creates an icon [SDGAButton] widget.
   const SDGAButton.icon({
@@ -168,13 +168,13 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.icon,
-        closeSize = SDGACloseButtonSize.large,
-        destructiveStyle = null,
-        fabStyle = null,
-        child = null,
-        trailingIcon = null,
-        leadingIcon = null;
+  }) : _type = _SDGAButtonType.icon,
+       closeSize = SDGACloseButtonSize.large,
+       destructiveStyle = null,
+       fabStyle = null,
+       child = null,
+       trailingIcon = null,
+       leadingIcon = null;
 
   /// Creates a destructive icon [SDGAButton] widget.
   const SDGAButton.destructiveIcon({
@@ -194,14 +194,14 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.destructiveIcon,
-        closeSize = SDGACloseButtonSize.large,
-        destructiveStyle = style,
-        style = null,
-        fabStyle = null,
-        child = null,
-        trailingIcon = null,
-        leadingIcon = null;
+  }) : _type = _SDGAButtonType.destructiveIcon,
+       closeSize = SDGACloseButtonSize.large,
+       destructiveStyle = style,
+       style = null,
+       fabStyle = null,
+       child = null,
+       trailingIcon = null,
+       leadingIcon = null;
 
   /// Creates a floating action button (FAB) [SDGAButton] widget.
   const SDGAButton.fab({
@@ -221,14 +221,14 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.fab,
-        closeSize = SDGACloseButtonSize.large,
-        size = SDGAWidgetSize.large,
-        fabStyle = style,
-        destructiveStyle = null,
-        style = null,
-        trailingIcon = null,
-        leadingIcon = null;
+  }) : _type = _SDGAButtonType.fab,
+       closeSize = SDGACloseButtonSize.large,
+       size = SDGAWidgetSize.large,
+       fabStyle = style,
+       destructiveStyle = null,
+       style = null,
+       trailingIcon = null,
+       leadingIcon = null;
 
   /// Creates a menu [SDGAButton] widget.
   const SDGAButton.menu({
@@ -247,14 +247,14 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.menu,
-        closeSize = SDGACloseButtonSize.large,
-        onColor = false,
-        removeBackground = false,
-        destructiveStyle = null,
-        fabStyle = null,
-        icon = null,
-        trailingIcon = null;
+  }) : _type = _SDGAButtonType.menu,
+       closeSize = SDGACloseButtonSize.large,
+       onColor = false,
+       removeBackground = false,
+       destructiveStyle = null,
+       fabStyle = null,
+       icon = null,
+       trailingIcon = null;
 
   /// Creates a close [SDGAButton] widget.
   const SDGAButton.close({
@@ -273,15 +273,15 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  })  : _type = _SDGAButtonType.close,
-        size = SDGAWidgetSize.large,
-        closeSize = size,
-        style = null,
-        destructiveStyle = null,
-        fabStyle = null,
-        child = null,
-        trailingIcon = null,
-        leadingIcon = null;
+  }) : _type = _SDGAButtonType.close,
+       size = SDGAWidgetSize.large,
+       closeSize = size,
+       style = null,
+       destructiveStyle = null,
+       fabStyle = null,
+       child = null,
+       trailingIcon = null,
+       leadingIcon = null;
 
   /// Called when the button is tapped or otherwise activated.
   ///
@@ -477,7 +477,10 @@ class SDGAButton extends StatelessWidget {
 
     if (tooltip != null) {
       child = SDGATooltip(
-          body: Text(tooltip!), semanticMessage: tooltip!, child: child);
+        body: Text(tooltip!),
+        semanticMessage: tooltip!,
+        child: child,
+      );
     }
 
     return MergeSemantics(
@@ -488,7 +491,9 @@ class SDGAButton extends StatelessWidget {
         child: DefaultTextStyle(
           style: _textStyle,
           child: IconTheme.merge(
-              data: IconThemeData(size: _iconSize), child: child),
+            data: IconThemeData(size: _iconSize),
+            child: child,
+          ),
         ),
       ),
     );

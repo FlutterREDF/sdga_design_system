@@ -10,7 +10,7 @@ const List<String> _easternArabicNumerals = [
   '٦',
   '٧',
   '٨',
-  '٩'
+  '٩',
 ];
 
 /// Umm al-Qura month starts, from 1 Muharram 1343 to 1 Muharram 1501.
@@ -1922,5 +1922,5 @@ const List<int> _kDateCollection = <int>[
   79900,
   79930,
   79960,
-  79990
+  79990,
 ];

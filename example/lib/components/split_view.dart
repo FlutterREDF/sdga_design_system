@@ -122,18 +122,30 @@ class _SplitViewState extends State<SplitView> {
         _controller._init(widget.children.length);
         if (widget.viewMode == SplitViewMode.vertical) {
           return _buildVerticalView(
-              context, constraints, _controller.weights, _controller.limits);
+            context,
+            constraints,
+            _controller.weights,
+            _controller.limits,
+          );
         } else {
           return _buildHorizontalView(
-              context, constraints, _controller.weights);
+            context,
+            constraints,
+            _controller.weights,
+          );
         }
       },
     );
   }
 
-  Stack _buildVerticalView(BuildContext context, BoxConstraints constraints,
-      List<double?> weights, List<WeightLimit?> limits) {
-    double viewsHeight = constraints.maxHeight -
+  Stack _buildVerticalView(
+    BuildContext context,
+    BoxConstraints constraints,
+    List<double?> weights,
+    List<WeightLimit?> limits,
+  ) {
+    double viewsHeight =
+        constraints.maxHeight -
         (widget.gripSize * (widget.children.length - 1));
     double top = 0;
 
@@ -141,78 +153,85 @@ class _SplitViewState extends State<SplitView> {
     for (int i = 0; i < widget.children.length; i++) {
       double weight = weights[i] ?? 0.1;
       var child = widget.children[i];
-      children.add(Positioned(
-        top: top,
-        height: viewsHeight * weight,
-        left: 0,
-        right: 0,
-        child: child,
-      ));
-      top += (viewsHeight * weight);
-      if (i != widget.children.length - 1) {
-        children.add(Positioned(
+      children.add(
+        Positioned(
           top: top,
-          height: widget.gripSize,
+          height: viewsHeight * weight,
           left: 0,
           right: 0,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.resizeRow,
-            onEnter: (event) {
-              setState(() {
-                _activeIndex = i;
-                _gripColor = widget.gripColorActive;
-              });
-            },
-            onExit: (_) {
-              if (_dragging == false) {
-                _activeIndex = -1;
-                setState(() => _gripColor = widget.gripColor);
-              }
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onVerticalDragDown: (details) {
-                _dragging = true;
-                _activeIndex = i;
-                _gripColor = widget.gripColorActive;
-                _startDragPos =
-                    _getLocalPosition(context, details.globalPosition);
-                _startWeight1 = _controller.weights[i]!;
-                _startWeight2 = _controller.weights[i + 1]!;
-                _startSize = viewsHeight * _startWeight1;
-                setState(() {});
+          child: child,
+        ),
+      );
+      top += (viewsHeight * weight);
+      if (i != widget.children.length - 1) {
+        children.add(
+          Positioned(
+            top: top,
+            height: widget.gripSize,
+            left: 0,
+            right: 0,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.resizeRow,
+              onEnter: (event) {
+                setState(() {
+                  _activeIndex = i;
+                  _gripColor = widget.gripColorActive;
+                });
               },
-              onVerticalDragEnd: (details) {
-                _dragging = false;
-                _activeIndex = -1;
-                setState(() => _gripColor = widget.gripColor);
+              onExit: (_) {
+                if (_dragging == false) {
+                  _activeIndex = -1;
+                  setState(() => _gripColor = widget.gripColor);
+                }
               },
-              onVerticalDragUpdate: (detail) {
-                final pos = _getLocalPosition(context, detail.globalPosition);
-                var diff = pos.dy - _startDragPos.dy;
-                _changeWeights(diff, viewsHeight, i);
-              },
-              child: Container(
-                color: _activeIndex == i ? _gripColor : widget.gripColor,
-                alignment: Alignment.center,
-                child: _activeIndex == i
-                    ? widget.activeIndicator ?? widget.indicator
-                    : widget.indicator,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onVerticalDragDown: (details) {
+                  _dragging = true;
+                  _activeIndex = i;
+                  _gripColor = widget.gripColorActive;
+                  _startDragPos = _getLocalPosition(
+                    context,
+                    details.globalPosition,
+                  );
+                  _startWeight1 = _controller.weights[i]!;
+                  _startWeight2 = _controller.weights[i + 1]!;
+                  _startSize = viewsHeight * _startWeight1;
+                  setState(() {});
+                },
+                onVerticalDragEnd: (details) {
+                  _dragging = false;
+                  _activeIndex = -1;
+                  setState(() => _gripColor = widget.gripColor);
+                },
+                onVerticalDragUpdate: (detail) {
+                  final pos = _getLocalPosition(context, detail.globalPosition);
+                  var diff = pos.dy - _startDragPos.dy;
+                  _changeWeights(diff, viewsHeight, i);
+                },
+                child: Container(
+                  color: _activeIndex == i ? _gripColor : widget.gripColor,
+                  alignment: Alignment.center,
+                  child: _activeIndex == i
+                      ? widget.activeIndicator ?? widget.indicator
+                      : widget.indicator,
+                ),
               ),
             ),
           ),
-        ));
+        );
         top += widget.gripSize;
       }
     }
 
-    return Stack(
-      children: children,
-    );
+    return Stack(children: children);
   }
 
   Widget _buildHorizontalView(
-      BuildContext context, BoxConstraints constraints, List<double?> weights) {
+    BuildContext context,
+    BoxConstraints constraints,
+    List<double?> weights,
+  ) {
     double viewsWidth =
         constraints.maxWidth - (widget.gripSize * (widget.children.length - 1));
     double left = 0;
@@ -221,73 +240,77 @@ class _SplitViewState extends State<SplitView> {
     for (int i = 0; i < widget.children.length; i++) {
       double weight = weights[i] ?? 0.1;
       var child = widget.children[i];
-      children.add(Positioned(
-        left: left,
-        width: viewsWidth * weight,
-        top: 0,
-        bottom: 0,
-        child: child,
-      ));
-      left += (viewsWidth * weight);
-      if (i != widget.children.length - 1) {
-        children.add(Positioned(
+      children.add(
+        Positioned(
           left: left,
-          width: widget.gripSize,
+          width: viewsWidth * weight,
           top: 0,
           bottom: 0,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.resizeColumn,
-            onEnter: (event) {
-              setState(() {
-                _gripColor = widget.gripColorActive;
-                _activeIndex = i;
-              });
-            },
-            onExit: (_) {
-              if (_dragging == false) {
-                _activeIndex = -1;
-                setState(() => _gripColor = widget.gripColor);
-              }
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onHorizontalDragDown: (details) {
-                _dragging = true;
-                _activeIndex = i;
-                _gripColor = widget.gripColorActive;
-                _startDragPos =
-                    _getLocalPosition(context, details.globalPosition);
-                _startWeight1 = _controller.weights[i]!;
-                _startWeight2 = _controller.weights[i + 1]!;
-                _startSize = viewsWidth * _startWeight1;
+          child: child,
+        ),
+      );
+      left += (viewsWidth * weight);
+      if (i != widget.children.length - 1) {
+        children.add(
+          Positioned(
+            left: left,
+            width: widget.gripSize,
+            top: 0,
+            bottom: 0,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.resizeColumn,
+              onEnter: (event) {
+                setState(() {
+                  _gripColor = widget.gripColorActive;
+                  _activeIndex = i;
+                });
               },
-              onHorizontalDragEnd: (details) {
-                _dragging = false;
-                _activeIndex = -1;
-                setState(() => _gripColor = widget.gripColor);
+              onExit: (_) {
+                if (_dragging == false) {
+                  _activeIndex = -1;
+                  setState(() => _gripColor = widget.gripColor);
+                }
               },
-              onHorizontalDragUpdate: (detail) {
-                final pos = _getLocalPosition(context, detail.globalPosition);
-                var diff = pos.dx - _startDragPos.dx;
-                _changeWeights(diff, viewsWidth, i);
-              },
-              child: Container(
-                color: _activeIndex == i ? _gripColor : widget.gripColor,
-                alignment: Alignment.center,
-                child: _activeIndex == i
-                    ? widget.activeIndicator ?? widget.indicator
-                    : widget.indicator,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragDown: (details) {
+                  _dragging = true;
+                  _activeIndex = i;
+                  _gripColor = widget.gripColorActive;
+                  _startDragPos = _getLocalPosition(
+                    context,
+                    details.globalPosition,
+                  );
+                  _startWeight1 = _controller.weights[i]!;
+                  _startWeight2 = _controller.weights[i + 1]!;
+                  _startSize = viewsWidth * _startWeight1;
+                },
+                onHorizontalDragEnd: (details) {
+                  _dragging = false;
+                  _activeIndex = -1;
+                  setState(() => _gripColor = widget.gripColor);
+                },
+                onHorizontalDragUpdate: (detail) {
+                  final pos = _getLocalPosition(context, detail.globalPosition);
+                  var diff = pos.dx - _startDragPos.dx;
+                  _changeWeights(diff, viewsWidth, i);
+                },
+                child: Container(
+                  color: _activeIndex == i ? _gripColor : widget.gripColor,
+                  alignment: Alignment.center,
+                  child: _activeIndex == i
+                      ? widget.activeIndicator ?? widget.indicator
+                      : widget.indicator,
+                ),
               ),
             ),
           ),
-        ));
+        );
         left += widget.gripSize;
       }
     }
 
-    return Stack(
-      children: children,
-    );
+    return Stack(children: children);
   }
 
   void _changeWeights(double diff, double size, int index) {
@@ -319,7 +342,9 @@ class _SplitViewState extends State<SplitView> {
   }
 
   void _handleWeightsChange() {
-    setState(() {/* build() uses _controller.weights */});
+    setState(() {
+      /* build() uses _controller.weights */
+    });
     widget.onWeightChanged?.call(_controller.weights);
   }
 
@@ -357,8 +382,10 @@ class SplitViewController extends ChangeNotifier {
   /// Creates a [SplitViewController]
   ///
   /// The [weights] specifies the ratio in the view. The sum of the [weights] cannot exceed 1.
-  factory SplitViewController(
-      {List<double?>? weights, List<WeightLimit?>? limits}) {
+  factory SplitViewController({
+    List<double?>? weights,
+    List<WeightLimit?>? limits,
+  }) {
     weights ??= List.empty(growable: true);
     limits ??= List.empty(growable: true);
     return SplitViewController._(weights, limits);
@@ -448,8 +475,9 @@ class _SplitIndicatorPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     Paint paint = Paint()..color = color;
     double x1, x2, y1, y2;
-    double strokeWidthRatio =
-        isActive ? activeStrokeWidthRatio : defaultStrokeWidthRatio;
+    double strokeWidthRatio = isActive
+        ? activeStrokeWidthRatio
+        : defaultStrokeWidthRatio;
     if (viewMode == SplitViewMode.horizontal) {
       x1 = x2 = size.width / 2;
       y1 = size.height * (1 - strokeLength) / 2;

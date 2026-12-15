@@ -35,10 +35,14 @@ class SDGAPagination extends StatelessWidget {
     this.currentPage = 1,
     this.totalPageCount = 1,
     this.size = SDGAWidgetSize.medium,
-  })  : assert(totalPageCount >= 1,
-            "The [totalPageCount] must be at least 1 or more"),
-        assert(currentPage >= 1 && currentPage <= totalPageCount,
-            "The [currentPage] must be between 1 <= $currentPage <= $totalPageCount");
+  }) : assert(
+         totalPageCount >= 1,
+         "The [totalPageCount] must be at least 1 or more",
+       ),
+       assert(
+         currentPage >= 1 && currentPage <= totalPageCount,
+         "The [currentPage] must be between 1 <= $currentPage <= $totalPageCount",
+       );
 
   /// A callback function that triggers when the page is changed.
   ///
@@ -68,31 +72,42 @@ class SDGAPagination extends StatelessWidget {
 
     return SizedBox(
       height: _size,
-      child: LayoutBuilder(builder: (context, constraints) {
-        final items = _generateItems(constraints.maxWidth);
-        return ListView.separated(
-          physics: const ClampingScrollPhysics(),
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          scrollDirection: Axis.horizontal,
-          itemCount: items.length + 2,
-          separatorBuilder: (context, index) =>
-              const SizedBox(width: SDGANumbers.spacingMD),
-          itemBuilder: (context, index) {
-            if (index == 0) {
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final items = _generateItems(constraints.maxWidth);
+          return ListView.separated(
+            physics: const ClampingScrollPhysics(),
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            scrollDirection: Axis.horizontal,
+            itemCount: items.length + 2,
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: SDGANumbers.spacingMD),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return _buildButton(
+                  context: context,
+                  colors: colors,
+                  pageIndex: 0,
+                );
+              } else if (index == items.length + 1) {
+                return _buildButton(
+                  context: context,
+                  colors: colors,
+                  pageIndex: -1,
+                );
+              }
+              final int realIndex = (index - 1).clamp(0, items.length - 1);
+              final int? page = items[realIndex];
               return _buildButton(
-                  context: context, colors: colors, pageIndex: 0);
-            } else if (index == items.length + 1) {
-              return _buildButton(
-                  context: context, colors: colors, pageIndex: -1);
-            }
-            final int realIndex = (index - 1).clamp(0, items.length - 1);
-            final int? page = items[realIndex];
-            return _buildButton(
-                context: context, colors: colors, pageIndex: page);
-          },
-        );
-      }),
+                context: context,
+                colors: colors,
+                pageIndex: page,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -130,8 +145,9 @@ class SDGAPagination extends StatelessWidget {
           disabled: colors.globals.textDefaultDisabled,
         ),
       ),
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Color?>(
           states,
@@ -155,10 +171,7 @@ class SDGAPagination extends StatelessWidget {
               ),
             ),
           ),
-          focused: Border.all(
-            color: colors.borders.black,
-            width: 2,
-          ),
+          focused: Border.all(color: colors.borders.black, width: 2),
         ),
       ),
       onTap: enabled

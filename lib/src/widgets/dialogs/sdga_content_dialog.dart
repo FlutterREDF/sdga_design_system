@@ -165,14 +165,15 @@ class SDGAContentDialog extends StatelessWidget {
 
     // The paddingScaleFactor is used to adjust the padding of Dialog
     // children.
-    final TextStyle defaultTextStyle =
-        SDGATextStyles.textLargeSemiBold.copyWith(color: colors.texts.display);
+    final TextStyle defaultTextStyle = SDGATextStyles.textLargeSemiBold
+        .copyWith(color: colors.texts.display);
     final double fontSize = defaultTextStyle.fontSize ?? kDefaultFontSize;
-    final double fontSizeToScale =
-        fontSize == 0.0 ? kDefaultFontSize : fontSize;
+    final double fontSizeToScale = fontSize == 0.0
+        ? kDefaultFontSize
+        : fontSize;
     final double effectiveTextScale =
         MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
-            fontSizeToScale;
+        fontSizeToScale;
     final double paddingScaleFactor = _scalePadding(effectiveTextScale);
 
     Widget? titleWidget;
@@ -263,8 +264,9 @@ class SDGAContentDialog extends StatelessWidget {
             top: 0,
             child: SDGATooltip(
               body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage:
-                  MaterialLocalizations.of(context).closeButtonTooltip,
+              semanticMessage: MaterialLocalizations.of(
+                context,
+              ).closeButtonTooltip,
               child: SDGAButton.close(
                 removeBackground: true,
                 size: SDGACloseButtonSize.medium,

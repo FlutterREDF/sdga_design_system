@@ -31,11 +31,12 @@ const double _kBuilderMenuWidth = 240;
 /// The `child` is an optional child supplied as the [SDGAMenu.child]
 /// attribute. The child is intended to be incorporated in the result of the
 /// function.
-typedef SDGAMenuBuilder = Widget Function(
-  BuildContext context,
-  SDGAMenuController controller,
-  Widget? child,
-);
+typedef SDGAMenuBuilder =
+    Widget Function(
+      BuildContext context,
+      SDGAMenuController controller,
+      Widget? child,
+    );
 
 /// The type of builder function used by [SDGAMenu.buildItems] to build the
 /// widget that the [SDGAMenu] surrounds.
@@ -44,10 +45,8 @@ typedef SDGAMenuBuilder = Widget Function(
 ///
 /// The `controller` is the [MenuController] that can be used to open and close
 /// the menu with.
-typedef SDGAMenuBuildItems = List<Widget> Function(
-  BuildContext context,
-  SDGAMenuController controller,
-);
+typedef SDGAMenuBuildItems =
+    List<Widget> Function(BuildContext context, SDGAMenuController controller);
 
 /// Signature for a function that creates a widget for a given index, e.g., in a
 /// list, but may return null.
@@ -59,26 +58,31 @@ typedef SDGAMenuBuildItems = List<Widget> Function(
 /// Unlike most builders, this callback can return null, indicating the index
 /// is out of range. Whether and when this is valid depends on the semantics
 /// of the builder.
-typedef SDGAMenuIndexedWidgetBuilder = Widget? Function(
-    BuildContext context, int index);
+typedef SDGAMenuIndexedWidgetBuilder =
+    Widget? Function(BuildContext context, int index);
 
 // Navigation shortcuts that we need to make sure are active when menus are
 // open.
 const Map<ShortcutActivator, Intent> _kMenuTraversalShortcuts =
     <ShortcutActivator, Intent>{
-  SingleActivator(LogicalKeyboardKey.gameButtonA): ActivateIntent(),
-  SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
-  SingleActivator(LogicalKeyboardKey.tab): NextFocusIntent(),
-  SingleActivator(LogicalKeyboardKey.tab, shift: true): PreviousFocusIntent(),
-  SingleActivator(LogicalKeyboardKey.arrowDown):
-      DirectionalFocusIntent(TraversalDirection.down),
-  SingleActivator(LogicalKeyboardKey.arrowUp):
-      DirectionalFocusIntent(TraversalDirection.up),
-  SingleActivator(LogicalKeyboardKey.arrowLeft):
-      DirectionalFocusIntent(TraversalDirection.left),
-  SingleActivator(LogicalKeyboardKey.arrowRight):
-      DirectionalFocusIntent(TraversalDirection.right),
-};
+      SingleActivator(LogicalKeyboardKey.gameButtonA): ActivateIntent(),
+      SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+      SingleActivator(LogicalKeyboardKey.tab): NextFocusIntent(),
+      SingleActivator(LogicalKeyboardKey.tab, shift: true):
+          PreviousFocusIntent(),
+      SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+        TraversalDirection.down,
+      ),
+      SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+        TraversalDirection.up,
+      ),
+      SingleActivator(LogicalKeyboardKey.arrowLeft): DirectionalFocusIntent(
+        TraversalDirection.left,
+      ),
+      SingleActivator(LogicalKeyboardKey.arrowRight): DirectionalFocusIntent(
+        TraversalDirection.right,
+      ),
+    };
 
 /// A widget that creates a menu that will open positioned relative
 /// to the child.
@@ -131,9 +135,9 @@ class SDGAMenu extends StatefulWidget {
     required SDGAMenuBuildItems this.buildItems,
     this.builder,
     this.child,
-  })  : itemBuilder = null,
-        itemCount = null,
-        itemExtent = null;
+  }) : itemBuilder = null,
+       itemCount = null,
+       itemExtent = null;
 
   /// Creates an SDGAMenu that supports linear array of widgets that are created on demand.
   ///
@@ -407,52 +411,55 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
       controller: _overlayController,
       overlayChildBuilder:
           (BuildContext context, OverlayChildLayoutInfo layoutInfo) {
-        // Transform the anchor rectangle using the full transform matrix so
-        // the menu follows the anchor when it moves.
-        final Rect anchorRect = MatrixUtils.transformRect(
-          layoutInfo.childPaintTransform,
-          Offset.zero & layoutInfo.childSize,
-        );
-        // On web, the menu prefers to open above its anchor, but only when
-        // nothing else determines its vertical position.
-        final bool preferAbove = kIsWeb &&
-            _menuPosition == null &&
-            widget.alignment == null &&
-            widget.alignmentOffset == null;
-        if (widget.buildItems != null) {
-          final List<Widget> children =
-              widget.buildItems!(context, _menuController);
-          if (children.isEmpty) return const SizedBox();
-          return _Submenu(
-            anchor: this,
-            anchorRect: anchorRect,
-            overlaySize: layoutInfo.overlaySize,
-            alignment: widget.alignment,
-            alignmentOffset: widget.alignmentOffset ?? Offset.zero,
-            menuPosition: _menuPosition,
-            preferAbove: preferAbove,
-            menuChildren: children,
-            constraints: widget.constraints,
-            decoration: widget.decoration,
-          );
-        } else {
-          if (widget.itemCount == 0) return const SizedBox();
-          return _Submenu.builder(
-            anchor: this,
-            anchorRect: anchorRect,
-            overlaySize: layoutInfo.overlaySize,
-            alignment: widget.alignment,
-            alignmentOffset: widget.alignmentOffset ?? Offset.zero,
-            menuPosition: _menuPosition,
-            preferAbove: preferAbove,
-            itemExtent: widget.itemExtent,
-            itemCount: widget.itemCount,
-            itemBuilder: widget.itemBuilder!,
-            constraints: widget.constraints,
-            decoration: widget.decoration,
-          );
-        }
-      },
+            // Transform the anchor rectangle using the full transform matrix so
+            // the menu follows the anchor when it moves.
+            final Rect anchorRect = MatrixUtils.transformRect(
+              layoutInfo.childPaintTransform,
+              Offset.zero & layoutInfo.childSize,
+            );
+            // On web, the menu prefers to open above its anchor, but only when
+            // nothing else determines its vertical position.
+            final bool preferAbove =
+                kIsWeb &&
+                _menuPosition == null &&
+                widget.alignment == null &&
+                widget.alignmentOffset == null;
+            if (widget.buildItems != null) {
+              final List<Widget> children = widget.buildItems!(
+                context,
+                _menuController,
+              );
+              if (children.isEmpty) return const SizedBox();
+              return _Submenu(
+                anchor: this,
+                anchorRect: anchorRect,
+                overlaySize: layoutInfo.overlaySize,
+                alignment: widget.alignment,
+                alignmentOffset: widget.alignmentOffset ?? Offset.zero,
+                menuPosition: _menuPosition,
+                preferAbove: preferAbove,
+                menuChildren: children,
+                constraints: widget.constraints,
+                decoration: widget.decoration,
+              );
+            } else {
+              if (widget.itemCount == 0) return const SizedBox();
+              return _Submenu.builder(
+                anchor: this,
+                anchorRect: anchorRect,
+                overlaySize: layoutInfo.overlaySize,
+                alignment: widget.alignment,
+                alignmentOffset: widget.alignmentOffset ?? Offset.zero,
+                menuPosition: _menuPosition,
+                preferAbove: preferAbove,
+                itemExtent: widget.itemExtent,
+                itemCount: widget.itemCount,
+                itemBuilder: widget.itemBuilder!,
+                constraints: widget.constraints,
+                decoration: widget.decoration,
+              );
+            }
+          },
       child: _buildContents(context),
     );
 
@@ -500,7 +507,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     }
     final FocusTraversalPolicy policy =
         FocusTraversalGroup.maybeOf(_menuScopeNode.context!) ??
-            ReadingOrderTraversalPolicy();
+        ReadingOrderTraversalPolicy();
     return policy.findFirstFocus(_menuScopeNode, ignoreCurrentFocus: true);
   }
 
@@ -520,11 +527,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     if (_parent == null) {
       return <_SDGAMenuState>[];
     }
-    return _parent!._anchorChildren.where(
-      (_SDGAMenuState menu) {
-        return menu.widget.childFocusNode?.canRequestFocus ?? false;
-      },
-    ).toList();
+    return _parent!._anchorChildren.where((_SDGAMenuState menu) {
+      return menu.widget.childFocusNode?.canRequestFocus ?? false;
+    }).toList();
   }
 
   _SDGAMenuState? get _nextFocusableSibling {
@@ -540,8 +545,8 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     if (focusable.isEmpty) {
       return null;
     }
-    return focusable[
-        (focusable.indexOf(this) - 1 + focusable.length) % focusable.length];
+    return focusable[(focusable.indexOf(this) - 1 + focusable.length) %
+        focusable.length];
   }
 
   _SDGAMenuState get _root {
@@ -614,8 +619,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
 
   double? _getPosition(RenderObject object) {
     assert(object.attached);
-    final RenderAbstractViewport? viewport =
-        RenderAbstractViewport.maybeOf(object);
+    final RenderAbstractViewport? viewport = RenderAbstractViewport.maybeOf(
+      object,
+    );
 
     // If no viewport is found, return.
     if (viewport == null) {
@@ -708,8 +714,9 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   }
 
   void _closeChildren({bool inDispose = false}) {
-    for (final _SDGAMenuState child
-        in List<_SDGAMenuState>.from(_anchorChildren)) {
+    for (final _SDGAMenuState child in List<_SDGAMenuState>.from(
+      _anchorChildren,
+    )) {
       child._close(inDispose: inDispose);
     }
   }
@@ -839,9 +846,9 @@ class _Submenu extends StatelessWidget {
     required List<Widget> this.menuChildren,
     required this.constraints,
     required this.decoration,
-  })  : itemBuilder = null,
-        itemCount = null,
-        itemExtent = null;
+  }) : itemBuilder = null,
+       itemCount = null,
+       itemExtent = null;
 
   const _Submenu.builder({
     required this.anchor,
@@ -931,8 +938,9 @@ class _Submenu extends StatelessWidget {
               child: Actions(
                 actions: <Type, Action<Intent>>{
                   DirectionalFocusIntent: _MenuDirectionalFocusAction(),
-                  DismissIntent:
-                      _MenuDismissAction(controller: anchor._menuController),
+                  DismissIntent: _MenuDismissAction(
+                    controller: anchor._menuController,
+                  ),
                 },
                 child: Shortcuts(
                   shortcuts: _kMenuTraversalShortcuts,
@@ -991,9 +999,9 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     // The menu can be at most the size of the overlay minus _kMenuViewPadding
     // pixels in each direction.
-    return BoxConstraints.loose(constraints.biggest).deflate(
-      const EdgeInsets.all(_kMenuViewPadding),
-    );
+    return BoxConstraints.loose(
+      constraints.biggest,
+    ).deflate(const EdgeInsets.all(_kMenuViewPadding));
   }
 
   @override
@@ -1008,8 +1016,9 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     double y;
 
     if (menuPosition == null) {
-      Offset desiredPosition =
-          alignment.resolve(textDirection).withinRect(anchorRect);
+      Offset desiredPosition = alignment
+          .resolve(textDirection)
+          .withinRect(anchorRect);
       final Offset directionalOffset;
       if (alignment is AlignmentDirectional) {
         switch (textDirection) {
@@ -1134,9 +1143,9 @@ class _MenuPanel extends StatefulWidget {
     required List<Widget> this.children,
     required this.constraints,
     required this.decoration,
-  })  : itemBuilder = null,
-        itemCount = null,
-        itemExtent = null;
+  }) : itemBuilder = null,
+       itemCount = null,
+       itemExtent = null;
 
   const _MenuPanel.builder({
     required this.itemExtent,
@@ -1214,7 +1223,8 @@ class _MenuPanelState extends State<_MenuPanel> {
           widget.itemCount != null &&
           widget.itemCount! < 5) {
         child = SizedBox(
-          height: widget.itemExtent! * widget.itemCount! +
+          height:
+              widget.itemExtent! * widget.itemCount! +
               SDGANumbers.spacingMD * 2,
           child: child,
         );
@@ -1228,7 +1238,8 @@ class _MenuPanelState extends State<_MenuPanel> {
         removeTop: true,
         child: _sizeToWidth(
           DecoratedBox(
-            decoration: widget.decoration ??
+            decoration:
+                widget.decoration ??
                 BoxDecoration(
                   color: colors.backgrounds.white,
                   boxShadow: SDGAShadows.shadow2XL,
@@ -1252,10 +1263,7 @@ class _MenuPanelState extends State<_MenuPanel> {
                   ),
                   child: PrimaryScrollController(
                     controller: scrollController,
-                    child: Scrollbar(
-                      thumbVisibility: true,
-                      child: child,
-                    ),
+                    child: Scrollbar(thumbVisibility: true, child: child),
                   ),
                 ),
               ),

@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+
 //  SDGAColorScheme.of(context).borders.neutralPrimary
 
 /// A thin horizontal line widget that follows the SDGA design system,
@@ -31,14 +32,10 @@ class SDGADivider extends StatelessWidget {
   /// The [thickness], [indent], and [endIndent] must be null or
   /// non-negative. The divider will use the neutral primary border color
   /// from [SDGAColorScheme].
-  const SDGADivider({
-    super.key,
-    this.thickness,
-    this.indent,
-    this.endIndent,
-  })  : assert(thickness == null || thickness >= 0.0),
-        assert(indent == null || indent >= 0.0),
-        assert(endIndent == null || endIndent >= 0.0);
+  const SDGADivider({super.key, this.thickness, this.indent, this.endIndent})
+    : assert(thickness == null || thickness >= 0.0),
+      assert(indent == null || indent >= 0.0),
+      assert(endIndent == null || endIndent >= 0.0);
 
   /// The thickness of the line drawn within the divider.
   ///
@@ -62,10 +59,7 @@ class SDGADivider extends StatelessWidget {
   ///
   /// If [width] is null, then this defaults to 1.0.
   static BorderSide createBorderSide({required Color color, double? width}) {
-    return BorderSide(
-      color: color,
-      width: width ?? 1,
-    );
+    return BorderSide(color: color, width: width ?? 1);
   }
 
   @override
@@ -84,7 +78,9 @@ class SDGADivider extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: createBorderSide(
-                  color: colors.borders.neutralPrimary, width: thickness),
+                color: colors.borders.neutralPrimary,
+                width: thickness,
+              ),
             ),
           ),
         ),
@@ -123,9 +119,9 @@ class SDGAVerticalDivider extends StatelessWidget {
     this.thickness,
     this.indent,
     this.endIndent,
-  })  : assert(thickness == null || thickness >= 0.0),
-        assert(indent == null || indent >= 0.0),
-        assert(endIndent == null || endIndent >= 0.0);
+  }) : assert(thickness == null || thickness >= 0.0),
+       assert(indent == null || indent >= 0.0),
+       assert(endIndent == null || endIndent >= 0.0);
 
   /// The thickness of the line drawn within the divider.
   ///
@@ -161,7 +157,9 @@ class SDGAVerticalDivider extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               left: SDGADivider.createBorderSide(
-                  color: colors.borders.neutralPrimary, width: thickness),
+                color: colors.borders.neutralPrimary,
+                width: thickness,
+              ),
             ),
           ),
         ),

@@ -53,10 +53,7 @@ class _HomeDrawerState extends State<_HomeDrawer> {
         _getExpandable(
           label: 'Actions',
           icon: SDGAIconsStroke.mouse13,
-          pages: [
-            _getSubItem(_Pages.buttons),
-            _getSubItem(_Pages.link),
-          ],
+          pages: [_getSubItem(_Pages.buttons), _getSubItem(_Pages.link)],
         ),
         const SDGADrawerItem.divider(),
         _getExpandable(
@@ -107,9 +104,7 @@ class _HomeDrawerState extends State<_HomeDrawer> {
         _getExpandable(
           label: 'Loading',
           icon: SDGAIconsStroke.loading01,
-          pages: [
-            _getSubItem(_Pages.spinners),
-          ],
+          pages: [_getSubItem(_Pages.spinners)],
         ),
         const SDGADrawerItem.divider(),
         _getExpandable(
@@ -128,19 +123,13 @@ class _HomeDrawerState extends State<_HomeDrawer> {
         _getExpandable(
           label: 'Search',
           icon: SDGAIconsStroke.searching,
-          pages: [
-            _getSubItem(_Pages.badge),
-            _getSubItem(_Pages.tags),
-          ],
+          pages: [_getSubItem(_Pages.badge), _getSubItem(_Pages.tags)],
         ),
         const SDGADrawerItem.divider(),
         _getExpandable(
           label: 'Other',
           icon: SDGAIconsStroke.moreHorizontalCircle01,
-          pages: [
-            _getSubItem(_Pages.banners),
-            _getSubItem(_Pages.inlineAlert),
-          ],
+          pages: [_getSubItem(_Pages.banners), _getSubItem(_Pages.inlineAlert)],
         ),
       ],
     );
@@ -175,25 +164,24 @@ class _HomeDrawerState extends State<_HomeDrawer> {
     required String label,
     required SDGAIconData icon,
     required List<SDGADrawerSubItem> pages,
-  }) =>
-      SDGADrawerItem.expandable(
-        initiallyExpanded: true,
-        label: label,
-        leading: widget.options.showIcons ? SDGAIcon(icon) : null,
-        items: pages,
-      );
+  }) => SDGADrawerItem.expandable(
+    initiallyExpanded: true,
+    label: label,
+    leading: widget.options.showIcons ? SDGAIcon(icon) : null,
+    items: pages,
+  );
 
   SDGADrawerSubItem _getSubItem(_Pages page) => SDGADrawerSubItem(
-        label: page.text,
-        selected: widget.currentPage == page,
-        trailing: page == _Pages.tags
-            ? const SDGATag(
-                label: Text('+99'),
-                size: SDGATagSize.extraSmall,
-                color: SDGATagColor.neutral,
-                rounded: true,
-              )
-            : null,
-        onTap: () => widget.onPageSelected(context, page),
-      );
+    label: page.text,
+    selected: widget.currentPage == page,
+    trailing: page == _Pages.tags
+        ? const SDGATag(
+            label: Text('+99'),
+            size: SDGATagSize.extraSmall,
+            color: SDGATagColor.neutral,
+            rounded: true,
+          )
+        : null,
+    onTap: () => widget.onPageSelected(context, page),
+  );
 }

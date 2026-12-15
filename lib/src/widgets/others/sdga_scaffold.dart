@@ -71,8 +71,8 @@ class SDGAScaffold extends StatelessWidget {
     this.drawerEnableOpenDragGesture = true,
     this.endDrawerEnableOpenDragGesture = true,
     this.restorationId,
-  })  : _scaffoldKey = key is GlobalKey<ScaffoldState> ? key : null,
-        super(key: key is GlobalKey<ScaffoldState> ? null : key);
+  }) : _scaffoldKey = key is GlobalKey<ScaffoldState> ? key : null,
+       super(key: key is GlobalKey<ScaffoldState> ? null : key);
 
   /// The [key] passed to the constructor when it is a
   /// [GlobalKey<ScaffoldState>]; it is given to the inner [Scaffold].

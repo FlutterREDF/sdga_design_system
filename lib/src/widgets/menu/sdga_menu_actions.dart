@@ -97,8 +97,9 @@ class _MenuDirectionalFocusAction extends DirectionalFocusAction {
         break;
       case TraversalDirection.left:
         if (rtl) {
-          traversal =
-              buttonIsFocused ? _moveToSubmenu : _moveToNextFocusableTopLevel;
+          traversal = buttonIsFocused
+              ? _moveToSubmenu
+              : _moveToNextFocusableTopLevel;
         } else {
           traversal = buttonIsFocused
               ? _moveToPreviousFocusableTopLevel
@@ -107,8 +108,9 @@ class _MenuDirectionalFocusAction extends DirectionalFocusAction {
         break;
       case TraversalDirection.right:
         if (!rtl) {
-          traversal =
-              buttonIsFocused ? _moveToSubmenu : _moveToNextFocusableTopLevel;
+          traversal = buttonIsFocused
+              ? _moveToSubmenu
+              : _moveToNextFocusableTopLevel;
         } else {
           traversal = buttonIsFocused
               ? _moveToPreviousFocusableTopLevel
@@ -128,10 +130,12 @@ class _MenuDirectionalFocusAction extends DirectionalFocusAction {
     // correct node.
     if (currentMenu.widget.childFocusNode != null) {
       if (currentMenu.widget.childFocusNode!.nearestScope != null) {
-        final FocusTraversalPolicy? policy =
-            FocusTraversalGroup.maybeOf(primaryFocus!.context!);
+        final FocusTraversalPolicy? policy = FocusTraversalGroup.maybeOf(
+          primaryFocus!.context!,
+        );
         policy?.invalidateScopeData(
-            currentMenu.widget.childFocusNode!.nearestScope!);
+          currentMenu.widget.childFocusNode!.nearestScope!,
+        );
       }
     }
     return false;
@@ -160,10 +164,12 @@ class _MenuDirectionalFocusAction extends DirectionalFocusAction {
     // correct node.
     if (currentMenu.widget.childFocusNode != null) {
       if (currentMenu.widget.childFocusNode!.nearestScope != null) {
-        final FocusTraversalPolicy? policy =
-            FocusTraversalGroup.maybeOf(primaryFocus!.context!);
+        final FocusTraversalPolicy? policy = FocusTraversalGroup.maybeOf(
+          primaryFocus!.context!,
+        );
         policy?.invalidateScopeData(
-            currentMenu.widget.childFocusNode!.nearestScope!);
+          currentMenu.widget.childFocusNode!.nearestScope!,
+        );
       }
     }
     return false;

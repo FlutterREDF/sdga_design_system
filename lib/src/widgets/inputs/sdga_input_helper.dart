@@ -17,11 +17,7 @@ import 'package:sdga_design_system/src/src.dart';
 /// ```
 class SDGAInputHelper extends StatelessWidget {
   /// Creates a [SDGAInputHelper] widget.
-  const SDGAInputHelper(
-    this.text, {
-    super.key,
-    this.error,
-  });
+  const SDGAInputHelper(this.text, {super.key, this.error});
 
   /// The text content of the helper.
   final String text;
@@ -38,8 +34,9 @@ class SDGAInputHelper extends StatelessWidget {
     final SDGAInputDecoratorWrapper? decoratorWrapper =
         SDGAInputDecoratorWrapper.maybeOf(context);
     final bool effectiveError = error ?? decoratorWrapper?.error ?? false;
-    final Color color =
-        effectiveError ? colors.texts.error : colors.texts.primaryParagraph;
+    final Color color = effectiveError
+        ? colors.texts.error
+        : colors.texts.primaryParagraph;
     return Row(
       children: [
         SDGAFeedbackIcon.customColor(

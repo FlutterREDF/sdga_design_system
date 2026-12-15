@@ -14,14 +14,15 @@ import 'package:sdga_design_system/src/src.dart';
 const Duration _kHintFadeTransitionDuration = Duration(milliseconds: 20);
 const Duration _kTransitionDuration = Duration(milliseconds: 150);
 const Curve _kTransitionCurve = Curves.fastOutSlowIn;
-const EdgeInsets _contentPadding =
-    EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL);
+const EdgeInsets _contentPadding = EdgeInsets.symmetric(
+  horizontal: SDGANumbers.spacingXL,
+);
 const double _iconSize = 20.0;
 const double _gap = SDGANumbers.spacingMD;
 const double _minInputHeight = 40.0 - _gap * 2;
 
-typedef _ChildBaselineGetter = double Function(
-    RenderBox child, BoxConstraints constraints);
+typedef _ChildBaselineGetter =
+    double Function(RenderBox child, BoxConstraints constraints);
 
 // Identifies the children of a _RenderDecorationElement.
 enum _DecorationSlot {
@@ -95,16 +96,26 @@ class SDGAInputDecoration {
     this.counterText,
     this.enabled = true,
     this.semanticCounterText,
-  })  : assert(!(label != null && labelText != null),
-            'Declaring both label and labelText is not supported.'),
-        assert(!(helper != null && helperText != null),
-            'Declaring both helper and helperText is not supported.'),
-        assert(!(prefix != null && prefixText != null),
-            'Declaring both prefix and prefixText is not supported.'),
-        assert(!(suffix != null && suffixText != null),
-            'Declaring both suffix and suffixText is not supported.'),
-        assert(!(error != null && errorText != null),
-            'Declaring both error and errorText is not supported.');
+  }) : assert(
+         !(label != null && labelText != null),
+         'Declaring both label and labelText is not supported.',
+       ),
+       assert(
+         !(helper != null && helperText != null),
+         'Declaring both helper and helperText is not supported.',
+       ),
+       assert(
+         !(prefix != null && prefixText != null),
+         'Declaring both prefix and prefixText is not supported.',
+       ),
+       assert(
+         !(suffix != null && suffixText != null),
+         'Declaring both suffix and suffixText is not supported.',
+       ),
+       assert(
+         !(error != null && errorText != null),
+         'Declaring both error and errorText is not supported.',
+       );
 
   /// Defines the visual style variant for the input decoration.
   final SDGAInputDecorationStyle style;
@@ -671,14 +682,18 @@ class SDGAInputDecorator extends StatefulWidget {
 class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     with SingleTickerProviderStateMixin {
   late final AnimationController _shakingLabelController;
-  static const SemanticsTag _kPrefixSemanticsTag =
-      SemanticsTag('_SDGAInputDecoratorState.prefix');
-  static const SemanticsTag _kSuffixSemanticsTag =
-      SemanticsTag('_SDGAInputDecoratorState.suffix');
-  static const SemanticsTag _kPrefixIconSemanticsTag =
-      SemanticsTag('_SDGAInputDecoratorState.prefixIcon');
-  static const SemanticsTag _kSuffixIconSemanticsTag =
-      SemanticsTag('_SDGAInputDecoratorState.suffixIcon');
+  static const SemanticsTag _kPrefixSemanticsTag = SemanticsTag(
+    '_SDGAInputDecoratorState.prefix',
+  );
+  static const SemanticsTag _kSuffixSemanticsTag = SemanticsTag(
+    '_SDGAInputDecoratorState.suffix',
+  );
+  static const SemanticsTag _kPrefixIconSemanticsTag = SemanticsTag(
+    '_SDGAInputDecoratorState.prefixIcon',
+  );
+  static const SemanticsTag _kSuffixIconSemanticsTag = SemanticsTag(
+    '_SDGAInputDecoratorState.suffixIcon',
+  );
 
   _Sizes? _sizes;
   bool _isPressed = false;
@@ -852,8 +867,9 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
         textDirection: decoration.hintTextDirection,
         textAlign: _textAlign,
         maxLines: decoration.hintMaxLines,
-        overflow:
-            decoration.hintMaxLines == null ? null : TextOverflow.ellipsis,
+        overflow: decoration.hintMaxLines == null
+            ? null
+            : TextOverflow.ellipsis,
       );
       final Duration hintFadeDuration =
           decoration.hintFadeDuration ?? _kHintFadeTransitionDuration;
@@ -880,7 +896,8 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             duration: _kTransitionDuration,
             curve: _kTransitionCurve,
             style: labelStyle,
-            child: decoration.label ??
+            child:
+                decoration.label ??
                 Text(
                   decoration.labelText!,
                   overflow: TextOverflow.ellipsis,
@@ -919,12 +936,18 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       );
     }
     if (decoration.prefixIcon != null) {
-      prefixIcon =
-          _buildIcon(decoration.prefixIcon!, colors, _kPrefixIconSemanticsTag);
+      prefixIcon = _buildIcon(
+        decoration.prefixIcon!,
+        colors,
+        _kPrefixIconSemanticsTag,
+      );
     }
     if (decoration.suffixIcon != null) {
-      suffixIcon =
-          _buildIcon(decoration.suffixIcon!, colors, _kSuffixIconSemanticsTag);
+      suffixIcon = _buildIcon(
+        decoration.suffixIcon!,
+        colors,
+        _kSuffixIconSemanticsTag,
+      );
     }
 
     if (decoration.counter != null) {
@@ -1012,25 +1035,22 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   ) {
     return Stack(
       alignment: AlignmentDirectional.topStart,
-      children: <Widget>[
-        ...previousChildren,
-        ?currentChild,
-      ],
+      children: <Widget>[...previousChildren, ?currentChild],
     );
   }
 
   Widget _buildIcon(
-      Widget icon, SDGAColorScheme colors, SemanticsTag semanticsTag) {
+    Widget icon,
+    SDGAColorScheme colors,
+    SemanticsTag semanticsTag,
+  ) {
     return Center(
       widthFactor: 1.0,
       heightFactor: 1.0,
       child: MouseRegion(
         cursor: SystemMouseCursors.basic,
         child: IconTheme.merge(
-          data: IconThemeData(
-            color: _getIconColor(colors),
-            size: _iconSize,
-          ),
+          data: IconThemeData(color: _getIconColor(colors), size: _iconSize),
           child: Semantics(tagForChildren: semanticsTag, child: icon),
         ),
       ),
@@ -1066,10 +1086,8 @@ class _AffixText extends StatelessWidget {
 // Used to "shake" the label to the left and right
 // when the errorText first appears.
 class _Shaker extends AnimatedWidget {
-  const _Shaker({
-    required Animation<double> animation,
-    this.child,
-  }) : super(listenable: animation);
+  const _Shaker({required Animation<double> animation, this.child})
+    : super(listenable: animation);
 
   final Widget? child;
 
@@ -1184,7 +1202,8 @@ class _HelperErrorState extends State<_HelperError>
     final bool errorTextStateChanged =
         (newErrorText != null) != (oldErrorText != null);
     final bool helperStateChanged = (newHelper != null) != (oldHelper != null);
-    final bool helperTextStateChanged = newErrorText == null &&
+    final bool helperTextStateChanged =
+        newErrorText == null &&
         (newHelperText != null) != (oldHelperText != null);
 
     if (errorStateChanged ||
@@ -1294,10 +1313,7 @@ class _HelperErrorState extends State<_HelperError>
       return Stack(
         children: <Widget>[
           _buildHelper(),
-          FadeTransition(
-            opacity: _controller,
-            child: _error,
-          ),
+          FadeTransition(opacity: _controller, child: _error),
         ],
       );
     }
@@ -1375,7 +1391,9 @@ class _Decorator
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderDecoration renderObject) {
+    BuildContext context,
+    _RenderDecoration renderObject,
+  ) {
     renderObject
       ..decoration = decoration
       ..expands = expands
@@ -1400,11 +1418,11 @@ class _RenderDecoration extends RenderBox
     required this.onPointerUp,
     required this.onPointerDown,
     required this.onSizesUpdated,
-  })  : _decoration = decoration,
-        _textDirection = textDirection,
-        _textAlignVertical = textAlignVertical,
-        _isFocused = isFocused,
-        _expands = expands;
+  }) : _decoration = decoration,
+       _textDirection = textDirection,
+       _textAlignVertical = textAlignVertical,
+       _isFocused = isFocused,
+       _expands = expands;
 
   bool _insideContainer = false;
   RRect _containerRRect = RRect.zero;
@@ -1540,13 +1558,19 @@ class _RenderDecoration extends RenderBox
       box?.getMinIntrinsicHeight(width) ?? 0.0;
   static double _getBaseline(RenderBox box, BoxConstraints boxConstraints) {
     return ChildLayoutHelper.getBaseline(
-            box, boxConstraints, TextBaseline.alphabetic) ??
+          box,
+          boxConstraints,
+          TextBaseline.alphabetic,
+        ) ??
         box.size.height;
   }
 
   static double _getDryBaseline(RenderBox box, BoxConstraints boxConstraints) {
     return ChildLayoutHelper.getDryBaseline(
-            box, boxConstraints, TextBaseline.alphabetic) ??
+          box,
+          boxConstraints,
+          TextBaseline.alphabetic,
+        ) ??
         ChildLayoutHelper.dryLayoutChild(box, boxConstraints).height;
   }
 
@@ -1572,28 +1596,36 @@ class _RenderDecoration extends RenderBox
     }
 
     final BoxConstraints helperErrorConstraints = constraints.deflate(
-        EdgeInsets.only(
-            left: counterSize.width > 0
-                ? counterSize.width + SDGANumbers.spacingMD
-                : 0));
-    final double helperErrorHeight =
-        layoutChild(helperError, helperErrorConstraints).height;
+      EdgeInsets.only(
+        left: counterSize.width > 0
+            ? counterSize.width + SDGANumbers.spacingMD
+            : 0,
+      ),
+    );
+    final double helperErrorHeight = layoutChild(
+      helperError,
+      helperErrorConstraints,
+    ).height;
 
     if (helperErrorHeight == 0.0 && counterSize.height == 0.0) {
       return null;
     }
 
-    final double ascent = math.max(
-            counterAscent, getBaseline(helperError, helperErrorConstraints)) +
+    final double ascent =
+        math.max(
+          counterAscent,
+          getBaseline(helperError, helperErrorConstraints),
+        ) +
         _gap;
     final double bottomHeight =
         math.max(counterAscent, helperErrorHeight) + _gap;
     final double subtextHeight =
         math.max(counterSize.height, helperErrorHeight) + _gap;
     return _SubtextSize(
-        ascent: ascent,
-        bottomHeight: bottomHeight,
-        subtextHeight: subtextHeight);
+      ascent: ascent,
+      bottomHeight: bottomHeight,
+      subtextHeight: subtextHeight,
+    );
   }
 
   // Returns a value used by performLayout to position all of the renderers.
@@ -1638,13 +1670,15 @@ class _RenderDecoration extends RenderBox
         ? Size.zero
         : layoutChild(suffixIcon, containerConstraints);
 
-    final double bottomHeight =
-        subtextSize != null ? subtextSize.bottomHeight + _gap : 0.0;
+    final double bottomHeight = subtextSize != null
+        ? subtextSize.bottomHeight + _gap
+        : 0.0;
     final RenderBox? label = this.label;
     final double topHeight;
     if (label != null) {
-      final BoxConstraints labelConstraints =
-          boxConstraints.copyWith(maxWidth: constraints.maxWidth);
+      final BoxConstraints labelConstraints = boxConstraints.copyWith(
+        maxWidth: constraints.maxWidth,
+      );
       layoutChild(label, labelConstraints);
 
       topHeight = label.size.height + _gap;
@@ -1652,27 +1686,34 @@ class _RenderDecoration extends RenderBox
       topHeight = 0.0;
     }
 
-    contentConstraints = contentConstraints
-        .deflate(EdgeInsets.only(top: topHeight + bottomHeight));
+    contentConstraints = contentConstraints.deflate(
+      EdgeInsets.only(top: topHeight + bottomHeight),
+    );
     final RenderBox? prefix = this.prefix;
     final RenderBox? suffix = this.suffix;
-    Size prefixSize =
-        prefix == null ? Size.zero : layoutChild(prefix, contentConstraints);
-    Size suffixSize =
-        suffix == null ? Size.zero : layoutChild(suffix, contentConstraints);
+    Size prefixSize = prefix == null
+        ? Size.zero
+        : layoutChild(prefix, contentConstraints);
+    Size suffixSize = suffix == null
+        ? Size.zero
+        : layoutChild(suffix, contentConstraints);
 
     final EdgeInsetsDirectional accessoryHorizontalInsets =
         EdgeInsetsDirectional.only(
-      start: prefixSize.width +
-          _contentPadding.left +
-          (prefixIcon == null ? 0 : prefixIconSize.width + _gap),
-      end: suffixSize.width +
-          _contentPadding.right +
-          (suffixIcon == null ? 0 : suffixIconSize.width + _gap),
-    );
+          start:
+              prefixSize.width +
+              _contentPadding.left +
+              (prefixIcon == null ? 0 : prefixIconSize.width + _gap),
+          end:
+              suffixSize.width +
+              _contentPadding.right +
+              (suffixIcon == null ? 0 : suffixIconSize.width + _gap),
+        );
 
     final double inputWidth = math.max(
-        0.0, constraints.maxWidth - accessoryHorizontalInsets.horizontal);
+      0.0,
+      constraints.maxWidth - accessoryHorizontalInsets.horizontal,
+    );
     final BoxConstraints inputConstraints = boxConstraints
         .deflate(EdgeInsets.only(top: topHeight + bottomHeight + _gap * 2))
         .tighten(width: inputWidth)
@@ -1680,13 +1721,15 @@ class _RenderDecoration extends RenderBox
 
     final RenderBox? input = this.input;
     final RenderBox? hint = this.hint;
-    final Size inputSize =
-        input == null ? Size.zero : layoutChild(input, inputConstraints);
+    final Size inputSize = input == null
+        ? Size.zero
+        : layoutChild(input, inputConstraints);
     final Size hintSize = hint == null
         ? Size.zero
         : layoutChild(hint, boxConstraints.tighten(width: inputWidth));
-    final double inputBaseline =
-        input == null ? 0.0 : getBaseline(input, inputConstraints);
+    final double inputBaseline = input == null
+        ? 0.0
+        : getBaseline(input, inputConstraints);
     final double hintBaseline = hint == null
         ? 0.0
         : getBaseline(hint, boxConstraints.tighten(width: inputWidth));
@@ -1703,9 +1746,12 @@ class _RenderDecoration extends RenderBox
     final double affixHeight = expands
         ? maxContainerHeight
         : math.min(
-            math.max(inputHeight + _gap * 2,
-                math.max(prefixSize.height, suffixSize.height)),
-            maxContainerHeight);
+            math.max(
+              inputHeight + _gap * 2,
+              math.max(prefixSize.height, suffixSize.height),
+            ),
+            maxContainerHeight,
+          );
     final fixedContentConstraints = contentConstraints.copyWith(
       minHeight: affixHeight,
       maxHeight: maxContainerHeight,
@@ -1725,10 +1771,7 @@ class _RenderDecoration extends RenderBox
     if (container != null) {
       layoutChild(
         container!,
-        BoxConstraints.tight(Size(
-          constraints.maxWidth,
-          containerHeight,
-        )),
+        BoxConstraints.tight(Size(constraints.maxWidth, containerHeight)),
       );
     }
 
@@ -1748,7 +1791,9 @@ class _RenderDecoration extends RenderBox
       baseline: inputInternalBaseline,
       subtextSize: subtextSize,
       size: Size(
-          constraints.maxWidth, containerHeight + topHeight + bottomHeight),
+        constraints.maxWidth,
+        containerHeight + topHeight + bottomHeight,
+      ),
     );
   }
 
@@ -1760,14 +1805,14 @@ class _RenderDecoration extends RenderBox
   double computeMinIntrinsicWidth(double height) {
     final double fieldWidth =
         (prefixIcon != null ? 0.0 : _contentPadding.left) +
-            _minWidth(prefixIcon, height) +
-            _minWidth(prefix, height) +
-            (_hintTakesSpace
-                ? math.max(_minWidth(input, height), _minWidth(hint, height))
-                : _minWidth(input, height)) +
-            _minWidth(suffix, height) +
-            _minWidth(suffixIcon, height) +
-            (suffixIcon != null ? 0.0 : _contentPadding.right);
+        _minWidth(prefixIcon, height) +
+        _minWidth(prefix, height) +
+        (_hintTakesSpace
+            ? math.max(_minWidth(input, height), _minWidth(hint, height))
+            : _minWidth(input, height)) +
+        _minWidth(suffix, height) +
+        _minWidth(suffixIcon, height) +
+        (suffixIcon != null ? 0.0 : _contentPadding.right);
     return decoration.maintainLabelSize
         ? math.max(fieldWidth, _minWidth(label, height))
         : fieldWidth;
@@ -1777,14 +1822,14 @@ class _RenderDecoration extends RenderBox
   double computeMaxIntrinsicWidth(double height) {
     final double fieldWidth =
         (prefixIcon != null ? 0.0 : _contentPadding.left) +
-            _maxWidth(prefixIcon, height) +
-            _maxWidth(prefix, height) +
-            (_hintTakesSpace
-                ? math.max(_maxWidth(input, height), _maxWidth(hint, height))
-                : _maxWidth(input, height)) +
-            _maxWidth(suffix, height) +
-            _maxWidth(suffixIcon, height) +
-            (suffixIcon != null ? 0.0 : _contentPadding.right);
+        _maxWidth(prefixIcon, height) +
+        _maxWidth(prefix, height) +
+        (_hintTakesSpace
+            ? math.max(_maxWidth(input, height), _maxWidth(hint, height))
+            : _maxWidth(input, height)) +
+        _maxWidth(suffix, height) +
+        _maxWidth(suffixIcon, height) +
+        (suffixIcon != null ? 0.0 : _contentPadding.right);
     return decoration.maintainLabelSize
         ? math.max(fieldWidth, _maxWidth(label, height))
         : fieldWidth;
@@ -1814,12 +1859,17 @@ class _RenderDecoration extends RenderBox
     final double counterHeight = _minHeight(counter, width);
     final double counterWidth = _minWidth(counter, counterHeight);
 
-    final double counterPadding =
-        counterWidth > 0 ? SDGANumbers.spacingMD : 0.0;
-    final double helperErrorAvailableWidth =
-        math.max(width - counterWidth - counterPadding, 0.0);
-    final double helperErrorHeight =
-        _minHeight(helperError, helperErrorAvailableWidth);
+    final double counterPadding = counterWidth > 0
+        ? SDGANumbers.spacingMD
+        : 0.0;
+    final double helperErrorAvailableWidth = math.max(
+      width - counterWidth - counterPadding,
+      0.0,
+    );
+    final double helperErrorHeight = _minHeight(
+      helperError,
+      helperErrorAvailableWidth,
+    );
     double subtextHeight = math.max(counterHeight, helperErrorHeight);
     if (subtextHeight > 0.0) {
       subtextHeight += _gap;
@@ -1849,7 +1899,7 @@ class _RenderDecoration extends RenderBox
     final double containerHeight = <double>[
       contentHeight,
       prefixIconHeight,
-      suffixIconHeight
+      suffixIconHeight,
     ].reduce(math.max);
 
     return math.max(containerHeight, 40.0) + subtextHeight;
@@ -1872,7 +1922,9 @@ class _RenderDecoration extends RenderBox
 
   @override
   double? computeDryBaseline(
-      covariant BoxConstraints constraints, TextBaseline baseline) {
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
     final RenderBox? input = this.input;
     if (input == null) {
       return 0.0;
@@ -1887,10 +1939,14 @@ class _RenderDecoration extends RenderBox
         return 0.0 + layout.baseline;
       case TextBaseline.ideographic:
         return (input.getDryBaseline(
-                    layout.inputConstraints, TextBaseline.ideographic) ??
+                  layout.inputConstraints,
+                  TextBaseline.ideographic,
+                ) ??
                 input.getDryLayout(layout.inputConstraints).height) -
             (input.getDryBaseline(
-                    layout.inputConstraints, TextBaseline.alphabetic) ??
+                  layout.inputConstraints,
+                  TextBaseline.alphabetic,
+                ) ??
                 input.getDryLayout(layout.inputConstraints).height) +
             layout.baseline;
     }
@@ -1924,8 +1980,10 @@ class _RenderDecoration extends RenderBox
     final double top = (label?.size.height ?? 0) + (label != null ? _gap : 0);
     final double height = layout.containerHeight;
     double centerLayout(RenderBox box, double x) {
-      _boxParentData(box).offset =
-          Offset(x, top + (height - box.size.height) / 2.0);
+      _boxParentData(box).offset = Offset(
+        x,
+        top + (height - box.size.height) / 2.0,
+      );
       return box.size.width;
     }
 
@@ -1944,8 +2002,9 @@ class _RenderDecoration extends RenderBox
     final double subtextBaseline =
         (layout.subtextSize?.ascent ?? 0.0) + layout.containerHeight;
     final RenderBox? counter = this.counter;
-    final double helperErrorBaseline =
-        helperError.getDistanceToBaseline(TextBaseline.alphabetic)!;
+    final double helperErrorBaseline = helperError.getDistanceToBaseline(
+      TextBaseline.alphabetic,
+    )!;
     final double counterBaseline =
         counter?.getDistanceToBaseline(TextBaseline.alphabetic)! ?? 0.0;
 
@@ -1954,22 +2013,29 @@ class _RenderDecoration extends RenderBox
       case TextDirection.ltr:
         start = 0;
         end = overallWidth;
-        _boxParentData(helperError).offset =
-            Offset(start, top + subtextBaseline - helperErrorBaseline);
+        _boxParentData(helperError).offset = Offset(
+          start,
+          top + subtextBaseline - helperErrorBaseline,
+        );
         if (counter != null) {
-          _boxParentData(counter).offset = Offset(end - counter.size.width,
-              top + subtextBaseline - counterBaseline);
+          _boxParentData(counter).offset = Offset(
+            end - counter.size.width,
+            top + subtextBaseline - counterBaseline,
+          );
         }
         break;
       case TextDirection.rtl:
         start = overallWidth;
         end = 0;
         _boxParentData(helperError).offset = Offset(
-            start - helperError.size.width,
-            top + subtextBaseline - helperErrorBaseline);
+          start - helperError.size.width,
+          top + subtextBaseline - helperErrorBaseline,
+        );
         if (counter != null) {
-          _boxParentData(counter).offset =
-              Offset(end, top + subtextBaseline - counterBaseline);
+          _boxParentData(counter).offset = Offset(
+            end,
+            top + subtextBaseline - counterBaseline,
+          );
         }
     }
 
@@ -1977,8 +2043,10 @@ class _RenderDecoration extends RenderBox
       case TextDirection.rtl:
         {
           if (label != null) {
-            _boxParentData(label!).offset =
-                Offset(overallWidth - label!.size.width, 0);
+            _boxParentData(label!).offset = Offset(
+              overallWidth - label!.size.width,
+              0,
+            );
           }
 
           if (prefix != null) {
@@ -2048,14 +2116,18 @@ class _RenderDecoration extends RenderBox
       const Radius.circular(SDGANumbers.radiusSmall),
     );
     if (container != null) {
-      _boxParentData(container!).offset =
-          Offset(_containerRRect.left, _containerRRect.top);
+      _boxParentData(container!).offset = Offset(
+        _containerRRect.left,
+        _containerRRect.top,
+      );
     }
-    onSizesUpdated(_Sizes(
-      containerSize: _containerRRect.outerRect.size,
-      prefixSize: prefix?.size ?? Size.zero,
-      suffixSize: suffix?.size ?? Size.zero,
-    ));
+    onSizesUpdated(
+      _Sizes(
+        containerSize: _containerRRect.outerRect.size,
+        prefixSize: prefix?.size ?? Size.zero,
+        suffixSize: suffix?.size ?? Size.zero,
+      ),
+    );
   }
 
   @override
@@ -2099,14 +2171,8 @@ class _RenderDecoration extends RenderBox
           containerRRect,
           (context, offset) {
             context.canvas.drawLine(
-              Offset(
-                containerRRect.left + value,
-                containerRRect.bottom - 2,
-              ),
-              Offset(
-                containerRRect.right - value,
-                containerRRect.bottom - 2,
-              ),
+              Offset(containerRRect.left + value, containerRRect.bottom - 2),
+              Offset(containerRRect.right - value, containerRRect.bottom - 2),
               Paint()
                 ..color = border.bottom.color
                 ..strokeWidth = 2,
@@ -2169,7 +2235,8 @@ class _RenderDecoration extends RenderBox
   }
 
   ChildSemanticsConfigurationsResult _childSemanticsConfigurationDelegate(
-      List<SemanticsConfiguration> childConfigs) {
+    List<SemanticsConfiguration> childConfigs,
+  ) {
     final ChildSemanticsConfigurationsResultBuilder builder =
         ChildSemanticsConfigurationsResultBuilder();
     final Map<SemanticsTag, List<SemanticsConfiguration>> mergeGroups =
@@ -2294,30 +2361,27 @@ class _Decoration {
 
   @override
   int get hashCode => Object.hash(
-        border,
-        fillColor,
-        input,
-        label,
-        hint,
-        prefix,
-        suffix,
-        prefixIcon,
-        suffixIcon,
-        helperError,
-        counter,
-        bottomBorder,
-        withinDecorator,
-        isEmpty,
-        maintainHintSize,
-        maintainLabelSize,
-      );
+    border,
+    fillColor,
+    input,
+    label,
+    hint,
+    prefix,
+    suffix,
+    prefixIcon,
+    suffixIcon,
+    helperError,
+    counter,
+    bottomBorder,
+    withinDecorator,
+    isEmpty,
+    maintainHintSize,
+    maintainLabelSize,
+  );
 }
 
 class _AnimatedDecoration {
-  const _AnimatedDecoration({
-    required this.border,
-    required this.bottomBorder,
-  });
+  const _AnimatedDecoration({required this.border, required this.bottomBorder});
 
   final Border? border;
   final double bottomBorder;
@@ -2330,7 +2394,10 @@ class _AnimatedDecoration {
   }
 
   static _AnimatedDecoration? lerp(
-      _AnimatedDecoration? a, _AnimatedDecoration? b, double t) {
+    _AnimatedDecoration? a,
+    _AnimatedDecoration? b,
+    double t,
+  ) {
     if (identical(a, b)) {
       return a;
     }

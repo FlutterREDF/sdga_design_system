@@ -48,16 +48,13 @@ class _TabsPageState extends BaseComponentsPageState<TabsPage>
         size: _size,
         direction: _axis,
         showBottomDivider: _showDivider,
-        tabs: List.generate(
-          _titles.length,
-          (index) {
-            return SDGATab(
-              text: _titles[index],
-              icon: _showIcons ? const SDGAIcon(SDGAIconsStroke.home06) : null,
-              enabled: !_disabled,
-            );
-          },
-        ),
+        tabs: List.generate(_titles.length, (index) {
+          return SDGATab(
+            text: _titles[index],
+            icon: _showIcons ? const SDGAIcon(SDGAIconsStroke.home06) : null,
+            enabled: !_disabled,
+          );
+        }),
       ),
     );
   }

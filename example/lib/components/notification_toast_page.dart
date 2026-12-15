@@ -28,7 +28,8 @@ class _NotificationToastPageState
         type: _type,
         helperText: _showHelperText
             ? const Text(
-                'When the notification needs a further detailed explanation')
+                'When the notification needs a further detailed explanation',
+              )
             : null,
         actions: _showActions
             ? [

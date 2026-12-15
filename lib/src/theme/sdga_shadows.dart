@@ -141,7 +141,7 @@ class SDGAShadows {
       spreadRadius: -12,
       offset: Offset(0, 24),
       color: Color(_shadowColor | 0x2E000000),
-    )
+    ),
   ];
 
   /// 3XL shadow configuration.

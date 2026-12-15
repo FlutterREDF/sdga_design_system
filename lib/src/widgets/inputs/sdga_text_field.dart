@@ -16,8 +16,8 @@ class _TextFieldSelectionGestureDetectorBuilder
     extends TextSelectionGestureDetectorBuilder {
   _TextFieldSelectionGestureDetectorBuilder({
     required _SDGATextFieldState state,
-  })  : _state = state,
-        super(delegate: state);
+  }) : _state = state,
+       super(delegate: state);
 
   final _SDGATextFieldState _state;
 
@@ -207,37 +207,44 @@ class SDGATextField extends StatefulWidget {
     this.magnifierConfiguration,
     this.decoration = const SDGAInputDecoration(),
     this.initialValue,
-  })  : assert(obscuringCharacter.length == 1),
-        smartDashesType = smartDashesType ??
-            (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
-        smartQuotesType = smartQuotesType ??
-            (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
-        assert(maxLines == null || maxLines > 0),
-        assert(minLines == null || minLines > 0),
-        assert(
-          (maxLines == null) || (minLines == null) || (maxLines >= minLines),
-          "minLines can't be greater than maxLines",
-        ),
-        assert(
-          !expands || (maxLines == null && minLines == null),
-          'minLines and maxLines must be null when expands is true.',
-        ),
-        assert(!obscureText || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        assert(maxLength == null ||
-            maxLength == SDGATextField.noMaxLength ||
-            maxLength > 0),
-        // Assert the following instead of setting it directly to avoid surprising the user by silently changing the value they set.
-        assert(
-          !identical(textInputAction, TextInputAction.newline) ||
-              maxLines == 1 ||
-              !identical(keyboardType, TextInputType.text),
-          'Use keyboardType TextInputType.multiline when using TextInputAction.newline on a multiline TextField.',
-        ),
-        keyboardType = keyboardType ??
-            (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
-        enableInteractiveSelection =
-            enableInteractiveSelection ?? (!readOnly || !obscureText);
+  }) : assert(obscuringCharacter.length == 1),
+       smartDashesType =
+           smartDashesType ??
+           (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
+       smartQuotesType =
+           smartQuotesType ??
+           (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
+       assert(maxLines == null || maxLines > 0),
+       assert(minLines == null || minLines > 0),
+       assert(
+         (maxLines == null) || (minLines == null) || (maxLines >= minLines),
+         "minLines can't be greater than maxLines",
+       ),
+       assert(
+         !expands || (maxLines == null && minLines == null),
+         'minLines and maxLines must be null when expands is true.',
+       ),
+       assert(
+         !obscureText || maxLines == 1,
+         'Obscured fields cannot be multiline.',
+       ),
+       assert(
+         maxLength == null ||
+             maxLength == SDGATextField.noMaxLength ||
+             maxLength > 0,
+       ),
+       // Assert the following instead of setting it directly to avoid surprising the user by silently changing the value they set.
+       assert(
+         !identical(textInputAction, TextInputAction.newline) ||
+             maxLines == 1 ||
+             !identical(keyboardType, TextInputType.text),
+         'Use keyboardType TextInputType.multiline when using TextInputAction.newline on a multiline TextField.',
+       ),
+       keyboardType =
+           keyboardType ??
+           (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
+       enableInteractiveSelection =
+           enableInteractiveSelection ?? (!readOnly || !obscureText);
 
   /// The initial value to initialize the controller with if the [controller]
   /// wasn't given to this widget
@@ -652,7 +659,9 @@ class SDGATextField extends StatefulWidget {
   final List<Locale>? hintLocales;
 
   static Widget _defaultContextMenuBuilder(
-      BuildContext context, EditableTextState editableTextState) {
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
     final TextSelectionToolbarAnchors anchors =
         editableTextState.contextMenuAnchors;
     final List<ContextMenuButtonItem> buttonItems =
@@ -665,10 +674,12 @@ class SDGATextField extends StatefulWidget {
               ? anchors.primaryAnchor
               : anchors.secondaryAnchor!,
           children: buttonItems
-              .map((ContextMenuButtonItem buttonItem) =>
-                  CupertinoTextSelectionToolbarButton.buttonItem(
-                    buttonItem: buttonItem,
-                  ))
+              .map(
+                (ContextMenuButtonItem buttonItem) =>
+                    CupertinoTextSelectionToolbarButton.buttonItem(
+                      buttonItem: buttonItem,
+                    ),
+              )
               .toList(),
         );
       case TargetPlatform.android:
@@ -684,7 +695,8 @@ class SDGATextField extends StatefulWidget {
               color: SDGAColorScheme.of(context).backgrounds.white,
               boxShadow: SDGAShadows.shadow2XL,
               border: Border.all(
-                  color: SDGAColorScheme.of(context).borders.backgroundNeutral),
+                color: SDGAColorScheme.of(context).borders.backgroundNeutral,
+              ),
             ),
             child: Material(
               borderRadius: const BorderRadius.all(Radius.circular(22)),
@@ -694,15 +706,19 @@ class SDGATextField extends StatefulWidget {
             ),
           ),
           children: buttonItems
-              .map((ContextMenuButtonItem buttonItem) => SDGAButton(
-                    onPressed: buttonItem.onPressed,
-                    size: SDGAWidgetSize.medium,
-                    style: SDGAButtonStyle.subtle,
-                    child: Text(AdaptiveTextSelectionToolbar.getButtonLabel(
+              .map(
+                (ContextMenuButtonItem buttonItem) => SDGAButton(
+                  onPressed: buttonItem.onPressed,
+                  size: SDGAWidgetSize.medium,
+                  style: SDGAButtonStyle.subtle,
+                  child: Text(
+                    AdaptiveTextSelectionToolbar.getButtonLabel(
                       context,
                       buttonItem,
-                    )),
-                  ))
+                    ),
+                  ),
+                ),
+              )
               .toList(),
         );
       case TargetPlatform.linux:
@@ -711,8 +727,10 @@ class SDGATextField extends StatefulWidget {
         const double kToolbarScreenPadding = SDGANumbers.spacingMD;
         final double paddingAbove =
             MediaQuery.paddingOf(context).top + kToolbarScreenPadding;
-        final Offset localAdjustment =
-            Offset(kToolbarScreenPadding, paddingAbove);
+        final Offset localAdjustment = Offset(
+          kToolbarScreenPadding,
+          paddingAbove,
+        );
         final SDGAColorScheme colors = SDGAColorScheme.of(context);
 
         return Padding(
@@ -739,22 +757,25 @@ class SDGATextField extends StatefulWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      vertical: SDGANumbers.spacingMD),
+                    vertical: SDGANumbers.spacingMD,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: buttonItems
-                        .map((ContextMenuButtonItem buttonItem) => SizedBox(
-                              height: 36.0,
-                              child: SDGAMenuItem(
-                                onTap: buttonItem.onPressed,
-                                label: Text(
-                                  AdaptiveTextSelectionToolbar.getButtonLabel(
-                                    context,
-                                    buttonItem,
-                                  ),
+                        .map(
+                          (ContextMenuButtonItem buttonItem) => SizedBox(
+                            height: 36.0,
+                            child: SDGAMenuItem(
+                              onTap: buttonItem.onPressed,
+                              label: Text(
+                                AdaptiveTextSelectionToolbar.getButtonLabel(
+                                  context,
+                                  buttonItem,
                                 ),
                               ),
-                            ))
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
                 ),
@@ -828,11 +849,12 @@ class SDGATextField extends StatefulWidget {
       return const SpellCheckConfiguration.disabled();
     }
     return configuration.copyWith(
-      misspelledTextStyle: configuration.misspelledTextStyle ??
+      misspelledTextStyle:
+          configuration.misspelledTextStyle ??
           SDGATextField.misspelledTextStyle,
       spellCheckSuggestionsToolbarBuilder:
           configuration.spellCheckSuggestionsToolbarBuilder ??
-              SDGATextField.defaultSpellCheckSuggestionsToolbarBuilder,
+          SDGATextField.defaultSpellCheckSuggestionsToolbarBuilder,
     );
   }
 
@@ -854,13 +876,14 @@ class _SDGATextFieldState extends State<SDGATextField>
   MaxLengthEnforcement get _effectiveMaxLengthEnforcement =>
       widget.maxLengthEnforcement ??
       LengthLimitingTextInputFormatter.getDefaultMaxLengthEnforcement(
-          Theme.of(context).platform);
+        Theme.of(context).platform,
+      );
 
   bool _isHovering = false;
   bool _showSelectionHandles = false;
 
   late _TextFieldSelectionGestureDetectorBuilder
-      _selectionGestureDetectorBuilder;
+  _selectionGestureDetectorBuilder;
 
   // API for TextSelectionGestureDetectorBuilderDelegate.
   @override
@@ -883,10 +906,10 @@ class _SDGATextFieldState extends State<SDGATextField>
       widget.maxLength! > 0 &&
       (widget.controller == null
           ? !restorePending &&
-              _effectiveController.value.text.characters.length >
-                  widget.maxLength!
+                _effectiveController.value.text.characters.length >
+                    widget.maxLength!
           : _effectiveController.value.text.characters.length >
-              widget.maxLength!);
+                widget.maxLength!);
 
   bool get _hasError =>
       widget.decoration.errorText != null ||
@@ -894,8 +917,9 @@ class _SDGATextFieldState extends State<SDGATextField>
       _hasIntrinsicError;
 
   SDGAInputDecoration _getEffectiveDecoration() {
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
     final SDGAInputDecoration effectiveDecoration = widget.decoration.copyWith(
       enabled: _isEnabled,
       hintMaxLines: widget.decoration.hintMaxLines ?? widget.maxLines,
@@ -942,10 +966,13 @@ class _SDGATextFieldState extends State<SDGATextField>
     if (widget.maxLength! > 0) {
       // Show the maxLength in the counter
       counterText += '/${widget.maxLength}';
-      final int remaining =
-          (widget.maxLength! - currentLength).clamp(0, widget.maxLength!);
-      semanticCounterText =
-          localizations.remainingTextFieldCharacterCount(remaining);
+      final int remaining = (widget.maxLength! - currentLength).clamp(
+        0,
+        widget.maxLength!,
+      );
+      semanticCounterText = localizations.remainingTextFieldCharacterCount(
+        remaining,
+      );
     }
 
     if (_hasIntrinsicError) {
@@ -1028,7 +1055,9 @@ class _SDGATextFieldState extends State<SDGATextField>
       _statesController.update(WidgetState.disabled, !_isEnabled);
       _statesController.update(WidgetState.hovered, _isHovering);
       _statesController.update(
-          WidgetState.focused, _effectiveFocusNode.hasFocus);
+        WidgetState.focused,
+        _effectiveFocusNode.hasFocus,
+      );
       _statesController.update(WidgetState.error, _hasError);
     } else {
       oldWidget.statesController?.removeListener(_handleStatesControllerChange);
@@ -1119,7 +1148,9 @@ class _SDGATextFieldState extends State<SDGATextField>
   }
 
   void _handleSelectionChanged(
-      TextSelection selection, SelectionChangedCause? cause) {
+    TextSelection selection,
+    SelectionChangedCause? cause,
+  ) {
     final bool willShowSelectionHandles = _shouldShowSelectionHandles(cause);
     if (willShowSelectionHandles != _showSelectionHandles) {
       setState(() {
@@ -1199,8 +1230,9 @@ class _SDGATextFieldState extends State<SDGATextField>
 
   @override
   TextInputConfiguration get textInputConfiguration {
-    final List<String>? autofillHints =
-        widget.autofillHints?.toList(growable: false);
+    final List<String>? autofillHints = widget.autofillHints?.toList(
+      growable: false,
+    );
     final AutofillConfiguration autofillConfiguration = autofillHints != null
         ? AutofillConfiguration(
             uniqueIdentifier: autofillId,
@@ -1210,8 +1242,9 @@ class _SDGATextFieldState extends State<SDGATextField>
           )
         : AutofillConfiguration.disabled;
 
-    return _editableText!.textInputConfiguration
-        .copyWith(autofillConfiguration: autofillConfiguration);
+    return _editableText!.textInputConfiguration.copyWith(
+      autofillConfiguration: autofillConfiguration,
+    );
   }
   // AutofillClient implementation end.
 
@@ -1256,8 +1289,8 @@ class _SDGATextFieldState extends State<SDGATextField>
       case TargetPlatform.macOS:
         spellCheckConfiguration =
             CupertinoTextField.inferIOSSpellCheckConfiguration(
-          widget.spellCheckConfiguration,
-        );
+              widget.spellCheckConfiguration,
+            );
         break;
       case TargetPlatform.android:
       case TargetPlatform.fuchsia:
@@ -1265,8 +1298,8 @@ class _SDGATextFieldState extends State<SDGATextField>
       case TargetPlatform.windows:
         spellCheckConfiguration =
             SDGATextField.inferAndroidSpellCheckConfiguration(
-          widget.spellCheckConfiguration,
-        );
+              widget.spellCheckConfiguration,
+            );
     }
 
     TextSelectionControls? textSelectionControls = widget.selectionControls;
@@ -1292,7 +1325,9 @@ class _SDGATextFieldState extends State<SDGATextField>
         cursorOpacityAnimates ??= true;
         cursorRadius ??= const Radius.circular(2.0);
         cursorOffset = Offset(
-            iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context), 0);
+          iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
+          0,
+        );
         autocorrectionTextRectColor = selectionColor;
         break;
       case TargetPlatform.macOS:
@@ -1302,7 +1337,9 @@ class _SDGATextFieldState extends State<SDGATextField>
         cursorOpacityAnimates ??= false;
         cursorRadius ??= const Radius.circular(2.0);
         cursorOffset = Offset(
-            iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context), 0);
+          iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
+          0,
+        );
         handleDidGainAccessibilityFocus = () {
           // Automatically activate the TextField when it receives accessibility focus.
           if (!_effectiveFocusNode.hasFocus &&
@@ -1384,8 +1421,9 @@ class _SDGATextFieldState extends State<SDGATextField>
           expands: widget.expands,
           // Only show the selection highlight when the text field is focused.
           selectionColor: focusNode.hasFocus ? selectionColor : null,
-          selectionControls:
-              widget.selectionEnabled ? textSelectionControls : null,
+          selectionControls: widget.selectionEnabled
+              ? textSelectionControls
+              : null,
           onChanged: widget.onChanged,
           onSelectionChanged: _handleSelectionChanged,
           onEditingComplete: widget.onEditingComplete,
@@ -1419,7 +1457,8 @@ class _SDGATextFieldState extends State<SDGATextField>
           contentInsertionConfiguration: widget.contentInsertionConfiguration,
           contextMenuBuilder: widget.contextMenuBuilder,
           spellCheckConfiguration: spellCheckConfiguration,
-          magnifierConfiguration: widget.magnifierConfiguration ??
+          magnifierConfiguration:
+              widget.magnifierConfiguration ??
               TextMagnifier.adaptiveMagnifierConfiguration,
           hintLocales: widget.hintLocales,
         ),
@@ -1440,7 +1479,7 @@ class _SDGATextFieldState extends State<SDGATextField>
           statesController: _statesController,
           withinDecorator:
               context.findAncestorWidgetOfExactType<SDGAInputDecorator>() !=
-                  null,
+              null,
           child: child,
         );
       },
@@ -1449,9 +1488,9 @@ class _SDGATextFieldState extends State<SDGATextField>
 
     final MouseCursor effectiveMouseCursor =
         WidgetStateProperty.resolveAs<MouseCursor>(
-      widget.mouseCursor ?? WidgetStateMouseCursor.textable,
-      _statesController.value,
-    );
+          widget.mouseCursor ?? WidgetStateMouseCursor.textable,
+          _statesController.value,
+        );
 
     final int? semanticsMaxValueLength;
     if (_effectiveMaxLengthEnforcement != MaxLengthEnforcement.none &&
@@ -1464,8 +1503,9 @@ class _SDGATextFieldState extends State<SDGATextField>
     switch (Theme.of(context).platform) {
       case TargetPlatform.iOS:
         child = CupertinoTheme(
-          data: CupertinoTheme.of(context)
-              .copyWith(primaryColor: colors.texts.primary),
+          data: CupertinoTheme.of(
+            context,
+          ).copyWith(primaryColor: colors.texts.primary),
           child: child,
         );
         break;
@@ -1503,7 +1543,8 @@ class _SDGATextFieldState extends State<SDGATextField>
                         if (!_effectiveController.selection.isValid) {
                           _effectiveController.selection =
                               TextSelection.collapsed(
-                                  offset: _effectiveController.text.length);
+                                offset: _effectiveController.text.length,
+                              );
                         }
                         _requestKeyboard();
                       },
@@ -1512,12 +1553,13 @@ class _SDGATextFieldState extends State<SDGATextField>
                 onFocus: _isEnabled
                     ? () {
                         assert(
-                            _effectiveFocusNode.canRequestFocus,
-                            'Received SemanticsAction.focus from the engine. However, the FocusNode '
-                            'of this text field cannot gain focus. This likely indicates a bug. '
-                            'If this text field cannot be focused (e.g. because it is not '
-                            'enabled), then its corresponding semantics node must be configured '
-                            'such that the assistive technology cannot request focus on it.');
+                          _effectiveFocusNode.canRequestFocus,
+                          'Received SemanticsAction.focus from the engine. However, the FocusNode '
+                          'of this text field cannot gain focus. This likely indicates a bug. '
+                          'If this text field cannot be focused (e.g. because it is not '
+                          'enabled), then its corresponding semantics node must be configured '
+                          'such that the assistive technology cannot request focus on it.',
+                        );
 
                         if (_effectiveFocusNode.canRequestFocus &&
                             !_effectiveFocusNode.hasFocus) {

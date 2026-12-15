@@ -45,7 +45,8 @@ Offset _positionTooltip({
   final double horizontalOffset = childSize.width / 2;
 
   // Check if each position has enough space
-  final bool fitsBelow = childCenter.dy + verticalOffset + tooltipSize.height <=
+  final bool fitsBelow =
+      childCenter.dy + verticalOffset + tooltipSize.height <=
       size.height - margin;
   final bool fitsAbove =
       childCenter.dy - verticalOffset - tooltipSize.height >= margin;
@@ -53,55 +54,75 @@ Offset _positionTooltip({
       childCenter.dx - horizontalOffset - tooltipSize.width >= margin;
   final bool fitsAfter =
       childCenter.dx + horizontalOffset + tooltipSize.width <=
-          size.width - margin;
+      size.width - margin;
 
   // Try preferred position first
   switch (preferredPosition) {
     case SDGATooltipPosition.bottom:
       if (fitsBelow) {
-        final double y =
-            math.min(childCenter.dy + verticalOffset, size.height - margin);
+        final double y = math.min(
+          childCenter.dy + verticalOffset,
+          size.height - margin,
+        );
         final double flexibleSpace = size.width - tooltipSize.width;
         final double x = flexibleSpace <= 2 * margin
             ? flexibleSpace / 2.0
-            : clampDouble(childCenter.dx - tooltipSize.width / 2, margin,
-                flexibleSpace - margin);
+            : clampDouble(
+                childCenter.dx - tooltipSize.width / 2,
+                margin,
+                flexibleSpace - margin,
+              );
         return Offset(x, y);
       }
       break;
     case SDGATooltipPosition.top:
       if (fitsAbove) {
         final double y = math.max(
-            childCenter.dy - verticalOffset - tooltipSize.height, margin);
+          childCenter.dy - verticalOffset - tooltipSize.height,
+          margin,
+        );
         final double flexibleSpace = size.width - tooltipSize.width;
         final double x = flexibleSpace <= 2 * margin
             ? flexibleSpace / 2.0
-            : clampDouble(childCenter.dx - tooltipSize.width / 2, margin,
-                flexibleSpace - margin);
+            : clampDouble(
+                childCenter.dx - tooltipSize.width / 2,
+                margin,
+                flexibleSpace - margin,
+              );
         return Offset(x, y);
       }
       break;
     case SDGATooltipPosition.right:
       if (fitsAfter) {
-        final double x =
-            math.min(childCenter.dx + horizontalOffset, size.width - margin);
+        final double x = math.min(
+          childCenter.dx + horizontalOffset,
+          size.width - margin,
+        );
         final double flexibleSpace = size.height - tooltipSize.height;
         final double y = flexibleSpace <= 2 * margin
             ? flexibleSpace / 2.0
-            : clampDouble(childCenter.dy - tooltipSize.height / 2, margin,
-                flexibleSpace - margin);
+            : clampDouble(
+                childCenter.dy - tooltipSize.height / 2,
+                margin,
+                flexibleSpace - margin,
+              );
         return Offset(x, y);
       }
       break;
     case SDGATooltipPosition.left:
       if (fitsBefore) {
         final double x = math.max(
-            childCenter.dx - horizontalOffset - tooltipSize.width, margin);
+          childCenter.dx - horizontalOffset - tooltipSize.width,
+          margin,
+        );
         final double flexibleSpace = size.height - tooltipSize.height;
         final double y = flexibleSpace <= 2 * margin
             ? flexibleSpace / 2.0
-            : clampDouble(childCenter.dy - tooltipSize.height / 2, margin,
-                flexibleSpace - margin);
+            : clampDouble(
+                childCenter.dy - tooltipSize.height / 2,
+                margin,
+                flexibleSpace - margin,
+              );
         return Offset(x, y);
       }
       break;
@@ -116,13 +137,18 @@ Offset _positionTooltip({
       x = math.min(childCenter.dx + horizontalOffset, size.width - margin);
     } else {
       x = math.max(
-          childCenter.dx - horizontalOffset - tooltipSize.width, margin);
+        childCenter.dx - horizontalOffset - tooltipSize.width,
+        margin,
+      );
     }
     final double flexibleSpace = size.height - tooltipSize.height;
     final double y = flexibleSpace <= 2 * margin
         ? flexibleSpace / 2.0
-        : clampDouble(childCenter.dy - tooltipSize.height / 2, margin,
-            flexibleSpace - margin);
+        : clampDouble(
+            childCenter.dy - tooltipSize.height / 2,
+            margin,
+            flexibleSpace - margin,
+          );
     return Offset(x, y);
   } else {
     final double y;
@@ -130,13 +156,18 @@ Offset _positionTooltip({
       y = math.min(childCenter.dy + verticalOffset, size.height - margin);
     } else {
       y = math.max(
-          childCenter.dy - verticalOffset - tooltipSize.height, margin);
+        childCenter.dy - verticalOffset - tooltipSize.height,
+        margin,
+      );
     }
     final double flexibleSpace = size.width - tooltipSize.width;
     final double x = flexibleSpace <= 2 * margin
         ? flexibleSpace / 2.0
-        : clampDouble(childCenter.dx - tooltipSize.width / 2, margin,
-            flexibleSpace - margin);
+        : clampDouble(
+            childCenter.dx - tooltipSize.width / 2,
+            margin,
+            flexibleSpace - margin,
+          );
     return Offset(x, y);
   }
 }
@@ -159,26 +190,16 @@ Offset _positionTooltip({
 /// This widget doesn't affect [MouseRegion]s that aren't [_ExclusiveMouseRegion]s,
 /// or other [HitTestTarget]s in the tree.
 class _ExclusiveMouseRegion extends MouseRegion {
-  const _ExclusiveMouseRegion({
-    super.onEnter,
-    super.onExit,
-    super.child,
-  });
+  const _ExclusiveMouseRegion({super.onEnter, super.onExit, super.child});
 
   @override
   _RenderExclusiveMouseRegion createRenderObject(BuildContext context) {
-    return _RenderExclusiveMouseRegion(
-      onEnter: onEnter,
-      onExit: onExit,
-    );
+    return _RenderExclusiveMouseRegion(onEnter: onEnter, onExit: onExit);
   }
 }
 
 class _RenderExclusiveMouseRegion extends RenderMouseRegion {
-  _RenderExclusiveMouseRegion({
-    super.onEnter,
-    super.onExit,
-  });
+  _RenderExclusiveMouseRegion({super.onEnter, super.onExit});
 
   static bool isOutermostMouseRegion = true;
   static bool foundInnermostMouseRegion = false;
@@ -546,8 +567,10 @@ class SDGATooltipState extends State<SDGATooltip>
     return false;
   }
 
-  void _scheduleShowTooltip(
-      {required Duration withDelay, Duration? showDuration}) {
+  void _scheduleShowTooltip({
+    required Duration withDelay,
+    Duration? showDuration,
+  }) {
     assert(mounted);
     void show() {
       assert(mounted);
@@ -611,11 +634,11 @@ class SDGATooltipState extends State<SDGATooltip>
     };
     switch (widget.triggerMode) {
       case TooltipTriggerMode.longPress:
-        final LongPressGestureRecognizer recognizer =
-            _longPressRecognizer ??= LongPressGestureRecognizer(
-          debugOwner: this,
-          supportedDevices: triggerModeDeviceKinds,
-        );
+        final LongPressGestureRecognizer recognizer = _longPressRecognizer ??=
+            LongPressGestureRecognizer(
+              debugOwner: this,
+              supportedDevices: triggerModeDeviceKinds,
+            );
         recognizer
           ..onLongPressCancel = _handleTapToDismiss
           ..onLongPress = _handleLongPress
@@ -625,7 +648,9 @@ class SDGATooltipState extends State<SDGATooltip>
       case TooltipTriggerMode.tap:
         final TapGestureRecognizer recognizer = _tapRecognizer ??=
             TapGestureRecognizer(
-                debugOwner: this, supportedDevices: triggerModeDeviceKinds);
+              debugOwner: this,
+              supportedDevices: triggerModeDeviceKinds,
+            );
         recognizer
           ..onTapCancel = _handleTapToDismiss
           ..onTap = _handleTap
@@ -677,8 +702,9 @@ class SDGATooltipState extends State<SDGATooltip>
     _scheduleShowTooltip(
       withDelay: Duration.zero,
       // _activeHoveringPointerDevices keep the tooltip visible.
-      showDuration:
-          _activeHoveringPointerDevices.isEmpty ? widget.showDuration : null,
+      showDuration: _activeHoveringPointerDevices.isEmpty
+          ? widget.showDuration
+          : null,
     );
   }
 
@@ -721,16 +747,20 @@ class SDGATooltipState extends State<SDGATooltip>
     // already been removed from _activeHoveringPointerDevices of the tooltips
     // that are no longer being hovered over.
     final List<SDGATooltipState> tooltipsToDismiss = SDGATooltip._openedTooltips
-        .where((SDGATooltipState tooltip) =>
-            tooltip._activeHoveringPointerDevices.isEmpty)
+        .where(
+          (SDGATooltipState tooltip) =>
+              tooltip._activeHoveringPointerDevices.isEmpty,
+        )
         .toList();
     for (final SDGATooltipState tooltip in tooltipsToDismiss) {
       assert(tooltip.mounted);
       tooltip._scheduleDismissTooltip(withDelay: Duration.zero);
     }
     _scheduleShowTooltip(
-        withDelay:
-            tooltipsToDismiss.isNotEmpty ? Duration.zero : widget.waitDuration);
+      withDelay: tooltipsToDismiss.isNotEmpty
+          ? Duration.zero
+          : widget.waitDuration,
+    );
   }
 
   void _handleMouseExit(PointerExitEvent event) {
@@ -769,14 +799,16 @@ class SDGATooltipState extends State<SDGATooltip>
     // Listen to global pointer events so that we can hide a tooltip immediately
     // if some other control is clicked on. Pointer events are dispatched to
     // global routes **after** other routes.
-    GestureBinding.instance.pointerRouter
-        .addGlobalRoute(_handleGlobalPointerEvent);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(
+      _handleGlobalPointerEvent,
+    );
   }
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter
-        .removeGlobalRoute(_handleGlobalPointerEvent);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(
+      _handleGlobalPointerEvent,
+    );
     _removeFromOpenedTooltips();
     // _longPressRecognizer.dispose() and _tapRecognizer.dispose() may call
     // their registered onCancel callbacks if there's a gesture in progress.
@@ -828,7 +860,9 @@ class SDGATooltipState extends State<SDGATooltip>
   }
 
   Widget _buildTooltipOverlay(
-      BuildContext context, OverlayChildLayoutInfo layoutInfo) {
+    BuildContext context,
+    OverlayChildLayoutInfo layoutInfo,
+  ) {
     if (layoutInfo.childPaintTransform.determinant() == 0.0) {
       // The child is not visible.
       return const SizedBox.shrink();
@@ -878,9 +912,10 @@ class SDGATooltipState extends State<SDGATooltip>
     final colors = SDGAColorScheme.of(context);
     Widget child = DefaultTextStyle(
       style: SDGATextStyles.textExtraSmallRegular.copyWith(
-          color: widget.inverted
-              ? colors.tooltips.textParagraphDark
-              : colors.tooltips.textParagraphLight),
+        color: widget.inverted
+            ? colors.tooltips.textParagraphDark
+            : colors.tooltips.textParagraphLight,
+      ),
       child: widget.body,
     );
     if (widget.title != null) {
@@ -890,9 +925,10 @@ class SDGATooltipState extends State<SDGATooltip>
         children: [
           DefaultTextStyle(
             style: SDGATextStyles.textExtraSmallSemiBold.copyWith(
-                color: widget.inverted
-                    ? colors.tooltips.textHeadingDark
-                    : colors.tooltips.textHeadingLight),
+              color: widget.inverted
+                  ? colors.tooltips.textHeadingDark
+                  : colors.tooltips.textHeadingLight,
+            ),
             child: widget.title!,
           ),
           const SizedBox(height: SDGANumbers.spacingXS),
@@ -949,7 +985,9 @@ class _SDGATooltip extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderSDGATooltip renderObject) {
+    BuildContext context,
+    _RenderSDGATooltip renderObject,
+  ) {
     renderObject
       ..showBeak = showBeak
       ..preferredPosition = preferredPosition
@@ -980,14 +1018,14 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     BoxConstraints? tooltipConstraints,
     TooltipPositionDelegate? positionDelegate,
     RenderBox? child,
-  })  : _showBeak = showBeak,
-        _preferredPosition = preferredPosition,
-        _color = color,
-        _target = target,
-        _targetSize = targetSize,
-        _tooltipConstraints = tooltipConstraints,
-        _positionDelegate = positionDelegate,
-        super(child);
+  }) : _showBeak = showBeak,
+       _preferredPosition = preferredPosition,
+       _color = color,
+       _target = target,
+       _targetSize = targetSize,
+       _tooltipConstraints = tooltipConstraints,
+       _positionDelegate = positionDelegate,
+       super(child);
 
   BoxConstraints? get tooltipConstraints => _tooltipConstraints;
   BoxConstraints? _tooltipConstraints;
@@ -1054,8 +1092,9 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     final EdgeInsets padding = _resolvedPadding;
     if (child != null) {
       // Relies on double.infinity absorption.
-      return child!
-              .getMinIntrinsicWidth(math.max(0.0, height - padding.vertical)) +
+      return child!.getMinIntrinsicWidth(
+            math.max(0.0, height - padding.vertical),
+          ) +
           padding.horizontal;
     }
     return padding.horizontal;
@@ -1066,8 +1105,9 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     final EdgeInsets padding = _resolvedPadding;
     if (child != null) {
       // Relies on double.infinity absorption.
-      return child!
-              .getMaxIntrinsicWidth(math.max(0.0, height - padding.vertical)) +
+      return child!.getMaxIntrinsicWidth(
+            math.max(0.0, height - padding.vertical),
+          ) +
           padding.horizontal;
     }
     return padding.horizontal;
@@ -1079,7 +1119,8 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     if (child != null) {
       // Relies on double.infinity absorption.
       return child!.getMinIntrinsicHeight(
-              math.max(0.0, width - padding.horizontal)) +
+            math.max(0.0, width - padding.horizontal),
+          ) +
           padding.vertical;
     }
     return padding.vertical;
@@ -1091,7 +1132,8 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     if (child != null) {
       // Relies on double.infinity absorption.
       return child!.getMaxIntrinsicHeight(
-              math.max(0.0, width - padding.horizontal)) +
+            math.max(0.0, width - padding.horizontal),
+          ) +
           padding.vertical;
     }
     return padding.vertical;
@@ -1106,15 +1148,19 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     }
     final BoxConstraints innerConstraints = constraints.deflate(padding);
     final Size childSize = child!.getDryLayout(innerConstraints);
-    return constraints.constrain(Size(
-      padding.horizontal + childSize.width,
-      padding.vertical + childSize.height,
-    ));
+    return constraints.constrain(
+      Size(
+        padding.horizontal + childSize.width,
+        padding.vertical + childSize.height,
+      ),
+    );
   }
 
   @override
   double? computeDryBaseline(
-      covariant BoxConstraints constraints, TextBaseline baseline) {
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
     final RenderBox? child = this.child;
     if (child == null) {
       return null;
@@ -1123,22 +1169,25 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     final BoxConstraints innerConstraints = constraints.deflate(padding);
     final BaselineOffset result =
         BaselineOffset(child.getDryBaseline(innerConstraints, baseline)) +
-            padding.top;
+        padding.top;
     return result.offset;
   }
 
   @override
   void performLayout() {
     Offset getPosition() => _positionTooltip(
-          size: Size(
-              this.constraints.biggest.width, this.constraints.biggest.height),
-          tooltipSize: child!.size,
-          childCenter: target,
-          childSize: targetSize,
-          preferredPosition: preferredPosition,
-        );
-    final BoxConstraints constraints =
-        this.constraints.enforce(const BoxConstraints(maxWidth: 240));
+      size: Size(
+        this.constraints.biggest.width,
+        this.constraints.biggest.height,
+      ),
+      tooltipSize: child!.size,
+      childCenter: target,
+      childSize: targetSize,
+      preferredPosition: preferredPosition,
+    );
+    final BoxConstraints constraints = this.constraints.enforce(
+      const BoxConstraints(maxWidth: 240),
+    );
     final EdgeInsets padding = _resolvedPadding;
     if (child == null) {
       size = constraints.constrain(Size(padding.horizontal, padding.vertical));
@@ -1150,8 +1199,8 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     BoxConstraints innerConstraints = custom == null
         ? constraints.deflate(padding).loosen()
         : custom
-            .deflate(padding)
-            .enforce(this.constraints.loosen().deflate(padding));
+              .deflate(padding)
+              .enforce(this.constraints.loosen().deflate(padding));
     child!.layout(innerConstraints, parentUsesSize: true);
     if (positionDelegate != null) {
       _layoutWithDelegate(padding);
@@ -1161,11 +1210,13 @@ class _RenderSDGATooltip extends RenderShiftedBox {
         // Leave room for the beak within the default maximum width.
         if (target.dy < tooltipPosition.dy ||
             target.dy > tooltipPosition.dy + child!.size.height) {
-          innerConstraints =
-              innerConstraints.deflate(const EdgeInsets.only(top: 6));
+          innerConstraints = innerConstraints.deflate(
+            const EdgeInsets.only(top: 6),
+          );
         } else {
-          innerConstraints =
-              innerConstraints.deflate(const EdgeInsets.only(left: 6));
+          innerConstraints = innerConstraints.deflate(
+            const EdgeInsets.only(left: 6),
+          );
         }
         child!.layout(innerConstraints, parentUsesSize: true);
         tooltipPosition = getPosition();
@@ -1183,33 +1234,52 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     if (child == null) {
       super.paint(context, offset);
     } else {
-      final Size containerSize =
-          Size(child!.size.width + 16, child!.size.height + 16);
+      final Size containerSize = Size(
+        child!.size.width + 16,
+        child!.size.height + 16,
+      );
       final Matrix4 matrix = Matrix4.translationValues(
-          _containerOffset.dx, _containerOffset.dy, 0);
-      final Path path =
-          _getPath(containerSize, _beak, _beakAnchor - _containerOffset);
+        _containerOffset.dx,
+        _containerOffset.dy,
+        0,
+      );
+      final Path path = _getPath(
+        containerSize,
+        _beak,
+        _beakAnchor - _containerOffset,
+      );
 
       for (final BoxShadow shadow in SDGAShadows.shadowLarge) {
         final Paint paint = shadow.toPaint();
         final Matrix4 shadowMatrix = Matrix4.identity()
           ..translateByDouble(
-              containerSize.width / 2, containerSize.height / 2, 0, 1)
+            containerSize.width / 2,
+            containerSize.height / 2,
+            0,
+            1,
+          )
           ..scaleByDouble(
-              (containerSize.width + shadow.spreadRadius * 2) /
-                  containerSize.width,
-              (containerSize.height + shadow.spreadRadius * 2) /
-                  containerSize.height,
-              (containerSize.width + shadow.spreadRadius * 2) /
-                  containerSize.width,
-              1)
+            (containerSize.width + shadow.spreadRadius * 2) /
+                containerSize.width,
+            (containerSize.height + shadow.spreadRadius * 2) /
+                containerSize.height,
+            (containerSize.width + shadow.spreadRadius * 2) /
+                containerSize.width,
+            1,
+          )
           ..translateByDouble(
-              -containerSize.width / 2, -containerSize.height / 2, 0, 1);
+            -containerSize.width / 2,
+            -containerSize.height / 2,
+            0,
+            1,
+          );
         final Path shadowPath = path
-            .shift(Offset(
-              shadow.offset.dx,
-              shadow.offset.dy * (_beak == _BeakPosition.bottom ? -1 : 1),
-            ))
+            .shift(
+              Offset(
+                shadow.offset.dx,
+                shadow.offset.dy * (_beak == _BeakPosition.bottom ? -1 : 1),
+              ),
+            )
             .transform(shadowMatrix.storage);
         assert(() {
           if (debugDisableShadows && shadow.blurStyle == BlurStyle.outer) {
@@ -1226,8 +1296,10 @@ class _RenderSDGATooltip extends RenderShiftedBox {
           return true;
         }());
       }
-      context.canvas
-          .drawPath(path.transform(matrix.storage), Paint()..color = color);
+      context.canvas.drawPath(
+        path.transform(matrix.storage),
+        Paint()..color = color,
+      );
       context.paintChild(child!, _childOffset);
     }
   }
@@ -1271,17 +1343,17 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     const double inset = SDGANumbers.radiusSmall + _kBeakSize;
     double clampAlong(double value, double start, double end) =>
         end - start < 2 * inset
-            ? (start + end) / 2
-            : clampDouble(value, start + inset, end - inset);
+        ? (start + end) / 2
+        : clampDouble(value, start + inset, end - inset);
     _beakAnchor = switch (_beak) {
       _BeakPosition.top || _BeakPosition.bottom => Offset(
-          clampAlong(target.dx, bubble.left, bubble.right),
-          target.dy,
-        ),
+        clampAlong(target.dx, bubble.left, bubble.right),
+        target.dy,
+      ),
       _BeakPosition.left || _BeakPosition.right => Offset(
-          target.dx,
-          clampAlong(target.dy, bubble.top, bubble.bottom),
-        ),
+        target.dx,
+        clampAlong(target.dy, bubble.top, bubble.bottom),
+      ),
       _BeakPosition.none => target,
     };
   }
@@ -1355,7 +1427,11 @@ class _RenderSDGATooltip extends RenderShiftedBox {
     }
     path.lineTo(size.width, size.height - radius);
     path.quadraticBezierTo(
-        size.width, size.height, size.width - radius, size.height);
+      size.width,
+      size.height,
+      size.width - radius,
+      size.height,
+    );
 
     if (position == _BeakPosition.bottom) {
       final cp = Offset(target.dx, size.height + bs);

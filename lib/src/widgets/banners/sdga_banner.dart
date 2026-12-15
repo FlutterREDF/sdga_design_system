@@ -28,8 +28,10 @@ class SDGABanner extends StatelessWidget {
     this.onButtonPressed,
     this.linkChild,
     this.buttonChild,
-  }) : assert(content != null || contentWidget != null,
-            'You must provide a [content] or [contentWidget]');
+  }) : assert(
+         content != null || contentWidget != null,
+         'You must provide a [content] or [contentWidget]',
+       );
 
   /// The type of banner to display, which determines the color scheme.
   final SDGAAlertType type;
@@ -94,8 +96,9 @@ class SDGABanner extends StatelessWidget {
                 ],
                 if (title != null || titleWidget != null)
                   DefaultTextStyle(
-                    style: SDGATextStyles.textMediumBold
-                        .copyWith(color: type.color.getTextColor(colors)),
+                    style: SDGATextStyles.textMediumBold.copyWith(
+                      color: type.color.getTextColor(colors),
+                    ),
                     child: Expanded(child: titleWidget ?? Text(title!)),
                   ),
                 if (onDismissPressed != null)
@@ -106,8 +109,9 @@ class SDGABanner extends StatelessWidget {
           if (hasContent) ...[
             const SizedBox(height: SDGANumbersNotifications.gap),
             DefaultTextStyle(
-              style: SDGATextStyles.textMediumRegular
-                  .copyWith(color: type.color.getTextColor(colors)),
+              style: SDGATextStyles.textMediumRegular.copyWith(
+                color: type.color.getTextColor(colors),
+              ),
               child: contentWidget ?? Text(content!),
             ),
           ],

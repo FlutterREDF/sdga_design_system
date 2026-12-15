@@ -64,8 +64,7 @@ void main() {
 
   group('SDGADropdownInput keyboard navigation', () {
     for (final direction in TextDirection.values) {
-      testWidgets(
-          'arrows skip titles, dividers and disabled items and wrap '
+      testWidgets('arrows skip titles, dividers and disabled items and wrap '
           '(${direction.name})', (tester) async {
         await _pumpAndFocus(
           tester,
@@ -97,14 +96,18 @@ void main() {
     }
 
     testWidgets('up first highlights the last item', (tester) async {
-      await _pumpAndFocus(tester, focusNode,
-          SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems));
+      await _pumpAndFocus(
+        tester,
+        focusNode,
+        SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems),
+      );
       await _key(tester, LogicalKeyboardKey.arrowUp);
       expect(_highlighted(tester), 'Four');
     });
 
-    testWidgets('the first press highlights the current selection',
-        (tester) async {
+    testWidgets('the first press highlights the current selection', (
+      tester,
+    ) async {
       await _pumpAndFocus(
         tester,
         focusNode,
@@ -121,8 +124,9 @@ void main() {
       expect(_highlighted(tester), 'Four');
     });
 
-    testWidgets('Enter selects the highlighted item and closes the menu',
-        (tester) async {
+    testWidgets('Enter selects the highlighted item and closes the menu', (
+      tester,
+    ) async {
       final selected = <int?>[];
       await _pumpAndFocus(
         tester,
@@ -158,10 +162,14 @@ void main() {
       expect(selected, isEmpty);
     });
 
-    testWidgets('the highlight is cleared when the menu reopens',
-        (tester) async {
-      await _pumpAndFocus(tester, focusNode,
-          SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems));
+    testWidgets('the highlight is cleared when the menu reopens', (
+      tester,
+    ) async {
+      await _pumpAndFocus(
+        tester,
+        focusNode,
+        SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems),
+      );
       await _key(tester, LogicalKeyboardKey.arrowDown);
       await _key(tester, LogicalKeyboardKey.escape);
       focusNode.requestFocus();
@@ -170,26 +178,38 @@ void main() {
       expect(_highlighted(tester), isNull);
     });
 
-    testWidgets('the highlighted item is drawn like a focused item',
-        (tester) async {
-      await _pumpAndFocus(tester, focusNode,
-          SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems));
+    testWidgets('the highlighted item is drawn like a focused item', (
+      tester,
+    ) async {
+      await _pumpAndFocus(
+        tester,
+        focusNode,
+        SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems),
+      );
       Border? borderOf(String label) {
-        final box = tester.widget<DecoratedBox>(find
-            .ancestor(of: find.text(label), matching: find.byType(DecoratedBox))
-            .first);
+        final box = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.text(label),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
         return (box.decoration as BoxDecoration).border as Border?;
       }
 
       expect(borderOf('One'), isNull);
       await _key(tester, LogicalKeyboardKey.arrowDown);
-      expect(borderOf('One'),
-          Border.all(color: colorsOf(tester).controls.neutralFocused));
+      expect(
+        borderOf('One'),
+        Border.all(color: colorsOf(tester).controls.neutralFocused),
+      );
       expect(borderOf('Three'), isNull);
     });
 
-    testWidgets('multiselect: Enter toggles the highlighted item, menu stays',
-        (tester) async {
+    testWidgets('multiselect: Enter toggles the highlighted item, menu stays', (
+      tester,
+    ) async {
       final changes = <List<int>>[];
       await _pumpAndFocus(
         tester,
@@ -214,8 +234,9 @@ void main() {
       expect(changes.last, [1]);
     });
 
-    testWidgets('searchable: typing filters and highlights the first match',
-        (tester) async {
+    testWidgets('searchable: typing filters and highlights the first match', (
+      tester,
+    ) async {
       final selected = <int?>[];
       const items = <SDGADropdownItem<int>>[
         SDGADropdownItem(value: 1, label: 'Riyadh'),
@@ -249,8 +270,13 @@ void main() {
       // Left and right move the caret, not the highlight.
       await _key(tester, LogicalKeyboardKey.arrowLeft);
       expect(_highlighted(tester), 'Dammam');
-      expect(tester.widget<EditableText>(find.byType(EditableText))
-          .controller.selection, const TextSelection.collapsed(offset: 0));
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .controller
+            .selection,
+        const TextSelection.collapsed(offset: 0),
+      );
 
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
@@ -258,8 +284,9 @@ void main() {
       expect(_isOpen(tester), isFalse);
     });
 
-    testWidgets('searchable: clearing the text clears the highlight',
-        (tester) async {
+    testWidgets('searchable: clearing the text clears the highlight', (
+      tester,
+    ) async {
       const items = <SDGADropdownItem<int>>[
         SDGADropdownItem(value: 1, label: 'Riyadh'),
         SDGADropdownItem(value: 2, label: 'Dammam'),
@@ -281,8 +308,9 @@ void main() {
       expect(_highlighted(tester), isNull);
     });
 
-    testWidgets('searchable multiselect: submitting keeps the field focused',
-        (tester) async {
+    testWidgets('searchable multiselect: submitting keeps the field focused', (
+      tester,
+    ) async {
       final changes = <List<int>>[];
       const items = <SDGADropdownItem<int>>[
         SDGADropdownItem(value: 1, label: 'Riyadh'),
@@ -325,11 +353,14 @@ void main() {
             ],
           ),
         );
-        Rect menuRect() => tester.getRect(find
-            .ancestor(
+        Rect menuRect() => tester.getRect(
+          find
+              .ancestor(
                 of: find.byType(RenderDropdownItem<int>).first,
-                matching: find.byType(Scrollable))
-            .first);
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         bool fullyVisible(String label) {
           final rect = tester.getRect(find.text(label));
           final menu = menuRect();
@@ -369,10 +400,14 @@ void main() {
       expect(_isOpen(tester), isFalse);
     });
 
-    testWidgets('disabled and read-only dropdowns ignore the keys',
-        (tester) async {
-      await _pumpAndFocus(tester, focusNode,
-          SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems));
+    testWidgets('disabled and read-only dropdowns ignore the keys', (
+      tester,
+    ) async {
+      await _pumpAndFocus(
+        tester,
+        focusNode,
+        SDGADropdownInput<int>(focusNode: focusNode, items: _groupedItems),
+      );
       await _key(tester, LogicalKeyboardKey.escape);
       expect(_isOpen(tester), isFalse);
       // Closed: arrows do nothing and don't throw.
@@ -398,13 +433,17 @@ void main() {
 
   group('SDGADropdownInput item semantics', () {
     SemanticsData dataOf(WidgetTester tester, String label) => tester
-        .getSemantics(find.descendant(
+        .getSemantics(
+          find.descendant(
             of: find.byType(RenderDropdownItem<int>),
-            matching: find.text(label)))
+            matching: find.text(label),
+          ),
+        )
         .getSemanticsData();
 
-    testWidgets('items are menu items with enabled and selected state',
-        (tester) async {
+    testWidgets('items are menu items with enabled and selected state', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await pumpSDGA(
         tester,
@@ -433,8 +472,9 @@ void main() {
 
       // Group titles are plain text, inside the menu.
       expect(dataOf(tester, 'Group A').role, SemanticsRole.none);
-      final menu = allSemanticsNodes(tester)
-          .where((n) => n.getSemanticsData().role == SemanticsRole.menu);
+      final menu = allSemanticsNodes(
+        tester,
+      ).where((n) => n.getSemanticsData().role == SemanticsRole.menu);
       expect(menu, hasLength(1));
       handle.dispose();
     });
@@ -462,8 +502,10 @@ void main() {
 
       await tester.tap(find.text('Three'));
       await tester.pumpAndSettle();
-      expect(dataOf(tester, 'Three').flagsCollection.isChecked,
-          CheckedState.isTrue);
+      expect(
+        dataOf(tester, 'Three').flagsCollection.isChecked,
+        CheckedState.isTrue,
+      );
       handle.dispose();
     });
 

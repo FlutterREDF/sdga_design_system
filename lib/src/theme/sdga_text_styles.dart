@@ -36,10 +36,7 @@ class SDGATextStyle extends TextStyle {
     super.debugLabel,
     super.fontFamilyFallback,
     super.overflow,
-  }) : super(
-          fontFamily: 'IBMPlexSansArabic',
-          package: 'sdga_design_system',
-        );
+  }) : super(fontFamily: 'IBMPlexSansArabic', package: 'sdga_design_system');
 }
 
 /// Defines the complete set of text styles used in the SDGA design system.

@@ -117,10 +117,12 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
         border.top.toPaint()..strokeCap = StrokeCap.round,
       );
     }
-    final BorderSide left =
-        textDirection == TextDirection.rtl ? border.end : border.start;
-    final BorderSide right =
-        textDirection == TextDirection.rtl ? border.start : border.end;
+    final BorderSide left = textDirection == TextDirection.rtl
+        ? border.end
+        : border.start;
+    final BorderSide right = textDirection == TextDirection.rtl
+        ? border.start
+        : border.end;
     if (left.width > 0) {
       canvas.drawLine(
         Offset(rect.left + left.strokeInset, rect.top + padding),
@@ -139,10 +141,7 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
 
   @override
   SDGAIndicatorBorder scale(double t) {
-    return SDGAIndicatorBorder(
-      border: border.scale(t),
-      padding: padding,
-    );
+    return SDGAIndicatorBorder(border: border.scale(t), padding: padding);
   }
 
   @override
@@ -249,10 +248,13 @@ class SDGADoubleBorder extends SDGACustomBorder {
   bool get isUniform => firstBorder.isUniform && secondBorder.isUniform;
 
   @override
-  void paint(Canvas canvas, Rect rect,
-      {TextDirection? textDirection,
-      BoxShape shape = BoxShape.rectangle,
-      BorderRadius? borderRadius}) {
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    TextDirection? textDirection,
+    BoxShape shape = BoxShape.rectangle,
+    BorderRadius? borderRadius,
+  }) {
     firstBorder.paint(
       canvas,
       rect,
@@ -407,8 +409,9 @@ class SDGADashedBorder extends SDGACustomBorder {
   SDGADashedBorder scale(double t) {
     return SDGADashedBorder(
       border: border.scale(t),
-      circularInterval:
-          circularInterval.map((e) => math.max(0.0, e * t)).toList(),
+      circularInterval: circularInterval
+          .map((e) => math.max(0.0, e * t))
+          .toList(),
     );
   }
 
@@ -465,11 +468,14 @@ class SDGADashedBorder extends SDGACustomBorder {
             ? List.generate(
                 a.circularInterval.length,
                 (i) => lerpDouble(
-                    a.circularInterval[i], b.circularInterval[i], t)!,
+                  a.circularInterval[i],
+                  b.circularInterval[i],
+                  t,
+                )!,
               )
             : t < 0.5
-                ? a.circularInterval
-                : b.circularInterval,
+            ? a.circularInterval
+            : b.circularInterval,
       );
     } else if (a is SDGADashedBorder && b == null) {
       return a.lerpFromBorder(t);
@@ -482,8 +488,11 @@ class SDGADashedBorder extends SDGACustomBorder {
     }
   }
 
-  static Path _getPath(
-      {required Rect rect, required BoxShape shape, BorderRadius? radius}) {
+  static Path _getPath({
+    required Rect rect,
+    required BoxShape shape,
+    BorderRadius? radius,
+  }) {
     Path path;
     switch (shape) {
       case BoxShape.rectangle:
@@ -501,8 +510,9 @@ class SDGADashedBorder extends SDGACustomBorder {
   }
 
   Path _dashPath(Path source) {
-    final List<double> intervals =
-        circularInterval.map((e) => math.max(0.0, e)).toList();
+    final List<double> intervals = circularInterval
+        .map((e) => math.max(0.0, e))
+        .toList();
     // Without a positive pattern length the loop below would never advance.
     if (intervals.fold<double>(0, (a, b) => a + b) <= 0) {
       return source;
@@ -516,7 +526,9 @@ class SDGADashedBorder extends SDGACustomBorder {
         final double len = intervals[index % intervals.length];
         if (draw) {
           dest.addPath(
-              metric.extractPath(distance, distance + len), Offset.zero);
+            metric.extractPath(distance, distance + len),
+            Offset.zero,
+          );
         }
         distance += len;
         draw = !draw;
@@ -596,45 +608,27 @@ class SDGAPickerSelectionBorder extends ShapeBorder {
       path.addRect(rect);
     } else if (capStart && capEnd) {
       // Both caps: fully rounded rectangle
-      path.addRRect(
-        RRect.fromRectAndRadius(rect, radius),
-      );
+      path.addRRect(RRect.fromRectAndRadius(rect, radius));
     } else if (capStart) {
       // Only start cap: rounded on start (left in LTR, right in RTL)
       if (isLTR) {
         path.addRRect(
-          RRect.fromRectAndCorners(
-            rect,
-            topLeft: radius,
-            bottomLeft: radius,
-          ),
+          RRect.fromRectAndCorners(rect, topLeft: radius, bottomLeft: radius),
         );
       } else {
         path.addRRect(
-          RRect.fromRectAndCorners(
-            rect,
-            topRight: radius,
-            bottomRight: radius,
-          ),
+          RRect.fromRectAndCorners(rect, topRight: radius, bottomRight: radius),
         );
       }
     } else {
       // Only end cap: rounded on end (right in LTR, left in RTL)
       if (isLTR) {
         path.addRRect(
-          RRect.fromRectAndCorners(
-            rect,
-            topRight: radius,
-            bottomRight: radius,
-          ),
+          RRect.fromRectAndCorners(rect, topRight: radius, bottomRight: radius),
         );
       } else {
         path.addRRect(
-          RRect.fromRectAndCorners(
-            rect,
-            topLeft: radius,
-            bottomLeft: radius,
-          ),
+          RRect.fromRectAndCorners(rect, topLeft: radius, bottomLeft: radius),
         );
       }
     }

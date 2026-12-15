@@ -41,10 +41,7 @@ class _AvatarsPageState extends BaseComponentsPageState<AvatarsPage> {
       icon: const Icon(Icons.person_outline),
       initials: "OG",
       square: _square,
-      image: Image.asset(
-        'assets/sample_image.png',
-        fit: BoxFit.cover,
-      ),
+      image: Image.asset('assets/sample_image.png', fit: BoxFit.cover),
     );
   }
 
@@ -55,9 +52,7 @@ class _AvatarsPageState extends BaseComponentsPageState<AvatarsPage> {
       _buildSizeProperty(),
       _buildSquareProperty(),
       _buildGroupProperty(),
-      if (_group) ...[
-        _buildStackedGroupProperty(),
-      ],
+      if (_group) ...[_buildStackedGroupProperty()],
     ];
   }
 

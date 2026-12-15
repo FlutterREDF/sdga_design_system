@@ -27,9 +27,15 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   _DatePickerMode _mode = _DatePickerMode.calendar;
   DateTime _selectedDate = DateTime.now();
   late final DateTime _firstDate = DateTime(
-      DateTime.now().year - 12, DateTime.now().month, DateTime.now().day);
+    DateTime.now().year - 12,
+    DateTime.now().month,
+    DateTime.now().day,
+  );
   late final DateTime _lastDate = DateTime(
-      DateTime.now().year + 12, DateTime.now().month, DateTime.now().day);
+    DateTime.now().year + 12,
+    DateTime.now().month,
+    DateTime.now().day,
+  );
   Duration _selectedTime = Duration.zero;
   CupertinoDatePickerMode _cupertinoMode = CupertinoDatePickerMode.date;
   CupertinoTimerPickerMode _timerMode = CupertinoTimerPickerMode.hms;
@@ -153,8 +159,9 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
         final formatter = DateFormat('dd MMMM yyyy', 'en');
         final hijriFormatter = HijriDateFormat('dd MMMM yyyy', 'en');
         final gregorianDateStr = formatter.format(_selectedDate);
-        final hijriDateStr =
-            hijriFormatter.format(HijriDateTime.fromDatetime(_selectedDate));
+        final hijriDateStr = hijriFormatter.format(
+          HijriDateTime.fromDatetime(_selectedDate),
+        );
         return Padding(
           padding: const EdgeInsets.all(SDGANumbers.spacingXL),
           child: Column(
@@ -265,9 +272,11 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
                         initialDateRange: _selectedRangeDate != null
                             ? DateTimeRange<HijriDateTime>(
                                 start: HijriDateTime.fromDatetime(
-                                    _selectedRangeDate!.start),
+                                  _selectedRangeDate!.start,
+                                ),
                                 end: HijriDateTime.fromDatetime(
-                                    _selectedRangeDate!.end),
+                                  _selectedRangeDate!.end,
+                                ),
                               )
                             : null,
                         initialEntryMode: _calendarMode,
@@ -296,11 +305,8 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
       child: Column(
         children: [
           const SizedBox(height: SDGANumbers.spacingXL),
-          Text(
-            'Selected: $dateStr',
-            style: SDGATextStyles.textMediumMedium,
-          ),
-          content
+          Text('Selected: $dateStr', style: SDGATextStyles.textMediumMedium),
+          content,
         ],
       ),
     );
@@ -382,10 +388,16 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
 
     // Compare only the date part, ignoring time
     final dateOnly = DateTime(gregorian.year, gregorian.month, gregorian.day);
-    final firstDateOnly =
-        DateTime(_firstDate.year, _firstDate.month, _firstDate.day);
-    final lastDateOnly =
-        DateTime(_lastDate.year, _lastDate.month, _lastDate.day);
+    final firstDateOnly = DateTime(
+      _firstDate.year,
+      _firstDate.month,
+      _firstDate.day,
+    );
+    final lastDateOnly = DateTime(
+      _lastDate.year,
+      _lastDate.month,
+      _lastDate.day,
+    );
 
     if (dateOnly.isAfter(firstDateOnly) && dateOnly.isBefore(lastDateOnly) ||
         dateOnly.isAtSameMomentAs(firstDateOnly) ||

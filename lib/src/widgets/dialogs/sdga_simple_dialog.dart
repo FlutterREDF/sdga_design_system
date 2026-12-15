@@ -110,14 +110,15 @@ class SDGASimpleDialog extends StatelessWidget {
 
     // The paddingScaleFactor is used to adjust the padding of Dialog
     // children.
-    final TextStyle defaultTextStyle =
-        SDGATextStyles.textLargeSemiBold.copyWith(color: colors.texts.display);
+    final TextStyle defaultTextStyle = SDGATextStyles.textLargeSemiBold
+        .copyWith(color: colors.texts.display);
     final double fontSize = defaultTextStyle.fontSize ?? kDefaultFontSize;
-    final double fontSizeToScale =
-        fontSize == 0.0 ? kDefaultFontSize : fontSize;
+    final double fontSizeToScale = fontSize == 0.0
+        ? kDefaultFontSize
+        : fontSize;
     final double effectiveTextScale =
         MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
-            fontSizeToScale;
+        fontSizeToScale;
     final double paddingScaleFactor = _scalePadding(effectiveTextScale);
 
     Widget? titleWidget;
@@ -240,10 +241,12 @@ class SDGASimpleDialogOption extends StatelessWidget {
           disabled: colors.globals.textDefaultDisabled,
         ),
       ),
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       child: Padding(
-        padding: padding ??
+        padding:
+            padding ??
             const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
         // Merge so the state colour from [SDGAAction.textColor] (for example
         // the disabled colour) is kept.

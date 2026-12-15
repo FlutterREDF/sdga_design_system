@@ -142,9 +142,10 @@ class SDGAListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final TextStyle mainStyle = SDGATextStyles.textMediumMedium.copyWith(
-        color: enabled
-            ? colors.texts.defaultColor
-            : colors.globals.textDefaultDisabled);
+      color: enabled
+          ? colors.texts.defaultColor
+          : colors.globals.textDefaultDisabled,
+    );
 
     Widget? leadingIcon;
     if (leading != null) {
@@ -165,9 +166,10 @@ class SDGAListTile extends StatelessWidget {
     if (subtitle != null) {
       subtitleText = AnimatedDefaultTextStyle(
         style: SDGATextStyles.textSmallRegular.copyWith(
-            color: enabled
-                ? colors.texts.defaultColor
-                : colors.globals.textDefaultDisabled),
+          color: enabled
+              ? colors.texts.defaultColor
+              : colors.globals.textDefaultDisabled,
+        ),
         duration: kThemeChangeDuration,
         child: subtitle!,
       );
@@ -183,8 +185,9 @@ class SDGAListTile extends StatelessWidget {
     }
 
     return SDGAAction(
-      borderRadius:
-          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(SDGANumbers.radiusSmall),
+      ),
       border: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Border?>(
           states,
@@ -210,15 +213,17 @@ class SDGAListTile extends StatelessWidget {
       enableFeedback: enableFeedback ?? true,
       statesController: statesController,
       child: Semantics(
-        button: internalAddSemanticForOnTap &&
+        button:
+            internalAddSemanticForOnTap &&
             (onTap != null || onLongPress != null),
         // selected: selected,
         enabled: enabled,
         child: SafeArea(
           top: false,
           bottom: false,
-          minimum:
-              const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+          minimum: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingMD,
+          ),
           child: SDGAAnimatedWidget<IconThemeData>(
             duration: kThemeChangeDuration,
             value: IconThemeData(
@@ -229,10 +234,7 @@ class SDGAListTile extends StatelessWidget {
             ),
             lerp: (a, b, t) => IconThemeData.lerp(a, b, t),
             builder: (context, value, child) {
-              return IconTheme.merge(
-                data: value,
-                child: child!,
-              );
+              return IconTheme.merge(data: value, child: child!);
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -248,10 +250,7 @@ class SDGAListTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        titleText,
-                        ?subtitleText,
-                      ],
+                      children: [titleText, ?subtitleText],
                     ),
                   ),
                 ),

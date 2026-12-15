@@ -9,7 +9,9 @@ String _convertWesternNumberToEastern(String westernNumber) {
   for (int rune in westernNumber.runes) {
     String character = String.fromCharCode(rune);
     final int? digit = int.tryParse(character);
-    stringBuffer.write(digit == null ? character : _easternArabicNumerals[digit]);
+    stringBuffer.write(
+      digit == null ? character : _easternArabicNumerals[digit],
+    );
   }
   return stringBuffer.toString();
 }
@@ -44,7 +46,8 @@ int _gregorianToJdn(int year, int month, int day) =>
     _kEpochJdn;
 
 /// The Gregorian calendar date (as a UTC midnight) of [jdn].
-DateTime _jdnToGregorian(int jdn) => DateTime.utc(1970, 1, 1 + jdn - _kEpochJdn);
+DateTime _jdnToGregorian(int jdn) =>
+    DateTime.utc(1970, 1, 1 + jdn - _kEpochJdn);
 
 /// JDN of the first day of [month] (0-based) of [year] in the arithmetic
 /// (tabular, civil epoch) Islamic calendar.
@@ -55,17 +58,21 @@ int _arithmeticMonthStart(int year, int month) =>
     1948440;
 
 int _arithmeticMonthStartOf(int monthIndex) => _arithmeticMonthStart(
-    _floorDiv(monthIndex, 12) + 1, monthIndex - 12 * _floorDiv(monthIndex, 12));
+  _floorDiv(monthIndex, 12) + 1,
+  monthIndex - 12 * _floorDiv(monthIndex, 12),
+);
 
 /// Shift applied to the arithmetic calendar before the table, so that the
 /// fallback joins the table exactly at 1 Muharram 1343.
-final int _kLowShift = _kDateCollection.first +
+final int _kLowShift =
+    _kDateCollection.first +
     _kTableJdnOffset -
     _arithmeticMonthStartOf(_kTableFirstMonth);
 
 /// Shift applied to the arithmetic calendar after the table, so that the
 /// fallback joins the table exactly at 1 Muharram 1501.
-final int _kHighShift = _kDateCollection.last +
+final int _kHighShift =
+    _kDateCollection.last +
     _kTableJdnOffset -
     _arithmeticMonthStartOf(_kTableFirstMonth + _kDateCollection.length - 1);
 
@@ -225,14 +232,16 @@ class HijriDateTime extends DateTime {
   /// print('Gregorian: ${date.year}-${date.month}-${date.day}');
   /// print('Hijri: ${date.hYear}-${date.hMonth}-${date.hDay}');
   /// ```
-  HijriDateTime(super.year,
-      [super.month,
-      super.day,
-      super.hour,
-      super.minute,
-      super.second,
-      super.millisecond,
-      super.microsecond]) {
+  HijriDateTime(
+    super.year, [
+    super.month,
+    super.day,
+    super.hour,
+    super.minute,
+    super.second,
+    super.millisecond,
+    super.microsecond,
+  ]) {
     _updateHijriDate();
   }
 
@@ -246,15 +255,16 @@ class HijriDateTime extends DateTime {
   /// final utcDate = HijriDateTime.utc(2024, 2, 15, 14, 30);
   /// print('UTC: ${utcDate.toIso8601String()}');
   /// ```
-  HijriDateTime.utc(super.year,
-      [super.month,
-      super.day,
-      super.hour,
-      super.minute,
-      super.second,
-      super.millisecond,
-      super.microsecond])
-      : super.utc() {
+  HijriDateTime.utc(
+    super.year, [
+    super.month,
+    super.day,
+    super.hour,
+    super.minute,
+    super.second,
+    super.millisecond,
+    super.microsecond,
+  ]) : super.utc() {
     _updateHijriDate();
   }
 
@@ -273,9 +283,10 @@ class HijriDateTime extends DateTime {
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [millisecondsSinceEpoch] ms
   /// in the local time zone, or in UTC if [isUtc] is true.
-  HijriDateTime.fromMillisecondsSinceEpoch(super.millisecondsSinceEpoch,
-      {super.isUtc = false})
-      : super.fromMillisecondsSinceEpoch() {
+  HijriDateTime.fromMillisecondsSinceEpoch(
+    super.millisecondsSinceEpoch, {
+    super.isUtc = false,
+  }) : super.fromMillisecondsSinceEpoch() {
     _updateHijriDate();
   }
 
@@ -284,9 +295,10 @@ class HijriDateTime extends DateTime {
   ///
   /// The constructed [HijriDateTime] represents 1970-01-01T00:00:00Z + [microsecondsSinceEpoch] us
   /// in the local time zone, or in UTC if [isUtc] is true.
-  HijriDateTime.fromMicrosecondsSinceEpoch(super.microsecondsSinceEpoch,
-      {super.isUtc = false})
-      : super.fromMicrosecondsSinceEpoch() {
+  HijriDateTime.fromMicrosecondsSinceEpoch(
+    super.microsecondsSinceEpoch, {
+    super.isUtc = false,
+  }) : super.fromMicrosecondsSinceEpoch() {
     _updateHijriDate();
   }
 
@@ -328,8 +340,10 @@ class HijriDateTime extends DateTime {
   /// ```
   /// The result is in UTC if [date] is in UTC, and in local time otherwise.
   static HijriDateTime fromDatetime(DateTime date) {
-    return HijriDateTime.fromMicrosecondsSinceEpoch(date.microsecondsSinceEpoch,
-        isUtc: date.isUtc);
+    return HijriDateTime.fromMicrosecondsSinceEpoch(
+      date.microsecondsSinceEpoch,
+      isUtc: date.isUtc,
+    );
   }
 
   /// Constructs a new [HijriDateTime] instance based on [formattedString].
@@ -385,10 +399,12 @@ class HijriDateTime extends DateTime {
         r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?'
         r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$';
     // Pattern 1: YYYY-MM-DD. Pattern 2: DD-MM-YYYY.
-    final RegExp yearFirst =
-        RegExp(r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)' + timePart);
-    final RegExp dayFirst =
-        RegExp(r'^(\d\d)-?(\d\d)-?([+-]?\d{4,6})' + timePart);
+    final RegExp yearFirst = RegExp(
+      r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)' + timePart,
+    );
+    final RegExp dayFirst = RegExp(
+      r'^(\d\d)-?(\d\d)-?([+-]?\d{4,6})' + timePart,
+    );
 
     // Whether each field is in range. Like DateTime.parse, day 30 of a
     // 29-day month is accepted and rolls into the next month.
@@ -469,11 +485,27 @@ class HijriDateTime extends DateTime {
     DateTime result;
     try {
       if (isUtc) {
-        result = DateTime.utc(gYear, gMonth, gDay, hour, minute, second,
-            millisecond, microsecond);
+        result = DateTime.utc(
+          gYear,
+          gMonth,
+          gDay,
+          hour,
+          minute,
+          second,
+          millisecond,
+          microsecond,
+        );
       } else {
-        result = DateTime(gYear, gMonth, gDay, hour, minute, second,
-            millisecond, microsecond);
+        result = DateTime(
+          gYear,
+          gMonth,
+          gDay,
+          hour,
+          minute,
+          second,
+          millisecond,
+          microsecond,
+        );
       }
     } catch (e) {
       throw FormatException("Time out of range", formattedString);
@@ -590,8 +622,11 @@ class HijriDateTime extends DateTime {
     int gregorianMonth = gMonth;
     int gregorianDay = gDay;
     if (year != null || month != null || day != null) {
-      final HijriDateTime date =
-          fromHijri(year ?? hYear, month ?? hMonth, day ?? hDay);
+      final HijriDateTime date = fromHijri(
+        year ?? hYear,
+        month ?? hMonth,
+        day ?? hDay,
+      );
       gregorianYear = date.gYear;
       gregorianMonth = date.gMonth;
       gregorianDay = date.gDay;
@@ -655,8 +690,9 @@ class HijriDateTime extends DateTime {
 
   void _updateHijriDate() {
     // The Hijri fields follow this value's own calendar date (local or UTC).
-    final (int monthIndex, int hijriDay) =
-        _jdnToHijri(_gregorianToJdn(super.year, super.month, super.day));
+    final (int monthIndex, int hijriDay) = _jdnToHijri(
+      _gregorianToJdn(super.year, super.month, super.day),
+    );
     final int hijriYear = _floorDiv(monthIndex, 12) + 1;
     hYear = hijriYear;
     hMonth = monthIndex - (hijriYear - 1) * 12 + 1;
@@ -717,12 +753,16 @@ class HijriDateTime extends DateTime {
     // Friday
     if (newFormat.contains("DDDD")) {
       newFormat = newFormat.replaceFirst(
-          "DDDD", localization.getLongDay(hWeekday) ?? number(hDay));
+        "DDDD",
+        localization.getLongDay(hWeekday) ?? number(hDay),
+      );
 
       // Fri
     } else if (newFormat.contains("DD")) {
       newFormat = newFormat.replaceFirst(
-          "DD", localization.getShortDay(hWeekday) ?? number(hDay));
+        "DD",
+        localization.getShortDay(hWeekday) ?? number(hDay),
+      );
     }
 
     //============== Month ========================//
@@ -736,11 +776,15 @@ class HijriDateTime extends DateTime {
     // Muharram
     if (newFormat.contains("MMMM")) {
       newFormat = newFormat.replaceFirst(
-          "MMMM", localization.getLongMonth(hMonth) ?? number(hMonth));
+        "MMMM",
+        localization.getLongMonth(hMonth) ?? number(hMonth),
+      );
     } else {
       if (newFormat.contains("MM")) {
         newFormat = newFormat.replaceFirst(
-            "MM", localization.getShortMonth(hMonth) ?? number(hMonth));
+          "MM",
+          localization.getShortMonth(hMonth) ?? number(hMonth),
+        );
       }
     }
 
@@ -770,109 +814,109 @@ abstract class _HijriLocalization {
 class _HijriLocalizationEnglish extends _HijriLocalization {
   @override
   Map<int, String> get longMonths => const <int, String>{
-        1: 'Muharram',
-        2: 'Safar',
-        3: 'Rabi\' Al-Awwal',
-        4: 'Rabi\' Al-Thani',
-        5: 'Jumada Al-Awwal',
-        6: 'Jumada Al-Thani',
-        7: 'Rajab',
-        8: 'Sha\'aban',
-        9: 'Ramadan',
-        10: 'Shawwal',
-        11: 'Dhu Al-Qi\'dah',
-        12: 'Dhu Al-Hijjah'
-      };
+    1: 'Muharram',
+    2: 'Safar',
+    3: 'Rabi\' Al-Awwal',
+    4: 'Rabi\' Al-Thani',
+    5: 'Jumada Al-Awwal',
+    6: 'Jumada Al-Thani',
+    7: 'Rajab',
+    8: 'Sha\'aban',
+    9: 'Ramadan',
+    10: 'Shawwal',
+    11: 'Dhu Al-Qi\'dah',
+    12: 'Dhu Al-Hijjah',
+  };
 
   @override
   Map<int, String> get shortMonths => const <int, String>{
-        1: 'Muh',
-        2: 'Saf',
-        3: 'Rab1',
-        4: 'Rab2',
-        5: 'Jum1',
-        6: 'Jum2',
-        7: 'Raj',
-        8: 'Sha\'',
-        9: 'Ram',
-        10: 'Shaw',
-        11: 'DhuQ',
-        12: 'DhuH'
-      };
+    1: 'Muh',
+    2: 'Saf',
+    3: 'Rab1',
+    4: 'Rab2',
+    5: 'Jum1',
+    6: 'Jum2',
+    7: 'Raj',
+    8: 'Sha\'',
+    9: 'Ram',
+    10: 'Shaw',
+    11: 'DhuQ',
+    12: 'DhuH',
+  };
   @override
   Map<int, String> get longDays => const <int, String>{
-        7: "Sunday",
-        1: "Monday",
-        2: "Tuesday",
-        3: "Wednesday",
-        4: "Thursday",
-        5: "Friday",
-        6: "Saturday"
-      };
+    7: "Sunday",
+    1: "Monday",
+    2: "Tuesday",
+    3: "Wednesday",
+    4: "Thursday",
+    5: "Friday",
+    6: "Saturday",
+  };
 
   @override
   Map<int, String> get shortDays => const <int, String>{
-        7: "Sun",
-        1: "Mon",
-        2: "Tue",
-        3: "Wed",
-        4: "Thu",
-        5: "Fri",
-        6: "Sat"
-      };
+    7: "Sun",
+    1: "Mon",
+    2: "Tue",
+    3: "Wed",
+    4: "Thu",
+    5: "Fri",
+    6: "Sat",
+  };
 }
 
 class _HijriLocalizationArabic extends _HijriLocalization {
   @override
   Map<int, String> get longMonths => const <int, String>{
-        1: 'محرم',
-        2: 'صفر',
-        3: 'ربيع الاول',
-        4: 'ربيع الثاني',
-        5: 'جمادى الأول',
-        6: 'جمادى الثاني',
-        7: 'رجب',
-        8: 'شعبان',
-        9: 'رمضان',
-        10: 'شوال',
-        11: 'ذو القعدة',
-        12: 'ذو الحجة'
-      };
+    1: 'محرم',
+    2: 'صفر',
+    3: 'ربيع الاول',
+    4: 'ربيع الثاني',
+    5: 'جمادى الأول',
+    6: 'جمادى الثاني',
+    7: 'رجب',
+    8: 'شعبان',
+    9: 'رمضان',
+    10: 'شوال',
+    11: 'ذو القعدة',
+    12: 'ذو الحجة',
+  };
 
   @override
   Map<int, String> get shortMonths => const <int, String>{
-        1: 'محرم',
-        2: 'صفر',
-        3: 'ربيع١',
-        4: 'ربيع٢',
-        5: 'جمادى١',
-        6: 'جمادى٢',
-        7: 'رجب',
-        8: 'شعب',
-        9: 'رمض',
-        10: 'شوال',
-        11: 'القعدة',
-        12: 'الحجة'
-      };
+    1: 'محرم',
+    2: 'صفر',
+    3: 'ربيع١',
+    4: 'ربيع٢',
+    5: 'جمادى١',
+    6: 'جمادى٢',
+    7: 'رجب',
+    8: 'شعب',
+    9: 'رمض',
+    10: 'شوال',
+    11: 'القعدة',
+    12: 'الحجة',
+  };
   @override
   Map<int, String> get longDays => const <int, String>{
-        7: "الأحد",
-        1: "الإثنين",
-        2: "الثلاثاء",
-        3: "الأربعاء",
-        4: "الخميس",
-        5: "الجمعة",
-        6: "السبت"
-      };
+    7: "الأحد",
+    1: "الإثنين",
+    2: "الثلاثاء",
+    3: "الأربعاء",
+    4: "الخميس",
+    5: "الجمعة",
+    6: "السبت",
+  };
 
   @override
   Map<int, String> get shortDays => const <int, String>{
-        7: "أحد",
-        1: "إثنين",
-        2: "ثلاثاء",
-        3: "أربعاء",
-        4: "خميس",
-        5: "جمعة",
-        6: "سبت"
-      };
+    7: "أحد",
+    1: "إثنين",
+    2: "ثلاثاء",
+    3: "أربعاء",
+    4: "خميس",
+    5: "جمعة",
+    6: "سبت",
+  };
 }

@@ -29,8 +29,10 @@ class SDGAToggleableLayout extends StatelessWidget {
     this.toggleableWidth = 32,
     this.trailToggleable = false,
     required this.states,
-  }) : assert(label != null || labelText != null,
-            'You need to provide either label or labelText');
+  }) : assert(
+         label != null || labelText != null,
+         'You need to provide either label or labelText',
+       );
 
   /// The toggleable widget to be displayed (e.g., checkbox, switch).
   ///
@@ -99,9 +101,10 @@ class SDGAToggleableLayout extends StatelessWidget {
         Expanded(
           child: DefaultTextStyle.merge(
             style: SDGATextStyles.textMediumMedium.copyWith(
-                color: states.contains(WidgetState.disabled)
-                    ? colors.globals.textDefaultDisabled
-                    : colors.texts.display),
+              color: states.contains(WidgetState.disabled)
+                  ? colors.globals.textDefaultDisabled
+                  : colors.texts.display,
+            ),
             child: label ?? Text(labelText!),
           ),
         ),
@@ -122,11 +125,13 @@ class SDGAToggleableLayout extends StatelessWidget {
               padding: trailToggleable
                   ? EdgeInsets.zero
                   : EdgeInsetsDirectional.only(
-                      start: SDGANumbers.spacingMD + toggleableWidth),
+                      start: SDGANumbers.spacingMD + toggleableWidth,
+                    ),
               child: Text(
                 helperText!,
-                style: SDGATextStyles.textSmallRegular
-                    .copyWith(color: colors.texts.secondaryParagraph),
+                style: SDGATextStyles.textSmallRegular.copyWith(
+                  color: colors.texts.secondaryParagraph,
+                ),
               ),
             ),
           ],
@@ -163,7 +168,7 @@ class SDGAToggleableLayout extends StatelessWidget {
                   ),
                 ),
               ],
-            )
+            ),
           ],
         ],
       );
@@ -173,13 +178,11 @@ class SDGAToggleableLayout extends StatelessWidget {
           ? BoxDecoration(
               border: Border.all(color: colors.borders.black, width: 2),
               borderRadius: const BorderRadius.all(
-                  Radius.circular(SDGANumbers.radiusSmall)),
+                Radius.circular(SDGANumbers.radiusSmall),
+              ),
             )
           : const BoxDecoration(),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: child,
-      ),
+      child: Padding(padding: const EdgeInsets.all(4.0), child: child),
     );
   }
 

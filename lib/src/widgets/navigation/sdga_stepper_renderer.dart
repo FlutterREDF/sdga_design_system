@@ -31,7 +31,9 @@ class _Stepper extends MultiChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderStepper renderObject) {
+    BuildContext context,
+    covariant _RenderStepper renderObject,
+  ) {
     renderObject
       .._textDirection = Directionality.maybeOf(context)
       .._direction = direction
@@ -52,10 +54,10 @@ class _RenderStepper extends RenderBox
     TextDirection? textDirection,
     BoxConstraints? childConstraints,
     List<RenderBox>? children,
-  })  : _padding = padding,
-        _direction = direction,
-        _textDirection = textDirection,
-        _childConstraints = childConstraints {
+  }) : _padding = padding,
+       _direction = direction,
+       _textDirection = textDirection,
+       _childConstraints = childConstraints {
     addAll(children);
   }
 
@@ -80,9 +82,9 @@ class _RenderStepper extends RenderBox
   double _getIntrinsicSize({
     required Axis sizingDirection,
     required double
-        extent, // the extent in the direction that isn't the sizing direction
+    extent, // the extent in the direction that isn't the sizing direction
     required _ChildSizingFunction
-        childSize, // a method to find the size in the sizing direction
+    childSize, // a method to find the size in the sizing direction
   }) {
     if (_direction == sizingDirection) {
       // INTRINSIC MAIN SIZE
@@ -91,9 +93,11 @@ class _RenderStepper extends RenderBox
       double totalFlex = 0.0;
       double inflexibleSpace = 0.0;
       double maxFlexFractionSoFar = 0.0;
-      for (RenderBox? child = firstChild;
-          child != null;
-          child = childAfter(child)) {
+      for (
+        RenderBox? child = firstChild;
+        child != null;
+        child = childAfter(child)
+      ) {
         final int flex = _getFlex(child);
         totalFlex += flex;
         if (flex > 0) {
@@ -112,13 +116,14 @@ class _RenderStepper extends RenderBox
       final bool isHorizontal = _direction == Axis.horizontal;
 
       Size layoutChild(RenderBox child, BoxConstraints constraints) {
-        final double mainAxisSizeFromConstraints =
-            isHorizontal ? constraints.maxWidth : constraints.maxHeight;
+        final double mainAxisSizeFromConstraints = isHorizontal
+            ? constraints.maxWidth
+            : constraints.maxHeight;
         final double maxMainAxisSize = mainAxisSizeFromConstraints.isFinite
             ? mainAxisSizeFromConstraints
             : (isHorizontal
-                ? child.getMaxIntrinsicWidth(double.infinity)
-                : child.getMaxIntrinsicHeight(double.infinity));
+                  ? child.getMaxIntrinsicWidth(double.infinity)
+                  : child.getMaxIntrinsicHeight(double.infinity));
         return isHorizontal
             ? Size(maxMainAxisSize, childSize(child, maxMainAxisSize))
             : Size(childSize(child, maxMainAxisSize), maxMainAxisSize);
@@ -231,9 +236,11 @@ class _RenderStepper extends RenderBox
           _constraintsForNonFlexChild(constraints);
 
       Size largestSize = Size.zero;
-      for (RenderBox? child = firstChild;
-          child != null;
-          child = childAfter(child)) {
+      for (
+        RenderBox? child = firstChild;
+        child != null;
+        child = childAfter(child)
+      ) {
         final Size childSize = layoutChild(child, nonFlexChildConstraints);
         largestSize = Size(
           math.max(largestSize.width, childSize.width),
@@ -248,19 +255,25 @@ class _RenderStepper extends RenderBox
     }
 
     Size accumulatedSize = Size.zero;
-    for (RenderBox? child = firstChild;
-        child != null;
-        child = childAfter(child)) {
-      final Size childSize =
-          layoutChild(child, childConstraints).toSize(_direction);
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
+      final Size childSize = layoutChild(
+        child,
+        childConstraints,
+      ).toSize(_direction);
       accumulatedSize = Size(
         accumulatedSize.width + childSize.width,
         math.max(accumulatedSize.height, childSize.height),
       );
     }
 
-    final Size constrainedSize =
-        accumulatedSize.applyConstraints(constraints, _direction);
+    final Size constrainedSize = accumulatedSize.applyConstraints(
+      constraints,
+      _direction,
+    );
     return _LayoutSizes(
       axisSize: constrainedSize,
       mainAxisFreeSpace:
@@ -283,14 +296,17 @@ class _RenderStepper extends RenderBox
     final double remainingSpace = math.max(0.0, sizes.mainAxisFreeSpace);
     final bool flipMainAxis =
         _textDirection == TextDirection.rtl && _direction == Axis.horizontal;
-    final RenderBox? Function(RenderBox child) nextChild =
-        flipMainAxis ? childBefore : childAfter;
+    final RenderBox? Function(RenderBox child) nextChild = flipMainAxis
+        ? childBefore
+        : childAfter;
     final RenderBox? topLeftChild = flipMainAxis ? lastChild : firstChild;
     double childMainPosition = flipMainAxis ? remainingSpace : 0;
 
-    for (RenderBox? child = topLeftChild;
-        child != null;
-        child = nextChild(child)) {
+    for (
+      RenderBox? child = topLeftChild;
+      child != null;
+      child = nextChild(child)
+    ) {
       final _StepperParentData childParentData =
           child.parentData! as _StepperParentData;
       switch (_direction) {
@@ -350,17 +366,29 @@ class _RenderStepper extends RenderBox
       final Rect overflowChildRect;
       switch (_direction) {
         case Axis.horizontal:
-          overflowChildRect =
-              Rect.fromLTWH(0.0, 0.0, size.width + _overflow, 0.0);
+          overflowChildRect = Rect.fromLTWH(
+            0.0,
+            0.0,
+            size.width + _overflow,
+            0.0,
+          );
           break;
         case Axis.vertical:
-          overflowChildRect =
-              Rect.fromLTWH(0.0, 0.0, 0.0, size.height + _overflow);
+          overflowChildRect = Rect.fromLTWH(
+            0.0,
+            0.0,
+            0.0,
+            size.height + _overflow,
+          );
           break;
       }
       paintOverflowIndicator(
-          context, offset, Offset.zero & size, overflowChildRect,
-          overflowHints: debugOverflowHints);
+        context,
+        offset,
+        Offset.zero & size,
+        overflowChildRect,
+        overflowHints: debugOverflowHints,
+      );
       return true;
     }());
   }
@@ -426,10 +454,7 @@ extension _SizeExt on Size {
 }
 
 class _LayoutSizes {
-  _LayoutSizes({
-    required this.axisSize,
-    required this.mainAxisFreeSpace,
-  });
+  _LayoutSizes({required this.axisSize, required this.mainAxisFreeSpace});
 
   final Size axisSize;
 

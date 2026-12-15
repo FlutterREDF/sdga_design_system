@@ -23,18 +23,12 @@ class _SpinnersPageState extends BaseComponentsPageState<SpinnersPage> {
 
   @override
   Widget buildContent() {
-    return SDGASpinner(
-      style: _type,
-      size: _size,
-    );
+    return SDGASpinner(style: _type, size: _size);
   }
 
   @override
   List<Widget> buildProperties() {
-    return [
-      _buildTypeProperty(),
-      _buildSizeProperty(),
-    ];
+    return [_buildTypeProperty(), _buildSizeProperty()];
   }
 
   Widget _buildTypeProperty() {

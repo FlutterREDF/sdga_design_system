@@ -24,8 +24,9 @@ const double _kOverAndUnderCenterOpacity = 0.447;
 // item is tapped.
 //
 // Eyeballed from an iPhone 15 Pro simulator running iOS 17.5.
-const Duration _kCupertinoPickerTapToScrollDuration =
-    Duration(milliseconds: 300);
+const Duration _kCupertinoPickerTapToScrollDuration = Duration(
+  milliseconds: 300,
+);
 const Curve _kCupertinoPickerTapToScrollCurve = Curves.easeInOut;
 
 /// An SDGA wheel/spinner picker widget following the SDGA design system.
@@ -121,13 +122,15 @@ class SDGACupertinoPicker extends StatefulWidget {
     required List<Widget> children,
     this.selectionOverlay = const SDGACupertinoPickerDefaultSelectionOverlay(),
     bool looping = false,
-  })  : assert(diameterRatio > 0.0,
-            RenderListWheelViewport.diameterRatioZeroMessage),
-        assert(itemExtent > 0),
-        assert(squeeze > 0),
-        childDelegate = looping
-            ? ListWheelChildLoopingListDelegate(children: children)
-            : ListWheelChildListDelegate(children: children);
+  }) : assert(
+         diameterRatio > 0.0,
+         RenderListWheelViewport.diameterRatioZeroMessage,
+       ),
+       assert(itemExtent > 0),
+       assert(squeeze > 0),
+       childDelegate = looping
+           ? ListWheelChildLoopingListDelegate(children: children)
+           : ListWheelChildListDelegate(children: children);
 
   /// Creates a picker from a builder callback for dynamic or large lists.
   ///
@@ -145,12 +148,16 @@ class SDGACupertinoPicker extends StatefulWidget {
     required NullableIndexedWidgetBuilder itemBuilder,
     int? childCount,
     this.selectionOverlay = const SDGACupertinoPickerDefaultSelectionOverlay(),
-  })  : assert(diameterRatio > 0.0,
-            RenderListWheelViewport.diameterRatioZeroMessage),
-        assert(itemExtent > 0),
-        assert(squeeze > 0),
-        childDelegate = ListWheelChildBuilderDelegate(
-            builder: itemBuilder, childCount: childCount);
+  }) : assert(
+         diameterRatio > 0.0,
+         RenderListWheelViewport.diameterRatioZeroMessage,
+       ),
+       assert(itemExtent > 0),
+       assert(squeeze > 0),
+       childDelegate = ListWheelChildBuilderDelegate(
+         builder: itemBuilder,
+         childCount: childCount,
+       );
 
   /// The perspective ratio between the picker's height and the cylinder diameter.
   ///
@@ -346,8 +353,9 @@ class _SDGACupertinoPickerState extends State<SDGACupertinoPicker> {
 
     assert(RenderListWheelViewport.defaultPerspective == _kDefaultPerspective);
     final Widget result = DefaultTextStyle(
-      style: SDGATextStyles.textExtraLargeRegular
-          .copyWith(color: colors.texts.defaultColor),
+      style: SDGATextStyles.textExtraLargeRegular.copyWith(
+        color: colors.texts.defaultColor,
+      ),
       child: Stack(
         children: <Widget>[
           if (widget.selectionOverlay != null)
@@ -419,8 +427,10 @@ class SDGACupertinoPickerDefaultSelectionOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     const Radius radius = Radius.circular(SDGANumbers.radiusLarge);
-    final BorderSide side =
-        BorderSide(color: colors.backgrounds.primary, width: 2);
+    final BorderSide side = BorderSide(
+      color: colors.backgrounds.primary,
+      width: 2,
+    );
 
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -443,8 +453,10 @@ class SDGACupertinoPickerDefaultSelectionOverlay extends StatelessWidget {
 // adjustable semantic node, with adjustment callbacks wired to move the
 // scroll controller.
 class _CupertinoPickerSemantics extends SingleChildRenderObjectWidget {
-  const _CupertinoPickerSemantics(
-      {super.child, required this.scrollController});
+  const _CupertinoPickerSemantics({
+    super.child,
+    required this.scrollController,
+  });
 
   final FixedExtentScrollController scrollController;
 
@@ -452,7 +464,9 @@ class _CupertinoPickerSemantics extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) {
     assert(debugCheckHasDirectionality(context));
     return _RenderCupertinoPickerSemantics(
-        scrollController, Directionality.of(context));
+      scrollController,
+      Directionality.of(context),
+    );
   }
 
   @override
@@ -469,7 +483,9 @@ class _CupertinoPickerSemantics extends SingleChildRenderObjectWidget {
 
 class _RenderCupertinoPickerSemantics extends RenderProxyBox {
   _RenderCupertinoPickerSemantics(
-      FixedExtentScrollController controller, this._textDirection) {
+    FixedExtentScrollController controller,
+    this._textDirection,
+  ) {
     _updateController(null, controller);
   }
 
@@ -479,8 +495,10 @@ class _RenderCupertinoPickerSemantics extends RenderProxyBox {
       _updateController(_controller, value);
 
   // This method exists to allow controller to be non-null. It is only called with a null oldValue from constructor.
-  void _updateController(FixedExtentScrollController? oldValue,
-      FixedExtentScrollController value) {
+  void _updateController(
+    FixedExtentScrollController? oldValue,
+    FixedExtentScrollController value,
+  ) {
     if (value == oldValue) {
       return;
     }
@@ -582,8 +600,10 @@ class _RenderCupertinoPickerSemantics extends RenderProxyBox {
 
 class _CupertinoPickerListWheelChildDelegateWrapper
     implements ListWheelChildDelegate {
-  _CupertinoPickerListWheelChildDelegateWrapper(this._wrapped,
-      {required this.onTappedChild});
+  _CupertinoPickerListWheelChildDelegateWrapper(
+    this._wrapped, {
+    required this.onTappedChild,
+  });
   final ListWheelChildDelegate _wrapped;
   final void Function(int index) onTappedChild;
 
@@ -606,9 +626,8 @@ class _CupertinoPickerListWheelChildDelegateWrapper
 
   @override
   bool shouldRebuild(
-          covariant _CupertinoPickerListWheelChildDelegateWrapper
-              oldDelegate) =>
-      _wrapped.shouldRebuild(oldDelegate._wrapped);
+    covariant _CupertinoPickerListWheelChildDelegateWrapper oldDelegate,
+  ) => _wrapped.shouldRebuild(oldDelegate._wrapped);
 
   @override
   int trueIndexOf(int index) => _wrapped.trueIndexOf(index);

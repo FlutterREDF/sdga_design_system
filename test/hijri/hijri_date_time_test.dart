@@ -23,7 +23,10 @@ void main() {
       final h = HijriDateTime.fromHijri(1446, 8, 15);
       expect(h.toDateTime(), DateTime(2025, 2, 14));
       expect(_h(DateTime(2025, 2, 14, 18).toHijri()), '1446/8/15');
-      expect(_h(HijriDateTime.fromDatetime(DateTime(2025, 2, 14))), '1446/8/15');
+      expect(
+        _h(HijriDateTime.fromDatetime(DateTime(2025, 2, 14))),
+        '1446/8/15',
+      );
       // Day overflow rolls into the next month; day < 1 is clamped to 1.
       expect(_h(HijriDateTime.fromHijri(1446, 1, 30)), '1446/2/1');
       expect(_h(HijriDateTime.fromHijri(1446, 2, 0)), '1446/2/1');
@@ -46,24 +49,30 @@ void main() {
       expect(_h(HijriDateTime.parse('15-08-1446')), '1446/8/15');
       final t = HijriDateTime.parse('1446-08-15T13:27:00');
       expect(t.toDateTime(), DateTime(2025, 2, 14, 13, 27));
-      expect(HijriDateTime.parse('1446-08-15 13:27:00').toDateTime(),
-          DateTime(2025, 2, 14, 13, 27));
+      expect(
+        HijriDateTime.parse('1446-08-15 13:27:00').toDateTime(),
+        DateTime(2025, 2, 14, 13, 27),
+      );
       final z = HijriDateTime.parse('1446-08-15T10:00Z');
-      expect(z.millisecondsSinceEpoch,
-          DateTime.utc(2025, 2, 14, 10).millisecondsSinceEpoch);
+      expect(
+        z.millisecondsSinceEpoch,
+        DateTime.utc(2025, 2, 14, 10).millisecondsSinceEpoch,
+      );
       expect(HijriDateTime.tryParse('not a date'), isNull);
       expect(() => HijriDateTime.parse('not a date'), throwsFormatException);
     });
 
-    reviewTest('Dates L7: parse rejects out-of-range fields and misread DDMMYYYY',
-        () {
-      expect(() => HijriDateTime.parse('1446-13-40'), throwsFormatException);
-      expect(() => HijriDateTime.parse('1446-00-10'), throwsFormatException);
-      // '15081446' is not a valid YYYYMMDD (month 14, day 46): it must be read
-      // as DDMMYYYY or rejected, never turned into 1509/3/17.
-      final p = HijriDateTime.tryParse('15081446');
-      if (p != null) expect(_h(p), '1446/8/15');
-    });
+    reviewTest(
+      'Dates L7: parse rejects out-of-range fields and misread DDMMYYYY',
+      () {
+        expect(() => HijriDateTime.parse('1446-13-40'), throwsFormatException);
+        expect(() => HijriDateTime.parse('1446-00-10'), throwsFormatException);
+        // '15081446' is not a valid YYYYMMDD (month 14, day 46): it must be read
+        // as DDMMYYYY or rejected, never turned into 1509/3/17.
+        final p = HijriDateTime.tryParse('15081446');
+        if (p != null) expect(_h(p), '1446/8/15');
+      },
+    );
 
     reviewTest('Dates M3: UTC values stay UTC', () {
       final u = HijriDateTime.utc(2024, 3, 10, 22, 30);
@@ -74,8 +83,10 @@ void main() {
       final a = u.add(Duration.zero);
       expect(a.isUtc, isTrue);
       expect(_h(a), _h(u));
-      expect(HijriDateTime.fromDatetime(DateTime.utc(2024, 3, 10, 22, 30)).isUtc,
-          isTrue);
+      expect(
+        HijriDateTime.fromDatetime(DateTime.utc(2024, 3, 10, 22, 30)).isUtc,
+        isTrue,
+      );
       expect(DateTime.utc(2024, 3, 10, 22, 30).toHijri().isUtc, isTrue);
       expect(HijriDateTime.parse('1445-08-30T22:30Z').isUtc, isTrue);
       expect(u.toLocal().isUtc, isFalse);
@@ -88,7 +99,10 @@ void main() {
       expect(DateTime.parse(h.toString()), g);
       final withHour = h.copyWith(hour: 5);
       expect(withHour, isA<HijriDateTime>());
-      expect(withHour.millisecondsSinceEpoch, DateTime(2025, 2, 14, 5).millisecondsSinceEpoch);
+      expect(
+        withHour.millisecondsSinceEpoch,
+        DateTime(2025, 2, 14, 5).millisecondsSinceEpoch,
+      );
       // copyWith's year/month/day are Hijri, like the getters.
       expect(_h(h.copyWith(month: 9, day: 1)), '1446/9/1');
       expect(h.copyWith(month: 9, day: 1).hour, 0);

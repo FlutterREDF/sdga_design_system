@@ -18,15 +18,11 @@ class SDGATab {
   /// Creates a tab to be used with [SDGATabBar].
   ///
   /// Either [text] or [child] must be specified, but not both.
-  const SDGATab({
-    this.text,
-    this.child,
-    this.icon,
-    this.enabled = true,
-  }) : assert(
-          (text != null && child == null) || (text == null && child != null),
-          'Either text or child must be specified, but not both.',
-        );
+  const SDGATab({this.text, this.child, this.icon, this.enabled = true})
+    : assert(
+        (text != null && child == null) || (text == null && child != null),
+        'Either text or child must be specified, but not both.',
+      );
 
   /// The text label for this tab.
   ///
@@ -254,24 +250,26 @@ class _SDGATabBarState extends State<SDGATabBar> {
       case Axis.horizontal:
         child = SizedBox(
           height: _size,
-          child: LayoutBuilder(builder: (context, _) {
-            return _TabBarWrapper(
-              selectedIndex: _controller?.index ?? -1,
-              onVisibleIndicesChanged: (visibleIndices) {
-                Set<int> invisible = {};
-                for (var i = 0; i < widget.tabs.length; i++) {
-                  if (!visibleIndices.contains(i)) invisible.add(i);
-                }
-                _invisibleTabs = invisible;
-              },
-              children: List.generate(
-                widget.tabs.length + 1,
-                (index) => index < widget.tabs.length
-                    ? _buildTab(context, index)
-                    : _buildMoreButton(context),
-              ),
-            );
-          }),
+          child: LayoutBuilder(
+            builder: (context, _) {
+              return _TabBarWrapper(
+                selectedIndex: _controller?.index ?? -1,
+                onVisibleIndicesChanged: (visibleIndices) {
+                  Set<int> invisible = {};
+                  for (var i = 0; i < widget.tabs.length; i++) {
+                    if (!visibleIndices.contains(i)) invisible.add(i);
+                  }
+                  _invisibleTabs = invisible;
+                },
+                children: List.generate(
+                  widget.tabs.length + 1,
+                  (index) => index < widget.tabs.length
+                      ? _buildTab(context, index)
+                      : _buildMoreButton(context),
+                ),
+              );
+            },
+          ),
         );
         break;
       case Axis.vertical:
@@ -300,8 +298,9 @@ class _SDGATabBarState extends State<SDGATabBar> {
               bottom: widget.direction == Axis.horizontal
                   ? border
                   : BorderSide.none,
-              start:
-                  widget.direction == Axis.vertical ? border : BorderSide.none,
+              start: widget.direction == Axis.vertical
+                  ? border
+                  : BorderSide.none,
             ),
           ),
         ),
@@ -313,18 +312,18 @@ class _SDGATabBarState extends State<SDGATabBar> {
   }
 
   BoxBorder _getBorder(Color color) => SDGAIndicatorBorder(
-        padding: widget.direction == Axis.horizontal
-            ? _padding.horizontal / 2
-            : _padding.vertical / 2,
-        border: BorderDirectional(
-          bottom: widget.direction == Axis.horizontal
-              ? BorderSide(width: 3, color: color)
-              : BorderSide.none,
-          start: widget.direction == Axis.vertical
-              ? BorderSide(width: 3, color: color)
-              : BorderSide.none,
-        ),
-      );
+    padding: widget.direction == Axis.horizontal
+        ? _padding.horizontal / 2
+        : _padding.vertical / 2,
+    border: BorderDirectional(
+      bottom: widget.direction == Axis.horizontal
+          ? BorderSide(width: 3, color: color)
+          : BorderSide.none,
+      start: widget.direction == Axis.vertical
+          ? BorderSide(width: 3, color: color)
+          : BorderSide.none,
+    ),
+  );
 
   Widget _buildTab(BuildContext context, int index) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -346,7 +345,8 @@ class _SDGATabBarState extends State<SDGATabBar> {
                 ? () => _controller!.animateTo(index)
                 : null,
             borderRadius: const BorderRadius.all(
-                Radius.circular(SDGANumbers.radiusExtraSmall)),
+              Radius.circular(SDGANumbers.radiusExtraSmall),
+            ),
             backgroundColor: WidgetStateProperty.resolveWith(
               (states) => SDGAUtils.resolveWidgetState(
                 states,
@@ -374,10 +374,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
                         ),
                         secondBorder: selectedBorder,
                       )
-                    : Border.all(
-                        color: colors.borders.black,
-                        width: 2,
-                      ),
+                    : Border.all(color: colors.borders.black, width: 2),
                 pressed: _getBorder(colors.backgrounds.neutral800),
                 selected: selectedBorder,
               ),
@@ -423,23 +420,20 @@ class _SDGATabBarState extends State<SDGATabBar> {
     return _buildVisibleAwareWidget(
       (visible) => SDGAMenu(
         buildItems: (context, controller) {
-          return List.generate(
-            _invisibleTabs.length,
-            (index) {
-              final int tabIndex = _invisibleTabs.elementAt(index);
-              final SDGATab tab = widget.tabs[tabIndex];
-              return SDGAMenuItem(
-                label: tab.child ?? Text(tab.text!),
-                leading: tab.icon,
-                onTap: tab.enabled && _controller != null
-                    ? () {
-                        _controller!.animateTo(tabIndex);
-                        controller.close();
-                      }
-                    : null,
-              );
-            },
-          );
+          return List.generate(_invisibleTabs.length, (index) {
+            final int tabIndex = _invisibleTabs.elementAt(index);
+            final SDGATab tab = widget.tabs[tabIndex];
+            return SDGAMenuItem(
+              label: tab.child ?? Text(tab.text!),
+              leading: tab.icon,
+              onTap: tab.enabled && _controller != null
+                  ? () {
+                      _controller!.animateTo(tabIndex);
+                      controller.close();
+                    }
+                  : null,
+            );
+          });
         },
         builder: (context, controller, child) {
           return SDGAButton.icon(
@@ -449,9 +443,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
             style: SDGAButtonStyle.subtle,
             size: SDGAWidgetSize.medium,
             onPressed: visible ? controller.open : null,
-            icon: const SDGAIcon(
-              SDGAIconsStroke.moreHorizontalCircle01,
-            ),
+            icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
           );
         },
       ),
@@ -462,18 +454,20 @@ class _SDGATabBarState extends State<SDGATabBar> {
   ///
   /// This is used to disable focus and accessibility in widgets that are hidden
   Widget _buildVisibleAwareWidget(Widget Function(bool visible) builder) {
-    return StatefulBuilder(builder: (context, setState) {
-      final _TabBarParentData? parentData =
-          context.findRenderObject()?.parentData as _TabBarParentData?;
-      final bool visible = parentData?.hidden != true;
-      // If parentData is null, the widget is not laid out in the tree yet
-      if (parentData == null) {
-        SchedulerBinding.instance.addPostFrameCallback(
-          (timeStamp) => context.mounted ? setState(() {}) : null,
-        );
-      }
-      return builder(visible);
-    });
+    return StatefulBuilder(
+      builder: (context, setState) {
+        final _TabBarParentData? parentData =
+            context.findRenderObject()?.parentData as _TabBarParentData?;
+        final bool visible = parentData?.hidden != true;
+        // If parentData is null, the widget is not laid out in the tree yet
+        if (parentData == null) {
+          SchedulerBinding.instance.addPostFrameCallback(
+            (timeStamp) => context.mounted ? setState(() {}) : null,
+          );
+        }
+        return builder(visible);
+      },
+    );
   }
 
   EdgeInsetsGeometry get _padding {

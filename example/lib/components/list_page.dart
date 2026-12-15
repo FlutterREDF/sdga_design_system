@@ -7,8 +7,7 @@ enum _SDGAListType {
   tile('Normal List Tile'),
   switchTile('Switch List Tile'),
   radioTile('Radio List Tile'),
-  checkboxTile('Checkbox List Tile'),
-  ;
+  checkboxTile('Checkbox List Tile');
 
   final String text;
 
@@ -47,8 +46,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           focusNode: focusNode,
           enabled: !_disabled,
           onTap: () {},
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,
@@ -101,8 +101,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           value: _checked,
           tristate: _intermediate,
           style: _style,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,
@@ -114,8 +115,9 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
           title: const Text("Title"),
           focusNode: focusNode,
           value: _selected,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
+          subtitle: _showDescription
+              ? const Text("Description goes here")
+              : null,
           leading: _leadingIcon
               ? const SDGAIcon(SDGAIconsStroke.settingsError01)
               : null,

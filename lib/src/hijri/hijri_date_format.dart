@@ -60,8 +60,8 @@ class _DateFormatQuotedField extends _DateFormatField {
   String fullPattern() => _fullPattern;
 
   _DateFormatQuotedField(String pattern, HijriDateFormat parent)
-      : _fullPattern = pattern,
-        super(_patchQuotes(pattern), parent);
+    : _fullPattern = pattern,
+      super(_patchQuotes(pattern), parent);
 
   static final RegExp _twoEscapedQuotes = RegExp(r"''");
 
@@ -382,7 +382,7 @@ class HijriDateFormat {
   static final List<RegExp> _matchers = <RegExp>[
     RegExp('^\'(?:[^\']|\'\')*\''),
     RegExp('^(?:G+|y+|M+|k+|S+|E+|a+|h+|K+|H+|c+|L+|Q+|d+|D+|m+|s+|v+|z+|Z+)'),
-    RegExp('^[^\'GyMkSEahKHcLQdDmsvzZ]+')
+    RegExp('^[^\'GyMkSEahKHcLQdDmsvzZ]+'),
   ];
 
   /// Returns the date symbols (month names, day names, etc.) for the current locale.
@@ -474,20 +474,21 @@ class HijriDateFormat {
 
   RegExp _initDigitMatcher() {
     if (usesAsciiDigits) return _asciiDigitMatcher;
-    List<int> localeDigits = Iterable<int>.generate(10, (int i) => i)
-        .map((int i) => localeZeroCodeUnit + i)
-        .toList();
+    List<int> localeDigits = Iterable<int>.generate(
+      10,
+      (int i) => i,
+    ).map((int i) => localeZeroCodeUnit + i).toList();
     String localeDigitsString = String.fromCharCodes(localeDigits);
     return RegExp('^[$localeDigitsString]+');
   }
 
   static List<_DateFormatField Function(String, HijriDateFormat)>
-      get _fieldConstructors =>
-          <_DateFormatField Function(String, HijriDateFormat)>[
-            _DateFormatQuotedField.new,
-            _DateFormatPatternField.new,
-            _DateFormatLiteralField.new
-          ];
+  get _fieldConstructors =>
+      <_DateFormatField Function(String, HijriDateFormat)>[
+        _DateFormatQuotedField.new,
+        _DateFormatPatternField.new,
+        _DateFormatLiteralField.new,
+      ];
 
   List<_DateFormatField> _parsePattern(String pattern) {
     return _parsePatternHelper(pattern).reversed.toList();
@@ -499,8 +500,9 @@ class HijriDateFormat {
     _DateFormatField? matched = _match(pattern);
     if (matched == null) return <_DateFormatField>[];
 
-    List<_DateFormatField> parsed =
-        _parsePatternHelper(pattern.substring(matched.fullPattern().length));
+    List<_DateFormatField> parsed = _parsePatternHelper(
+      pattern.substring(matched.fullPattern().length),
+    );
     parsed.add(matched);
     return parsed;
   }
@@ -518,160 +520,161 @@ class HijriDateFormat {
 }
 
 final DateSymbols _hijriEnSymbols = DateSymbols(
-    NAME: 'en_US',
-    ERAS: const <String>['BH', 'AH'],
-    ERANAMES: const <String>['Before Hijrah', 'Anno Hegirae'],
-    NARROWMONTHS: const <String>[
-      'M',
-      'S',
-      'R',
-      'R',
-      'J',
-      'J',
-      'R',
-      'S',
-      'R',
-      'S',
-      'D',
-      'D'
-    ],
-    STANDALONENARROWMONTHS: const <String>[
-      'M',
-      'S',
-      'R',
-      'R',
-      'J',
-      'J',
-      'R',
-      'S',
-      'R',
-      'S',
-      'D',
-      'D'
-    ],
-    MONTHS: const <String>[
-      'Muharram',
-      'Safar',
-      'Rabi\' al-awwal',
-      'Rabi\' al-thani',
-      'Jumada al-awwal',
-      'Jumada al-thani',
-      'Rajab',
-      'Sha\'aban',
-      'Ramadan',
-      'Shawwal',
-      'Dhu al-Qi\'dah',
-      'Dhu al-Hijjah'
-    ],
-    STANDALONEMONTHS: const <String>[
-      'Muharram',
-      'Safar',
-      'Rabi\' al-awwal',
-      'Rabi\' al-thani',
-      'Jumada al-awwal',
-      'Jumada al-thani',
-      'Rajab',
-      'Sha\'aban',
-      'Ramadan',
-      'Shawwal',
-      'Dhu al-Qi\'dah',
-      'Dhu al-Hijjah'
-    ],
-    SHORTMONTHS: const <String>[
-      'Muh.',
-      'Saf.',
-      'Rabi. I',
-      'Rabi. II',
-      'Jum. I',
-      'Jum. II',
-      'Raj.',
-      'Sha.',
-      'Ram.',
-      'Shaw.',
-      'Dhu\'l-Q',
-      'Dhu\'l-H'
-    ],
-    STANDALONESHORTMONTHS: const <String>[
-      'Muh.',
-      'Saf.',
-      'Rabi. I',
-      'Rabi. II',
-      'Jum. I',
-      'Jum. II',
-      'Raj.',
-      'Sha.',
-      'Ram.',
-      'Shaw.',
-      'Dhu\'l-Q',
-      'Dhu\'l-H'
-    ],
-    WEEKDAYS: const <String>[
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday'
-    ],
-    STANDALONEWEEKDAYS: const <String>[
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday'
-    ],
-    SHORTWEEKDAYS: const <String>[
-      'Sun',
-      'Mon',
-      'Tue',
-      'Wed',
-      'Thu',
-      'Fri',
-      'Sat'
-    ],
-    STANDALONESHORTWEEKDAYS: const <String>[
-      'Sun',
-      'Mon',
-      'Tue',
-      'Wed',
-      'Thu',
-      'Fri',
-      'Sat'
-    ],
-    NARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    STANDALONENARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-    SHORTQUARTERS: const <String>['Q1', 'Q2', 'Q3', 'Q4'],
-    QUARTERS: const <String>[
-      '1st quarter',
-      '2nd quarter',
-      '3rd quarter',
-      '4th quarter'
-    ],
-    AMPMS: const <String>['AM', 'PM'],
-    DATEFORMATS: const <String>[
-      'EEEE, MMMM d, y',
-      'MMMM d, y',
-      'MMM d, y',
-      'M/d/yy'
-    ],
-    TIMEFORMATS: const <String>[
-      'h:mm:ss a zzzz',
-      'h:mm:ss a z',
-      'h:mm:ss a',
-      'h:mm a'
-    ],
-    FIRSTDAYOFWEEK: 6,
-    WEEKENDRANGE: const <int>[5, 6],
-    FIRSTWEEKCUTOFFDAY: 5,
-    DATETIMEFORMATS: const <String>[
-      '{1} \'at\' {0}',
-      '{1} \'at\' {0}',
-      '{1}, {0}',
-      '{1}, {0}'
-    ]);
+  NAME: 'en_US',
+  ERAS: const <String>['BH', 'AH'],
+  ERANAMES: const <String>['Before Hijrah', 'Anno Hegirae'],
+  NARROWMONTHS: const <String>[
+    'M',
+    'S',
+    'R',
+    'R',
+    'J',
+    'J',
+    'R',
+    'S',
+    'R',
+    'S',
+    'D',
+    'D',
+  ],
+  STANDALONENARROWMONTHS: const <String>[
+    'M',
+    'S',
+    'R',
+    'R',
+    'J',
+    'J',
+    'R',
+    'S',
+    'R',
+    'S',
+    'D',
+    'D',
+  ],
+  MONTHS: const <String>[
+    'Muharram',
+    'Safar',
+    'Rabi\' al-awwal',
+    'Rabi\' al-thani',
+    'Jumada al-awwal',
+    'Jumada al-thani',
+    'Rajab',
+    'Sha\'aban',
+    'Ramadan',
+    'Shawwal',
+    'Dhu al-Qi\'dah',
+    'Dhu al-Hijjah',
+  ],
+  STANDALONEMONTHS: const <String>[
+    'Muharram',
+    'Safar',
+    'Rabi\' al-awwal',
+    'Rabi\' al-thani',
+    'Jumada al-awwal',
+    'Jumada al-thani',
+    'Rajab',
+    'Sha\'aban',
+    'Ramadan',
+    'Shawwal',
+    'Dhu al-Qi\'dah',
+    'Dhu al-Hijjah',
+  ],
+  SHORTMONTHS: const <String>[
+    'Muh.',
+    'Saf.',
+    'Rabi. I',
+    'Rabi. II',
+    'Jum. I',
+    'Jum. II',
+    'Raj.',
+    'Sha.',
+    'Ram.',
+    'Shaw.',
+    'Dhu\'l-Q',
+    'Dhu\'l-H',
+  ],
+  STANDALONESHORTMONTHS: const <String>[
+    'Muh.',
+    'Saf.',
+    'Rabi. I',
+    'Rabi. II',
+    'Jum. I',
+    'Jum. II',
+    'Raj.',
+    'Sha.',
+    'Ram.',
+    'Shaw.',
+    'Dhu\'l-Q',
+    'Dhu\'l-H',
+  ],
+  WEEKDAYS: const <String>[
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ],
+  STANDALONEWEEKDAYS: const <String>[
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ],
+  SHORTWEEKDAYS: const <String>[
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+  ],
+  STANDALONESHORTWEEKDAYS: const <String>[
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+  ],
+  NARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  STANDALONENARROWWEEKDAYS: const <String>['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  SHORTQUARTERS: const <String>['Q1', 'Q2', 'Q3', 'Q4'],
+  QUARTERS: const <String>[
+    '1st quarter',
+    '2nd quarter',
+    '3rd quarter',
+    '4th quarter',
+  ],
+  AMPMS: const <String>['AM', 'PM'],
+  DATEFORMATS: const <String>[
+    'EEEE, MMMM d, y',
+    'MMMM d, y',
+    'MMM d, y',
+    'M/d/yy',
+  ],
+  TIMEFORMATS: const <String>[
+    'h:mm:ss a zzzz',
+    'h:mm:ss a z',
+    'h:mm:ss a',
+    'h:mm a',
+  ],
+  FIRSTDAYOFWEEK: 6,
+  WEEKENDRANGE: const <int>[5, 6],
+  FIRSTWEEKCUTOFFDAY: 5,
+  DATETIMEFORMATS: const <String>[
+    '{1} \'at\' {0}',
+    '{1} \'at\' {0}',
+    '{1}, {0}',
+    '{1}, {0}',
+  ],
+);
 final DateSymbols _hijriArSymbols = DateSymbols(
   NAME: "ar",
   ERAS: <String>["ق.هـ", "هـ"],
@@ -688,7 +691,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "ر",
     "ش",
     "ذ",
-    "ذ"
+    "ذ",
   ],
   STANDALONENARROWMONTHS: <String>[
     "م",
@@ -702,7 +705,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "ر",
     "ش",
     "ذ",
-    "ذ"
+    "ذ",
   ],
   MONTHS: <String>[
     "محرم",
@@ -716,7 +719,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "رمضان",
     "شوال",
     "ذو القعدة",
-    "ذو الحجة"
+    "ذو الحجة",
   ],
   STANDALONEMONTHS: <String>[
     "محرم",
@@ -730,7 +733,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "رمضان",
     "شوال",
     "ذو القعدة",
-    "ذو الحجة"
+    "ذو الحجة",
   ],
   SHORTMONTHS: <String>[
     "محرم",
@@ -744,7 +747,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "رمضان",
     "شوال",
     "ذو القعدة",
-    "ذو الحجة"
+    "ذو الحجة",
   ],
   STANDALONESHORTMONTHS: <String>[
     "محرم",
@@ -758,7 +761,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "رمضان",
     "شوال",
     "ذو القعدة",
-    "ذو الحجة"
+    "ذو الحجة",
   ],
   WEEKDAYS: <String>[
     "الأحد",
@@ -767,7 +770,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "الأربعاء",
     "الخميس",
     "الجمعة",
-    "السبت"
+    "السبت",
   ],
   STANDALONEWEEKDAYS: <String>[
     "الأحد",
@@ -776,7 +779,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "الأربعاء",
     "الخميس",
     "الجمعة",
-    "السبت"
+    "السبت",
   ],
   SHORTWEEKDAYS: <String>[
     "الأحد",
@@ -785,7 +788,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "الأربعاء",
     "الخميس",
     "الجمعة",
-    "السبت"
+    "السبت",
   ],
   STANDALONESHORTWEEKDAYS: <String>[
     "الأحد",
@@ -794,7 +797,7 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "الأربعاء",
     "الخميس",
     "الجمعة",
-    "السبت"
+    "السبت",
   ],
   NARROWWEEKDAYS: <String>["ح", "ن", "ث", "ر", "خ", "ج", "س"],
   STANDALONENARROWWEEKDAYS: <String>["ح", "ن", "ث", "ر", "خ", "ج", "س"],
@@ -802,13 +805,13 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "الربع الأول",
     "الربع الثاني",
     "الربع الثالث",
-    "الربع الرابع"
+    "الربع الرابع",
   ],
   QUARTERS: <String>[
     "الربع الأول",
     "الربع الثاني",
     "الربع الثالث",
-    "الربع الرابع"
+    "الربع الرابع",
   ],
   AMPMS: <String>["ص", "م"],
   DATEFORMATS: <String>["EEEE، d MMMM y", "d MMMM y", "dd‏/MM‏/y", "d‏/M‏/y"],
@@ -824,8 +827,10 @@ final DateSymbols _hijriArSymbols = DateSymbols(
 /// The day of the Hijri year of [date], counting 1 Muharram as day 1.
 int _hijriDayOfYear(HijriDateTime date) {
   final HijriDateTime start = HijriDateTime.fromHijri(date.hYear, 1, 1);
-  return DateTime.utc(date.gYear, date.gMonth, date.gDay)
-          .difference(DateTime.utc(start.gYear, start.gMonth, start.gDay))
-          .inDays +
+  return DateTime.utc(
+        date.gYear,
+        date.gMonth,
+        date.gDay,
+      ).difference(DateTime.utc(start.gYear, start.gMonth, start.gDay)).inDays +
       1;
 }

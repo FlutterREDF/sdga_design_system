@@ -54,15 +54,16 @@ class SDGAInputAffix extends StatelessWidget {
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final SDGAInputAffixWrapper? wrapper =
-        SDGAInputAffixWrapper.maybeOf(context);
+    final SDGAInputAffixWrapper? wrapper = SDGAInputAffixWrapper.maybeOf(
+      context,
+    );
     final bool disabled = wrapper?.disabled == true;
     final Color? color = style == SDGAInputAffixStyle.solid
         ? disabled
-            ? colors.globals.backgroundDisabled
-            : isDark
-                ? SDGAColors.neutral.shade700
-                : colors.buttons.backgroundNeutralDefault
+              ? colors.globals.backgroundDisabled
+              : isDark
+              ? SDGAColors.neutral.shade700
+              : colors.buttons.backgroundNeutralDefault
         : null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -119,10 +120,7 @@ class SDGAInputTextAffix extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SDGAInputAffix(
-      style: style,
-      child: Text(text),
-    );
+    return SDGAInputAffix(style: style, child: Text(text));
   }
 }
 
@@ -152,17 +150,14 @@ class SDGAInputDropdownAffix<T> extends StatefulWidget {
     this.onSelected,
     this.maxTextWidth,
     this.style = SDGAInputAffixStyle.solid,
-  }) : assert(
-          () {
-            // Group titles and dividers have no value, so they are skipped.
-            final values = items
-                .map((item) => item.value)
-                .where((value) => value != null)
-                .toList();
-            return values.toSet().length == values.length;
-          }(),
-          'All values within the items must be unique',
-        );
+  }) : assert(() {
+         // Group titles and dividers have no value, so they are skipped.
+         final values = items
+             .map((item) => item.value)
+             .where((value) => value != null)
+             .toList();
+         return values.toSet().length == values.length;
+       }(), 'All values within the items must be unique');
 
   /// The hint to display in the dropdown affix.
   ///
@@ -252,8 +247,8 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
       };
 
   bool get _isDisabled {
-    final SDGAInputAffixWrapper? wrapper =
-        context.getInheritedWidgetOfExactType<SDGAInputAffixWrapper>();
+    final SDGAInputAffixWrapper? wrapper = context
+        .getInheritedWidgetOfExactType<SDGAInputAffixWrapper>();
     return !_menuHasEnabledItem || wrapper?.disabled == true;
   }
 
@@ -393,9 +388,9 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
         // Only scroll the menu's own list, not the Scrollables that contain
         // the field.
         Scrollable.of(highlightContext).position.ensureVisible(
-              highlightContext.findRenderObject()!,
-              alignment: 0.5,
-            );
+          highlightContext.findRenderObject()!,
+          alignment: 0.5,
+        );
       }
     }, debugLabel: 'DropdownMenu.scrollToHighlight');
   }
@@ -404,7 +399,9 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
   void initState() {
     super.initState();
     _buttonItemKeys = List<GlobalKey>.generate(
-        widget.items.length, (int index) => GlobalKey());
+      widget.items.length,
+      (int index) => GlobalKey(),
+    );
     _menuHasEnabledItem = widget.items.any((item) => item.enabled) == true;
   }
 
@@ -413,8 +410,10 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.items != widget.items) {
-      _buttonItemKeys =
-          List<GlobalKey>.generate(widget.items.length, (_) => GlobalKey());
+      _buttonItemKeys = List<GlobalKey>.generate(
+        widget.items.length,
+        (_) => GlobalKey(),
+      );
       _menuHasEnabledItem = widget.items.any((item) => item.enabled) == true;
     }
   }
@@ -447,14 +446,18 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final SDGAInputAffixWrapper? wrapper =
-        SDGAInputAffixWrapper.maybeOf(context);
+    final SDGAInputAffixWrapper? wrapper = SDGAInputAffixWrapper.maybeOf(
+      context,
+    );
     final bool disabled = !_menuHasEnabledItem || wrapper?.disabled == true;
     final Size? containerSize = wrapper?.containerSize;
     final Size? affixSize = wrapper?.affixSize;
     final BoxConstraints constraints;
-    final Widget text =
-        Text(_value, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final Widget text = Text(
+      _value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
 
     if (containerSize != null && affixSize != null) {
       constraints = BoxConstraints(
@@ -484,20 +487,18 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
           Radius.circular(SDGANumbers.radiusSmall),
         ),
       ),
-      buildItems: (context, controller) => List.generate(
-        widget.items.length,
-        (index) {
-          final SDGADropdownItem<T> item = widget.items[index];
-          return RenderDropdownItem(
-            key: _buttonItemKeys[index],
-            item: item,
-            multiselect: false,
-            highlighted: index == _highlightedIndex,
-            onTap: () => _onItemSelected(item),
-            selected: widget.selectedItem == item.value,
-          );
-        },
-      ),
+      buildItems: (context, controller) =>
+          List.generate(widget.items.length, (index) {
+            final SDGADropdownItem<T> item = widget.items[index];
+            return RenderDropdownItem(
+              key: _buttonItemKeys[index],
+              item: item,
+              multiselect: false,
+              highlighted: index == _highlightedIndex,
+              onTap: () => _onItemSelected(item),
+              selected: widget.selectedItem == item.value,
+            );
+          }),
       builder: (context, controller, child) {
         final Widget affix = SDGAInputAffix(
           style: SDGAInputAffixStyle.subtle,
@@ -518,8 +519,10 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
               (states) => SDGAUtils.resolveWidgetState<Border?>(
                 states,
                 fallback: null,
-                focused:
-                    Border.all(color: colors.controls.neutralFocused, width: 4),
+                focused: Border.all(
+                  color: colors.controls.neutralFocused,
+                  width: 4,
+                ),
               ),
             ),
             borderRadius: wrapper != null

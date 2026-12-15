@@ -99,36 +99,45 @@ class SDGAAutocomplete<T extends Object> extends StatelessWidget {
       textEditingController: textEditingController,
       focusNode: focusNode,
       initialValue: initialValue,
-      optionsViewBuilder: (BuildContext context,
-          AutocompleteOnSelected<T> onSelected, Iterable<T> options) {
-        return _SDGAAutocompleteOptions<T>(
-          displayStringForOption: displayStringForOption,
-          onSelected: onSelected,
-          options: options,
-          optionsMaxHeight: optionsMaxHeight,
-        );
-      },
-      fieldViewBuilder: (BuildContext context, TextEditingController controller,
-          FocusNode node, VoidCallback onFieldSubmittedCallback) {
-        return SDGATextField(
-          controller: controller,
-          focusNode: node,
-          decoration: decoration,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          textCapitalization: textCapitalization,
-          autofocus: autofocus,
-          readOnly: readOnly,
-          enabled: enabled,
-          onChanged: onChanged,
-          onEditingComplete: onEditingComplete,
-          onFocusChanged: onFocusChanged,
-          onSubmitted: (String value) {
-            onFieldSubmittedCallback();
-            onSubmitted?.call(value);
+      optionsViewBuilder:
+          (
+            BuildContext context,
+            AutocompleteOnSelected<T> onSelected,
+            Iterable<T> options,
+          ) {
+            return _SDGAAutocompleteOptions<T>(
+              displayStringForOption: displayStringForOption,
+              onSelected: onSelected,
+              options: options,
+              optionsMaxHeight: optionsMaxHeight,
+            );
           },
-        );
-      },
+      fieldViewBuilder:
+          (
+            BuildContext context,
+            TextEditingController controller,
+            FocusNode node,
+            VoidCallback onFieldSubmittedCallback,
+          ) {
+            return SDGATextField(
+              controller: controller,
+              focusNode: node,
+              decoration: decoration,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              textCapitalization: textCapitalization,
+              autofocus: autofocus,
+              readOnly: readOnly,
+              enabled: enabled,
+              onChanged: onChanged,
+              onEditingComplete: onEditingComplete,
+              onFocusChanged: onFocusChanged,
+              onSubmitted: (String value) {
+                onFieldSubmittedCallback();
+                onSubmitted?.call(value);
+              },
+            );
+          },
     );
   }
 }
@@ -263,29 +272,28 @@ class _SDGAAutocompleteOptionsListState<T extends Object>
           duration: kThemeChangeDuration,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
         );
 
         return Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingMD,
+          ),
           child: SDGAAction(
             key: _keyFor(index),
             borderRadius: const BorderRadius.all(
-                Radius.circular(SDGANumbers.radiusSmall)),
+              Radius.circular(SDGANumbers.radiusSmall),
+            ),
             border: WidgetStateProperty.resolveWith(
               (states) => highlight
                   ? Border.all(color: colors.controls.neutralFocused)
                   : SDGAUtils.resolveWidgetState<Border?>(
                       states,
                       fallback: null,
-                      focused:
-                          Border.all(color: colors.controls.neutralFocused),
+                      focused: Border.all(
+                        color: colors.controls.neutralFocused,
+                      ),
                     ),
             ),
             onTap: () {
@@ -313,11 +321,7 @@ class _SDGAAutocompleteOptionsListState<T extends Object>
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 36),
-                  child: Row(
-                    children: [
-                      Expanded(child: titleText),
-                    ],
-                  ),
+                  child: Row(children: [Expanded(child: titleText)]),
                 ),
               ),
             ),

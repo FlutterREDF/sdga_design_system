@@ -303,12 +303,12 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   ///  * [WidgetState.focused], if the SDGAToggleable has input focus
   ///  * [WidgetState.selected], if [value] is true or null
   Set<WidgetState> get states => <WidgetState>{
-        if (!isInteractive) WidgetState.disabled,
-        if (_downPosition != null) WidgetState.pressed,
-        if (_hovering) WidgetState.hovered,
-        if (_focused) WidgetState.focused,
-        if (value ?? true) WidgetState.selected,
-      };
+    if (!isInteractive) WidgetState.disabled,
+    if (_downPosition != null) WidgetState.pressed,
+    if (_hovering) WidgetState.hovered,
+    if (_focused) WidgetState.focused,
+    if (value ?? true) WidgetState.selected,
+  };
 
   /// Typically wraps a `painter` that draws the actual visuals of the
   /// SDGAToggleable with logic to toggle it.

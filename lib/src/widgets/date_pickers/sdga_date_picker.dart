@@ -148,8 +148,9 @@ Future<DateTime?> showSDGADatePicker({
   final CalendarDelegate<DateTime> calendarDelegate =
       const GregorianCalendarDelegate(),
 }) async {
-  initialDate =
-      initialDate == null ? null : calendarDelegate.dateOnly(initialDate);
+  initialDate = initialDate == null
+      ? null
+      : calendarDelegate.dateOnly(initialDate);
   firstDate = calendarDelegate.dateOnly(firstDate);
   lastDate = calendarDelegate.dateOnly(lastDate);
   assert(
@@ -198,8 +199,11 @@ Future<DateTime?> showSDGADatePicker({
   }
 
   if (locale != null) {
-    dialog =
-        Localizations.override(context: context, locale: locale, child: dialog);
+    dialog = Localizations.override(
+      context: context,
+      locale: locale,
+      child: dialog,
+    );
   } else {
     final DatePickerThemeData datePickerTheme = DatePickerTheme.of(context);
     if (datePickerTheme.locale != null) {
@@ -281,15 +285,19 @@ class SDGADatePickerDialog extends StatefulWidget {
     this.onDatePickerModeChange,
     this.switchToInputEntryModeIcon,
     this.switchToCalendarEntryModeIcon,
-    this.insetPadding =
-        const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+    this.insetPadding = const EdgeInsets.symmetric(
+      horizontal: 16.0,
+      vertical: 24.0,
+    ),
     this.calendarDelegate = const GregorianCalendarDelegate(),
-  })  : initialDate =
-            initialDate == null ? null : calendarDelegate.dateOnly(initialDate),
-        firstDate = calendarDelegate.dateOnly(firstDate),
-        lastDate = calendarDelegate.dateOnly(lastDate),
-        currentDate =
-            calendarDelegate.dateOnly(currentDate ?? calendarDelegate.now()) {
+  }) : initialDate = initialDate == null
+           ? null
+           : calendarDelegate.dateOnly(initialDate),
+       firstDate = calendarDelegate.dateOnly(firstDate),
+       lastDate = calendarDelegate.dateOnly(lastDate),
+       currentDate = calendarDelegate.dateOnly(
+         currentDate ?? calendarDelegate.now(),
+       ) {
     assert(
       !this.lastDate.isBefore(this.firstDate),
       'lastDate ${this.lastDate} must be on or after firstDate ${this.firstDate}.',
@@ -431,13 +439,9 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
   late final _RestorableCalendarDateTimeN _selectedDate =
       _RestorableCalendarDateTimeN(widget.initialDate);
   late final _RestorableDatePickerEntryMode _entryMode =
-      _RestorableDatePickerEntryMode(
-    widget.initialEntryMode,
-  );
+      _RestorableDatePickerEntryMode(widget.initialEntryMode);
   final _RestorableAutovalidateMode _autovalidateMode =
-      _RestorableAutovalidateMode(
-    AutovalidateMode.disabled,
-  );
+      _RestorableAutovalidateMode(AutovalidateMode.disabled);
 
   @override
   void dispose() {
@@ -531,8 +535,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
     }
   }
 
-  static const Map<ShortcutActivator, Intent> _formShortcutMap =
-      <ShortcutActivator, Intent>{
+  static const Map<ShortcutActivator, Intent>
+  _formShortcutMap = <ShortcutActivator, Intent>{
     // Pressing enter on the field will move focus to the next field or control.
     SingleActivator(LogicalKeyboardKey.enter): NextFocusIntent(),
   };
@@ -540,8 +544,9 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final MaterialLocalizations localizations =
-        MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
     final Orientation orientation = MediaQuery.orientationOf(context);
     final bool isLandscapeOrientation = orientation == Orientation.landscape;
 
@@ -553,15 +558,17 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
 
     // Use SDGA text styles for the header title
     final Color headerForegroundColor = colors.texts.display;
-    TextStyle headlineStyle =
-        SDGATextStyles.textLargeSemiBold.copyWith(color: headerForegroundColor);
+    TextStyle headlineStyle = SDGATextStyles.textLargeSemiBold.copyWith(
+      color: headerForegroundColor,
+    );
 
     // Adjust for landscape input mode if needed
     if (orientation == Orientation.landscape &&
         (_entryMode.value == DatePickerEntryMode.input ||
             _entryMode.value == DatePickerEntryMode.inputOnly)) {
-      headlineStyle = SDGATextStyles.textMediumSemiBold
-          .copyWith(color: headerForegroundColor);
+      headlineStyle = SDGATextStyles.textMediumSemiBold.copyWith(
+        color: headerForegroundColor,
+      );
     }
 
     final Widget actions = MediaQuery.withClampedTextScaling(
@@ -596,8 +603,9 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
                   size: SDGAWidgetSize.medium,
                   style: SDGAButtonStyle.primaryNeutral,
                   onPressed: _handleOk,
-                  child:
-                      Text(widget.confirmText ?? localizations.okButtonLabel),
+                  child: Text(
+                    widget.confirmText ?? localizations.okButtonLabel,
+                  ),
                 ),
               ),
             ],
@@ -668,7 +676,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
         entryModeButton = SDGAButton.icon(
           size: SDGAWidgetSize.large,
           style: SDGAButtonStyle.subtle,
-          icon: widget.switchToInputEntryModeIcon ??
+          icon:
+              widget.switchToInputEntryModeIcon ??
               const SDGAIcon(SDGAIconsStroke.pencilEdit01),
           tooltip: localizations.inputDateModeButtonLabel,
           onPressed: _handleEntryModeToggle,
@@ -683,7 +692,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
         entryModeButton = SDGAButton.icon(
           size: SDGAWidgetSize.large,
           style: SDGAButtonStyle.subtle,
-          icon: widget.switchToCalendarEntryModeIcon ??
+          icon:
+              widget.switchToCalendarEntryModeIcon ??
               const SDGAIcon(SDGAIconsStroke.calendar01),
           tooltip: localizations.calendarModeButtonLabel,
           onPressed: _handleEntryModeToggle,
@@ -697,8 +707,10 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
     final Widget header = _DatePickerHeader(
       titleText: _selectedDate.value == null
           ? ''
-          : widget.calendarDelegate
-              .formatMediumDate(_selectedDate.value!, localizations),
+          : widget.calendarDelegate.formatMediumDate(
+              _selectedDate.value!,
+              localizations,
+            ),
       titleStyle: headlineStyle,
       orientation: orientation,
       isShort: orientation == Orientation.landscape,
@@ -707,7 +719,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
 
     // Constrain the textScaleFactor to the largest supported value to prevent
     // layout issues.
-    final double textScaleFactor = MediaQuery.textScalerOf(
+    final double textScaleFactor =
+        MediaQuery.textScalerOf(
           context,
         ).clamp(maxScaleFactor: _kMaxTextScaleFactor).scale(_fontSizeToScale) /
         _fontSizeToScale;
@@ -727,14 +740,15 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
             const Size portraitDialogSize = _inputPortraitDialogSize;
             // Make sure the portrait dialog can fit the contents comfortably when
             // resized from the landscape dialog.
-            final bool isFullyPortrait = constraints.maxHeight >=
+            final bool isFullyPortrait =
+                constraints.maxHeight >=
                 math.min(dialogSize.height, portraitDialogSize.height);
 
             switch (orientation) {
               case Orientation.portrait:
                 final bool isInputMode =
                     _entryMode.value == DatePickerEntryMode.inputOnly ||
-                        _entryMode.value == DatePickerEntryMode.input;
+                    _entryMode.value == DatePickerEntryMode.input;
                 // When the portrait dialog does not fit vertically, hide the header when the entry mode
                 // is input, or hide the picker when the entry mode is not input.
                 final bool showHeader = isFullyPortrait || !isInputMode;
@@ -749,7 +763,7 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
                     const SizedBox(height: SDGANumbers.spacingSM),
                     if (showPicker) ...<Widget>[
                       Expanded(child: picker),
-                      actions
+                      actions,
                     ],
                   ],
                 );
@@ -768,7 +782,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.only(
-                                  top: SDGANumbers.spacingMD),
+                                top: SDGANumbers.spacingMD,
+                              ),
                               child: picker,
                             ),
                           ),
@@ -798,7 +813,7 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
 class _RestorableDatePickerEntryMode
     extends RestorableValue<DatePickerEntryMode> {
   _RestorableDatePickerEntryMode(DatePickerEntryMode defaultValue)
-      : _defaultValue = defaultValue;
+    : _defaultValue = defaultValue;
 
   final DatePickerEntryMode _defaultValue;
 
@@ -827,7 +842,7 @@ class _RestorableDatePickerEntryMode
 /// a [HijriCalendarDelegate] after state restoration.
 class _RestorableCalendarDateTimeN extends RestorableValue<DateTime?> {
   _RestorableCalendarDateTimeN(DateTime? defaultValue)
-      : _defaultValue = defaultValue;
+    : _defaultValue = defaultValue;
 
   final DateTime? _defaultValue;
 
@@ -848,8 +863,7 @@ class _RestorableCalendarDateTimeN extends RestorableValue<DateTime?> {
       final int milliseconds = data[0]! as int;
       final bool isUtc = data[1] == 1;
       return data[2] == 1
-          ? HijriDateTime.fromMillisecondsSinceEpoch(milliseconds,
-              isUtc: isUtc)
+          ? HijriDateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: isUtc)
           : DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: isUtc);
     }
     return DateTime.fromMillisecondsSinceEpoch(data as int);
@@ -869,7 +883,7 @@ class _RestorableCalendarDateTimeN extends RestorableValue<DateTime?> {
 
 class _RestorableAutovalidateMode extends RestorableValue<AutovalidateMode> {
   _RestorableAutovalidateMode(AutovalidateMode defaultValue)
-      : _defaultValue = defaultValue;
+    : _defaultValue = defaultValue;
 
   final AutovalidateMode _defaultValue;
 
@@ -940,24 +954,24 @@ class _DatePickerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final double currentScale =
         MediaQuery.textScalerOf(context).scale(_fontSizeToScale) /
-            _fontSizeToScale;
+        _fontSizeToScale;
     final double maxHeaderTextScaleFactor = math.min(
       currentScale,
       entryModeButton != null
           ? _kMaxHeaderWithEntryTextScaleFactor
           : _kMaxHeaderTextScaleFactor,
     );
-    final double textScaleFactor = MediaQuery.textScalerOf(
-          context,
-        )
+    final double textScaleFactor =
+        MediaQuery.textScalerOf(context)
             .clamp(maxScaleFactor: maxHeaderTextScaleFactor)
             .scale(_fontSizeToScale) /
         _fontSizeToScale;
     final double scaledFontSize = MediaQuery.textScalerOf(
       context,
     ).scale(titleStyle?.fontSize ?? 32);
-    final double headerScaleFactor =
-        textScaleFactor > 1 ? textScaleFactor : 1.0;
+    final double headerScaleFactor = textScaleFactor > 1
+        ? textScaleFactor
+        : 1.0;
 
     final Text title = Text(
       titleText,
@@ -966,15 +980,17 @@ class _DatePickerHeader extends StatelessWidget {
       maxLines: orientation == Orientation.portrait
           ? (scaledFontSize > 70 ? 2 : 1)
           : scaledFontSize > 40
-              ? 4
-              : 3,
+          ? 4
+          : 3,
       overflow: TextOverflow.ellipsis,
-      textScaler: MediaQuery.textScalerOf(context)
-          .clamp(maxScaleFactor: textScaleFactor),
+      textScaler: MediaQuery.textScalerOf(
+        context,
+      ).clamp(maxScaleFactor: textScaleFactor),
     );
 
-    final double fontScaleAdjustedHeaderHeight =
-        headerScaleFactor > 1.3 ? headerScaleFactor - 0.2 : 1.0;
+    final double fontScaleAdjustedHeaderHeight = headerScaleFactor > 1.3
+        ? headerScaleFactor - 0.2
+        : 1.0;
 
     switch (orientation) {
       case Orientation.portrait:
@@ -985,9 +1001,10 @@ class _DatePickerHeader extends StatelessWidget {
                 _datePickerHeaderPortraitHeight * fontScaleAdjustedHeaderHeight,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
-                  start: SDGANumbers.spacingXL,
-                  end: SDGANumbers.spacingMD,
-                  bottom: SDGANumbers.spacingSM),
+                start: SDGANumbers.spacingXL,
+                end: SDGANumbers.spacingMD,
+                bottom: SDGANumbers.spacingSM,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -1016,16 +1033,18 @@ class _DatePickerHeader extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: SDGANumbers.spacingXL),
+                      horizontal: SDGANumbers.spacingXL,
+                    ),
                     child: title,
                   ),
                 ),
                 if (entryModeButton != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
-                        start: SDGANumbers.spacingMD,
-                        end: SDGANumbers.spacingSM,
-                        bottom: SDGANumbers.spacingMD),
+                      start: SDGANumbers.spacingMD,
+                      end: SDGANumbers.spacingSM,
+                      bottom: SDGANumbers.spacingMD,
+                    ),
                     child: Semantics(container: true, child: entryModeButton),
                   ),
               ],

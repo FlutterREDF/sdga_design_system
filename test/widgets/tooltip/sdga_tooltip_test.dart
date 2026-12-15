@@ -6,8 +6,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import '../../helpers/helpers.dart';
 
 void main() {
-  testWidgets('SDGATooltip shows on long press below its target',
-      (tester) async {
+  testWidgets('SDGATooltip shows on long press below its target', (
+    tester,
+  ) async {
     await pumpSDGA(
       tester,
       const Center(
@@ -27,38 +28,39 @@ void main() {
   });
 
   testWidgets(
-      'Navigation L4: hovered SDGATooltip repositions when its target grows',
-      (tester) async {
-    final height = ValueNotifier<double>(40);
-    await pumpSDGA(
-      tester,
-      Center(
-        child: SDGATooltip(
-          body: const Text('Tip'),
-          child: ValueListenableBuilder<double>(
-            valueListenable: height,
-            builder: (c, h, _) =>
-                SizedBox(key: const Key('t'), width: 40, height: h),
+    'Navigation L4: hovered SDGATooltip repositions when its target grows',
+    (tester) async {
+      final height = ValueNotifier<double>(40);
+      await pumpSDGA(
+        tester,
+        Center(
+          child: SDGATooltip(
+            body: const Text('Tip'),
+            child: ValueListenableBuilder<double>(
+              valueListenable: height,
+              builder: (c, h, _) =>
+                  SizedBox(key: const Key('t'), width: 40, height: h),
+            ),
           ),
         ),
-      ),
-    );
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: Offset.zero);
-    await mouse.moveTo(tester.getCenter(find.byKey(const Key('t'))));
-    await tester.pumpAndSettle();
-    expect(find.text('Tip'), findsOneWidget);
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byKey(const Key('t'))));
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
 
-    height.value = 160;
-    await tester.pumpAndSettle();
-    expect(find.text('Tip'), findsOneWidget);
-    final t = tester.getRect(find.byKey(const Key('t')));
-    final tip = tester.getRect(find.text('Tip'));
-    expect(tip.overlaps(t), isFalse, reason: 'target=$t tip=$tip');
-    await mouse.moveTo(Offset.zero);
-    await tester.pumpAndSettle();
-  });
+      height.value = 160;
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
+      final t = tester.getRect(find.byKey(const Key('t')));
+      final tip = tester.getRect(find.text('Tip'));
+      expect(tip.overlaps(t), isFalse, reason: 'target=$t tip=$tip');
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+    },
+  );
 
   group('SDGATooltip.positionDelegate', () {
     testWidgets('places the bubble where the delegate says', (tester) async {
@@ -92,7 +94,10 @@ void main() {
       expect(c.targetSize, t.size);
       expect(c.preferBelow, isTrue);
       expect(c.verticalOffset, 15 + 6, reason: 'half the target + the beak');
-      expect(c.overlaySize, tester.view.physicalSize / tester.view.devicePixelRatio);
+      expect(
+        c.overlaySize,
+        tester.view.physicalSize / tester.view.devicePixelRatio,
+      );
       // The bubble is the text plus 8px of padding on each side.
       expect(c.tooltipSize, Size(tip.width + 16, tip.height + 16));
       expect(tip.left, t.right + 6 + 8);
@@ -100,8 +105,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('preferBelow is false only for SDGATooltipPosition.top',
-        (tester) async {
+    testWidgets('preferBelow is false only for SDGATooltipPosition.top', (
+      tester,
+    ) async {
       final key = GlobalKey<SDGATooltipState>();
       TooltipPositionContext? last;
       await pumpSDGA(
@@ -127,8 +133,9 @@ void main() {
       expect(tester.getTopLeft(find.text('Tip')), const Offset(8, 8));
     });
 
-    testWidgets('without a delegate the default placement is unchanged',
-        (tester) async {
+    testWidgets('without a delegate the default placement is unchanged', (
+      tester,
+    ) async {
       final key = GlobalKey<SDGATooltipState>();
       await pumpSDGA(
         tester,
@@ -149,11 +156,15 @@ void main() {
   });
 
   group('SDGATooltip.constraints', () {
-    const long = 'A long tooltip message that would normally wrap at the '
+    const long =
+        'A long tooltip message that would normally wrap at the '
         'default maximum width of the SDGA tooltip bubble';
 
-    Future<Rect> showTip(WidgetTester tester, Widget body,
-        {BoxConstraints? constraints}) async {
+    Future<Rect> showTip(
+      WidgetTester tester,
+      Widget body, {
+      BoxConstraints? constraints,
+    }) async {
       final key = GlobalKey<SDGATooltipState>();
       await pumpSDGA(
         tester,
@@ -178,15 +189,21 @@ void main() {
     });
 
     testWidgets('maxWidth widens the bubble', (tester) async {
-      final rect = await showTip(tester, const Text(long),
-          constraints: const BoxConstraints(maxWidth: 400));
+      final rect = await showTip(
+        tester,
+        const Text(long),
+        constraints: const BoxConstraints(maxWidth: 400),
+      );
       expect(rect.width, greaterThan(240));
       expect(rect.width, lessThanOrEqualTo(400 - 16));
     });
 
     testWidgets('minWidth and minHeight size the bubble', (tester) async {
-      final rect = await showTip(tester, const Text('Tip'),
-          constraints: const BoxConstraints(minWidth: 300, minHeight: 100));
+      final rect = await showTip(
+        tester,
+        const Text('Tip'),
+        constraints: const BoxConstraints(minWidth: 300, minHeight: 100),
+      );
       expect(rect.size, const Size(300 - 16, 100 - 16));
     });
   });
@@ -227,8 +244,9 @@ void main() {
       expect(await tapBubble(tester, ignore: false), 0);
     });
 
-    testWidgets('true lets taps reach the widgets below the bubble',
-        (tester) async {
+    testWidgets('true lets taps reach the widgets below the bubble', (
+      tester,
+    ) async {
       expect(await tapBubble(tester, ignore: true), 1);
     });
   });

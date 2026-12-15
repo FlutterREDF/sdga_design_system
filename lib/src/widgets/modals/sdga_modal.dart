@@ -229,21 +229,18 @@ class SDGAModal extends StatelessWidget {
     final bool vertical = actionsDirection == Axis.vertical;
     if (actions == null || actions.isEmpty) return actions;
     if (actions.length == 1 && !vertical) return [Expanded(child: actions[0])];
-    return List.generate(
-      actions.length * 2 - 1,
-      (index) {
-        final int itemIndex = index ~/ 2;
-        if (index.isEven) {
-          return vertical
-              ? actions[itemIndex]
-              : Expanded(child: actions[itemIndex]);
-        }
-        if (vertical) {
-          return const SizedBox(height: SDGANumbers.spacingMD);
-        } else {
-          return const SizedBox(width: SDGANumbers.spacingMD);
-        }
-      },
-    );
+    return List.generate(actions.length * 2 - 1, (index) {
+      final int itemIndex = index ~/ 2;
+      if (index.isEven) {
+        return vertical
+            ? actions[itemIndex]
+            : Expanded(child: actions[itemIndex]);
+      }
+      if (vertical) {
+        return const SizedBox(height: SDGANumbers.spacingMD);
+      } else {
+        return const SizedBox(width: SDGANumbers.spacingMD);
+      }
+    });
   }
 }

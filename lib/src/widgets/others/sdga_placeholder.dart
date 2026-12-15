@@ -69,8 +69,9 @@ class SDGAPlaceholder extends StatelessWidget {
           child: Center(
             child: Text(
               message,
-              style: SDGATextStyles.textSmallSemiBold
-                  .copyWith(color: colors.texts.primary),
+              style: SDGATextStyles.textSmallSemiBold.copyWith(
+                color: colors.texts.primary,
+              ),
             ),
           ),
         ),

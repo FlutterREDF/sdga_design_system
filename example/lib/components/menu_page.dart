@@ -97,13 +97,13 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
   }
 
   SDGAMenuItem _buildTagItem(SDGATagColor color) => SDGAMenuItem(
-        onTap: () {},
-        label: const Text('Item Label'),
-        leading: const SDGAIcon(SDGAIconsStroke.file01),
-        trailing: SDGATag(
-          label: const Text('Label'),
-          size: SDGATagSize.small,
-          color: color,
-        ),
-      );
+    onTap: () {},
+    label: const Text('Item Label'),
+    leading: const SDGAIcon(SDGAIconsStroke.file01),
+    trailing: SDGATag(
+      label: const Text('Label'),
+      size: SDGATagSize.small,
+      color: color,
+    ),
+  );
 }

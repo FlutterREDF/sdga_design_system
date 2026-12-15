@@ -68,15 +68,15 @@ class SDGAAvatarGroup extends StatelessWidget {
   final AlignmentGeometry alignment;
 
   SDGAAvatar _resize(SDGAAvatar avatar) => SDGAAvatar(
-        key: avatar.key,
-        type: avatar.type,
-        size: size,
-        square: square,
-        initials: avatar.initials,
-        initialsWidget: avatar.initialsWidget,
-        icon: avatar.icon,
-        image: avatar.image,
-      );
+    key: avatar.key,
+    type: avatar.type,
+    size: size,
+    square: square,
+    initials: avatar.initials,
+    initialsWidget: avatar.initialsWidget,
+    icon: avatar.icon,
+    image: avatar.image,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +87,9 @@ class SDGAAvatarGroup extends StatelessWidget {
     final naturalWidth = (avatars.length - 1) * width + size.size;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalWidth =
-            constraints.hasBoundedWidth ? constraints.maxWidth : naturalWidth;
+        final totalWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : naturalWidth;
         var totalShown = (totalWidth / width).floor().clamp(1, avatars.length);
         var extra = (totalWidth - ((totalShown - 1) * width + size.size));
         if (extra < 0 && totalShown > 1) {

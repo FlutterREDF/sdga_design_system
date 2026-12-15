@@ -34,14 +34,14 @@ class SDGATag extends StatelessWidget {
     required Widget this.label,
     this.leadingIcon,
     this.trailingIcon,
-  })  : _type = _SDGATagType.tag,
-        status = SDGATagStatus.neutral,
-        style = SDGATagStyle.inverted,
-        icon = null,
-        backgroundColor = null,
-        dotColor = null,
-        textColor = null,
-        hideDot = false;
+  }) : _type = _SDGATagType.tag,
+       status = SDGATagStatus.neutral,
+       style = SDGATagStyle.inverted,
+       icon = null,
+       backgroundColor = null,
+       dotColor = null,
+       textColor = null,
+       hideDot = false;
 
   /// Creates an icon-only tag for compact visual indicators.
   ///
@@ -54,16 +54,16 @@ class SDGATag extends StatelessWidget {
     this.outline = false,
     this.rounded = false,
     required Widget this.icon,
-  })  : _type = _SDGATagType.icon,
-        status = SDGATagStatus.neutral,
-        style = SDGATagStyle.inverted,
-        label = null,
-        leadingIcon = null,
-        trailingIcon = null,
-        backgroundColor = null,
-        dotColor = null,
-        textColor = null,
-        hideDot = false;
+  }) : _type = _SDGATagType.icon,
+       status = SDGATagStatus.neutral,
+       style = SDGATagStyle.inverted,
+       label = null,
+       leadingIcon = null,
+       trailingIcon = null,
+       backgroundColor = null,
+       dotColor = null,
+       textColor = null,
+       hideDot = false;
 
   /// Creates a status tag for indicating states or conditions.
   ///
@@ -77,16 +77,16 @@ class SDGATag extends StatelessWidget {
     this.style = SDGATagStyle.inverted,
     this.hideDot = false,
     required Widget this.label,
-  })  : _type = _SDGATagType.status,
-        color = SDGATagColor.neutral,
-        outline = false,
-        rounded = false,
-        icon = null,
-        leadingIcon = null,
-        trailingIcon = null,
-        backgroundColor = null,
-        dotColor = null,
-        textColor = null;
+  }) : _type = _SDGATagType.status,
+       color = SDGATagColor.neutral,
+       outline = false,
+       rounded = false,
+       icon = null,
+       leadingIcon = null,
+       trailingIcon = null,
+       backgroundColor = null,
+       dotColor = null,
+       textColor = null;
 
   /// Creates a custom status tag with user-defined colors.
   ///
@@ -107,15 +107,15 @@ class SDGATag extends StatelessWidget {
     this.size = SDGATagSize.medium,
     this.style = SDGATagStyle.inverted,
     required Widget this.label,
-  })  : _type = _SDGATagType.custom,
-        status = SDGATagStatus.neutral,
-        color = SDGATagColor.neutral,
-        outline = false,
-        rounded = false,
-        icon = null,
-        leadingIcon = null,
-        trailingIcon = null,
-        hideDot = false;
+  }) : _type = _SDGATagType.custom,
+       status = SDGATagStatus.neutral,
+       color = SDGATagColor.neutral,
+       outline = false,
+       rounded = false,
+       icon = null,
+       leadingIcon = null,
+       trailingIcon = null,
+       hideDot = false;
 
   /// The color scheme of the tag.
   ///
@@ -229,10 +229,7 @@ class SDGATag extends StatelessWidget {
     return DefaultTextStyle(
       style: _style.copyWith(color: color),
       child: IconTheme.merge(
-        data: IconThemeData(
-          size: _iconSize,
-          color: color,
-        ),
+        data: IconThemeData(size: _iconSize, color: color),
         child: child,
       ),
     );

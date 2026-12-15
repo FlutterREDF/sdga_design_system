@@ -100,8 +100,8 @@ class _HomePageState extends State<HomePage> {
           // button that opens it (see automaticallyImplyActions).
           endDrawer:
               _currentPage == _Pages.appBar && _appBarOptions.showEndDrawer
-                  ? _buildEndDrawer()
-                  : null,
+              ? _buildEndDrawer()
+              : null,
           appBar: _HomeAppBar(
             options: _appBarOptions,
             currentPage: _currentPage,
@@ -117,22 +117,24 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildEndDrawer() {
     final l10n = AppLocalizations.of(context)!;
-    return Builder(builder: (context) {
-      return SDGADrawer(
-        items: [
-          SDGADrawerItem(
-            label: l10n.profile,
-            leading: const SDGAIcon(SDGAIconsStroke.user),
-            onTap: () => Scaffold.of(context).closeEndDrawer(),
-          ),
-          SDGADrawerItem(
-            label: l10n.settings,
-            leading: const SDGAIcon(SDGAIconsStroke.settings01),
-            onTap: () => Scaffold.of(context).closeEndDrawer(),
-          ),
-        ],
-      );
-    });
+    return Builder(
+      builder: (context) {
+        return SDGADrawer(
+          items: [
+            SDGADrawerItem(
+              label: l10n.profile,
+              leading: const SDGAIcon(SDGAIconsStroke.user),
+              onTap: () => Scaffold.of(context).closeEndDrawer(),
+            ),
+            SDGADrawerItem(
+              label: l10n.settings,
+              leading: const SDGAIcon(SDGAIconsStroke.settings01),
+              onTap: () => Scaffold.of(context).closeEndDrawer(),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _getPage() {

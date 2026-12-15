@@ -6,11 +6,16 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import '../../helpers/helpers.dart';
 
 void main() {
-  testWidgets('SDGAListTile with onTap is announced as a button',
-      (tester) async {
+  testWidgets('SDGAListTile with onTap is announced as a button', (
+    tester,
+  ) async {
     final h = tester.ensureSemantics();
-    await pumpSDGA(tester,
-        Center(child: SDGAListTile(title: const Text('A'), onTap: () {})));
+    await pumpSDGA(
+      tester,
+      Center(
+        child: SDGAListTile(title: const Text('A'), onTap: () {}),
+      ),
+    );
     expect(
       tester.getSemantics(find.text('A')),
       matchesSemantics(
@@ -31,7 +36,9 @@ void main() {
     final h = tester.ensureSemantics();
     await pumpSDGA(tester, const Center(child: SDGAListTile(title: Text('A'))));
     expect(
-        tester.getSemantics(find.text('A')).flagsCollection.isButton, isFalse);
+      tester.getSemantics(find.text('A')).flagsCollection.isButton,
+      isFalse,
+    );
     h.dispose();
   });
 
@@ -41,7 +48,10 @@ void main() {
       tester,
       Center(
         child: SDGASwitchListTile(
-            title: const Text('S'), value: true, onChanged: (_) {}),
+          title: const Text('S'),
+          value: true,
+          onChanged: (_) {},
+        ),
       ),
     );
     final n = tester.getSemantics(find.text('S'));

@@ -27,10 +27,7 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
       alignment: WrapAlignment.center,
       spacing: SDGANumbers.spacingMD,
       runSpacing: SDGANumbers.spacingMD,
-      children: [
-        _buildOpenModalButton(),
-        _buildOpenDialogButton(),
-      ],
+      children: [_buildOpenModalButton(), _buildOpenDialogButton()],
     );
   }
 
@@ -47,8 +44,9 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
         builder: (context) => SDGAAlertDialog(
           // Caps the width so the text wraps into a compact dialog. Without
           // constraints, SDGA dialogs only enforce a 280px minimum width.
-          constraints:
-              _constrainDialog ? const BoxConstraints(maxWidth: 400) : null,
+          constraints: _constrainDialog
+              ? const BoxConstraints(maxWidth: 400)
+              : null,
           title: Text(l10n.deleteFileTitle),
           content: Text(l10n.deleteFileContent),
           actions: [
@@ -134,15 +132,15 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
           : null,
       actions: _showActions
           ? _stackedActions
-              ? [
-                  _buildButton(SDGAButtonStyle.primaryNeutral),
-                  _buildButton(SDGAButtonStyle.secondaryOutline),
-                  _buildButton(SDGAButtonStyle.subtle),
-                ]
-              : [
-                  _buildButton(SDGAButtonStyle.secondaryOutline),
-                  _buildButton(SDGAButtonStyle.primaryNeutral),
-                ]
+                ? [
+                    _buildButton(SDGAButtonStyle.primaryNeutral),
+                    _buildButton(SDGAButtonStyle.secondaryOutline),
+                    _buildButton(SDGAButtonStyle.subtle),
+                  ]
+                : [
+                    _buildButton(SDGAButtonStyle.secondaryOutline),
+                    _buildButton(SDGAButtonStyle.primaryNeutral),
+                  ]
           : null,
       title: const Text('Modal Title'),
       child: const SDGAPlaceholder(),
@@ -214,9 +212,9 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
   }
 
   Widget _buildButton(SDGAButtonStyle style) => SDGAButton(
-        style: style,
-        size: SDGAWidgetSize.medium,
-        onPressed: () {},
-        child: const Text('Button'),
-      );
+    style: style,
+    size: SDGAWidgetSize.medium,
+    onPressed: () {},
+    child: const Text('Button'),
+  );
 }

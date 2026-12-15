@@ -27,7 +27,9 @@ class _TabBarWrapper extends MultiChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderTabBarWrapper renderObject) {
+    BuildContext context,
+    covariant _RenderTabBarWrapper renderObject,
+  ) {
     renderObject
       ..textDirection = Directionality.maybeOf(context)
       ..selectedIndex = selectedIndex
@@ -44,8 +46,8 @@ class _RenderTabBarWrapper extends RenderBox
     required int selectedIndex,
     List<RenderBox>? children,
     required this.onVisibleIndicesChanged,
-  })  : _textDirection = textDirection,
-        _selectedIndex = selectedIndex {
+  }) : _textDirection = textDirection,
+       _selectedIndex = selectedIndex {
     addAll(children);
   }
   void Function(Set<int> visibleIndices) onVisibleIndicesChanged;
@@ -82,9 +84,11 @@ class _RenderTabBarWrapper extends RenderBox
     final List<double> childWidths = [];
     double totalWidth = 0.0;
     int index = 0;
-    for (RenderBox? child = firstChild;
-        child != null;
-        child = childAfter(child)) {
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
       final _TabBarParentData childParentData =
           child.parentData! as _TabBarParentData;
       childParentData.index = index++;
@@ -122,14 +126,17 @@ class _RenderTabBarWrapper extends RenderBox
 
   void _updatePositions(Set<int> visibleIndices, double usedWidth) {
     final bool flipMainAxis = textDirection == TextDirection.rtl;
-    final RenderBox? Function(RenderBox child) nextChild =
-        flipMainAxis ? childBefore : childAfter;
+    final RenderBox? Function(RenderBox child) nextChild = flipMainAxis
+        ? childBefore
+        : childAfter;
     final RenderBox? topLeftChild = flipMainAxis ? lastChild : firstChild;
     double dx = flipMainAxis ? size.width - usedWidth : 0;
 
-    for (RenderBox? child = topLeftChild;
-        child != null;
-        child = nextChild(child)) {
+    for (
+      RenderBox? child = topLeftChild;
+      child != null;
+      child = nextChild(child)
+    ) {
       final _TabBarParentData childParentData =
           child.parentData! as _TabBarParentData;
       childParentData.hidden = !visibleIndices.contains(childParentData.index);
@@ -157,7 +164,8 @@ class _RenderTabBarWrapper extends RenderBox
     while (child != null) {
       final _TabBarParentData childParentData =
           child.parentData! as _TabBarParentData;
-      final bool isHit = !childParentData.hidden &&
+      final bool isHit =
+          !childParentData.hidden &&
           result.addWithPaintOffset(
             offset: childParentData.offset,
             position: position,

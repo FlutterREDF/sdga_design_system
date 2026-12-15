@@ -56,7 +56,7 @@ class _ModalHeader
 class _RenderModalHeader extends RenderBox
     with SlottedContainerRenderObjectMixin<_HeaderSlot, RenderBox> {
   _RenderModalHeader({required TextDirection textDirection})
-      : _textDirection = textDirection;
+    : _textDirection = textDirection;
 
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;
@@ -75,12 +75,7 @@ class _RenderModalHeader extends RenderBox
   // Returns children in hit test order.
   @override
   Iterable<RenderBox> get children {
-    return <RenderBox>[
-      ?_notch,
-      ?_leading,
-      ?_trailing,
-      ?_title,
-    ];
+    return <RenderBox>[?_notch, ?_leading, ?_trailing, ?_title];
   }
 
   @override
@@ -102,25 +97,28 @@ class _RenderModalHeader extends RenderBox
 
     if (titleWidth == double.infinity) titleWidth = titleSize.width;
     final double height = math.max(
-        titleSize.height, math.max(leadingSize.height, trailingSize.height));
+      titleSize.height,
+      math.max(leadingSize.height, trailingSize.height),
+    );
     final double width = titleWidth + actionWidth * 2 + _kPadding * 2;
 
-    _positionChild(
-      _notch,
-      Offset((width - notchSize.width) / 2, 0),
-    );
+    _positionChild(_notch, Offset((width - notchSize.width) / 2, 0));
     // Leading sits at the start and trailing at the end of the reading
     // direction.
     final bool isRtl = textDirection == TextDirection.rtl;
     _positionChild(
       _leading,
-      Offset(isRtl ? width - leadingSize.width : 0,
-          (height - leadingSize.height) / 2 + notchSize.height),
+      Offset(
+        isRtl ? width - leadingSize.width : 0,
+        (height - leadingSize.height) / 2 + notchSize.height,
+      ),
     );
     _positionChild(
       _trailing,
-      Offset(isRtl ? 0 : width - trailingSize.width,
-          (height - trailingSize.height) / 2 + notchSize.height),
+      Offset(
+        isRtl ? 0 : width - trailingSize.width,
+        (height - trailingSize.height) / 2 + notchSize.height,
+      ),
     );
     _positionChild(
       _title,
@@ -184,7 +182,9 @@ class _ModalNotch extends StatefulWidget {
 class _ModalNotchState extends State<_ModalNotch>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 250));
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
+  );
   bool _isGrabbing = false;
   _ModalExtent? _extent;
 
@@ -246,8 +246,9 @@ class _ModalNotchState extends State<_ModalNotch>
       return child;
     }
     return MouseRegion(
-      cursor:
-          _isGrabbing ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+      cursor: _isGrabbing
+          ? SystemMouseCursors.grabbing
+          : SystemMouseCursors.grab,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragStart: (details) {
@@ -260,8 +261,9 @@ class _ModalNotchState extends State<_ModalNotch>
             Navigator.pop(context);
             return;
           } else if (extent.snap) {
-            final snapTo =
-                extent.getSnapSize(details.velocity.pixelsPerSecond.dy);
+            final snapTo = extent.getSnapSize(
+              details.velocity.pixelsPerSecond.dy,
+            );
             if (extent.currentSize != snapTo) {
               _controller.value = extent.currentSize;
               _controller.animateTo(snapTo);
