@@ -24,29 +24,35 @@ class _RadioPageState extends BaseComponentsPageState<RadioPage> {
     if (_showLabel) {
       return Padding(
         padding: const EdgeInsets.all(SDGAConstants.spacing2),
-        child: SDGARadio<bool>.layout(
-          value: true,
-          style: _style,
-          readonly: _readonly,
+        child: RadioGroup<bool>(
           groupValue: _selected,
-          focusNode: focusNode,
-          labelText: "Radio Label",
-          helperText: _showHelperText
-              ? 'When a selection needs a further detailed explanation, it goes here.'
-              : null,
-          alertMessage: _showAlertMessage ? 'Error/Warning message' : null,
-          alertType: _alertType,
-          onChanged: _disabled ? null : (_) {},
+          onChanged: (_) {},
+          child: SDGARadio<bool>.layout(
+            value: true,
+            style: _style,
+            readonly: _readonly,
+            enabled: !_disabled,
+            focusNode: focusNode,
+            labelText: "Radio Label",
+            helperText: _showHelperText
+                ? 'When a selection needs a further detailed explanation, it goes here.'
+                : null,
+            alertMessage: _showAlertMessage ? 'Error/Warning message' : null,
+            alertType: _alertType,
+          ),
         ),
       );
     } else {
-      return SDGARadio<bool>(
-        value: true,
-        style: _style,
-        readonly: _readonly,
+      return RadioGroup<bool>(
         groupValue: _selected,
-        focusNode: focusNode,
-        onChanged: _disabled ? null : (_) {},
+        onChanged: (_) {},
+        child: SDGARadio<bool>(
+          value: true,
+          style: _style,
+          readonly: _readonly,
+          enabled: !_disabled,
+          focusNode: focusNode,
+        ),
       );
     }
   }

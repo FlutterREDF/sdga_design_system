@@ -36,13 +36,11 @@ void main() {
         helperText: h,
         alertMessage: a,
         onChanged: (_) {}),
-    'radio': (h, a) => SDGARadio<int>.layout(
-        value: 1,
+    'radio': (h, a) => RadioGroup<int>(
         groupValue: 0,
-        labelText: 'Label',
-        helperText: h,
-        alertMessage: a,
-        onChanged: (_) {}),
+        onChanged: (_) {},
+        child: SDGARadio<int>.layout(
+            value: 1, labelText: 'Label', helperText: h, alertMessage: a)),
     'switch': (h, a) => SDGASwitch.layout(
         value: false,
         labelText: 'Label',
@@ -86,12 +84,11 @@ void main() {
             readonly: true,
             labelText: 'Agreed',
             onChanged: (_) {}),
-        SDGARadio<int>.layout(
-            value: 1,
+        RadioGroup<int>(
             groupValue: 1,
-            readonly: true,
-            labelText: 'Picked',
-            onChanged: (_) {}),
+            onChanged: (_) {},
+            child: const SDGARadio<int>.layout(
+                value: 1, readonly: true, labelText: 'Picked')),
       ]),
     );
     final colors = colorsOf(tester);

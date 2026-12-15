@@ -513,22 +513,36 @@ List<_Entry> _forms() {
         'SDGARadio ${style.name}',
         () => Row(
           children: [
-            SDGARadio<int>(style: style, value: 1, groupValue: 1, onChanged: _noop1),
-            SDGARadio<int>(style: style, value: 2, groupValue: 1, onChanged: _noop1),
-            const SDGARadio<int>(value: 3, groupValue: 1, onChanged: null),
-            const SDGARadio<int>(value: 1, groupValue: 1, readonly: true, onChanged: _noop1),
+            RadioGroup<int>(
+              groupValue: 1,
+              onChanged: _noop1,
+              child: Row(
+                children: [
+                  SDGARadio<int>(style: style, value: 1),
+                  SDGARadio<int>(style: style, value: 2),
+                  const SDGARadio<int>(value: 3, enabled: false),
+                ],
+              ),
+            ),
+            const RadioGroup<int>(
+              groupValue: 1,
+              onChanged: _noop1,
+              child: SDGARadio<int>(value: 1, readonly: true),
+            ),
           ],
         ),
       ),
     (
       'SDGARadio.layout',
-      () => const SDGARadio<int>.layout(
-        value: 1,
+      () => const RadioGroup<int>(
         groupValue: 2,
-        labelText: 'Radio',
-        helperText: 'Helper',
-        alertMessage: 'Alert',
         onChanged: _noop1,
+        child: SDGARadio<int>.layout(
+          value: 1,
+          labelText: 'Radio',
+          helperText: 'Helper',
+          alertMessage: 'Alert',
+        ),
       ),
     ),
     for (final v in [true, false])
@@ -588,12 +602,14 @@ List<_Entry> _forms() {
     for (final style in SDGAToggleableStyle.values)
       (
         'SDGARadioListTile ${style.name}',
-        () => SDGARadioListTile<int>(
-          style: style,
-          value: 1,
+        () => RadioGroup<int>(
           groupValue: 1,
-          title: const Text('Radio'),
           onChanged: _noop1,
+          child: SDGARadioListTile<int>(
+            style: style,
+            value: 1,
+            title: const Text('Radio'),
+          ),
         ),
       ),
     (
@@ -1151,7 +1167,11 @@ void main() {
               children: [
                 SDGACheckbox.layout(value: checked, labelText: 'Check', onChanged: (v) => setState(() => checked = v)),
                 SDGASwitch(value: on, onChanged: (v) => setState(() => on = v)),
-                SDGARadio<int>(value: 1, groupValue: radio, onChanged: (v) => setState(() => radio = v)),
+                RadioGroup<int>(
+                  groupValue: radio,
+                  onChanged: (v) => setState(() => radio = v),
+                  child: const SDGARadio<int>(value: 1),
+                ),
               ],
             ),
           ),

@@ -57,23 +57,24 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
         );
         break;
       case _SDGAListType.radioTile:
-        child = SDGARadioListTile<bool>(
-          title: const Text("Title"),
-          focusNode: focusNode,
-          value: true,
+        child = RadioGroup<bool>(
           groupValue: _selected,
-          toggleable: true,
-          style: _style,
-          subtitle:
-              _showDescription ? const Text("Description goes here") : null,
-          leading: _leadingIcon
-              ? const SDGAIcon(SDGAIconsStroke.settingsError01)
-              : null,
-          onChanged: _disabled
-              ? null
-              : (value) {
-                  setState(() => _selected = value ?? false);
-                },
+          onChanged: (value) {
+            setState(() => _selected = value ?? false);
+          },
+          child: SDGARadioListTile<bool>(
+            title: const Text("Title"),
+            focusNode: focusNode,
+            value: true,
+            toggleable: true,
+            enabled: !_disabled,
+            style: _style,
+            subtitle:
+                _showDescription ? const Text("Description goes here") : null,
+            leading: _leadingIcon
+                ? const SDGAIcon(SDGAIconsStroke.settingsError01)
+                : null,
+          ),
         );
         break;
       case _SDGAListType.checkboxTile:
