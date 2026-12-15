@@ -1,8 +1,8 @@
 // Smoke "gallery": builds every public widget through its main constructors
 // and variants in light/dark x LTR/RTL (phone size) and once at desktop size,
 // and asserts nothing throws. This is the main regression net for the fix
-// phase. Known-crashing combinations from REVIEW.md are deliberately avoided
-// here; they have their own regression tests.
+// phase. Combinations that used to crash have their own
+// regression tests.
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

@@ -41,36 +41,35 @@ Widgets localizations for `en` and `ar`, plus a `Scaffold`. Pass
 `scaffold: false` to pump the child as `home` directly. `platform:` and
 `mediaQuery:` are also available.
 
-## Skip convention: open REVIEW.md bugs
+## Regression tests and the skip convention
 
-Every testable finding in `REVIEW.md` has a regression test that asserts the
-**correct** behaviour. Its name starts with the finding's ID, for example
-`Forms H2: ...`. While the bug is open, the test is skipped with the ID as the
-reason:
+Bugs fixed in the 1.2.0 review have regression tests that assert the
+**correct** behaviour. Their names start with a stable issue ID, for example
+`Forms H2: ...` (area + severity + number), which also appears in the commit
+that fixed it (`git log --grep "Forms H2"`).
+
+A known bug that is not fixed yet gets a test that is skipped with its ID as
+the reason, so the expected behaviour is written down before the fix:
 
 ```dart
-reviewTestWidgets('Forms H2: controlled dropdown clears when value becomes null',
-    (tester) async { ... }, skip: 'REVIEW Forms H2');
-reviewTest('Dates M5: ...', () { ... }, skip: 'REVIEW Dates M5');
+reviewTestWidgets('Dates L8: DateUtils.dateOnly keeps the Gregorian date',
+    (tester) async { ... }, skip: 'REVIEW Dates L8');
+reviewTest('Dates L8: ...', () { ... }, skip: 'REVIEW Dates L8');
 ```
 
 `testWidgets` only accepts a `bool` skip, which is why `reviewTestWidgets` and
-`reviewTest` exist.
+`reviewTest` exist. **When you fix the bug, delete the `skip:` argument** and
+check that the test passes. Only known, open bugs may be skipped; everything
+else must pass.
 
-**When you fix REVIEW X, delete the `skip:` argument on its tests.** Find them
-with `grep -rn "REVIEW Forms H2" test`, then check that they pass. Only open
-REVIEW bugs may be skipped. Everything else must pass.
-
-Every skipped test fails today. To see that, run them all:
+To run the skipped tests anyway (each is expected to fail until fixed):
 
 ```sh
 flutter test --dart-define=SDGA_RUN_OPEN_REVIEW=true
 ```
 
-`Dates H1` and `Dates L4` are DST bugs and only fail in a timezone with
-daylight saving, so run them with `TZ=America/New_York flutter test ...`.
-`Navigation M7` was found by the gallery test and has since been added to
-REVIEW.md.
+Date tests also cover daylight-saving bugs, so CI runs them again with
+`TZ=America/New_York`; do the same locally when touching Hijri or date code.
 
 ## Web-only tests
 

@@ -1,5 +1,5 @@
-// Behaviour ported from upstream Flutter fixes (see REVIEW.md "Upstream
-// Flutter sync": text inputs and dropdown rows).
+// Behaviour ported from upstream Flutter fixes (text inputs and dropdown
+// rows).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

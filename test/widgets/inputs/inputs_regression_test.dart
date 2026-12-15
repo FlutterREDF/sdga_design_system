@@ -1,4 +1,4 @@
-// Regression tests for REVIEW.md "Forms" findings in lib/src/widgets/inputs.
+// Regression tests for "Forms" issues in lib/src/widgets/inputs.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
