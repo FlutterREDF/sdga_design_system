@@ -1,5 +1,6 @@
-// This is the a copy of the flutter's toggleable.dart file with some modifications
-// to meet our needs like the press state when pressing the toggleable
+// Derived from Flutter 3.50.3: `ToggleableStateMixin`
+// (packages/flutter/lib/src/widgets/toggleable.dart).
+// Modified to meet our needs, like the press state when pressing the toggleable.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -10,6 +11,9 @@ const Duration _kToggleDuration = Duration(milliseconds: 200);
 
 // Duration of the fade animation for the reaction when focus and hover occur.
 const Duration _kReactionFadeDuration = Duration(milliseconds: 50);
+
+// Default duration of the radial reaction animation.
+const Duration _kReactionAnimationDuration = Duration(milliseconds: 100);
 
 /// A mixin for [StatefulWidget]s that implement toggleable
 /// controls with toggle animations (e.g. [Switch]es, [CupertinoSwitch]es,
@@ -91,8 +95,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// The amount of time a circular ink response should take to expand to its
   /// full size if a radial reaction is drawn using
   /// [SDGAToggleablePainter.paintRadialReaction].
-  Duration? get reactionAnimationDuration => _reactionAnimationDuration;
-  final Duration _reactionAnimationDuration = const Duration(milliseconds: 100);
+  Duration? get reactionAnimationDuration => _kReactionAnimationDuration;
 
   /// Whether [value] of this control can be changed by user interaction.
   ///
@@ -149,7 +152,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
       reverseCurve: Curves.easeOut,
     );
     _reactionController = AnimationController(
-      duration: _reactionAnimationDuration,
+      duration: reactionAnimationDuration ?? _kReactionAnimationDuration,
       vsync: this,
     );
     _reaction = CurvedAnimation(

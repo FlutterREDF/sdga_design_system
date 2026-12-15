@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `Radio`
+// (packages/flutter/lib/src/material/radio.dart).
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';

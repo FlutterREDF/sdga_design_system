@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `ListTile`
+// (packages/flutter/lib/src/material/list_tile.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -31,6 +34,7 @@ class SDGAListTile extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.enableFeedback,
+    this.internalAddSemanticForOnTap = true,
   });
 
   /// A widget to display before the title.
@@ -104,6 +108,16 @@ class SDGAListTile extends StatelessWidget {
   ///  * [Feedback] for providing platform-specific feedback to certain actions.
   final bool? enableFeedback;
 
+  /// Whether to add `button: true` to the semantics when [onTap] or
+  /// [onLongPress] is provided.
+  ///
+  /// The toggleable list tiles ([SDGACheckboxListTile], [SDGARadioListTile]
+  /// and [SDGASwitchListTile]) set this to false, because their merged
+  /// semantics already describe a checkbox, radio button or switch.
+  ///
+  /// Defaults to true.
+  final bool internalAddSemanticForOnTap;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -175,6 +189,8 @@ class SDGAListTile extends StatelessWidget {
       autofocus: autofocus,
       enableFeedback: enableFeedback ?? true,
       child: Semantics(
+        button: internalAddSemanticForOnTap &&
+            (onTap != null || onLongPress != null),
         // selected: selected,
         enabled: enabled,
         child: SafeArea(

@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `SwitchListTile`
+// (packages/flutter/lib/src/material/switch_list_tile.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -118,6 +121,7 @@ class SDGASwitchListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         enableFeedback: enableFeedback,
+        internalAddSemanticForOnTap: false,
         enabled: onChanged != null,
         onTap: onChanged != null ? () => onChanged!(!value) : null,
         trailing: ExcludeFocus(

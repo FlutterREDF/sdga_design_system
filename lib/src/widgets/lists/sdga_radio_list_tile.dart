@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `RadioListTile`
+// (packages/flutter/lib/src/material/radio_list_tile.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -158,6 +161,7 @@ class SDGARadioListTile<T> extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         enableFeedback: enableFeedback,
+        internalAddSemanticForOnTap: false,
         enabled: onChanged != null,
         onTap: onChanged != null
             ? () {

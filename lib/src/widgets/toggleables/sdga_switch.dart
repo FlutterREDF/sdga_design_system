@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `Switch`
+// (packages/flutter/lib/src/material/switch.dart).
+
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';

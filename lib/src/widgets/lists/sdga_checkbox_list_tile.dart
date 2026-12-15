@@ -1,3 +1,6 @@
+// Derived from Flutter 3.50.3: `CheckboxListTile`
+// (packages/flutter/lib/src/material/checkbox_list_tile.dart).
+
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -157,6 +160,7 @@ class SDGACheckboxListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         enableFeedback: enableFeedback,
+        internalAddSemanticForOnTap: false,
         enabled: onChanged != null,
         onTap: onChanged != null ? _handleValueChange : null,
         trailing: ExcludeFocus(
