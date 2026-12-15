@@ -120,11 +120,11 @@ class SDGAPagination extends StatelessWidget {
     String? semanticLabel;
     bool enabled = pageIndex != null && onPageChange != null;
     if (pageIndex == 0) {
-      child = const SDGAIcon(SDGAIconsStroke.arrowLeft01, size: 16);
+      child = const Icon(SDGAIconsStroke.arrowLeft01, size: 16);
       semanticLabel = MaterialLocalizations.of(context).previousPageTooltip;
       enabled = enabled && currentPage > 1;
     } else if (pageIndex == -1) {
-      child = const SDGAIcon(SDGAIconsStroke.arrowRight01, size: 16);
+      child = const Icon(SDGAIconsStroke.arrowRight01, size: 16);
       semanticLabel = MaterialLocalizations.of(context).nextPageTooltip;
       enabled = enabled && currentPage < totalPageCount;
     } else if (pageIndex != null) {

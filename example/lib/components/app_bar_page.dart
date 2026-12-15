@@ -91,7 +91,7 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
                   return SDGAButton(
                     style: SDGAButtonStyle.secondary,
                     size: SDGAWidgetSize.large,
-                    trailingIcon: const SDGAIcon(SDGAIconsStroke.menu02),
+                    trailingIcon: const Icon(SDGAIconsStroke.menu02),
                     child: const Text('Open Drawer'),
                     onPressed: () => Scaffold.of(context).openDrawer(),
                   );
@@ -101,7 +101,7 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage> {
               SDGAButton(
                 style: SDGAButtonStyle.secondary,
                 size: SDGAWidgetSize.large,
-                trailingIcon: SDGAIcon(
+                trailingIcon: Icon(
                   isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02,
                 ),
                 child: const Text('Toggle Theme'),

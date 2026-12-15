@@ -983,7 +983,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                 !_isEmpty &&
                 !widget.readOnly) ...[
               SDGAButton.icon(
-                icon: const SDGAIcon(SDGAIconsStroke.cancel01),
+                icon: const Icon(SDGAIconsStroke.cancel01),
                 size: SDGAWidgetSize.small,
                 style: SDGAButtonStyle.subtle,
                 onPressed: _clear,

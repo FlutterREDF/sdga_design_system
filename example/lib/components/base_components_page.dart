@@ -166,7 +166,7 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
     return SDGAListTile(
       title: Text(title),
       subtitle: Text(value),
-      trailing: const SDGAIcon(SDGAIconsStroke.arrowDown01),
+      trailing: const Icon(SDGAIconsStroke.arrowDown01),
       onTap: () async {
         final result = await showPicker(
           title: 'Select $title',

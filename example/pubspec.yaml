@@ -12,7 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
-  sdga_icons: ^0.1.0
+  sdga_icons: ^1.0.0
   sdga_design_system:
     path: ../
 

@@ -255,7 +255,7 @@ class _RenderStep extends RenderBox {
     _setupParagraph();
     // Using final so the icon doesn't get deleted with tree shaking
     // ignore: prefer_const_declarations
-    final SDGAIconData icon = SDGAIconsStroke.tick02;
+    final IconData icon = SDGAIconsStroke.tick02;
     final ParagraphBuilder builder = ParagraphBuilder(
       TextStyle(
         fontFamily: icon.fontFamily,

@@ -704,7 +704,7 @@ class _DatePickerModeToggleButtonState
                           ),
                           RotationTransition(
                             turns: _controller,
-                            child: const SDGAIcon(
+                            child: const Icon(
                               SDGAIconsStroke.arrowDown01,
                               size: 16,
                             ),
@@ -1149,7 +1149,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                   const Spacer(),
                   SDGAButton.icon(
                     style: SDGAButtonStyle.subtle,
-                    icon: SDGAIcon(
+                    icon: Icon(
                       SDGAIconsStroke.arrowLeft02,
                       semanticLabel: _isDisplayingFirstMonth
                           ? _localizations.previousMonthTooltip
@@ -1164,7 +1164,7 @@ class _MonthPickerState extends State<_MonthPicker> {
                   ),
                   SDGAButton.icon(
                     style: SDGAButtonStyle.subtle,
-                    icon: SDGAIcon(
+                    icon: Icon(
                       SDGAIconsStroke.arrowRight02,
                       semanticLabel: _isDisplayingLastMonth
                           ? _localizations.nextMonthTooltip

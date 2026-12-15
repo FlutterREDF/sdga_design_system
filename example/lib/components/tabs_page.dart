@@ -51,7 +51,7 @@ class _TabsPageState extends BaseComponentsPageState<TabsPage>
         tabs: List.generate(_titles.length, (index) {
           return SDGATab(
             text: _titles[index],
-            icon: _showIcons ? const SDGAIcon(SDGAIconsStroke.home06) : null,
+            icon: _showIcons ? const Icon(SDGAIconsStroke.home06) : null,
             enabled: !_disabled,
           );
         }),

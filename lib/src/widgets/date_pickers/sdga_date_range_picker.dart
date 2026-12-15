@@ -607,7 +607,7 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
                   style: SDGAButtonStyle.subtle,
                   icon:
                       widget.switchToInputEntryModeIcon ??
-                      const SDGAIcon(SDGAIconsStroke.pencilEdit01),
+                      const Icon(SDGAIconsStroke.pencilEdit01),
                   tooltip: localizations.inputDateModeButtonLabel,
                   onPressed: _handleEntryModeToggle,
                 )
@@ -662,7 +662,7 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
                   style: SDGAButtonStyle.subtle,
                   icon:
                       widget.switchToCalendarEntryModeIcon ??
-                      const SDGAIcon(SDGAIconsStroke.calendar01),
+                      const Icon(SDGAIconsStroke.calendar01),
                   tooltip: localizations.calendarModeButtonLabel,
                   onPressed: _handleEntryModeToggle,
                 )

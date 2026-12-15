@@ -59,7 +59,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
           ? Builder(
               builder: (context) {
                 return SDGAAppBarAction.icon(
-                  icon: const SDGAIcon(SDGAIconsStroke.arrowLeft01),
+                  icon: const Icon(SDGAIconsStroke.arrowLeft01),
                   tooltip: "Back",
                   onPressed: () {},
                 );
@@ -75,7 +75,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
           ? List.generate(
               widget.options.actionsCount,
               (index) => SDGAAppBarAction.icon(
-                icon: SDGAIcon(
+                icon: Icon(
                   index == 0
                       ? SDGAIconsStroke.search01
                       : index == 1
@@ -144,7 +144,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
       leading: Builder(
         builder: (context) {
           return SDGAAppBarAction.icon(
-            icon: const SDGAIcon(SDGAIconsStroke.menu02),
+            icon: const Icon(SDGAIconsStroke.menu02),
             tooltip: "Open Drawer",
             onPressed: () => Scaffold.of(context).openDrawer(),
           );
@@ -153,9 +153,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
       actions: [
         SDGAAppBarAction.icon(
           tooltip: "Toggle Theme",
-          icon: SDGAIcon(
-            isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02,
-          ),
+          icon: Icon(isLight ? SDGAIconsSolid.moon02 : SDGAIconsSolid.sun02),
           onPressed: () => AppSettings.of(context).toggleTheme(),
         ),
       ],

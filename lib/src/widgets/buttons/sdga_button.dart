@@ -501,7 +501,7 @@ class SDGAButton extends StatelessWidget {
 
   Widget _buildContent() {
     if (_type == _SDGAButtonType.close) {
-      return icon ?? const SDGAIcon(SDGAIconsStroke.cancel01);
+      return icon ?? const Icon(SDGAIconsStroke.cancel01);
     } else {
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -519,7 +519,7 @@ class SDGAButton extends StatelessWidget {
           ?child,
           if (trailingIcon != null || _type == _SDGAButtonType.menu) ...[
             if (child != null) const SizedBox(width: _kGap),
-            trailingIcon ?? const SDGAIcon(SDGAIconsStroke.arrowDown01),
+            trailingIcon ?? const Icon(SDGAIconsStroke.arrowDown01),
           ],
         ],
       );

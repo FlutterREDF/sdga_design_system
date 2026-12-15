@@ -12,7 +12,7 @@ part 'sdga_featured_icon_enums.dart';
 ///
 /// ```dart
 /// SDGAFeaturedIcon(
-///   icon: SDGAIcon(SDGAIconsStroke.check),
+///   icon: Icon(SDGAIconsStroke.tick02),
 ///   color: SDGAWidgetColor.success,
 ///   size: SDGAFeaturedIconSizes.large,
 /// )

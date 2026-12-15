@@ -259,7 +259,7 @@ class RenderDropdownItem<T> extends StatelessWidget {
                       Expanded(child: titleText),
                       if (!multiselect && selected) ...[
                         const SizedBox(width: SDGANumbers.spacingMD),
-                        const SDGAIcon(
+                        const Icon(
                           SDGAIconsStroke.tick02,
                           size: 20,
                           textDirection: TextDirection.ltr,

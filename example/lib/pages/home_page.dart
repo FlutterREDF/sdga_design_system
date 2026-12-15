@@ -123,12 +123,12 @@ class _HomePageState extends State<HomePage> {
           items: [
             SDGADrawerItem(
               label: l10n.profile,
-              leading: const SDGAIcon(SDGAIconsStroke.user),
+              leading: const Icon(SDGAIconsStroke.user),
               onTap: () => Scaffold.of(context).closeEndDrawer(),
             ),
             SDGADrawerItem(
               label: l10n.settings,
-              leading: const SDGAIcon(SDGAIconsStroke.settings01),
+              leading: const Icon(SDGAIconsStroke.settings01),
               onTap: () => Scaffold.of(context).closeEndDrawer(),
             ),
           ],

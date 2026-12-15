@@ -78,7 +78,7 @@ class _SDGAExpandIconState extends State<SDGAExpandIcon>
   Widget build(BuildContext context) {
     return RotationTransition(
       turns: _iconTurns,
-      child: SDGAIcon(SDGAIconsStroke.arrowDown01, size: widget.iconSize),
+      child: Icon(SDGAIconsStroke.arrowDown01, size: widget.iconSize),
     );
   }
 }

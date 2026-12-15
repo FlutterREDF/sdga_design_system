@@ -25,7 +25,7 @@ class _InlineAlertPageState extends BaseComponentsPageState<InlineAlertPage> {
         type: _type,
         coloredBackground: _coloredBackground,
         title: const Text('Alert message title'),
-        icon: const SDGAIcon(SDGAIconsStroke.helpCircle),
+        icon: const Icon(SDGAIconsStroke.helpCircle),
         onDismissPressed: _dismissible ? () {} : null,
         helperText: _showHelperText
             ? const Text('When the alert needs a further detailed explanation')

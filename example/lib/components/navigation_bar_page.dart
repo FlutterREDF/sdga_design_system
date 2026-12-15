@@ -33,7 +33,7 @@ class _NavigationBarPageState
         final isDisabled = _disabled && index == 2; // Disable third item
         return SDGANavigationBarItem(
           title: Text(_getItemTitle(index)),
-          icon: SDGAIcon(_getItemIcon(index)),
+          icon: Icon(_getItemIcon(index)),
           selected: isSelected,
           badge: _showBadge && index == 1
               ? const SDGABadge(count: 3, color: SDGATagColor.error)
@@ -65,7 +65,7 @@ class _NavigationBarPageState
     }
   }
 
-  SDGAIconData _getItemIcon(int index) {
+  IconData _getItemIcon(int index) {
     switch (index) {
       case 0:
         return SDGAIconsStroke.home01;

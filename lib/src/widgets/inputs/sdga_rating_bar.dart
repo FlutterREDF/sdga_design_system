@@ -222,7 +222,7 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
               ? colors.backgrounds.primary
               : colors.backgrounds.secondary,
           unselectedColor: colors.backgrounds.neutral200,
-          child: SDGAIcon(SDGAIconsSharpSolid.star, size: _size),
+          child: Icon(SDGAIconsSolid.star, size: _size),
         ),
       ),
     );

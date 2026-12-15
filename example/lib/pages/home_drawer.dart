@@ -162,12 +162,12 @@ class _HomeDrawerState extends State<_HomeDrawer> {
 
   SDGADrawerItem _getExpandable({
     required String label,
-    required SDGAIconData icon,
+    required IconData icon,
     required List<SDGADrawerSubItem> pages,
   }) => SDGADrawerItem.expandable(
     initiallyExpanded: true,
     label: label,
-    leading: widget.options.showIcons ? SDGAIcon(icon) : null,
+    leading: widget.options.showIcons ? Icon(icon) : null,
     items: pages,
   );
 

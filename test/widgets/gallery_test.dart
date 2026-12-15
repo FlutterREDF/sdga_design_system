@@ -15,7 +15,7 @@ import '../helpers/helpers.dart';
 void _noop() {}
 void _noop1(Object? _) {}
 
-const _icon = SDGAIcon(SDGAIconsStroke.home01);
+const _icon = Icon(SDGAIconsStroke.home01);
 const _phone = Size(390, 844);
 const _desktop = Size(1280, 800);
 
@@ -110,7 +110,7 @@ List<_Entry> _buttons() => [
     () => SDGAButton.icon(
       tooltip: 'Add',
       onPressed: _noop,
-      icon: const SDGAIcon(SDGAIconsStroke.add01),
+      icon: const Icon(SDGAIconsStroke.add01),
     ),
   ),
 ];
@@ -123,7 +123,7 @@ List<_Entry> _display() => [
         () => SDGALink(
           style: style,
           size: size,
-          icon: const SDGAIcon(SDGAIconsStroke.link02),
+          icon: const Icon(SDGAIconsStroke.link02),
           onPressed: _noop,
           child: const Text('Link'),
         ),
@@ -494,8 +494,8 @@ List<_Entry> _forms() {
             ),
             hintText: 'Hint',
             helperText: 'Helper',
-            prefixIcon: const SDGAIcon(SDGAIconsStroke.search01),
-            suffixIcon: const SDGAIcon(SDGAIconsStroke.cancel01),
+            prefixIcon: const Icon(SDGAIconsStroke.search01),
+            suffixIcon: const Icon(SDGAIconsStroke.cancel01),
             prefixText: 'SAR',
             suffix: const SDGAInputTextAffix(
               'kg',
@@ -1045,7 +1045,7 @@ List<_Entry> _navigation() => [
       ],
       builder: (c, controller, _) => SDGAButton.icon(
         onPressed: controller.toggle,
-        icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+        icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
       ),
     ),
   ),
@@ -1751,7 +1751,7 @@ void main() {
               buildItems: (context, controller) => [
                 const SDGAMenuItem.groupTitle(Text('GROUP')),
                 SDGAMenuItem(
-                  leading: const SDGAIcon(SDGAIconsStroke.edit02),
+                  leading: const Icon(SDGAIconsStroke.edit02),
                   label: const Text('Rename'),
                   onTap: () {
                     picked = 'rename';

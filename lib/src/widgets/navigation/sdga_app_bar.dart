@@ -38,13 +38,13 @@ class _PreferredAppBarSize extends Size {
 /// SDGAScaffold(
 ///   appBar: SDGAAppBar(
 ///     leading: SDGAAppBarAction.icon(
-///       icon: SDGAIcon(SDGAIconsStroke.arrowLeft01),
+///       icon: Icon(SDGAIconsStroke.arrowLeft01),
 ///       onPressed: () => Navigator.pop(context),
 ///     ),
 ///     title: Text('Settings'),
 ///     actions: [
 ///       SDGAAppBarAction.icon(
-///         icon: SDGAIcon(SDGAIconsStroke.search01),
+///         icon: Icon(SDGAIconsStroke.search01),
 ///         onPressed: () {
 ///           // Handle search action
 ///         },
@@ -59,13 +59,13 @@ class _PreferredAppBarSize extends Size {
 ///     title: Text('Dashboard'),
 ///     actions: [
 ///       SDGAAppBarAction.icon(
-///         icon: SDGAIcon(SDGAIconsStroke.notification01),
+///         icon: Icon(SDGAIconsStroke.notification01),
 ///         onPressed: () {
 ///           // Handle notification action
 ///         },
 ///       ),
 ///       SDGAAppBarAction.icon(
-///         icon: SDGAIcon(SDGAIconsStroke.userCircle),
+///         icon: Icon(SDGAIconsStroke.userCircle),
 ///         onPressed: () {
 ///           // Handle profile action
 ///         },
@@ -223,7 +223,7 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   ///     title: const Text('Hello World'),
   ///     actions: <Widget>[
   ///       SDGAAppBarAction.icon(
-  ///         icon: SDGAIcon(SDGAIconsStroke.shoppingBasket01),
+  ///         icon: Icon(SDGAIconsStroke.shoppingBasket01),
   ///         onPressed: () {
   ///           // handle the press
   ///         },
@@ -377,7 +377,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
       if (hasDrawer) {
         leading = SDGAAppBarAction.icon(
           tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-          icon: const SDGAIcon(SDGAIconsStroke.menu01),
+          icon: const Icon(SDGAIconsStroke.menu01),
           onPressed: Scaffold.of(context).openDrawer,
         );
       } else if (parentRoute?.impliesAppBarDismissal ?? false) {
@@ -385,7 +385,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
           tooltip: useCloseButton
               ? MaterialLocalizations.of(context).closeButtonTooltip
               : MaterialLocalizations.of(context).backButtonTooltip,
-          icon: SDGAIcon(
+          icon: Icon(
             useCloseButton
                 ? SDGAIconsStroke.cancel01
                 : SDGAIconsStroke.arrowLeft01,
@@ -498,7 +498,7 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
     } else if (hasEndDrawer && widget.automaticallyImplyActions) {
       actions = SDGAAppBarAction.icon(
         tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-        icon: const SDGAIcon(SDGAIconsStroke.menu01),
+        icon: const Icon(SDGAIconsStroke.menu01),
         onPressed: Scaffold.of(context).openEndDrawer,
       );
     }
