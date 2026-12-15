@@ -166,7 +166,11 @@ class SDGATextFormField extends FormField<String> {
                 restorationId: restorationId,
                 controller: state._effectiveController,
                 focusNode: focusNode,
-                decoration: decoration.copyWith(errorText: field.errorText),
+                // A custom error widget already puts the field in its error
+                // state and cannot be combined with errorText, so it wins.
+                decoration: decoration.error != null
+                    ? decoration
+                    : decoration.copyWith(errorText: field.errorText),
                 keyboardType: keyboardType,
                 textInputAction: textInputAction,
                 textAlign: textAlign,

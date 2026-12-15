@@ -927,7 +927,11 @@ class _SDGATextFieldState extends State<SDGATextField>
 
     if (_hasIntrinsicError) {
       return effectiveDecoration.copyWith(
-        errorText: effectiveDecoration.errorText ?? '',
+        // A custom error widget already shows the error state, and cannot be
+        // combined with errorText.
+        errorText: effectiveDecoration.error == null
+            ? effectiveDecoration.errorText ?? ''
+            : null,
         counterText: counterText,
         semanticCounterText: semanticCounterText,
       );

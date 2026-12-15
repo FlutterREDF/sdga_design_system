@@ -727,7 +727,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     return SDGAUtils.resolveWidgetState(
       _widgetState,
       fallback: colors.icons.defaultColor,
-      error: colors.globals.iconDefaultDisabled,
+      disabled: colors.globals.iconDefaultDisabled,
     );
   }
 

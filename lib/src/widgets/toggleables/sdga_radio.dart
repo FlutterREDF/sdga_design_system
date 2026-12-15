@@ -230,6 +230,9 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
       widget.onChanged != null && !widget.readonly ? _handleChanged : null;
 
   @override
+  bool get isReadonly => widget.readonly;
+
+  @override
   bool get tristate => widget.toggleable;
 
   @override
@@ -293,7 +296,10 @@ class _SDGARadioState<T> extends State<SDGARadio<T>>
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
-        states: states,
+        // A read-only control is not disabled, so its label keeps its colour.
+        states: widget.readonly
+            ? states.difference(const <WidgetState>{WidgetState.disabled})
+            : states,
       );
     }
     return Semantics(

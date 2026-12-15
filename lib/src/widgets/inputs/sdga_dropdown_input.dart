@@ -30,6 +30,11 @@ part 'sdga_dropdown_scope.dart';
 ///    provided property value. You must handle updates manually within the callbacks to rebuild
 ///    the parent with the new state.
 ///
+///    The dropdown becomes controlled the first time it is given a non-null [value] (or
+///    [values]), and stays controlled from then on, so setting [value] back to `null` clears
+///    the field. Until then a `null` [value] behaves like the uncontrolled mode, which keeps
+///    existing [initialSelection] usage working.
+///
 /// {@tool sample}
 /// **Uncontrolled Single Selection Example:**
 /// ```dart
@@ -111,9 +116,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
         onMultiSelected = null,
         customizeSelectionsText = null,
         assert(
-          items == null ||
-              items.isEmpty ||
-              items.map((item) => item.value).toSet().length == items.length,
+          items == null || _hasUniqueValues(items),
           'All values within the items must be unique',
         ),
         assert(!(label != null && labelText != null),
@@ -163,9 +166,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
         onSelected = null,
         customizeSelectionText = null,
         assert(
-          items == null ||
-              items.isEmpty ||
-              items.map((item) => item.value).toSet().length == items.length,
+          items == null || _hasUniqueValues(items),
           'All values within the items must be unique',
         ),
         assert(!(label != null && labelText != null),
@@ -348,6 +349,9 @@ class SDGADropdownInput<T> extends StatefulWidget {
 
   /// (Controlled) The current selection. If provided, the widget
   /// will always display this value, ignoring internal state.
+  ///
+  /// Once this has been non-null, the dropdown stays controlled, and a later
+  /// `null` shows an empty field.
   final T? value;
 
   /// (Uncontrolled) The values used for initial multi-selection.
@@ -415,12 +419,21 @@ class SDGADropdownInput<T> extends StatefulWidget {
   /// Whether the items inside the expanded dropdown menu list should wrap onto multiple
   /// lines or truncate when they exceed the width of the menu.
   ///
-  /// * When `true` (default), text wraps dynamically, allowing long item names to display fully.
-  /// * When `false`, text is restricted to a single line and will truncate according
-  ///   to the [overflow] property.
+  /// * When `true`, text wraps dynamically, allowing long item names to display fully.
+  /// * When `false` (default), text is restricted to a single line and will truncate
+  ///   according to the [overflow] property.
   final bool wrapMenuItems;
 
   final bool _multiselect;
+
+  // Group titles and dividers have no value, so only real items are compared.
+  static bool _hasUniqueValues<T>(List<SDGADropdownItem<T>> items) {
+    final List<T?> values = items
+        .where((item) => item._type == _SDGADropdownItemType.item)
+        .map((item) => item.value)
+        .toList();
+    return values.toSet().length == values.length;
+  }
 
   @override
   State<SDGADropdownInput<T>> createState() => _SDGADropdownInputState<T>();
@@ -438,8 +451,12 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   FocusNode? _focusNode;
   FocusNode get _effectiveFocusNode =>
       widget.focusNode ?? (_focusNode ??= FocusNode());
+  // Controlled once the widget has been given a non-null value (or values),
+  // and stays controlled, so that `value: null` can clear the selection.
+  bool _wasControlled = false;
   bool get _isControlled =>
-      widget._multiselect ? widget.values != null : widget.value != null;
+      _wasControlled ||
+      (widget._multiselect ? widget.values != null : widget.value != null);
 
   bool _menuHasEnabledItem = false;
   bool _isOpen = false;
@@ -539,6 +556,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         widget.items?.length ?? 0, (int index) => GlobalKey());
     _menuHasEnabledItem = widget.items?.any((item) => item.enabled) == true;
 
+    _wasControlled = _isControlled;
     if (!_isControlled) {
       if (widget._multiselect && widget.initialSelections != null) {
         _internalSelectedItems
@@ -553,6 +571,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   @override
   void didUpdateWidget(SDGADropdownInput<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _wasControlled = _isControlled;
 
     if (widget.focusNode != oldWidget.focusNode) {
       (oldWidget.focusNode ?? _focusNode)?.removeListener(_handleFocusChanged);
@@ -631,7 +650,9 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   void _handleStatesControllerChange() {
     // Force a rebuild to resolve WidgetStateProperty properties.
     setState(() {});
-    if (_statesController.value.contains(WidgetState.focused)) {
+    if (_statesController.value.contains(WidgetState.focused) &&
+        _isEnabled &&
+        !widget.readOnly) {
       if (!_controller.isOpen) _controller.open();
     }
   }
@@ -838,12 +859,13 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     if (_searchable) {
       return SDGATextField(
         enabled: _isEnabled,
+        readOnly: widget.readOnly,
         controller: _searchController,
         focusNode: _effectiveFocusNode,
         mouseCursor: _controller.isOpen
             ? SystemMouseCursors.text
             : SystemMouseCursors.click,
-        onTap: _isEnabled ? _controller.open : null,
+        onTap: _isEnabled && !widget.readOnly ? _controller.open : null,
         onChanged: (value) {
           _filteredItems = widget.onFilter!(value);
           setState(() {});
@@ -884,6 +906,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   void _toggleDropdown() {
+    if (widget.readOnly && !_controller.isOpen) return;
     if (_controller.isOpen) {
       _controller.close();
     } else {
@@ -892,6 +915,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
   }
 
   void _onItemSelected(SDGADropdownItem<T> item) {
+    if (widget.readOnly) return;
     if (widget._multiselect) {
       final List<T> nextValues =
           _effectiveSelectedItems.map((e) => e.value).whereType<T>().toList();

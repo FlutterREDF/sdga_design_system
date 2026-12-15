@@ -90,8 +90,6 @@ class SDGAAutocomplete<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey fieldKey = GlobalKey();
-
     return RawAutocomplete<T>(
       optionsBuilder: optionsBuilder,
       displayStringForOption: displayStringForOption,
@@ -106,13 +104,11 @@ class SDGAAutocomplete<T extends Object> extends StatelessWidget {
           onSelected: onSelected,
           options: options,
           optionsMaxHeight: optionsMaxHeight,
-          fieldKey: fieldKey,
         );
       },
       fieldViewBuilder: (BuildContext context, TextEditingController controller,
           FocusNode node, VoidCallback onFieldSubmittedCallback) {
         return SDGATextField(
-          key: fieldKey,
           controller: controller,
           focusNode: node,
           decoration: decoration,
@@ -142,24 +138,17 @@ class _SDGAAutocompleteOptions<T extends Object> extends StatelessWidget {
     required this.onSelected,
     required this.options,
     required this.optionsMaxHeight,
-    required this.fieldKey,
   });
 
   final AutocompleteOptionToString<T> displayStringForOption;
   final AutocompleteOnSelected<T> onSelected;
   final Iterable<T> options;
   final double optionsMaxHeight;
-  final GlobalKey fieldKey;
 
   @override
   Widget build(BuildContext context) {
     final int highlightedIndex = AutocompleteHighlightedOption.of(context);
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-
-    final RenderBox? renderBox =
-        fieldKey.currentContext?.findRenderObject() as RenderBox?;
-    final double? width =
-        renderBox?.hasSize == true ? renderBox!.size.width : null;
 
     final BoxDecoration decoration = BoxDecoration(
       color: colors.forms.fieldBackgroundDefault,
@@ -176,16 +165,15 @@ class _SDGAAutocompleteOptions<T extends Object> extends StatelessWidget {
         padding: const EdgeInsets.only(top: SDGANumbers.spacingXS),
         child: DecoratedBox(
           decoration: decoration,
-          child: SizedBox(
-            width: width,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: optionsMaxHeight),
-              child: _SDGAAutocompleteOptionsList<T>(
-                displayStringForOption: displayStringForOption,
-                highlightedIndex: highlightedIndex,
-                onSelected: onSelected,
-                options: options,
-              ),
+          // RawAutocomplete already gives the options view the field's
+          // width, so the list fills it.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: optionsMaxHeight),
+            child: _SDGAAutocompleteOptionsList<T>(
+              displayStringForOption: displayStringForOption,
+              highlightedIndex: highlightedIndex,
+              onSelected: onSelected,
+              options: options,
             ),
           ),
         ),
@@ -216,6 +204,12 @@ class _SDGAAutocompleteOptionsListState<T extends Object>
     extends State<_SDGAAutocompleteOptionsList<T>> {
   final ScrollController _scrollController = ScrollController();
 
+  // Keyed by index rather than by option, so that equal or identical options
+  // (for example two identical string constants) never share a GlobalKey.
+  final Map<int, GlobalKey> _itemKeys = <int, GlobalKey>{};
+
+  GlobalKey _keyFor(int index) => _itemKeys.putIfAbsent(index, GlobalKey.new);
+
   @override
   void didUpdateWidget(_SDGAAutocompleteOptionsList<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -225,9 +219,8 @@ class _SDGAAutocompleteOptionsListState<T extends Object>
         if (!mounted) {
           return;
         }
-        final BuildContext? highlightedContext = GlobalObjectKey(
-          widget.options.elementAt(widget.highlightedIndex),
-        ).currentContext;
+        final BuildContext? highlightedContext =
+            _itemKeys[widget.highlightedIndex]?.currentContext;
         if (highlightedContext == null) {
           _scrollController.jumpTo(
             widget.highlightedIndex == 0
@@ -280,7 +273,7 @@ class _SDGAAutocompleteOptionsListState<T extends Object>
           padding:
               const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD),
           child: SDGAAction(
-            key: GlobalObjectKey(option),
+            key: _keyFor(index),
             borderRadius: const BorderRadius.all(
                 Radius.circular(SDGANumbers.radiusSmall)),
             border: WidgetStateProperty.resolveWith(

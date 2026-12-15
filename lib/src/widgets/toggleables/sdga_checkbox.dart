@@ -243,6 +243,9 @@ class _SDGACheckboxState extends State<SDGACheckbox>
       widget.readonly ? null : widget.onChanged;
 
   @override
+  bool get isReadonly => widget.readonly;
+
+  @override
   bool get tristate => widget.tristate;
 
   @override
@@ -301,7 +304,10 @@ class _SDGACheckboxState extends State<SDGACheckbox>
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
-        states: states,
+        // A read-only control is not disabled, so its label keeps its colour.
+        states: widget.readonly
+            ? states.difference(const <WidgetState>{WidgetState.disabled})
+            : states,
         toggleableWidth: widget.size.size,
       );
     }
@@ -352,10 +358,10 @@ class _RadioPainter extends SDGAToggleablePainter<_SDGACheckboxStyle> {
       position.value,
     )!;
     Color color = Color.lerp(
-        style.activeColor..withAlpha(0), style.activeColor, position.value)!;
+        style.activeColor.withAlpha(0), style.activeColor, position.value)!;
     void lerp(Color active, double t) {
       final focusColor =
-          Color.lerp(active..withAlpha(0), active, position.value)!;
+          Color.lerp(active.withAlpha(0), active, position.value)!;
       color = Color.lerp(color, focusColor, t)!;
     }
 

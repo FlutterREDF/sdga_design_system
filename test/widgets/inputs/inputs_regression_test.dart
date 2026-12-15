@@ -36,7 +36,7 @@ void main() {
     final after = tester.state<EditableTextState>(find.byType(EditableText));
     expect(identical(before, after), isTrue,
         reason: 'the EditableText was torn down and recreated');
-  }, skip: 'REVIEW Forms H1');
+  });
 
   reviewTestWidgets(
       'Forms H2: controlled dropdown clears when value goes back to null',
@@ -69,7 +69,80 @@ void main() {
     expect(find.text('Riyadh'), findsNothing,
         reason: 'value: null must show the empty field, not stale state');
     expect(find.text('Select'), findsOneWidget);
-  }, skip: 'REVIEW Forms H2');
+  });
+
+  reviewTestWidgets(
+      'Forms H2: an uncontrolled dropdown still keeps its own selection',
+      (tester) async {
+    final selected = <String?>[];
+    await pumpSDGA(
+      tester,
+      _field(SDGADropdownInput<String>(
+        hintText: 'Select',
+        initialSelection: 'RUH',
+        addClearButton: true,
+        items: _cities,
+        onSelected: selected.add,
+      )),
+    );
+    expect(find.text('Riyadh'), findsOneWidget);
+    await tester.tap(find.byType(SDGADropdownInput<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jeddah').last);
+    await tester.pumpAndSettle();
+    expect(selected, ['JED']);
+    expect(find.text('Jeddah'), findsOneWidget);
+    await tester.tap(find.byType(SDGAButton));
+    await tester.pumpAndSettle();
+    expect(selected, ['JED', null]);
+    expect(find.text('Jeddah'), findsNothing);
+    expect(find.text('Select'), findsOneWidget);
+  });
+
+  reviewTestWidgets(
+      'Forms H2: a controlled dropdown clear button empties the field',
+      (tester) async {
+    final city = ValueNotifier<String?>('RUH');
+    await pumpSDGA(
+      tester,
+      _field(ValueListenableBuilder<String?>(
+        valueListenable: city,
+        builder: (_, v, _) => SDGADropdownInput<String>(
+          hintText: 'Select',
+          value: v,
+          addClearButton: true,
+          items: _cities,
+          onSelected: (s) => city.value = s,
+        ),
+      )),
+    );
+    await tester.tap(find.byType(SDGAButton));
+    await tester.pumpAndSettle();
+    expect(city.value, isNull);
+    expect(find.text('Riyadh'), findsNothing);
+    expect(find.text('Select'), findsOneWidget);
+  });
+
+  reviewTestWidgets(
+      'Forms M3: a read-only searchable dropdown does not open on focus',
+      (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pumpSDGA(
+      tester,
+      _field(SDGADropdownInput<String>(
+        readOnly: true,
+        focusNode: node,
+        initialSelection: 'RUH',
+        items: _cities,
+        onFilter: (q) => _cities,
+        onSelected: (_) {},
+      )),
+    );
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    expect(find.text('Jeddah'), findsNothing, reason: 'menu opened');
+  });
 
   reviewTestWidgets(
       'Forms M3: read-only dropdown does not open its menu on keyboard focus',
@@ -91,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Jeddah'), findsNothing, reason: 'menu opened');
     expect(selected, isNull);
-  }, skip: 'REVIEW Forms M3');
+  });
 
   reviewTestWidgets(
       'Forms M4: several group titles and dividers in dropdown items are allowed',
@@ -116,7 +189,7 @@ void main() {
       ])),
     );
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Forms M4');
+  });
 
   reviewTestWidgets(
       'Forms M5: prefix icon is greyed when disabled, not when in error',
@@ -141,7 +214,7 @@ void main() {
         IconTheme.of(tester.element(find.byKey(Key(key)))).color;
     expect(iconColor('disabled'), colors.globals.iconDefaultDisabled);
     expect(iconColor('error'), isNot(colors.globals.iconDefaultDisabled));
-  }, skip: 'REVIEW Forms M5');
+  });
 
   reviewTestWidgets(
       'Forms M7: a scroll that starts on the rating bar does not change the rating',
@@ -158,7 +231,26 @@ void main() {
     await tester.drag(find.byType(SDGARatingBar), const Offset(0, -200));
     await tester.pumpAndSettle();
     expect(changes, isEmpty);
-  }, skip: 'REVIEW Forms M7');
+  });
+
+  reviewTestWidgets('Forms M7: tapping and sliding across the stars still rate',
+      (tester) async {
+    final changes = <double>[];
+    await pumpSDGA(
+      tester,
+      Center(child: SDGARatingBar(value: 0, onChanged: changes.add)),
+    );
+    final bar = tester.getRect(find.byType(SDGARatingBar));
+    // Tap the far half of the third star (48px stars with a 4px gap).
+    await tester.tapAt(bar.centerLeft + const Offset(52.0 * 2 + 36, 0));
+    await tester.pump();
+    expect(changes, [3]);
+    // Slide from the first star to the last one.
+    await tester.dragFrom(
+        bar.centerLeft + const Offset(10, 0), Offset(bar.width - 20, 0));
+    await tester.pump();
+    expect(changes, [3, 5]);
+  });
 
   reviewTestWidgets(
       'Forms M8: rating bar survives switching focusNode from a node to null',
@@ -177,7 +269,7 @@ void main() {
     useNode.value = false;
     await tester.pump();
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Forms M8');
+  });
 
   reviewTestWidgets(
       'Forms L1: duplicate option instances in autocomplete do not collide',
@@ -193,7 +285,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Jeddah'), findsNWidgets(2));
-  }, skip: 'REVIEW Forms L1');
+  });
 
   reviewTestWidgets(
       'Forms L2: an error widget plus a failing validator does not assert',
@@ -212,7 +304,7 @@ void main() {
     key.currentState!.validate();
     await tester.pump();
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Forms L2');
+  });
 
   reviewTestWidgets(
       'Forms L3: dropdown affix removed in onSelected does not setState after dispose',
@@ -242,5 +334,5 @@ void main() {
     await tester.pump();
     expect(find.text('gone'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Forms L3');
+  });
 }

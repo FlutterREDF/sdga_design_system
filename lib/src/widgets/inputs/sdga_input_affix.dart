@@ -137,8 +137,14 @@ class SDGAInputDropdownAffix<T> extends StatefulWidget {
     this.maxTextWidth,
     this.style = SDGAInputAffixStyle.solid,
   }) : assert(
-          items.isEmpty ||
-              items.map((item) => item.value).toSet().length == items.length,
+          () {
+            // Group titles and dividers have no value, so they are skipped.
+            final values = items
+                .map((item) => item.value)
+                .where((value) => value != null)
+                .toList();
+            return values.toSet().length == values.length;
+          }(),
           'All values within the items must be unique',
         );
 
@@ -262,9 +268,8 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
     if (open != _isOpen) {
       _isOpen = open;
       SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-        setState(() {
-          // Mark dirty after this frame, but only if in a build.
-        });
+        // Mark dirty after this frame, but only if in a build.
+        if (mounted) setState(() {});
       });
     }
   }

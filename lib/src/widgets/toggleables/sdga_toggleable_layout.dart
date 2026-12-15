@@ -62,13 +62,13 @@ class SDGAToggleableLayout extends StatelessWidget {
 
   /// Determines the visual style and color of the alert message.
   ///
-  /// Defaults to [SDGAAlertType.info].
+  /// Defaults to [SDGAAlertType.error].
   final SDGAAlertType alertType;
 
   /// The width allocated for the toggleable widget.
   ///
   /// This value is used to calculate proper padding and alignment of all elements
-  /// in the layout. Defaults to 40.0.
+  /// in the layout. Defaults to 32.0.
   final double toggleableWidth;
 
   /// Whether to position the toggleable widget after the label.
@@ -120,7 +120,7 @@ class SDGAToggleableLayout extends StatelessWidget {
               padding: trailToggleable
                   ? EdgeInsets.zero
                   : EdgeInsetsDirectional.only(
-                      start: SDGANumbers.spacingXL + toggleableWidth),
+                      start: SDGANumbers.spacingMD + toggleableWidth),
               child: Text(
                 helperText!,
                 style: SDGATextStyles.textSmallRegular
@@ -132,20 +132,32 @@ class SDGAToggleableLayout extends StatelessWidget {
             const SizedBox(height: SDGAConstants.spacing1),
             Row(
               children: [
-                Padding(
-                  padding: trailToggleable
-                      ? EdgeInsets.zero
-                      : EdgeInsets.symmetric(
-                          horizontal: (toggleableWidth - 24) / 2,
-                          vertical: 4,
-                        ),
-                  child: _buildIcon(),
-                ),
-                const SizedBox(width: SDGANumbers.spacingXL),
-                Text(
-                  alertMessage!,
-                  style: SDGATextStyles.textSmallMedium.copyWith(
-                    color: alertType.color.getTextColor(colors),
+                if (trailToggleable)
+                  _buildIcon()
+                else
+                  // Centre the 24px icon in a box as wide as the toggleable,
+                  // so the message starts where the label does. On toggleables
+                  // narrower than the icon (small and extra-small checkboxes)
+                  // the icon overhangs the box slightly instead of getting
+                  // negative padding.
+                  SizedBox(
+                    width: toggleableWidth,
+                    height: 32,
+                    child: OverflowBox(
+                      minWidth: 0,
+                      maxWidth: 24,
+                      minHeight: 0,
+                      maxHeight: 24,
+                      child: _buildIcon(),
+                    ),
+                  ),
+                const SizedBox(width: SDGANumbers.spacingMD),
+                Flexible(
+                  child: Text(
+                    alertMessage!,
+                    style: SDGATextStyles.textSmallMedium.copyWith(
+                      color: alertType.color.getTextColor(colors),
+                    ),
                   ),
                 ),
               ],

@@ -6,7 +6,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that combines a list tile with a radio button.
 ///
-/// This widget provides a standard list tile layout with a leading radio button
+/// This widget provides a standard list tile layout with a trailing radio button
 /// that can be selected/unselected. It's typically used in forms or settings
 /// where users need to make a single selection from a list of options.
 ///

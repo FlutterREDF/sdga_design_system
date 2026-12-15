@@ -183,6 +183,9 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   @override
   void didUpdateWidget(SDGARatingBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.focusNode == null && _focusNode == null) {
+      _focusNode = FocusNode();
+    }
     if ((widget.onChanged != null) != (oldWidget.onChanged != null)) {
       _statesController.update(WidgetState.disabled, widget.onChanged == null);
       if (widget.onChanged == null) {
@@ -333,6 +336,46 @@ class _RenderRatingBar extends RenderBox
         _childSize = childSize,
         _allowFractions = allowFractions {
     addAll(children);
+    // Take part in the gesture arena, so that a scroll which starts on the
+    // stars wins and does not change the rating when the finger lifts.
+    _tap = TapGestureRecognizer()
+      ..onTapUp = _handleTapUp
+      ..onTapCancel = _clearPreview;
+    _drag = HorizontalDragGestureRecognizer()
+      ..onStart = _handleDragStart
+      ..onUpdate = _handleDragUpdate
+      ..onEnd = _handleDragEnd
+      ..onCancel = _clearPreview;
+  }
+
+  late final TapGestureRecognizer _tap;
+  late final HorizontalDragGestureRecognizer _drag;
+  double? _dragValue;
+
+  void _handleTapUp(TapUpDetails details) {
+    onChanged?.call(_hitTestRatingValue(details.localPosition));
+  }
+
+  void _handleDragStart(DragStartDetails details) {
+    _dragValue = _hitTestRatingValue(details.localPosition);
+    _updateValue(_dragValue);
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    _dragValue = _hitTestRatingValue(details.localPosition);
+    _updateValue(_dragValue);
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    final double? value = _dragValue;
+    _dragValue = null;
+    _updateValue(null);
+    if (value != null) onChanged?.call(value);
+  }
+
+  void _clearPreview() {
+    _dragValue = null;
+    _updateValue(null);
   }
 
   final LayerHandle<ClipRectLayer> _clipRectLayer =
@@ -518,15 +561,24 @@ class _RenderRatingBar extends RenderBox
       PointerEvent event, covariant HitTestEntry<HitTestTarget> entry) {
     assert(debugHandleEvent(event, entry));
     if (!_intractable) return;
-    double? value = _hitTestRatingValue(event.localPosition);
-    _updateValue(value);
-    if (event is PointerUpEvent) {
-      onChanged?.call(value);
+    if (event is PointerDownEvent) {
+      _tap.addPointer(event);
+      _drag.addPointer(event);
+      _updateValue(_hitTestRatingValue(event.localPosition));
+    } else if (event is PointerHoverEvent) {
+      _updateValue(_hitTestRatingValue(event.localPosition));
+    } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
+        event.kind != PointerDeviceKind.mouse) {
+      // Touch and stylus get no exit event, so drop the preview here. A tap or
+      // drag that wins the arena still reports its value afterwards.
+      _updateValue(null);
     }
   }
 
   @override
   void dispose() {
+    _tap.dispose();
+    _drag.dispose();
     _clipRectLayer.layer = null;
     super.dispose();
   }

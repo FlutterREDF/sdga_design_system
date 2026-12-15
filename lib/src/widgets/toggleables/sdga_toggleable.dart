@@ -105,6 +105,13 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// grey color and its value cannot be changed.
   bool get isInteractive => onChanged != null;
 
+  /// Whether this control is read-only.
+  ///
+  /// A read-only control cannot be changed, so [onChanged] returns null, but
+  /// it is not disabled: it is announced to assistive technologies as enabled
+  /// and read-only rather than as disabled. Defaults to false.
+  bool get isReadonly => false;
+
   late final Map<Type, Action<Intent>> _actionMap = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _handleTap),
   };
@@ -348,7 +355,8 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
         onTapUp: isInteractive ? _handleTapEnd : null,
         onTapCancel: isInteractive ? _handleTapEnd : null,
         child: Semantics(
-          enabled: isInteractive,
+          enabled: isInteractive || isReadonly,
+          readOnly: isReadonly ? true : null,
           child: child,
         ),
       ),

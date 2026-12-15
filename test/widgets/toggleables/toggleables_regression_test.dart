@@ -1,6 +1,7 @@
 // Regression tests for REVIEW.md "Forms" findings in
 // lib/src/widgets/toggleables.
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -25,7 +26,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-    }, skip: 'REVIEW Forms H3');
+    });
   }
 
   final layouts = <String, Widget Function(String? helper, String? alert)>{
@@ -70,7 +71,7 @@ void main() {
           expect(helper.right, label.right, reason: 'helper x');
           expect(alert.right, label.right, reason: 'alert x');
         }
-      }, skip: 'REVIEW Forms M1');
+      });
     }
   }
 
@@ -99,7 +100,59 @@ void main() {
       expect(style.color, isNot(colors.globals.textDefaultDisabled),
           reason: '$text label is greyed');
     }
-  }, skip: 'REVIEW Forms M2');
+  });
+
+  reviewTestWidgets(
+      'Forms M2: a read-only checkbox is announced as read-only, not disabled',
+      (tester) async {
+    await pumpSDGA(
+      tester,
+      Column(children: [
+        SDGACheckbox.layout(
+            value: true,
+            readonly: true,
+            labelText: 'Agreed',
+            onChanged: (_) {}),
+        SDGACheckbox.layout(
+            value: true, labelText: 'Disabled', onChanged: null),
+      ]),
+    );
+    final readonly = tester.getSemantics(find.text('Agreed')).getSemanticsData();
+    expect(readonly.hasFlag(SemanticsFlag.isReadOnly), isTrue);
+    expect(readonly.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
+    expect(readonly.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    expect(readonly.hasAction(SemanticsAction.tap), isFalse);
+
+    final disabled =
+        tester.getSemantics(find.text('Disabled')).getSemanticsData();
+    expect(disabled.hasFlag(SemanticsFlag.isReadOnly), isFalse);
+    expect(disabled.hasFlag(SemanticsFlag.isEnabled), isFalse);
+    final colors = colorsOf(tester);
+    expect(
+        DefaultTextStyle.of(tester.element(find.text('Disabled'))).style.color,
+        colors.globals.textDefaultDisabled);
+  });
+
+  reviewTestWidgets(
+      'Forms M1: a trailing switch keeps its alert text 8px after the icon',
+      (tester) async {
+    await pumpSDGA(
+      tester,
+      SizedBox(
+        width: 400,
+        child: SDGASwitch.layout(
+          value: false,
+          labelText: 'Label',
+          alertMessage: 'Alert',
+          trailSwitch: true,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    final icon = tester.getRect(find.byType(SDGAFeedbackIcon));
+    final alert = tester.getRect(find.text('Alert'));
+    expect(alert.left - icon.right, 8);
+  });
 
   reviewTestWidgets(
       'Forms M6: a long alert message wraps instead of overflowing',
@@ -121,7 +174,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Forms M6');
+  });
 
   reviewTestWidgets('Forms L4: checking a checkbox fades its fill in',
       (tester) async {
@@ -153,5 +206,5 @@ void main() {
     expect(fills, isNotEmpty);
     expect(fills.last.a, lessThan(0.9),
         reason: 'fill should be mid-fade, not fully opaque');
-  }, skip: 'REVIEW Forms L4');
+  });
 }
