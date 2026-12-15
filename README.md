@@ -10,6 +10,8 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Installation
 
+Requires Flutter 3.44 or newer (Dart 3.12).
+
 In the dependencies: section of your `pubspec.yaml`, add the following line:
 
 ```yaml
@@ -47,7 +49,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
 -  **Loading Indicators**: `SDGASpinner`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
@@ -230,17 +232,19 @@ const SDGATextField(
 
 **Example 5: Using SDGA Date Picker (Hijri)**
 ```dart
-// Date picker dialog with Hijri calendar support
+// Date picker dialog with Hijri calendar support.
+// HijriDateTime(...) takes Gregorian components; use HijriDateTime.fromHijri
+// to build a date from a Hijri year/month/day.
 final selectedDate = await showSDGADatePicker(
   context: context,
-  firstDate: HijriDateTime(1440, 1, 1),
-  lastDate: HijriDateTime(1450, 12, 29),
+  firstDate: HijriDateTime.fromHijri(1440, 1, 1),
+  lastDate: HijriDateTime.fromHijri(1450, 12, 29),
   initialDate: HijriDateTime.now(),
   calendarDelegate: const HijriCalendarDelegate(),
 );
 ```
 
-The date picker widgets support both Gregorian and Hijri calendars. The `HijriDateTime` class (located in `lib/src/hijri/`) provides full Hijri calendar functionality, including conversions between Gregorian and Hijri dates. Use `HijriCalendarDelegate` to enable Hijri calendar mode in any date picker component.
+The date picker widgets support both Gregorian and Hijri calendars. The `HijriDateTime` class (located in `lib/src/hijri/`) provides full Hijri calendar functionality, including conversions between Gregorian and Hijri dates. Use `HijriCalendarDelegate` to enable Hijri calendar mode in any date picker component. Hijri years 1343–1500 (1924–2077) use the official Umm al-Qura table; dates outside that range use the arithmetic Islamic calendar.
 
 
 By incorporating these widgets, your app will adhere to the SDGA design principles, ensuring a consistent and standardized user interface.

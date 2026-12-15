@@ -71,3 +71,11 @@ flutter test --dart-define=SDGA_RUN_OPEN_REVIEW=true
 daylight saving, so run them with `TZ=America/New_York flutter test ...`.
 `Navigation M7` was found by the gallery test and has since been added to
 REVIEW.md.
+
+## Web-only tests
+
+`test/widgets/menu/sdga_menu_web_test.dart` covers web menu placement and is skipped on the VM. Run it with:
+
+```bash
+flutter test --platform chrome test/widgets/menu/sdga_menu_web_test.dart
+```
