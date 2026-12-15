@@ -36,10 +36,8 @@ void main() {
         border: side, circularInterval: List<double>.filled(2, 4));
     expect(a, b);
     expect(a.hashCode, b.hashCode);
-  }, skip: 'REVIEW Foundations F12');
+  });
 
-  // Only the empty-list case: an all-zero list hangs paint() forever, which a
-  // test timeout cannot interrupt.
   reviewTest(
       'Foundations F12: empty circularInterval is rejected up front, not in paint',
       () {
@@ -51,5 +49,24 @@ void main() {
       return; // rejecting it at construction is fine
     }
     expect(() => _paint(border), returnsNormally);
-  }, skip: 'REVIEW Foundations F12');
+  });
+
+  reviewTest(
+      'Foundations F12: zero, negative or scaled-to-zero intervals do not hang paint',
+      () {
+    expect(
+        () => _paint(
+            const SDGADashedBorder(border: side, circularInterval: [0, 0])),
+        returnsNormally);
+    expect(
+        () => _paint(
+            const SDGADashedBorder(border: side, circularInterval: [-4, 0])),
+        returnsNormally);
+    expect(() => _paint(const SDGADashedBorder(border: side).scale(0)),
+        returnsNormally);
+    expect(
+        () => _paint(SDGADashedBorder.lerp(
+            const SDGADashedBorder(border: side), null, 1)!),
+        returnsNormally);
+  });
 }

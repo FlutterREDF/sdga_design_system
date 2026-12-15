@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
 
@@ -367,6 +368,9 @@ class SDGADashedBorder extends SDGACustomBorder {
   /// followed by blank spaces 10 pixels long.  The array `[5, 10, 5]` would
   /// result in a 5 pixel dash, a 10 pixel gap, a 5 pixel dash, a 5 pixel gap,
   /// a 10 pixel dash, etc.
+  ///
+  /// Negative lengths are treated as zero. If the list is empty or its lengths
+  /// add up to zero, the border is painted as a solid line.
   final List<double> circularInterval;
 
   @override
@@ -389,6 +393,9 @@ class SDGADashedBorder extends SDGACustomBorder {
     BoxShape shape = BoxShape.rectangle,
     BorderRadius? borderRadius,
   }) {
+    if (border.style == BorderStyle.none) {
+      return;
+    }
     final Paint paint = top.toPaint();
     final Path path = _getPath(rect: rect, shape: shape, radius: borderRadius);
     canvas.drawPath(_dashPath(path), paint);
@@ -413,11 +420,11 @@ class SDGADashedBorder extends SDGACustomBorder {
     }
     return other is SDGADashedBorder &&
         other.border == border &&
-        other.circularInterval == circularInterval;
+        listEquals(other.circularInterval, circularInterval);
   }
 
   @override
-  int get hashCode => Object.hash(border, circularInterval);
+  int get hashCode => Object.hash(border, Object.hashAll(circularInterval));
 
   @override
   BoxBorder? lerpBorder(BoxBorder? b, double t) {
@@ -492,13 +499,19 @@ class SDGADashedBorder extends SDGACustomBorder {
   }
 
   Path _dashPath(Path source) {
+    final List<double> intervals =
+        circularInterval.map((e) => math.max(0.0, e)).toList();
+    // Without a positive pattern length the loop below would never advance.
+    if (intervals.fold<double>(0, (a, b) => a + b) <= 0) {
+      return source;
+    }
     final Path dest = Path();
     int index = 0;
     for (final PathMetric metric in source.computeMetrics()) {
       double distance = 0;
       bool draw = true;
       while (distance < metric.length) {
-        final double len = circularInterval[index % circularInterval.length];
+        final double len = intervals[index % intervals.length];
         if (draw) {
           dest.addPath(
               metric.extractPath(distance, distance + len), Offset.zero);

@@ -37,14 +37,14 @@ void main() {
 
   reviewTest('Foundations F1: dark tags.borderWarning is yellow, not red', () {
     expect(dark.tags.borderWarning, isInSwatch(SDGAColors.yellow, 'yellow'));
-  }, skip: 'REVIEW Foundations F1');
+  });
 
   reviewTest(
       'Foundations F2: dark tags.backgroundNeutral is neutral, not brand green',
       () {
     expect(
         dark.tags.backgroundNeutral, isInSwatch(SDGAColors.neutral, 'neutral'));
-  }, skip: 'REVIEW Foundations F2');
+  });
 
   reviewTest(
       'Foundations F3: dark links.disabled is less prominent than an enabled link',
@@ -53,7 +53,7 @@ void main() {
     expect(dark.links.disabled.toARGB32(), isNot(SDGAColors.white.toARGB32()));
     expect(contrast(dark.links.disabled, bg),
         lessThan(contrast(dark.links.neutral, bg)));
-  }, skip: 'REVIEW Foundations F3');
+  });
 
   reviewTest(
       'Foundations F8: dark globals.iconDefaultOnColorDisabled is translucent',
@@ -61,7 +61,7 @@ void main() {
     expect(dark.globals.iconDefaultOnColorDisabled.a, lessThan(1.0));
     expect(dark.globals.iconDefaultOnColorDisabled.toARGB32(),
         dark.globals.textDefaultOnColorDisabled.toARGB32());
-  }, skip: 'REVIEW Foundations F8');
+  });
 
   reviewTest(
       'Foundations F9: dark table rows are readable with tables.textBody', () {
@@ -75,7 +75,7 @@ void main() {
       expect(contrast(row, t.textBody), greaterThanOrEqualTo(4.5),
           reason: name);
     }
-  }, skip: 'REVIEW Foundations F9');
+  });
 
   reviewTest(
       'Foundations F10: dark alphas.black0 / white0 are fully transparent', () {
@@ -83,7 +83,7 @@ void main() {
     expect(dark.alphas.white0.a, 0);
     expect(light.alphas.black0.a, 0);
     expect(light.alphas.white0.a, 0);
-  }, skip: 'REVIEW Foundations F10');
+  });
 
   reviewTest(
       'Foundations F11: dark stepper and borders.primaryLight use the brand palette',
@@ -94,5 +94,5 @@ void main() {
         dark.steppers.buttonCurrent, isInSwatch(SDGAColors.primary, 'primary'));
     expect(
         dark.borders.primaryLight, isInSwatch(SDGAColors.primary, 'primary'));
-  }, skip: 'REVIEW Foundations F11');
+  });
 }

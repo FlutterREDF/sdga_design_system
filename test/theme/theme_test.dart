@@ -29,7 +29,7 @@ void main() {
     expect(identical(a.lerp(b, 0), a), isTrue);
     expect(identical(a.lerp(b, 1), b), isTrue);
     expect(identical(a.lerp(null, 0.5), a), isTrue);
-    final mid = a.lerp(b, 0.5) as SDGATheme;
+    final mid = a.lerp(b, 0.5);
     expect(
       mid.colorScheme.backgrounds.white,
       isNot(a.colorScheme.backgrounds.white),
@@ -67,14 +67,18 @@ void main() {
     expect(SDGATheme.light().hashCode, SDGATheme.light().hashCode);
     expect(SDGAColorScheme.dark(), SDGAColorScheme.dark());
     expect(sdgaTheme(Brightness.light), sdgaTheme(Brightness.light));
-  }, skip: 'REVIEW Foundations F4');
+    expect(SDGATheme.light(), isNot(SDGATheme.dark()));
+  });
 
   reviewTest('Foundations F5: SDGATheme.copyWith() does not throw', () {
     final t = SDGATheme.dark();
     final copy = t.copyWith();
     expect(copy, isA<SDGATheme>());
-    expect((copy as SDGATheme).colorScheme.isDark, isTrue);
-  }, skip: 'REVIEW Foundations F5');
+    expect(copy.colorScheme.isDark, isTrue);
+    expect(copy, t);
+    final light = SDGAColorScheme.light();
+    expect(t.copyWith(colorScheme: light).colorScheme, same(light));
+  });
 
   reviewTest(
     'Foundations F6: pubspec flutter lower bound is at least 3.27',

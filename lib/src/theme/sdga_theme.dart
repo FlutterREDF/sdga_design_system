@@ -46,13 +46,13 @@ class SDGATheme extends ThemeExtension<SDGATheme> {
   /// This constructor is typically used when creating themes for dark mode interfaces.
   SDGATheme.dark() : colorScheme = SDGAColorScheme.dark();
 
+  /// Creates a copy of this theme with the given fields replaced.
   @override
-  ThemeExtension<SDGATheme> copyWith() {
-    throw UnimplementedError();
-  }
+  SDGATheme copyWith({SDGAColorScheme? colorScheme}) =>
+      SDGATheme(colorScheme: colorScheme ?? this.colorScheme);
 
   @override
-  ThemeExtension<SDGATheme> lerp(SDGATheme? other, double t) {
+  SDGATheme lerp(SDGATheme? other, double t) {
     if (t == 0 || other == null) {
       return this;
     } else if (t == 1) {
@@ -61,6 +61,14 @@ class SDGATheme extends ThemeExtension<SDGATheme> {
       return SDGATheme(colorScheme: colorScheme.lerp(other.colorScheme, t));
     }
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SDGATheme && other.colorScheme == colorScheme;
+
+  @override
+  int get hashCode => colorScheme.hashCode;
 
   /// Retrieves the [SDGATheme] from the given build context.
   ///

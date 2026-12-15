@@ -23,5 +23,5 @@ void main() {
       expect(s.letterSpacing, closeTo(-0.02 * s.fontSize!, 0.01),
           reason: 'fontSize ${s.fontSize}');
     }
-  }, skip: 'REVIEW Foundations F14');
+  });
 }

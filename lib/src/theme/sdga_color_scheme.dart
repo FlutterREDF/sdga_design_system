@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -153,6 +154,45 @@ class SDGAColorScheme {
     }
   }
 
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SDGAColorScheme &&
+          other.alphas == alphas &&
+          other.backgrounds == backgrounds &&
+          other.borders == borders &&
+          other.buttons == buttons &&
+          other.controls == controls &&
+          other.forms == forms &&
+          other.globals == globals &&
+          other.icons == icons &&
+          other.links == links &&
+          other.steppers == steppers &&
+          other.tables == tables &&
+          other.tags == tags &&
+          other.texts == texts &&
+          other.tooltips == tooltips &&
+          other.isDark == isDark;
+
+  @override
+  int get hashCode => Object.hash(
+        alphas,
+        backgrounds,
+        borders,
+        buttons,
+        controls,
+        forms,
+        globals,
+        icons,
+        links,
+        steppers,
+        tables,
+        tags,
+        texts,
+        tooltips,
+        isDark,
+      );
+
   /// Returns the [SDGAColorScheme] from the closest [SDGATheme] ancestor.
   ///
   /// Use this method to access the current theme's color scheme from any widget
@@ -297,7 +337,7 @@ class AlphaColorScheme {
 
   /// {@macro sdga.color_scheme.dark_constructor}
   AlphaColorScheme.dark()
-      : black0 = SDGAColors.whiteAlpha.alpha10,
+      : black0 = SDGAColors.whiteAlpha.alpha0,
         black10 = SDGAColors.whiteAlpha.alpha10,
         black20 = SDGAColors.whiteAlpha.alpha20,
         black30 = SDGAColors.whiteAlpha.alpha30,
@@ -308,7 +348,7 @@ class AlphaColorScheme {
         black80 = SDGAColors.whiteAlpha.alpha80,
         black90 = SDGAColors.whiteAlpha.alpha90,
         black100 = SDGAColors.whiteAlpha.alpha100,
-        white0 = SDGAColors.blackAlpha.alpha10,
+        white0 = SDGAColors.blackAlpha.alpha0,
         white10 = SDGAColors.blackAlpha.alpha10,
         white20 = SDGAColors.blackAlpha.alpha20,
         white30 = SDGAColors.blackAlpha.alpha30,
@@ -373,6 +413,49 @@ class AlphaColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        black0,
+        black10,
+        black20,
+        black30,
+        black40,
+        black50,
+        black60,
+        black70,
+        black80,
+        black90,
+        black100,
+        white0,
+        white10,
+        white20,
+        white30,
+        white40,
+        white50,
+        white60,
+        white70,
+        white80,
+        white90,
+        white100,
+        alphaError10,
+        alphaError20,
+        alphaInfo10,
+        alphaInfo20,
+        alphaPrimary10,
+        alphaPrimary20,
+        alphaSuccess10,
+        alphaSuccess20,
+        alphaWarning10,
+        alphaWarning20,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlphaColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines background colors for various UI elements and states.
@@ -609,6 +692,58 @@ class BackgroundColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        black,
+        body,
+        card,
+        error,
+        error25,
+        error50,
+        info,
+        info25,
+        info50,
+        menu,
+        navHeader,
+        neutral100,
+        neutral200,
+        neutral25,
+        neutral300,
+        neutral400,
+        neutral50,
+        neutral800,
+        notificationWhite,
+        primary,
+        primary200,
+        primary25,
+        primary400,
+        primary50,
+        saFlag,
+        saFlag25,
+        saFlag50,
+        secondary,
+        secondary25,
+        secondary50,
+        success,
+        success25,
+        success50,
+        tertiary,
+        tertiary25,
+        tertiary50,
+        warning,
+        warning25,
+        warning50,
+        white,
+        surfaceOnColor,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackgroundColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages the appearance of borders across different elements.
@@ -715,7 +850,7 @@ class BorderColorScheme {
         neutralTertiary = SDGAColors.neutral.shade800,
         onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
         primary = SDGAColors.primary,
-        primaryLight = SDGAColors.green.shade200,
+        primaryLight = SDGAColors.primary.shade200,
         secondary = SDGAColors.secondaryGold,
         secondaryLight = SDGAColors.secondaryGold.shade200,
         success = SDGAColors.green.shade500,
@@ -767,6 +902,42 @@ class BorderColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundNeutral,
+        backgroundWhite,
+        black,
+        disabled,
+        error,
+        errorLight,
+        info,
+        infoLight,
+        neutralPrimary,
+        neutralSecondary,
+        neutralTertiary,
+        onColorTransparent30,
+        primary,
+        primaryLight,
+        secondary,
+        secondaryLight,
+        success,
+        successLight,
+        tertiary,
+        tertiaryLight,
+        transparent10,
+        warning,
+        warningLight,
+        white,
+        white40,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BorderColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for button components in different states.
@@ -1105,6 +1276,62 @@ class ButtonColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundBlackDefault,
+        backgroundBlackFocused,
+        backgroundBlackHovered,
+        backgroundBlackPressed,
+        backgroundBlackSelected,
+        backgroundDangerPrimaryDefault,
+        backgroundDangerPrimaryFocused,
+        backgroundDangerPrimaryHovered,
+        backgroundDangerPrimaryPressed,
+        backgroundDangerPrimarySelected,
+        backgroundDangerSecondaryDefault,
+        backgroundDangerSecondaryFocused,
+        backgroundDangerSecondaryHovered,
+        backgroundDangerSecondaryPressed,
+        backgroundDangerSecondarySelected,
+        backgroundDisabledOnColor,
+        backgroundNeutralDefault,
+        backgroundNeutralFocused,
+        backgroundNeutralHovered,
+        backgroundNeutralPressed,
+        backgroundNeutralSelected,
+        backgroundOnColorDefault,
+        backgroundOnColorFocused,
+        backgroundOnColorHovered,
+        backgroundOnColorPressed,
+        backgroundOnColorSelected,
+        backgroundPrimaryDefault,
+        backgroundPrimaryFocused,
+        backgroundPrimaryHovered,
+        backgroundPrimaryPressed,
+        backgroundPrimarySelected,
+        backgroundTransparentDefault,
+        backgroundTransparentFocused,
+        backgroundTransparentHovered,
+        backgroundTransparentPressed,
+        backgroundTransparentSelected,
+        buttonIconTransparentHoveredOnColor,
+        iconTransparentPressedOnColor,
+        iconTransparentSelectedOnColor,
+        labelDangerPrimaryDefaultOnColor,
+        labelDangerPrimaryHoveredOnColor,
+        labelDangerPrimaryPressedOnColor,
+        labelTransparentHoveredOnColor,
+        labelTransparentPressedOnColor,
+        labelTransparentSelectedOnColor,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ButtonColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for control elements like checkboxes and switches.
@@ -1225,6 +1452,35 @@ class ControlsColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        boarderDisabled,
+        border,
+        disabled,
+        iconDisabled,
+        iconHovered,
+        iconPressed,
+        neutralChecked,
+        neutralFocused,
+        neutralHovered,
+        neutralPressed,
+        pressed,
+        primary,
+        primaryChecked,
+        primaryFocused,
+        primaryHovered,
+        primaryPressed,
+        primaryReadonly,
+        rippleEffect,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ControlsColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for form elements and their states.
@@ -1463,6 +1719,51 @@ class FormColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        datecellBackground100,
+        datecellBackground200,
+        datecellBackground300,
+        datecellBackground600,
+        datecellBackgroundDefault,
+        datecellBackgroundDisabled,
+        datecellBackgroundFocused,
+        datecellBackgroundHovered,
+        datecellBackgroundPressed,
+        datecellTodayBackgroundDefault,
+        datecellTodayBackgroundFocused,
+        datecellTodayBackgroundHovered,
+        datecellTodayBackgroundPressed,
+        fieldBackgroundDarker,
+        fieldBackgroundDefault,
+        fieldBackgroundLighter,
+        fieldBackgroundPressed,
+        fieldBorderDefault,
+        fieldBorderError,
+        fieldBorderHovered,
+        fieldBorderPressed,
+        fieldTextFilled,
+        fieldTextFocused,
+        fieldTextHelper,
+        fieldTextHovered,
+        fieldTextLabel,
+        fieldTextPlaceholder,
+        fieldTextPressed,
+        fieldTextReadonly,
+        optionBackgroundHover,
+        optionBackgroundPressed,
+        textareaScrollbarBar,
+        textFormParagraph,
+        textFormTitle,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FormColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Provides global color values used across the application.
@@ -1514,7 +1815,7 @@ class GlobalColorScheme {
         borderDisabled = SDGAColors.neutral.shade400,
         controlDisabled = SDGAColors.whiteAlpha.alpha30,
         iconDefaultDisabled = SDGAColors.neutral.shade400,
-        iconDefaultOnColorDisabled = SDGAColors.white,
+        iconDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40,
         textDefaultDisabled = SDGAColors.neutral.shade400,
         textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
@@ -1545,6 +1846,26 @@ class GlobalColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundDisabled,
+        backgroundDisabledPrimary,
+        backgroundInverseDisabled,
+        borderDisabled,
+        controlDisabled,
+        iconDefaultDisabled,
+        iconDefaultOnColorDisabled,
+        textDefaultDisabled,
+        textDefaultOnColorDisabled,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GlobalColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for icon elements throughout the interface.
@@ -1716,6 +2037,44 @@ class IconColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundBrandLight,
+        backgroundErrorLight,
+        backgroundInfoLight,
+        backgroundSuccessLight,
+        backgroundWarningLight,
+        defaultColor,
+        default400,
+        default500,
+        error,
+        errorLight,
+        info,
+        infoLight,
+        neutral,
+        neutralLight,
+        onColor,
+        primary,
+        primary400,
+        primaryLight,
+        secondary,
+        secondaryLight,
+        success,
+        successLight,
+        tertiary,
+        tertiaryLight,
+        warning,
+        warningLight,
+        unselectedTabIcon,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is IconColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for hyperlink elements and their states.
@@ -1886,7 +2245,7 @@ class LinkColorScheme {
         dangerHovered = SDGAColors.red.shade700,
         dangerPressed = SDGAColors.red.shade900,
         dangerVisited = SDGAColors.red.shade800,
-        disabled = SDGAColors.white,
+        disabled = SDGAColors.neutral.shade400,
         iconDangerFocused = SDGAColors.red,
         iconDangerHovered = SDGAColors.red.shade700,
         iconDangerPressed = SDGAColors.red.shade900,
@@ -2012,6 +2371,66 @@ class LinkColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        danger,
+        dangerFocused,
+        dangerHovered,
+        dangerPressed,
+        dangerVisited,
+        disabled,
+        iconDangerFocused,
+        iconDangerHovered,
+        iconDangerPressed,
+        iconDangerVisited,
+        iconNeutralFocused,
+        iconNeutralHovered,
+        iconNeutralPressed,
+        iconNeutralVisited,
+        iconOnColorDisabled,
+        iconOnColorHovered,
+        iconOnColorPressed,
+        iconOnColorVisited,
+        iconPrimaryFocused,
+        iconPrimaryHovered,
+        iconPrimaryPressed,
+        iconPrimaryVisited,
+        linkOnColorFocused,
+        neutral,
+        neutralFocused,
+        neutralHovered,
+        neutralPressed,
+        neutralVisited,
+        onColor,
+        onColorDisabled,
+        onColorFocused,
+        onColorHovered,
+        onColorPressed,
+        onColorVisited,
+        primary,
+        primaryFocused,
+        primaryHovered,
+        primaryPressed,
+        primaryVisited,
+        secondary,
+        secondaryFocused,
+        secondaryHovered,
+        secondaryPressed,
+        secondaryVisited,
+        tertiary,
+        tertiaryFocused,
+        tertiaryHovered,
+        tertiaryPressed,
+        tertiaryVisited,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for stepper components and their states.
@@ -2076,9 +2495,9 @@ class StepperColorScheme {
   /// {@macro sdga.color_scheme.dark_constructor}
   StepperColorScheme.dark()
       : buttonBackground = SDGAColors.white,
-        buttonCompleted = SDGAColors.green,
+        buttonCompleted = SDGAColors.primary,
         buttonCompletedHovered = SDGAColors.primary.shade700,
-        buttonCurrent = SDGAColors.green,
+        buttonCurrent = SDGAColors.primary,
         buttonCurrentHovered = SDGAColors.primary.shade700,
         buttonUpcomming = SDGAColors.neutral,
         buttonUpcommingHovered = SDGAColors.neutral,
@@ -2123,6 +2542,32 @@ class StepperColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        buttonBackground,
+        buttonCompleted,
+        buttonCompletedHovered,
+        buttonCurrent,
+        buttonCurrentHovered,
+        buttonUpcomming,
+        buttonUpcommingHovered,
+        lineCompleted,
+        lineCompletedHovered,
+        lineCurrent,
+        lineUpcomming,
+        lineUpcommingHovered,
+        textPrimary,
+        textSecondary,
+        textTertiary,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StepperColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for table components and their states.
@@ -2184,10 +2629,10 @@ class TableColorScheme {
         backgroundHeader = SDGAColors.neutral.shade900,
         backgroundHoverSelected = SDGAColors.neutral.shade900,
         backgroundRow = SDGAColors.neutral.shade900,
-        backgroundRowAlt = const Color(0xFFFFFFFF),
-        backgroundRowHovered = SDGAColors.neutral.shade100,
-        backgroundRowSelect = SDGAColors.primary.shade50,
-        backgroundRowSelectedHovered = SDGAColors.primary.shade50,
+        backgroundRowAlt = SDGAColors.neutral.shade900,
+        backgroundRowHovered = SDGAColors.neutral.shade800,
+        backgroundRowSelect = SDGAColors.primary.shade900,
+        backgroundRowSelectedHovered = SDGAColors.primary.shade900,
         boarderRowSelectedHovered = SDGAColors.neutral.shade100,
         cellBorder = SDGAColors.neutral,
         cellBorderInverse = SDGAColors.white,
@@ -2227,6 +2672,30 @@ class TableColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundDisabled,
+        backgroundHeader,
+        backgroundHoverSelected,
+        backgroundRow,
+        backgroundRowAlt,
+        backgroundRowHovered,
+        backgroundRowSelect,
+        backgroundRowSelectedHovered,
+        boarderRowSelectedHovered,
+        cellBorder,
+        cellBorderInverse,
+        textBody,
+        textHead,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TableColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for tag/chip components.
@@ -2348,7 +2817,7 @@ class TagColorScheme {
         backgroundErrorLight = SDGAColors.red.shade50,
         backgroundInfo = SDGAColors.blue,
         backgroundInfoLight = SDGAColors.blue.shade50,
-        backgroundNeutral = SDGAColors.primary,
+        backgroundNeutral = SDGAColors.neutral,
         backgroundNeutralLight = SDGAColors.neutral.shade800,
         backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
         backgroundSuccess = SDGAColors.green.shade700,
@@ -2364,7 +2833,7 @@ class TagColorScheme {
         borderOnColor = SDGAColors.whiteAlpha.alpha60,
         borderSuccess = SDGAColors.green.shade700,
         borderSuccessLight = SDGAColors.green.shade200,
-        borderWarning = SDGAColors.red.shade700,
+        borderWarning = SDGAColors.yellow.shade700,
         borderWarningLight = SDGAColors.yellow.shade200,
         dot = SDGAColors.whiteAlpha.alpha60,
         iconError = SDGAColors.red.shade800,
@@ -2435,6 +2904,50 @@ class TagColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundError,
+        backgroundErrorLight,
+        backgroundInfo,
+        backgroundInfoLight,
+        backgroundNeutral,
+        backgroundNeutralLight,
+        backgroundOnColor,
+        backgroundSuccess,
+        backgroundSuccessLight,
+        backgroundWarning,
+        backgroundWarningLight,
+        borderError,
+        borderErrorLight,
+        borderInfo,
+        borderInfoLight,
+        borderNeutral,
+        borderNeutralLight,
+        borderOnColor,
+        borderSuccess,
+        borderSuccessLight,
+        borderWarning,
+        borderWarningLight,
+        dot,
+        iconError,
+        iconInfo,
+        iconNeutral,
+        iconSuccess,
+        iconWarning,
+        textError,
+        textInfo,
+        textNeutral,
+        textSuccess,
+        textWarning,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TagColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Defines colors for text elements throughout the application.
@@ -2558,6 +3071,35 @@ class TextColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        defaultColor,
+        display,
+        error,
+        info,
+        onColorPrimary,
+        onColorSecondary,
+        onColorTertiary,
+        primary,
+        primaryLight,
+        primaryParagraph,
+        primarySaFlag,
+        secondary,
+        secondaryLight,
+        secondaryParagraph,
+        success,
+        tertiary,
+        tertiaryLight,
+        warning,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TextColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
 
 /// Manages colors for tooltip components.
@@ -2621,4 +3163,21 @@ class TooltipColorScheme {
       );
     }
   }
+
+  List<Color> get _values => [
+        backgroundDark,
+        backgroundLight,
+        textHeadingDark,
+        textHeadingLight,
+        textParagraphDark,
+        textParagraphLight,
+      ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TooltipColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
 }
