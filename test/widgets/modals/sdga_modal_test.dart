@@ -132,7 +132,7 @@ void main() {
     expect(h1 - h2, moreOrLessEquals(30, epsilon: 3));
     await g.up();
     await tester.pumpAndSettle();
-  }, skip: 'REVIEW Overlays H1');
+  });
 
   reviewTestWidgets('Overlays M1: the sheet resizes when its content grows',
       (tester) async {
@@ -151,7 +151,7 @@ void main() {
     expect(_sheetHeight(tester), moreOrLessEquals(before + 150, epsilon: 1));
     expect(tester.getRect(find.byKey(_bodyKey)).bottom,
         lessThanOrEqualTo(_surface.height));
-  }, skip: 'REVIEW Overlays M1');
+  });
 
   reviewTestWidgets(
       'Overlays M1: the sheet re-measures its content after the screen height changes',
@@ -164,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
     // Content (≈ portrait height) still fits in 400 - 56, so it is unchanged.
     expect(_sheetHeight(tester), moreOrLessEquals(portrait, epsilon: 1));
-  }, skip: 'REVIEW Overlays M1');
+  });
 
   reviewTestWidgets(
       'Overlays M2: desktop handle drag does not close when shouldCloseOnMinExtent is false',
@@ -178,7 +178,7 @@ void main() {
     await _slowHandleDrag(tester, _sheetHeight(tester) * 0.6);
     expect(closed.value, isFalse);
     expect(find.byType(SDGAModal), findsOneWidget);
-  }, skip: 'REVIEW Overlays M2');
+  });
 
   testWidgets('desktop handle drag below min closes by default',
       (tester) async {
@@ -203,7 +203,7 @@ void main() {
     ]);
     expect(tester.getRect(find.text('Save')).bottom,
         lessThanOrEqualTo(_surface.height - 300));
-  }, skip: 'REVIEW Overlays M3');
+  });
 
   reviewTestWidgets(
       'Overlays M4: SDGAModal header is mirrored in RTL (close button on the left)',
@@ -233,7 +233,7 @@ void main() {
         (w) => w is SDGAButton && w.key != const Key('leading')));
     expect(leading.center.dx, greaterThan(modal.center.dx));
     expect(close.center.dx, lessThan(modal.center.dx));
-  }, skip: 'REVIEW Overlays M4');
+  });
 
   testWidgets('SDGAModal header in LTR: leading on the left, close on the right',
       (tester) async {
@@ -273,7 +273,7 @@ void main() {
     await _openModal(tester, body: const Text('Last line'));
     expect(tester.getRect(find.text('Last line')).bottom,
         lessThanOrEqualTo(_surface.height - 34));
-  }, skip: 'REVIEW Overlays M5');
+  });
 
   reviewTestWidgets(
       'Overlays L1: SDGADraggableScrollable under tight constraints lays out without asserting',
@@ -291,7 +291,7 @@ void main() {
       surfaceSize: _surface,
     );
     expect(tester.takeException(), isNull);
-  }, skip: 'REVIEW Overlays L1');
+  });
 
   reviewTestWidgets(
       'Overlays L1: first layout honours padding.bottom like later layouts',
@@ -316,7 +316,7 @@ void main() {
     final second = _sheetHeight(tester);
     expect(first, second);
     expect(first, lessThanOrEqualTo(_surface.height - 56 - 40));
-  }, skip: 'REVIEW Overlays L1');
+  });
 
   reviewTestWidgets(
       'Overlays L2: default top gap clears a status bar taller than 56px',
@@ -333,7 +333,7 @@ void main() {
     await _openModal(tester, bodyHeight: 2000);
     expect(tester.getRect(find.byType(SDGADraggableScrollable)).top,
         greaterThanOrEqualTo(62));
-  }, skip: 'REVIEW Overlays L2');
+  });
 
   reviewTestWidgets(
       'Overlays L3: replacing SDGAModal content after a drag does not touch a disposed controller',
@@ -364,7 +364,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Loading'), findsOneWidget);
-  }, skip: 'REVIEW Overlays L3');
+  });
 
   reviewTestWidgets(
       'Overlays L4: desktop snap releases just below min settle at min, not max',
@@ -378,5 +378,5 @@ void main() {
     await _slowHandleDrag(
         tester, (maxHeight - minHeight * 0.9) + kTouchSlop);
     expect(_sheetHeight(tester), moreOrLessEquals(minHeight, epsilon: 2));
-  }, skip: 'REVIEW Overlays L4');
+  });
 }

@@ -32,7 +32,7 @@ void main() {
     final gap = tester.getRect(find.byType(SDGAButton)).top -
         tester.getRect(find.text('Helper')).bottom;
     expect(gap, moreOrLessEquals(_expectedGap, epsilon: 0.5));
-  }, skip: 'REVIEW Overlays L10');
+  });
 
   reviewTestWidgets(
       'Overlays L10: SDGANotificationToast leaves a 16px gap between body and actions',
@@ -49,7 +49,7 @@ void main() {
     final gap = tester.getRect(find.byType(SDGAButton)).top -
         tester.getRect(find.text('Helper')).bottom;
     expect(gap, moreOrLessEquals(_expectedGap, epsilon: 0.5));
-  }, skip: 'REVIEW Overlays L10');
+  });
 
   testWidgets('SDGAInlineAlert dismiss button fires onDismissPressed',
       (tester) async {

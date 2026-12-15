@@ -157,7 +157,7 @@ class SDGAInlineAlert extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           child,
-          const SizedBox(width: SDGANumbers.spacingXL),
+          const SizedBox(height: SDGANumbers.spacingXL),
           SizedBox(
             height: 32,
             child: Padding(

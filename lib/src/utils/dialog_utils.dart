@@ -11,14 +11,20 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// widget from this builder.
 ///
 /// ```dart
-/// showSDGADialog(
+/// final bool? confirmed = await showSDGADialog<bool>(
 ///   context: context,
 ///   builder: (context) => SDGAAlertDialog(
-///     title: 'Confirm Action',
-///     content: Text('Are you sure?'),
+///     title: const Text('Confirm Action'),
+///     content: const Text('Are you sure?'),
 ///     actions: [
-///       SDGAButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
-///       SDGAButton(onPressed: () => Navigator.pop(context), child: Text('Confirm')),
+///       SDGAButton(
+///         onPressed: () => Navigator.pop(context, false),
+///         child: const Text('Cancel'),
+///       ),
+///       SDGAButton(
+///         onPressed: () => Navigator.pop(context, true),
+///         child: const Text('Confirm'),
+///       ),
 ///     ],
 ///   ),
 /// );

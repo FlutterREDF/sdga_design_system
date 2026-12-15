@@ -55,7 +55,7 @@ void main() {
     final title = tester.getRect(find.textContaining('A fairly long'));
     final close = tester.getRect(find.byType(SDGAButton));
     expect(title.right, lessThanOrEqualTo(close.left));
-  }, skip: 'REVIEW Overlays L8');
+  });
 
   reviewTestWidgets(
       'Overlays L9: disabled SDGASimpleDialogOption uses the disabled text colour',
@@ -70,7 +70,7 @@ void main() {
         .text
         .style;
     expect(style?.color, colorsOf(tester).globals.textDefaultDisabled);
-  }, skip: 'REVIEW Overlays L9');
+  });
 
   testWidgets('enabled SDGASimpleDialogOption uses the default text colour',
       (tester) async {

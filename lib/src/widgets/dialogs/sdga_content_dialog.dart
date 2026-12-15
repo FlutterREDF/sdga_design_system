@@ -187,9 +187,10 @@ class SDGAContentDialog extends StatelessWidget {
       );
       if (showCloseButton) {
         titleWidget = Padding(
+          // Reserve room for the close button (32px, 12px from the end).
           padding: centerTitle
-              ? const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL)
-              : const EdgeInsetsDirectional.only(end: SDGANumbers.spacingXL),
+              ? const EdgeInsets.symmetric(horizontal: SDGANumbers.spacing4XL)
+              : const EdgeInsetsDirectional.only(end: SDGANumbers.spacing4XL),
           child: titleWidget,
         );
       }
