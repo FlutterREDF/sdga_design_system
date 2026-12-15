@@ -1,7 +1,7 @@
 # Navigation and menus: app bar, drawer, navigation bar, tabs, stepper, menu, tooltip
 
 Covers `SDGAAppBar`, `SDGAAppBarAction`, `SDGADrawer`, `SDGADrawerHeader`, `SDGADrawerItem`, `SDGADrawerSubItem`, `SDGANavigationBar`, `SDGANavigationBarItem`, `SDGATabBar`, `SDGATab`, `SDGAStepper`, `SDGAStep`, `SDGAStepperStyle`, `SDGAMenu`, `SDGAMenuItem`, `SDGAMenuController`, `SDGATooltip`, `SDGATooltipState` and `SDGATooltipPosition`, plus an app-shell recipe built on `SDGAScaffold`.
-Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIcon`, `SDGAIconsStroke`, `SDGAIconsSolid`) come from `package:sdga_icons/sdga_icons.dart`.
+Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIconsStroke`, `SDGAIconsSolid`, used with Flutter's `Icon`) come from `package:sdga_icons/sdga_icons.dart`.
 
 ## Contents
 1. [Choosing a component](#1-choosing-a-component)
@@ -78,7 +78,7 @@ SDGAScaffold(
     subtitle: const Text('Account'),
     actions: [
       SDGAAppBarAction.icon(
-        icon: const SDGAIcon(SDGAIconsStroke.search01),
+        icon: const Icon(SDGAIconsStroke.search01),
         tooltip: 'Search',
         onPressed: () {},
       ),
@@ -177,14 +177,14 @@ SDGADrawer(
   items: [
     SDGADrawerItem(
       label: 'Home',
-      leading: const SDGAIcon(SDGAIconsStroke.home01),
+      leading: const Icon(SDGAIconsStroke.home01),
       selected: page == 0,
       onTap: () => onSelect(0),
     ),
     const SDGADrawerItem.divider(),
     SDGADrawerItem.expandable(
       label: 'Services',
-      leading: const SDGAIcon(SDGAIconsStroke.listView),
+      leading: const Icon(SDGAIconsStroke.listView),
       items: [
         SDGADrawerSubItem(label: 'Requests', selected: page == 1, onTap: () => onSelect(1)),
         SDGADrawerSubItem(label: 'Payments', selected: page == 2, onTap: () => onSelect(2)),
@@ -225,7 +225,7 @@ SDGANavigationBar(
     for (final (i, d) in destinations.indexed)
       SDGANavigationBarItem(
         title: Text(d.label),
-        icon: SDGAIcon(d.icon),
+        icon: Icon(d.icon),
         selected: i == index,
         badge: i == 1 ? const SDGABadge(count: 3) : null,
         onPressed: () => setState(() => index = i),
@@ -271,7 +271,7 @@ class _S extends State<W> with SingleTickerProviderStateMixin {
           bottom: SDGATabBar(
             controller: _tabs,
             tabs: const [
-              SDGATab(text: 'Open', icon: SDGAIcon(SDGAIconsStroke.home06)),
+              SDGATab(text: 'Open', icon: Icon(SDGAIconsStroke.home06)),
               SDGATab(text: 'Closed'),
               SDGATab(text: 'Drafts', enabled: false),
             ],
@@ -391,7 +391,7 @@ SDGAMenu(
   buildItems: (context, controller) => [
     const SDGAMenuItem.groupTitle(Text('FILE')),
     SDGAMenuItem(
-      leading: const SDGAIcon(SDGAIconsStroke.edit02),
+      leading: const Icon(SDGAIconsStroke.edit02),
       label: const Text('Rename'),
       onTap: () { controller.close(); rename(); },
     ),
@@ -400,7 +400,7 @@ SDGAMenu(
   ],
   builder: (context, controller, child) => SDGAButton.icon(
     style: SDGAButtonStyle.subtle,
-    icon: const SDGAIcon(SDGAIconsStroke.moreHorizontalCircle01),
+    icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
     onPressed: controller.toggle,
   ),
 )
@@ -454,7 +454,7 @@ SDGATooltip(
   title: const Text('National ID'),
   body: const Text('10 digits, starting with 1 or 2.'),
   semanticMessage: 'National ID: 10 digits, starting with 1 or 2.',
-  child: const SDGAIcon(SDGAIconsStroke.informationCircle),
+  child: const Icon(SDGAIconsStroke.informationCircle),
 )
 // programmatically: _tip.currentState?.ensureTooltipVisible();
 ```
@@ -470,7 +470,7 @@ SDGATooltip(
     c.target.dx + c.targetSize.width / 2 + 6, // to the right of the child, room for the beak
     c.target.dy - c.tooltipSize.height / 2,
   ),
-  child: const SDGAIcon(SDGAIconsStroke.informationCircle),
+  child: const Icon(SDGAIconsStroke.informationCircle),
 )
 ```
 
@@ -513,7 +513,7 @@ class _AppShellState extends State<AppShell> {
         title: Text(_titles[_index]),
         actions: [
           SDGAAppBarAction.icon(
-            icon: const SDGAIcon(SDGAIconsStroke.notification01),
+            icon: const Icon(SDGAIconsStroke.notification01),
             tooltip: 'Notifications',
             onPressed: () {},
           ),
@@ -529,7 +529,7 @@ class _AppShellState extends State<AppShell> {
           for (var i = 0; i < _titles.length; i++)
             SDGANavigationBarItem(
               title: Text(_titles[i]),
-              icon: SDGAIcon(_icons[i]),
+              icon: Icon(_icons[i]),
               selected: i == _index,
               onPressed: () => _select(i),
             ),
@@ -544,7 +544,7 @@ class _ShellDrawer extends StatelessWidget {
   const _ShellDrawer({required this.index, required this.titles, required this.icons, required this.onSelect});
   final int index;
   final List<String> titles;
-  final List<SDGAIconData> icons;
+  final List<IconData> icons;
   final ValueChanged<int> onSelect;
 
   @override
@@ -560,7 +560,7 @@ class _ShellDrawer extends StatelessWidget {
         for (var i = 0; i < titles.length; i++)
           SDGADrawerItem(
             label: titles[i],
-            leading: SDGAIcon(icons[i]),
+            leading: Icon(icons[i]),
             selected: i == index,
             onTap: () {
               Scaffold.of(context).closeDrawer();
@@ -573,7 +573,7 @@ class _ShellDrawer extends StatelessWidget {
 }
 ```
 Variations:
-- **Landing-page title (`SDGAAppBar.main`) with a drawer:** `.main` has no leading, so put the menu button in `actions`. Either give the scaffold a `GlobalKey<ScaffoldState>` and call `_scaffoldKey.currentState?.openDrawer()`, or wrap the button in a `Builder`: `Builder(builder: (c) => SDGAAppBarAction.icon(icon: const SDGAIcon(SDGAIconsStroke.menu01), onPressed: () => Scaffold.of(c).openDrawer()))`.
+- **Landing-page title (`SDGAAppBar.main`) with a drawer:** `.main` has no leading, so put the menu button in `actions`. Either give the scaffold a `GlobalKey<ScaffoldState>` and call `_scaffoldKey.currentState?.openDrawer()`, or wrap the button in a `Builder`: `Builder(builder: (c) => SDGAAppBarAction.icon(icon: const Icon(SDGAIconsStroke.menu01), onPressed: () => Scaffold.of(c).openDrawer()))`.
 - **Drawer without a header:** just omit `header`; the drawer keeps the first item out of the status bar itself.
 - **Tabs under the title:** add `bottom: SDGATabBar(controller: ..., tabs: ...)` to the app bar, and keep the controller length equal to the number of tabs (§6).
 - **RTL apps:** wrap the app in `Directionality(textDirection: TextDirection.rtl)`, or use an Arabic locale. The drawer slides in from the right. Indicators drawn with `BorderDirectional`, as on drawer items and tabs, mirror automatically, and so do menus with the default alignment (§8). Tooltip `left`/`right` sides do not (§9).

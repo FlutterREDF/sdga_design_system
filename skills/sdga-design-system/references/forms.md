@@ -5,7 +5,7 @@ Every signature here was taken from `lib/src/widgets/{inputs,toggleables,lists}`
 
 ```dart
 import 'package:sdga_design_system/sdga_design_system.dart';
-import 'package:sdga_icons/sdga_icons.dart'; // SDGAIcon, SDGAIconsStroke, ...
+import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid (IconData for Icon)
 ```
 
 ## Table of contents
@@ -129,7 +129,7 @@ SDGATextField(
     label: SDGALabel('Search', size: SDGALabelSize.large),
     hintText: 'Enter text',
     helperText: 'Name or ID number',
-    prefixIcon: SDGAIcon(SDGAIconsStroke.search01),
+    prefixIcon: Icon(SDGAIconsStroke.search01),
   ),
 )
 ```
@@ -509,7 +509,7 @@ const SDGAToggleableLayout({Key? key, required Widget toggleable, Widget? label,
 
 ## 15. List tiles
 
-Use these for settings lists or option lists where the whole row is the tap target. The control always sits at the **trailing** end. `leading` is a free slot, usually an `SDGAIcon`.
+Use these for settings lists or option lists where the whole row is the tap target. The control always sits at the **trailing** end. `leading` is a free slot, usually an `Icon(SDGAIconsStroke.x)`.
 
 ```dart
 const SDGAListTile({Key? key, Widget? leading, Widget? title, Widget? subtitle, Widget? trailing,
@@ -552,7 +552,7 @@ SDGASwitchListTile(
   value: _darkMode,
   title: const Text('Dark mode'),
   subtitle: const Text('Use the dark theme'),
-  leading: const SDGAIcon(SDGAIconsStroke.settingsError01),
+  leading: const Icon(SDGAIconsStroke.settingsError01),
   onChanged: (v) => setState(() => _darkMode = v),
 )
 ```

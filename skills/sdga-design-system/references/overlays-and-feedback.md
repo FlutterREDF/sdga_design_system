@@ -1,7 +1,7 @@
 # Overlays and feedback: dialogs, modals, inline alerts, toasts
 
 Covers `showSDGADialog`, `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGASimpleDialogOption`, `SDGAContentDialog`, `showSDGAModal`, `SDGADraggableScrollable`, `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast`, and `SDGAAlertType`.
-Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIcon`, `SDGAIconsStroke`) come from the separate `package:sdga_icons/sdga_icons.dart`.
+Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIconsStroke`, `SDGAIconsSolid`, used with Flutter's `Icon`) come from the separate `package:sdga_icons/sdga_icons.dart`.
 
 ## Contents
 1. [Choosing a component](#1-choosing-a-component)
@@ -71,7 +71,7 @@ final bool? confirmed = await showSDGADialog<bool>(
   barrierDismissible: false,
   builder: (dialogContext) => SDGAAlertDialog(
     icon: const SDGAFeaturedIcon(
-      icon: SDGAIcon(SDGAIconsStroke.helpCircle),
+      icon: Icon(SDGAIconsStroke.helpCircle),
       color: SDGAWidgetColor.error,
       size: SDGAFeaturedIconSizes.small,
     ),
@@ -367,7 +367,7 @@ if (_showError)
   SDGAInlineAlert(
     type: SDGAAlertType.error,
     coloredBackground: true,
-    icon: const SDGAIcon(SDGAIconsStroke.helpCircle),
+    icon: const Icon(SDGAIconsStroke.helpCircle),
     title: const Text('Payment failed'),
     helperText: const Text('Check your card details and try again.'),
     onDismissPressed: () => setState(() => _showError = false),
@@ -415,7 +415,7 @@ void showToast(String msg) {
       top: MediaQuery.paddingOf(ctx).top + 16, start: 16, end: 16,
       child: SDGANotificationToast(
         type: SDGAAlertType.success,
-        icon: const SDGAIcon(SDGAIconsStroke.helpCircle),
+        icon: const Icon(SDGAIconsStroke.helpCircle),
         title: Text(msg),
         onDismissPressed: _hideToast,
       ),
