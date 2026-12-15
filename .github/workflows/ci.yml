@@ -38,6 +38,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # pub.dev scores formatting; checked on the latest SDK only because the
+      # formatter's output can differ between SDK versions.
+      - name: Check formatting
+        if: matrix.flutter-version == ''
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+
       # Infos are not fatal: newer Flutter deprecates package:flutter/material.dart,
       # which this package keeps importing so older Flutter versions keep working.
       - name: Analyze package
