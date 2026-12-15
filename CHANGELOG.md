@@ -1,5 +1,5 @@
 ## 1.2.0
-* **Requirements**: The package now declares its real minimum, **Flutter 3.44.0 / Dart 3.12.0**. Version 1.1.0 already needed Flutter 3.44 but declared `>=3.10.0`. Nothing in this release needs a newer Flutter, and imports still use `package:flutter/material.dart`.
+* **Requirements**: The package now declares a real, tested minimum: **Flutter 3.41.0 / Dart 3.11.0**. Version 1.1.0 declared `>=3.10.0` but actually needed Flutter 3.44. This release removes that 3.44-only API, so it supports older Flutter than 1.1.0 did. The test suite passes on both Flutter 3.41 and 3.50, and imports still use `package:flutter/material.dart`.
 * **Upstream Flutter sync**: widgets derived from Flutter framework widgets were reviewed against upstream changes through Flutter 3.50.3, and 29 bug fixes were ported. Each derived file now starts with a `// Derived from Flutter 3.50.3: ...` header.
   * Text fields: no double long-press haptic or force-press toolbar, no selection handles for mouse input, `Form.reset()` works with a `controller`, prefix and suffix icons have their own semantics, and error text is announced.
   * Tooltip: Escape dismisses open tooltips, and the "RenderBox was not laid out" crash during route transitions is fixed.

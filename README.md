@@ -10,7 +10,7 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Installation
 
-Requires Flutter 3.44 or newer (Dart 3.12).
+Requires Flutter 3.41 or newer (Dart 3.11).
 
 In the dependencies: section of your `pubspec.yaml`, add the following line:
 

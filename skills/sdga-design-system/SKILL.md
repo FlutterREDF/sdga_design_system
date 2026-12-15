@@ -41,7 +41,7 @@ MaterialApp(
 ```
 
 - `applySDGATheme()` picks light or dark tokens from `ThemeData.brightness`, so always call it on a ThemeData with the right brightness.
-- Requires Flutter 3.44.0+ / Dart 3.12.0+.
+- Requires Flutter 3.41.0+ / Dart 3.11.0+.
 - `SDGATheme` and `SDGAColorScheme` have value equality, so an inline `applySDGATheme()` no longer re-animates the theme on rebuild; building `ThemeData` once is still cheaper. `SDGATheme.copyWith({colorScheme})` returns a new `SDGATheme`.
 - The font is bundled; SDGA widgets use it automatically. To make plain `Text`/Material widgets match, set `fontFamily: 'packages/sdga_design_system/IBMPlexSansArabic'` on ThemeData.
 
