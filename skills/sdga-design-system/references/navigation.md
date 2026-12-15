@@ -408,7 +408,6 @@ SDGAMenu(
 - **RTL:** the menu's top-left corner is always placed at the alignment point, so the menu grows rightward. `AlignmentDirectional.bottomStart` in RTL therefore resolves to the anchor's bottom-**right** corner, and the menu appears beside the button instead of under it. For apps that run in both directions, keep the default non-directional `Alignment.bottomLeft`: the menu then starts under the anchor's left edge and is clamped to the screen if it would overflow. Fine-tune with `alignmentOffset`.
 - **Web:** vertical placement ignores `alignment`, `alignmentOffset` and `open(position:)`. The menu goes above the anchor when it fits, otherwise below.
 - A `GlobalKey<...>` cannot reach the menu state. Use `SDGAMenuController` and call `open`, `close` or `toggle` only while the menu is mounted; each asserts that it is attached.
-- Each `SDGAMenu` inside a scrollable leaks a scroll listener when it is disposed. Avoid creating thousands of menus in long lazy lists; one shared menu, opened with `open(position:)`, works around this.
 
 ## 9. SDGATooltip
 
