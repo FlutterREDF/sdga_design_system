@@ -150,6 +150,17 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
     return result;
   }
 
+  /// A short, secondary note shown next to a demo, e.g. keyboard usage.
+  Widget buildHintText(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: SDGATextStyles.textSmallRegular.copyWith(
+        color: SDGAColorScheme.of(context).texts.secondaryParagraph,
+      ),
+    );
+  }
+
   Widget buildFocusProperty() {
     return SDGAListTile(
       title: const Text("Request Focus"),

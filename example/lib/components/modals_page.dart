@@ -18,10 +18,59 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
   bool _showHeaderTrailingAction = true;
   bool _dismissible = true;
   bool _snap = true;
+  bool _constrainDialog = true;
 
   @override
   Widget buildContent() {
     // return _getModal();
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: SDGANumbers.spacingMD,
+      runSpacing: SDGANumbers.spacingMD,
+      children: [
+        _buildOpenModalButton(),
+        _buildOpenDialogButton(),
+      ],
+    );
+  }
+
+  Widget _buildOpenDialogButton() {
+    final l10n = AppLocalizations.of(context)!;
+    return SDGAButton(
+      style: Theme.of(context).brightness == Brightness.light
+          ? SDGAButtonStyle.primaryNeutral
+          : SDGAButtonStyle.secondary,
+      leadingIcon: const SDGAIcon(SDGAIconsStroke.alertSquare),
+      child: Text(l10n.openDialog),
+      onPressed: () => showSDGADialog<void>(
+        context: context,
+        builder: (context) => SDGAAlertDialog(
+          // Caps the width so the text wraps into a compact dialog. Without
+          // constraints, SDGA dialogs only enforce a 280px minimum width.
+          constraints:
+              _constrainDialog ? const BoxConstraints(maxWidth: 400) : null,
+          title: Text(l10n.deleteFileTitle),
+          content: Text(l10n.deleteFileContent),
+          actions: [
+            SDGAButton(
+              size: SDGAWidgetSize.medium,
+              style: SDGAButtonStyle.primaryNeutral,
+              child: Text(l10n.delete),
+              onPressed: () => Navigator.pop(context),
+            ),
+            SDGAButton(
+              size: SDGAWidgetSize.medium,
+              style: SDGAButtonStyle.secondaryOutline,
+              child: Text(l10n.cancel),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOpenModalButton() {
     return SDGAButton(
       style: Theme.of(context).brightness == Brightness.light
           ? SDGAButtonStyle.primaryNeutral
@@ -59,6 +108,7 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
       _buildShowHeaderLeadingActionProperty(),
       _buildShowHeaderTrailingActionProperty(),
       if (!_showHeaderTrailingAction) _buildShowCloseButtonProperty(),
+      _buildConstrainDialogProperty(),
     ];
   }
 
@@ -104,6 +154,14 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
       value: _dismissible,
       title: const Text('Dismissible'),
       onChanged: (value) => setState(() => _dismissible = value),
+    );
+  }
+
+  Widget _buildConstrainDialogProperty() {
+    return SDGASwitchListTile(
+      value: _constrainDialog,
+      title: const Text('Dialog Constraints (max 400px)'),
+      onChanged: (value) => setState(() => _constrainDialog = value),
     );
   }
 

@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -78,24 +78,21 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// No description provided for @darkMode.
@@ -133,6 +130,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Login'**
   String get login;
+
+  /// No description provided for @arabicNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (Arabic)'**
+  String get arabicNameLabel;
+
+  /// No description provided for @arabicNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The keyboard opens in Arabic where supported'**
+  String get arabicNameHelper;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailLabel;
+
+  /// No description provided for @emailHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The keyboard opens in English where supported'**
+  String get emailHelper;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (SAR)'**
+  String get amountLabel;
+
+  /// No description provided for @amountHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Focusing the field selects the whole amount'**
+  String get amountHelper;
+
+  /// No description provided for @nationalIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID'**
+  String get nationalIdLabel;
+
+  /// No description provided for @nationalIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'10 digits'**
+  String get nationalIdHint;
+
+  /// No description provided for @nationalIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID is required'**
+  String get nationalIdRequired;
+
+  /// No description provided for @nationalIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 10 digits starting with 1 or 2'**
+  String get nationalIdInvalid;
+
+  /// No description provided for @nationalIdFormatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID format'**
+  String get nationalIdFormatTitle;
+
+  /// No description provided for @nationalIdFormatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Citizen IDs start with 1 and resident IDs start with 2. Both have 10 digits.'**
+  String get nationalIdFormatBody;
+
+  /// No description provided for @learnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get learnMore;
+
+  /// No description provided for @validate.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate'**
+  String get validate;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @dropdownKeyboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard: use the arrow keys to highlight an option, Enter to select it and Esc to close the menu. Type to filter when search is on.'**
+  String get dropdownKeyboardHint;
+
+  /// No description provided for @radioKeyboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use arrow keys to move between options'**
+  String get radioKeyboardHint;
+
+  /// No description provided for @cityRiyadh.
+  ///
+  /// In en, this message translates to:
+  /// **'Riyadh'**
+  String get cityRiyadh;
+
+  /// No description provided for @cityJeddah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeddah'**
+  String get cityJeddah;
+
+  /// No description provided for @cityDammam.
+  ///
+  /// In en, this message translates to:
+  /// **'Dammam'**
+  String get cityDammam;
+
+  /// No description provided for @tooltipWideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This bubble uses constraints to grow up to 320px wide before the text wraps'**
+  String get tooltipWideBody;
+
+  /// No description provided for @endDrawerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With an end drawer and no actions, the app bar adds a button that opens it. In Arabic it appears on the left.'**
+  String get endDrawerHint;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @openDialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dialog'**
+  String get openDialog;
+
+  /// No description provided for @deleteFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete file?'**
+  String get deleteFileTitle;
+
+  /// No description provided for @deleteFileContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This file will be permanently deleted from your documents. This action cannot be undone.'**
+  String get deleteFileContent;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate
@@ -162,8 +333,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

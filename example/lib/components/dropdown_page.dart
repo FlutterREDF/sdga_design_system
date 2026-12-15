@@ -89,7 +89,14 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
     }
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-      child: child,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          const SizedBox(height: SDGANumbers.spacingXL),
+          buildHintText(AppLocalizations.of(context)!.dropdownKeyboardHint),
+        ],
+      ),
     );
   }
 

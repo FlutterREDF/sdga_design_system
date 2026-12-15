@@ -111,6 +111,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
                 .copyWith(color: colors.texts.defaultColor),
           ),
           actions: actions,
+          automaticallyImplyActions: widget.options.automaticallyImplyActions,
           bottom: bottom,
         );
       } else {
@@ -124,6 +125,7 @@ class _HomeAppBarState extends State<_HomeAppBar>
           ),
           subtitle: subtitle,
           actions: actions,
+          automaticallyImplyActions: widget.options.automaticallyImplyActions,
           bottom: bottom,
         );
       }

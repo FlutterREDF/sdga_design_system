@@ -15,6 +15,16 @@ enum _AffixType {
   const _AffixType(this.text);
 }
 
+enum _TextInputExample {
+  playground('Playground'),
+  keyboardAndSelection('Keyboard Language & Select All'),
+  customError('Custom Error (errorBuilder)');
+
+  final String text;
+
+  const _TextInputExample(this.text);
+}
+
 class TextInputPage extends BaseComponentsPage {
   const TextInputPage({super.key});
 
@@ -44,9 +54,166 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   bool _showSuffixIcon = false;
   int? _selectedPrefix;
   int? _selectedSuffix;
+  _TextInputExample _example = _TextInputExample.playground;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _amountController =
+      TextEditingController(text: '1500.00');
+
+  @override
+  Key? get contentKey => ValueKey(_example);
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget buildContent() {
+    switch (_example) {
+      case _TextInputExample.playground:
+        return _buildPlayground();
+      case _TextInputExample.keyboardAndSelection:
+        return _buildKeyboardAndSelection();
+      case _TextInputExample.customError:
+        return _buildCustomError();
+    }
+  }
+
+  /// [SDGATextField.hintLocales] asks the keyboard to open in a given
+  /// language, and [SDGATextField.selectAllOnFocus] selects the whole value
+  /// when the field gains focus.
+  Widget _buildKeyboardAndSelection() {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: SDGANumbers.spacingXL,
+        children: [
+          SDGATextField(
+            focusNode: focusNode,
+            hintLocales: const [Locale('ar')],
+            textDirection: TextDirection.rtl,
+            onTapOutside: (event) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
+            decoration: SDGAInputDecoration(
+              style: _style,
+              label: SDGALabel(l10n.arabicNameLabel),
+              helperText: l10n.arabicNameHelper,
+            ),
+          ),
+          SDGATextField(
+            hintLocales: const [Locale('en')],
+            keyboardType: TextInputType.emailAddress,
+            textDirection: TextDirection.ltr,
+            onTapOutside: (event) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
+            decoration: SDGAInputDecoration(
+              style: _style,
+              label: SDGALabel(l10n.emailLabel),
+              hintText: 'name@example.com',
+              helperText: l10n.emailHelper,
+            ),
+          ),
+          SDGATextField(
+            controller: _amountController,
+            selectAllOnFocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onTapOutside: (event) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
+            decoration: SDGAInputDecoration(
+              style: _style,
+              label: SDGALabel(l10n.amountLabel),
+              helperText: l10n.amountHelper,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// [SDGATextFormField.errorBuilder] replaces the validator's error widget.
+  /// The field keeps its error styling and the error is still announced.
+  Widget _buildCustomError() {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SDGANumbers.spacingXL,
+          children: [
+            SDGATextFormField(
+              focusNode: focusNode,
+              keyboardType: TextInputType.number,
+              maxLength: 10,
+              onTapOutside: (event) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
+              decoration: SDGAInputDecoration(
+                style: _style,
+                label: SDGALabel(l10n.nationalIdLabel, required: true),
+                hintText: l10n.nationalIdHint,
+                counterText: '',
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return l10n.nationalIdRequired;
+                }
+                if (!RegExp(r'^[12]\d{9}$').hasMatch(value)) {
+                  return l10n.nationalIdInvalid;
+                }
+                return null;
+              },
+              errorBuilder: (context, errorText) => Row(
+                spacing: SDGANumbers.spacingMD,
+                children: [
+                  // Turns red on its own: the field is in its error state.
+                  Expanded(child: SDGAInputHelper(errorText)),
+                  SDGALink(
+                    size: SDGALinkSize.small,
+                    inline: true,
+                    onPressed: _showNationalIdFormat,
+                    child: Text(l10n.learnMore),
+                  ),
+                ],
+              ),
+            ),
+            SDGAButton(
+              style: SDGAButtonStyle.primaryNeutral,
+              size: SDGAWidgetSize.medium,
+              onPressed: () => _formKey.currentState?.validate(),
+              child: Text(l10n.validate),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showNationalIdFormat() {
+    final l10n = AppLocalizations.of(context)!;
+    showSDGADialog<void>(
+      context: context,
+      builder: (context) => SDGAAlertDialog(
+        title: Text(l10n.nationalIdFormatTitle),
+        content: Text(l10n.nationalIdFormatBody),
+        actions: [
+          SDGAButton(
+            size: SDGAWidgetSize.medium,
+            style: SDGAButtonStyle.primaryNeutral,
+            child: Text(l10n.ok),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlayground() {
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
       child: SDGATextField(
@@ -87,7 +254,14 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
 
   @override
   List<Widget> buildProperties() {
+    if (_example != _TextInputExample.playground) {
+      return [
+        _buildExampleProperty(),
+        _buildStyleProperty(),
+      ];
+    }
     return [
+      _buildExampleProperty(),
       _buildStyleProperty(),
       _buildMultilineProperty(),
       _buildReadOnlyProperty(),
@@ -164,6 +338,16 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
           style: SDGAInputAffixStyle.subtle,
         );
     }
+  }
+
+  Widget _buildExampleProperty() {
+    return buildSelectionProperty(
+      title: 'Example',
+      value: _example.text,
+      values: _TextInputExample.values,
+      getText: (item) => item.text,
+      onSelected: (item) => setState(() => _example = item),
+    );
   }
 
   Widget _buildStyleProperty() {
