@@ -18,6 +18,8 @@ void _noop1(Object? _) {}
 const _icon = Icon(SDGAIconsStroke.home01);
 const _phone = Size(390, 844);
 const _desktop = Size(1280, 800);
+const _longLabel =
+    'A long label that does not fit on one line of a phone screen at large text';
 
 // SDGATabBar currently crashes under a DefaultTabController (see
 // navigation/tab_bar_default_controller_test.dart), so the gallery passes an
@@ -106,6 +108,23 @@ List<_Entry> _buttons() => [
       () => SDGAButton.close(size: size, onPressed: _noop),
     ),
   (
+    'SDGAButton long label (wraps)',
+    () => SDGAButton(
+      onPressed: _noop,
+      leadingIcon: _icon,
+      trailingIcon: _icon,
+      child: const Text(_longLabel),
+    ),
+  ),
+  (
+    'SDGAButton long label, maxLines 1',
+    () => SDGAButton.menu(
+      maxLines: 1,
+      onPressed: _noop,
+      child: const Text(_longLabel),
+    ),
+  ),
+  (
     'SDGAButton with tooltip',
     () => SDGAButton.icon(
       tooltip: 'Add',
@@ -170,6 +189,16 @@ List<_Entry> _display() => [
     ),
   ),
   ('SDGALink disabled', () => const SDGALink(child: Text('Disabled'))),
+  for (final inline in [false, true])
+    (
+      'SDGALink long label inline=$inline',
+      () => SDGALink(
+        inline: inline,
+        icon: const Icon(SDGAIconsStroke.link02),
+        onPressed: _noop,
+        child: const Text(_longLabel),
+      ),
+    ),
   for (final c in SDGATagColor.values)
     for (final size in SDGATagSize.values) ...[
       (

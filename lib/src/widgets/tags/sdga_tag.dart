@@ -267,7 +267,9 @@ class SDGATag extends StatelessWidget {
           _buildDot(colors),
           const SizedBox(width: SDGANumbers.spacingMD),
         ],
-        ?child,
+        // Loose, so a long label (or large text) wraps instead of
+        // overflowing; with an unbounded width it is laid out as is.
+        if (child != null) Flexible(child: child),
         if (trailingIcon != null) ...[
           if (child != null) const SizedBox(width: SDGANumbers.spacingMD),
           trailingIcon!,
