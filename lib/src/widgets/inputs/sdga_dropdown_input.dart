@@ -103,6 +103,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.focusNode,
     this.statesController,
     this.style = SDGAInputDecorationStyle.filledDefault,
+    this.size = SDGAInputSize.large,
     this.label,
     this.labelText,
     this.helper,
@@ -159,6 +160,7 @@ class SDGADropdownInput<T> extends StatefulWidget {
     this.focusNode,
     this.statesController,
     this.style = SDGAInputDecorationStyle.filledDefault,
+    this.size = SDGAInputSize.large,
     this.label,
     this.labelText,
     this.helper,
@@ -253,6 +255,11 @@ class SDGADropdownInput<T> extends StatefulWidget {
 
   /// Defines the visual style variant for the input decoration.
   final SDGAInputDecorationStyle style;
+
+  /// The size of the field: its height and its text style.
+  ///
+  /// Defaults to [SDGAInputSize.large], the 40px field.
+  final SDGAInputSize size;
 
   /// Optional widget that describes the input field.
   ///
@@ -970,6 +977,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         helperText: widget.helperText,
         helperMaxLines: widget.helperMaxLines,
         style: widget.style,
+        size: widget.size,
       ),
       child: MouseRegion(
         cursor: effectiveMouseCursor,
@@ -1039,7 +1047,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
 
     return Text(
       text,
-      style: SDGATextStyles.textMediumRegular,
+      style: widget.size.textStyle,
       overflow: widget.overflow,
       maxLines: widget.maxLines,
     );
@@ -1083,6 +1091,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
         },
         decoration: SDGAInputDecoration(
           style: widget.style,
+          size: widget.size,
           suffix: const SizedBox(width: SDGANumbers.spacingXS + 20),
           hintText: _controller.isOpen ? widget.hintText : null,
           hintMaxLines: _controller.isOpen ? widget.hintMaxLines : null,

@@ -1258,7 +1258,7 @@ class _SDGATextFieldState extends State<SDGATextField>
     final TextEditingController controller = _effectiveController;
     final Brightness keyboardAppearance =
         widget.keyboardAppearance ?? theme.brightness;
-    final TextStyle style = SDGATextStyles.textMediumRegular.copyWith(
+    final TextStyle style = widget.decoration.size.textStyle.copyWith(
       color: SDGAUtils.resolveWidgetState(
         _statesController.value,
         fallback: colors.forms.fieldTextFilled,

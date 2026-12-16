@@ -56,6 +56,7 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
     this.acceptEmptyDate = false,
     this.focusNode,
     this.calendarDelegate = const GregorianCalendarDelegate(),
+    this.size = SDGAInputSize.large,
   }) : initialDate = initialDate != null
            ? calendarDelegate.dateOnly(initialDate)
            : null,
@@ -144,6 +145,12 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
 
   /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
+
+  /// The size of the field: its height and its text style.
+  ///
+  /// Defaults to [SDGAInputSize.large], the 40px field. The DGA date field
+  /// only comes in this size.
+  final SDGAInputSize size;
 
   @override
   State<SDGAInputDatePickerFormField> createState() =>
@@ -277,6 +284,7 @@ class _SDGAInputDatePickerFormFieldState
               widget.fieldHintText ??
               widget.calendarDelegate.dateHelpText(localizations),
           labelText: widget.fieldLabelText ?? localizations.dateInputLabel,
+          size: widget.size,
         ),
         validator: _validateDate,
         keyboardType: widget.keyboardType ?? TextInputType.datetime,

@@ -712,6 +712,65 @@ List<_Entry> _forms() {
       'SDGARatingBar read-only',
       () => const SDGARatingBar(value: 2, allowFractions: false),
     ),
+    for (final size in SDGAInputSize.values) ...[
+      (
+        'SDGATextField size ${size.name} with affixes',
+        () => SDGATextField(
+          initialValue: 'Value',
+          decoration: SDGAInputDecoration(
+            size: size,
+            labelText: 'Label',
+            hintText: 'Hint',
+            helperText: 'Helper',
+            prefixIcon: const Icon(SDGAIconsStroke.search01),
+            prefix: SDGAInputDropdownAffix<String>(
+              hint: 'Code',
+              icon: _icon,
+              items: const [SDGADropdownItem(value: '+966', label: '+966')],
+              selectedItem: '+966',
+              onSelected: _noop1,
+            ),
+            suffixText: 'SAR',
+          ),
+        ),
+      ),
+      (
+        'SDGADropdownInput size ${size.name}',
+        () => SDGADropdownInput<String>(
+          size: size,
+          labelText: 'City',
+          addClearButton: true,
+          items: items,
+          initialSelection: 'RUH',
+          onSelected: _noop1,
+        ),
+      ),
+      (
+        'SDGADropdownInput searchable size ${size.name}',
+        () => SDGADropdownInput<String>(
+          size: size,
+          hintText: 'Search',
+          items: items,
+          onSelected: _noop1,
+          onFilter: (_) => items,
+        ),
+      ),
+      (
+        'SDGAAutocomplete size ${size.name}',
+        () => SDGAAutocomplete<String>(
+          decoration: SDGAInputDecoration(size: size, hintText: 'City'),
+          optionsBuilder: (_) => const ['Riyadh'],
+        ),
+      ),
+      (
+        'SDGAInputDatePickerFormField size ${size.name}',
+        () => SDGAInputDatePickerFormField(
+          size: size,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+      ),
+    ],
     for (final style in SDGAToggleableStyle.values)
       for (final size in SDGACheckBoxSize.values)
         for (final v in [true, false, null])
