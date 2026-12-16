@@ -42,7 +42,7 @@ jobs:
       # formatter's output can differ between SDK versions.
       - name: Check formatting
         if: matrix.flutter-version == ''
-        run: dart format --output=none --set-exit-if-changed lib test example/lib
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
 
       # Infos are not fatal: newer Flutter deprecates package:flutter/material.dart,
       # which this package keeps importing so older Flutter versions keep working.
@@ -56,6 +56,12 @@ jobs:
           flutter analyze --no-fatal-infos
 
       - name: Run tests
+        run: flutter test
+
+      # Opens every example page through the drawer, at phone and desktop
+      # size, light and dark, English and Arabic.
+      - name: Run example tests
+        working-directory: example
         run: flutter test
 
       # Hijri month lengths used to break only in DST timezones.
