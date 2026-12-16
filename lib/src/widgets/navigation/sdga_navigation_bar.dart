@@ -20,8 +20,9 @@ class SDGANavigationBarItem {
   ///
   /// Typically a [Text] widget.
   ///
-  /// This should not wrap. To enforce the single line limit, use
-  /// [Text.maxLines].
+  /// The bar has a fixed height, so the title is kept on one line: it defaults
+  /// to [Text.maxLines] 1 with an ellipsis, and it is not scaled up by the
+  /// text scaler (like [BottomNavigationBar]'s labels).
   ///
   /// {@macro sdga.text_style}
   final Widget title;
@@ -191,7 +192,19 @@ class SDGANavigationBar extends StatelessWidget {
                         child: item.icon,
                       ),
                       const SizedBox(height: SDGANumbers.spacingXS),
-                      item.title,
+                      // The bar has a fixed height, so a label that wraps or
+                      // scales up overflows it. Like BottomNavigationBar, keep
+                      // it on one line and don't scale it.
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.0,
+                        child: DefaultTextStyle.merge(
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          child: item.title,
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -695,6 +695,11 @@ List<_Entry> _containers() => [
     'SDGAPlaceholder',
     () => const SDGAPlaceholder(message: 'MAP', fallbackHeight: 120),
   ),
+  (
+    'SDGAPlaceholder dense',
+    () =>
+        const SDGAPlaceholder(message: 'MAP', fallbackHeight: 80, dense: true),
+  ),
   for (final e in [true, false])
     ('SDGAExpandIcon $e', () => SDGAExpandIcon(isExpanded: e, iconSize: 24)),
   (
