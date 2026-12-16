@@ -33,7 +33,8 @@ class SDGAColorScheme {
     required this.texts,
     required this.tooltips,
     required this.isDark,
-  });
+    ChipColorScheme? chips,
+  }) : _chips = chips;
 
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
@@ -46,6 +47,18 @@ class SDGAColorScheme {
 
   /// Color scheme for buttons.
   final ButtonColorScheme buttons;
+
+  final ChipColorScheme? _chips;
+
+  /// Color scheme for chips ([SDGAChip]).
+  ///
+  /// When the unnamed constructor is called without `chips`, this falls back
+  /// to [ChipColorScheme.light] or [ChipColorScheme.dark], based on [isDark].
+  ChipColorScheme get chips =>
+      _chips ?? (isDark ? _defaultDarkChips : _defaultLightChips);
+
+  static final ChipColorScheme _defaultLightChips = ChipColorScheme.light();
+  static final ChipColorScheme _defaultDarkChips = ChipColorScheme.dark();
 
   /// Color scheme for various control elements (e.g., switches, checkboxes).
   final ControlsColorScheme controls;
@@ -91,6 +104,7 @@ class SDGAColorScheme {
       backgrounds = BackgroundColorScheme.light(),
       borders = BorderColorScheme.light(),
       buttons = ButtonColorScheme.light(),
+      _chips = ChipColorScheme.light(),
       controls = ControlsColorScheme.light(),
       forms = FormColorScheme.light(),
       globals = GlobalColorScheme.light(),
@@ -112,6 +126,7 @@ class SDGAColorScheme {
       backgrounds = BackgroundColorScheme.dark(),
       borders = BorderColorScheme.dark(),
       buttons = ButtonColorScheme.dark(),
+      _chips = ChipColorScheme.dark(),
       controls = ControlsColorScheme.dark(),
       forms = FormColorScheme.dark(),
       globals = GlobalColorScheme.dark(),
@@ -141,6 +156,7 @@ class SDGAColorScheme {
         backgrounds: backgrounds.lerp(other.backgrounds, t),
         borders: borders.lerp(other.borders, t),
         buttons: buttons.lerp(other.buttons, t),
+        chips: chips.lerp(other.chips, t),
         controls: controls.lerp(other.controls, t),
         forms: forms.lerp(other.forms, t),
         globals: globals.lerp(other.globals, t),
@@ -164,6 +180,7 @@ class SDGAColorScheme {
           other.backgrounds == backgrounds &&
           other.borders == borders &&
           other.buttons == buttons &&
+          other.chips == chips &&
           other.controls == controls &&
           other.forms == forms &&
           other.globals == globals &&
@@ -182,6 +199,7 @@ class SDGAColorScheme {
     backgrounds,
     borders,
     buttons,
+    chips,
     controls,
     forms,
     globals,
@@ -1448,6 +1466,140 @@ class ButtonColorScheme {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ButtonColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages colors for chips ([SDGAChip]).
+///
+/// Holds the chip-specific tokens from the DGA `Themes / Chip` collection.
+/// The other chip colors (the primary style, pressed and disabled states and
+/// the label) come from the shared [BackgroundColorScheme], [TextColorScheme]
+/// and [GlobalColorScheme] tokens.
+@protected
+class ChipColorScheme {
+  final Color backgroundNeutralDefault;
+  final Color backgroundNeutralFocused;
+  final Color backgroundNeutralHovered;
+  final Color backgroundNeutralSelected;
+  final Color backgroundOnColorDefault;
+  final Color backgroundOnColorDisabled;
+  final Color backgroundOnColorFocused;
+  final Color backgroundOnColorHovered;
+  final Color backgroundOnColorPressed;
+  final Color backgroundOnColorSelected;
+
+  /// Creates a custom ChipColorScheme
+  const ChipColorScheme({
+    required this.backgroundNeutralDefault,
+    required this.backgroundNeutralFocused,
+    required this.backgroundNeutralHovered,
+    required this.backgroundNeutralSelected,
+    required this.backgroundOnColorDefault,
+    required this.backgroundOnColorDisabled,
+    required this.backgroundOnColorFocused,
+    required this.backgroundOnColorHovered,
+    required this.backgroundOnColorPressed,
+    required this.backgroundOnColorSelected,
+  });
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  ChipColorScheme.light()
+    : backgroundNeutralDefault = SDGAColors.neutral.shade100,
+      backgroundNeutralFocused = SDGAColors.neutral.shade100,
+      backgroundNeutralHovered = SDGAColors.neutral.shade200,
+      backgroundNeutralSelected = SDGAColors.neutral.shade700,
+      backgroundOnColorDefault = SDGAColors.white,
+      backgroundOnColorDisabled = SDGAColors.whiteAlpha.alpha20,
+      backgroundOnColorFocused = SDGAColors.white,
+      backgroundOnColorHovered = SDGAColors.whiteAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.whiteAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  ChipColorScheme.dark()
+    : backgroundNeutralDefault = SDGAColors.neutral.shade800,
+      backgroundNeutralFocused = SDGAColors.neutral.shade800,
+      backgroundNeutralHovered = SDGAColors.neutral.shade600,
+      backgroundNeutralSelected = SDGAColors.neutral.shade700,
+      backgroundOnColorDefault = SDGAColors.black,
+      backgroundOnColorDisabled = SDGAColors.blackAlpha.alpha20,
+      backgroundOnColorFocused = SDGAColors.black,
+      backgroundOnColorHovered = SDGAColors.blackAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.blackAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.blackAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.lerp}
+  ChipColorScheme lerp(ChipColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+      return ChipColorScheme(
+        backgroundNeutralDefault: l(
+          backgroundNeutralDefault,
+          other.backgroundNeutralDefault,
+        ),
+        backgroundNeutralFocused: l(
+          backgroundNeutralFocused,
+          other.backgroundNeutralFocused,
+        ),
+        backgroundNeutralHovered: l(
+          backgroundNeutralHovered,
+          other.backgroundNeutralHovered,
+        ),
+        backgroundNeutralSelected: l(
+          backgroundNeutralSelected,
+          other.backgroundNeutralSelected,
+        ),
+        backgroundOnColorDefault: l(
+          backgroundOnColorDefault,
+          other.backgroundOnColorDefault,
+        ),
+        backgroundOnColorDisabled: l(
+          backgroundOnColorDisabled,
+          other.backgroundOnColorDisabled,
+        ),
+        backgroundOnColorFocused: l(
+          backgroundOnColorFocused,
+          other.backgroundOnColorFocused,
+        ),
+        backgroundOnColorHovered: l(
+          backgroundOnColorHovered,
+          other.backgroundOnColorHovered,
+        ),
+        backgroundOnColorPressed: l(
+          backgroundOnColorPressed,
+          other.backgroundOnColorPressed,
+        ),
+        backgroundOnColorSelected: l(
+          backgroundOnColorSelected,
+          other.backgroundOnColorSelected,
+        ),
+      );
+    }
+  }
+
+  List<Color> get _values => [
+    backgroundNeutralDefault,
+    backgroundNeutralFocused,
+    backgroundNeutralHovered,
+    backgroundNeutralSelected,
+    backgroundOnColorDefault,
+    backgroundOnColorDisabled,
+    backgroundOnColorFocused,
+    backgroundOnColorHovered,
+    backgroundOnColorPressed,
+    backgroundOnColorSelected,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChipColorScheme && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hashAll(_values);

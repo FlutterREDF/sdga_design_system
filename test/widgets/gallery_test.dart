@@ -117,6 +117,38 @@ List<_Entry> _buttons() => [
 
 List<_Entry> _display() => [
   for (final style in SDGAWidgetStyle.values)
+    for (final size in SDGAWidgetSize.values)
+      for (final selected in [false, true])
+        (
+          'SDGAChip ${style.name} ${size.name} selected=$selected',
+          () => SDGAChip(
+            style: style,
+            size: size,
+            selected: selected,
+            leadingIcon: _icon,
+            label: const Text('Chip'),
+            onSelected: _noop1,
+          ),
+        ),
+  (
+    'SDGAChip action, square, with delete',
+    () => SDGAChip(
+      rounded: false,
+      label: const Text('Chip'),
+      onPressed: _noop,
+      onDeleted: _noop,
+    ),
+  ),
+  (
+    'SDGAChip disabled',
+    () => SDGAChip(
+      enabled: false,
+      label: const Text('Disabled'),
+      onDeleted: _noop,
+    ),
+  ),
+  ('SDGAChip static', () => const SDGAChip(label: Text('Static'))),
+  for (final style in SDGAWidgetStyle.values)
     for (final size in SDGALinkSize.values)
       (
         'SDGALink ${style.name} ${size.name}',
