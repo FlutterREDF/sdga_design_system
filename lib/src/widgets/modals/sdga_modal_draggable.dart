@@ -117,6 +117,7 @@ class _SDGADraggableScrollableState extends State<SDGADraggableScrollable> {
         removeBottom: true,
         child: _ModalExtentWrapper(
           extent: _extent,
+          scrollController: _scrollController,
           child: ValueListenableBuilder<double?>(
             valueListenable: _extent._currentSize,
             builder:
@@ -143,9 +144,17 @@ class _SDGADraggableScrollableState extends State<SDGADraggableScrollable> {
 }
 
 class _ModalExtentWrapper extends InheritedWidget {
-  const _ModalExtentWrapper({required super.child, required this.extent});
+  const _ModalExtentWrapper({
+    required super.child,
+    required this.extent,
+    required this.scrollController,
+  });
 
   final _ModalExtent extent;
+
+  /// The sheet's scroll controller, used by an [SDGAModal] that pins its
+  /// actions and so scrolls its content itself.
+  final ScrollController scrollController;
 
   @override
   bool updateShouldNotify(covariant _ModalExtentWrapper oldWidget) {

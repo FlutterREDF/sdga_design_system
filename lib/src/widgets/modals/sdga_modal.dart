@@ -11,11 +11,20 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 part 'sdga_modal_header.dart';
 part 'sdga_modal_draggable.dart';
 
+/// Stands in for an unbounded height when [SDGAModal.pinActions] is true, so
+/// the scrolling content can be [Flexible] and just take its own height.
+const double _kUnboundedModalHeight = 1000000.0;
+
 /// A widget that displays a modal dialog with a customizable header and actions.
 ///
 /// This widget provides a standard modal dialog with a title, optional actions in
 /// the header, a close button, and a customizable body. The actions can be laid out
 /// either horizontally or vertically.
+///
+/// By default the whole modal is meant to be placed in a scroll view (for
+/// example the one [showSDGAModal]'s builder gets a controller for), so the
+/// [actions] scroll away with long content. Set [pinActions] to keep them at
+/// the bottom instead: the modal then scrolls its header and body itself.
 ///
 /// ```dart
 /// SDGAModal(
@@ -41,6 +50,8 @@ class SDGAModal extends StatelessWidget {
     this.actionsDirection = Axis.vertical,
     this.showCloseButton = true,
     this.padChildHorizontally = true,
+    this.pinActions = false,
+    this.scrollController,
   });
 
   /// The widget below this widget in the tree.
@@ -151,6 +162,47 @@ class SDGAModal extends StatelessWidget {
   /// the modal
   final bool padChildHorizontally;
 
+  /// Whether the [actions] stay at the bottom of the modal while the header
+  /// and [child] scroll above them.
+  ///
+  /// Defaults to `false`: the whole modal is meant to be placed in a scroll
+  /// view, and the actions scroll with the content.
+  ///
+  /// When `true`, the modal scrolls its header and [child] itself, so don't
+  /// wrap it in a scroll view. The actions are drawn below a divider and keep
+  /// clear of the bottom safe area. In an [SDGADraggableScrollable] (as shown
+  /// by [showSDGAModal]) the content uses the sheet's scroll controller, so
+  /// dragging the content still drags the sheet:
+  ///
+  /// ```dart
+  /// showSDGAModal<void>(
+  ///   context: context,
+  ///   builder: (context, scrollController) => SDGAModal(
+  ///     pinActions: true,
+  ///     title: const Text('Terms'),
+  ///     actions: [
+  ///       SDGAButton(
+  ///         onPressed: () => Navigator.pop(context),
+  ///         child: const Text('Accept'),
+  ///       ),
+  ///     ],
+  ///     child: const Text(longText),
+  ///   ),
+  /// );
+  /// ```
+  ///
+  /// The modal needs a bounded height to keep the actions visible, which the
+  /// sheet gives it. With an unbounded height it is as tall as its content.
+  final bool pinActions;
+
+  /// The controller of the scroll view that holds the header and [child]
+  /// when [pinActions] is `true`. Ignored otherwise.
+  ///
+  /// Defaults to the controller of the enclosing [SDGADraggableScrollable],
+  /// if any, so the content drags the sheet; outside a sheet the scroll view
+  /// creates its own controller.
+  final ScrollController? scrollController;
+
   @override
   Widget build(BuildContext context) {
     Widget? effectiveHeaderTrailing = headerTrailingAction;
@@ -161,67 +213,163 @@ class SDGAModal extends StatelessWidget {
       );
     }
 
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SDGANumbers.spacingXL,
-              vertical: SDGANumbers.spacingMD,
-            ),
-            child: _ModalHeader(
-              notch: const _ModalNotch(),
-              title: DefaultTextStyle.merge(
-                style: SDGATextStyles.textSmallMedium,
-                child: title,
-              ),
-              leading: headerLeadingAction,
-              trailing: effectiveHeaderTrailing,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              left: padChildHorizontally ? SDGANumbers.spacingXL : 0,
-              right: padChildHorizontally ? SDGANumbers.spacingXL : 0,
-              top: SDGANumbers.spacingMD,
-              // Without actions the body is last, so it keeps clear of the
-              // bottom safe area (for example the home indicator).
-              bottom: actions == null
-                  ? math.max(
-                      MediaQuery.paddingOf(context).bottom,
-                      SDGANumbers.spacingMD,
-                    )
-                  : SDGANumbers.spacingMD,
-            ),
-            child: DefaultTextStyle.merge(
-              style: SDGATextStyles.textSmallRegular,
-              child: child,
-            ),
-          ),
-          if (actions != null)
-            Padding(
-              padding: EdgeInsets.only(
-                left: SDGANumbers.spacingXL,
-                right: SDGANumbers.spacingXL,
-                bottom: math.max(
-                  MediaQuery.paddingOf(context).bottom,
-                  SDGANumbers.spacingXL,
-                ),
-              ),
-              child: Flex(
-                direction: actionsDirection,
-                crossAxisAlignment: actionsDirection == Axis.vertical
-                    ? CrossAxisAlignment.stretch
-                    : CrossAxisAlignment.center,
-                children: _paddedActions!,
-              ),
-            ),
-        ],
+    final double bottomSafeArea = MediaQuery.paddingOf(context).bottom;
+    final Widget header = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SDGANumbers.spacingXL,
+        vertical: SDGANumbers.spacingMD,
+      ),
+      child: _ModalHeader(
+        notch: const _ModalNotch(),
+        title: DefaultTextStyle.merge(
+          style: SDGATextStyles.textSmallMedium,
+          child: title,
+        ),
+        leading: headerLeadingAction,
+        trailing: effectiveHeaderTrailing,
       ),
     );
+    final Widget body = Padding(
+      padding: EdgeInsets.only(
+        left: padChildHorizontally ? SDGANumbers.spacingXL : 0,
+        right: padChildHorizontally ? SDGANumbers.spacingXL : 0,
+        top: SDGANumbers.spacingMD,
+        // Without actions the body is last, so it keeps clear of the
+        // bottom safe area (for example the home indicator).
+        bottom: actions == null
+            ? math.max(bottomSafeArea, SDGANumbers.spacingMD)
+            : SDGANumbers.spacingMD,
+      ),
+      child: DefaultTextStyle.merge(
+        style: SDGATextStyles.textSmallRegular,
+        child: child,
+      ),
+    );
+    Widget? actionsRow;
+    if (actions != null) {
+      actionsRow = Flex(
+        direction: actionsDirection,
+        crossAxisAlignment: actionsDirection == Axis.vertical
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.center,
+        children: _paddedActions!,
+      );
+    }
+    final EdgeInsets actionsPadding = EdgeInsets.only(
+      left: SDGANumbers.spacingXL,
+      right: SDGANumbers.spacingXL,
+      top: pinActions ? SDGANumbers.spacingMD : 0,
+      bottom: math.max(bottomSafeArea, SDGANumbers.spacingXL),
+    );
+
+    if (!pinActions) {
+      return Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            body,
+            if (actionsRow != null)
+              Padding(padding: actionsPadding, child: actionsRow),
+          ],
+        ),
+      );
+    }
+
+    final _ModalExtentWrapper? sheet = _ModalExtentWrapper.maybeOf(context);
+    // The pre-pinActions pattern wraps the modal in a scroll view that already
+    // uses the sheet's controller; attaching it again would give it two
+    // positions, so the modal's own scroll view creates its own instead.
+    final bool inSheetScrollView =
+        sheet != null && _hasVerticalScrollableBelowSheet(context);
+    assert(() {
+      if (inSheetScrollView) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: FlutterError.fromParts(<DiagnosticsNode>[
+              ErrorSummary(
+                'An SDGAModal with pinActions: true was placed in a vertical '
+                'scroll view inside a modal sheet.',
+              ),
+              ErrorDescription(
+                'With pinActions, the modal scrolls its header and child '
+                'itself, and the enclosing scroll view gives it an unbounded '
+                'height, so its actions scroll with the content instead of '
+                'staying at the bottom.',
+              ),
+              ErrorHint(
+                'Return the SDGAModal directly from the showSDGAModal (or '
+                'SDGADraggableScrollable) builder, without wrapping it in a '
+                'SingleChildScrollView: it uses the sheet\'s scroll controller '
+                'by itself.',
+              ),
+              context.describeElement('The SDGAModal was'),
+            ]),
+            library: 'sdga_design_system',
+            context: ErrorDescription('while building an SDGAModal'),
+          ),
+        );
+      }
+      return true;
+    }());
+
+    return Material(
+      type: MaterialType.transparency,
+      // In an unbounded parent the content can't scroll, so the modal takes
+      // its content height there instead of failing.
+      child: LimitedBox(
+        maxHeight: _kUnboundedModalHeight,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                controller:
+                    scrollController ??
+                    (inSheetScrollView ? null : sheet?.scrollController),
+                physics: const ClampingScrollPhysics(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [header, body],
+                ),
+              ),
+            ),
+            if (actionsRow != null)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: SDGAColorScheme.of(context).borders.neutralPrimary,
+                    ),
+                  ),
+                ),
+                child: Padding(padding: actionsPadding, child: actionsRow),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Whether there is a vertical [Scrollable] between [context] and the
+  /// enclosing [SDGADraggableScrollable].
+  static bool _hasVerticalScrollableBelowSheet(BuildContext context) {
+    bool found = false;
+    context.visitAncestorElements((Element element) {
+      final Widget widget = element.widget;
+      if (widget is _ModalExtentWrapper) return false;
+      if (widget is Scrollable &&
+          axisDirectionToAxis(widget.axisDirection) == Axis.vertical) {
+        found = true;
+        return false;
+      }
+      return true;
+    });
+    return found;
   }
 
   List<Widget>? get _paddedActions {

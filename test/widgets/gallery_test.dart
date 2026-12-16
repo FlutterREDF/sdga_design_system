@@ -1549,6 +1549,16 @@ List<_Entry> _overlays() => [
         child: const Text('Modal body'),
       ),
     ),
+  (
+    'SDGAModal inline pinned actions',
+    () => SDGAModal(
+      title: const Text('Modal'),
+      showCloseButton: false,
+      pinActions: true,
+      actions: [SDGAButton(onPressed: _noop, child: const Text('Apply'))],
+      child: const Text('Modal body'),
+    ),
+  ),
 ];
 
 List<_Entry> _dates() {
