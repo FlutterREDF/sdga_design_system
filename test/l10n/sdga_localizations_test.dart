@@ -66,6 +66,10 @@ Widget _widgets() => Column(
         ],
       ),
     ),
+    SDGAFileInput<String>.single(
+      label: const Text('Upload'),
+      onBrowseFile: () {},
+    ),
   ],
 );
 
@@ -84,6 +88,7 @@ Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
   expect(find.text(l.filterButtonLabel), findsOneWidget);
   expect(find.text(l.filterApplyButtonLabel), findsOneWidget);
   expect(find.text(l.filterClearButtonLabel), findsOneWidget);
+  expect(find.text(l.fileInputBrowseButtonLabel), findsOneWidget);
 
   expect(find.text(l.filterShowMoreLabel(3)), findsOneWidget);
   await tester.tap(find.text(l.filterShowMoreLabel(3)));
@@ -133,6 +138,8 @@ void main() {
       expect(l.filterClearButtonLabel, 'Clear');
       expect(l.filterShowMoreLabel(3), 'Show 3 more');
       expect(l.filterShowLessLabel, 'Show less');
+      expect(l.fileInputBrowseButtonLabel, 'Browse Files');
+      expect(l.fileInputReuploadButtonLabel, 'Upload again');
       expect(l.carouselPreviousButtonLabel, 'Previous page');
       expect(l.carouselNextButtonLabel, 'Next page');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
@@ -152,6 +159,8 @@ void main() {
       expect(l.filterClearButtonLabel, 'مسح');
       expect(l.filterShowMoreLabel(12), 'عرض المزيد (12)');
       expect(l.filterShowLessLabel, 'عرض أقل');
+      expect(l.fileInputBrowseButtonLabel, 'تصفح الملفات');
+      expect(l.fileInputReuploadButtonLabel, 'إعادة الرفع');
       expect(l.carouselPreviousButtonLabel, 'الصفحة السابقة');
       expect(l.carouselNextButtonLabel, 'الصفحة التالية');
       expect(
@@ -354,6 +363,10 @@ void main() {
               semanticsLabel: 'First',
             ),
             SDGAFilterButton(label: const Text('Refine'), onPressed: () {}),
+            SDGAFileInput<String>.single(
+              label: const Text('Upload'),
+              browseText: 'Pick',
+            ),
           ],
         ),
         locale: _ar,
@@ -364,6 +377,7 @@ void main() {
       expect(find.text('1/2'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^First')), findsOneWidget);
       expect(find.text('Refine'), findsOneWidget);
+      expect(find.text('Pick'), findsOneWidget);
       handle.dispose();
     });
 

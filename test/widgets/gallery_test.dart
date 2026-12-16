@@ -924,6 +924,29 @@ List<_Entry> _forms() {
       ),
     ),
     (
+      'SDGAFileInput.multiple upload progress',
+      () => SDGAFileInput<String>.multiple(
+        label: const Text('Upload'),
+        onBrowseFile: _noop,
+        onRemoveFile: _noop1,
+        files: const [
+          SDGAFile(
+            file: 'a',
+            filename: 'uploading.pdf',
+            isUploading: true,
+            uploadProgress: 0.4,
+          ),
+          SDGAFile(file: 'b', filename: 'done.pdf', uploadProgress: 1),
+          SDGAFile(
+            file: 'c',
+            filename: 'failed.pdf',
+            uploadProgress: 0.7,
+            errorMessage: 'Connection lost',
+          ),
+        ],
+      ),
+    ),
+    (
       'SDGAFileInput disabled',
       () => const SDGAFileInput<String>.multiple(
         label: Text('Upload'),

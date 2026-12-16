@@ -173,6 +173,15 @@ abstract class SDGALocalizations {
   /// The label of the button that collapses an expanded
   /// [SDGAFilterSection.checkboxes] again, for example "Show less".
   String get filterShowLessLabel;
+
+  /// The label of [SDGAFileInput]'s browse button, for example
+  /// "Browse Files".
+  String get fileInputBrowseButtonLabel;
+
+  /// The tooltip and accessibility label of the button that uploads a file
+  /// of [SDGAFileInput] again, for example after a failed upload: "Upload
+  /// again".
+  String get fileInputReuploadButtonLabel;
 }
 
 /// The English [SDGALocalizations].
@@ -227,6 +236,12 @@ class SDGALocalizationsEn extends SDGALocalizations {
 
   @override
   String get filterShowLessLabel => 'Show less';
+
+  @override
+  String get fileInputBrowseButtonLabel => 'Browse Files';
+
+  @override
+  String get fileInputReuploadButtonLabel => 'Upload again';
 }
 
 /// The Arabic [SDGALocalizations].
@@ -283,6 +298,12 @@ class SDGALocalizationsAr extends SDGALocalizations {
 
   @override
   String get filterShowLessLabel => 'عرض أقل';
+
+  @override
+  String get fileInputBrowseButtonLabel => 'تصفح الملفات';
+
+  @override
+  String get fileInputReuploadButtonLabel => 'إعادة الرفع';
 }
 
 class _SDGALocalizationsDelegate
