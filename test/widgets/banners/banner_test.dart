@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -190,6 +191,45 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
+      testWidgets('lineProgress draws part of the line from the start edge '
+          '(${direction.name})', (tester) async {
+        final progress = AnimationController(
+          vsync: const TestVSync(),
+          value: 0.25,
+        );
+        addTearDown(progress.dispose);
+        await pumpSDGA(
+          tester,
+          SDGABanner(content: _message, lineProgress: progress),
+          surfaceSize: const Size(1800, 400),
+          textDirection: direction,
+        );
+        Rect line() => tester.getRect(
+          find
+              .descendant(
+                of: find.byType(SDGABanner),
+                matching: find.byType(ColoredBox),
+              )
+              .last,
+        );
+        final banner = tester.getRect(find.byType(SDGABanner));
+        expect(line().width, banner.width / 4);
+        expect(line().bottom, banner.bottom);
+        if (direction == TextDirection.ltr) {
+          expect(line().left, banner.left);
+        } else {
+          expect(line().right, banner.right);
+        }
+        progress.value = 1;
+        await tester.pump();
+        expect(line().width, banner.width);
+        progress.value = 0;
+        await tester.pump();
+        expect(line().width, 0);
+      });
+    }
+
+    for (final direction in TextDirection.values) {
       testWidgets('dismiss button sits 16 px from the trailing edge '
           '(${direction.name})', (tester) async {
         await pumpSDGA(
@@ -295,6 +335,26 @@ void main() {
           textDirection: TextDirection.ltr,
         ),
       );
+      handle.dispose();
+    });
+
+    testWidgets('offers a dismiss action when dismissible', (tester) async {
+      final handle = tester.ensureSemantics();
+      var dismissed = 0;
+      await pumpSDGA(
+        tester,
+        SDGABanner(content: _message, onDismissPressed: () => dismissed++),
+      );
+      final SemanticsNode node = tester.getSemantics(find.byType(SDGABanner));
+      expect(
+        node.getSemanticsData().hasAction(SemanticsAction.dismiss),
+        isTrue,
+      );
+      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+        node.id,
+        SemanticsAction.dismiss,
+      );
+      expect(dismissed, 1);
       handle.dispose();
     });
   });

@@ -11,6 +11,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// and the actions move to the next line when they no longer fit beside the
 /// message. The optional dismiss button sits at the trailing top corner.
 ///
+/// To show a banner over the top of the screen for a while instead of in the
+/// layout, use [showSDGABanner].
+///
 /// ```dart
 /// SDGABanner(
 ///   type: SDGAAlertType.error,
@@ -34,6 +37,7 @@ class SDGABanner extends StatelessWidget {
     this.onButtonPressed,
     this.linkChild,
     this.buttonChild,
+    this.lineProgress,
   }) : assert(
          content != null || contentWidget != null,
          'You must provide a [content] or [contentWidget]',
@@ -73,6 +77,14 @@ class SDGABanner extends StatelessWidget {
 
   /// Callback function when the button is pressed.
   final VoidCallback? onButtonPressed;
+
+  /// How much of the bottom line to draw, from 0.0 (none) to 1.0 (the full
+  /// width, the default when this is null).
+  ///
+  /// The line is drawn from the start edge, so as the value falls it shrinks
+  /// towards the start. [showSDGABanner] uses it to count down to the moment
+  /// the banner closes by itself.
+  final Animation<double>? lineProgress;
 
   // Figma: notification-alert-v-padding.
   static const double _verticalPadding = SDGANumbers.spacingMD;
@@ -139,6 +151,7 @@ class SDGABanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
+      onDismiss: onDismissPressed,
       child: ClipRRect(
         borderRadius: const BorderRadius.all(
           Radius.circular(SDGANumbers.radiusExtraSmall),
@@ -155,7 +168,7 @@ class SDGABanner extends StatelessWidget {
                 end: 0,
                 bottom: 0,
                 height: _lineHeight,
-                child: ColoredBox(color: _getLineColor(colors)),
+                child: _buildLine(colors),
               ),
               if (onDismissPressed != null)
                 PositionedDirectional(
@@ -234,6 +247,21 @@ class SDGABanner extends StatelessWidget {
             child: buttonChild,
           ),
       ],
+    );
+  }
+
+  Widget _buildLine(SDGAColorScheme colors) {
+    final Widget line = ColoredBox(color: _getLineColor(colors));
+    final Animation<double>? progress = lineProgress;
+    if (progress == null) return line;
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, child) => FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: progress.value.clamp(0.0, 1.0),
+        child: child,
+      ),
+      child: line,
     );
   }
 

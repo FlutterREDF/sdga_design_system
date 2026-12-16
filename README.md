@@ -75,6 +75,7 @@ Helper functions for showing dialogs, modals, and pickers:
 -  `showSDGADialog()` - Display SDGA-styled dialogs
 -  `showSDGAModal()` - Display SDGA-styled bottom sheet modals
 -  `showSDGANotificationToast()` - Show an `SDGANotificationToast` over the app: queued one at a time, placed by screen width (at the bottom below 600px, in the bottom-end corner on wider screens), auto-closing with pause on hover/focus and screen-reader support
+-  `showSDGABanner()` - Show an `SDGABanner` over the top of the screen, below the status bar: queued one at a time, auto-closing with a bottom line that counts down, pausing on hover/focus, and screen-reader support
 -  `showSDGADatePicker()` - Display date picker dialog (supports Gregorian and Hijri)
 -  `showSDGADateRangePicker()` - Display date range picker dialog (supports Gregorian and Hijri)
 
