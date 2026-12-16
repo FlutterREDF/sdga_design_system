@@ -308,6 +308,16 @@ List<_Entry> _display() => [
       contentWidget: Text('C'),
     ),
   ),
+  (
+    'SDGABanner link only, no title',
+    () => SDGABanner(
+      type: SDGAAlertType.error,
+      content: 'A short message',
+      linkChild: const Text('More'),
+      onLinkPressed: _noop,
+      onDismissPressed: _noop,
+    ),
+  ),
 ];
 
 List<_Entry> _containers() => [

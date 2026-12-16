@@ -67,7 +67,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
 -  **Loading Indicators**: `SDGASpinner`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
--  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner`.
+-  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").
 
 ### Utilities
 Helper functions for showing dialogs, modals, and pickers:
