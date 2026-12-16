@@ -46,6 +46,26 @@ Widget _widgets() => Column(
       children: [for (var i = 0; i < 5; i++) SizedBox(key: ValueKey(i))],
     ),
     const SDGACarouselIndicator(count: 4, currentIndex: 1),
+    SDGAFilterButton(onPressed: () {}),
+    SizedBox(
+      height: 400,
+      child: SDGAFilterPanel(
+        onApply: () {},
+        onClear: () {},
+        sections: [
+          SDGAFilterSection<int>.checkboxes(
+            title: 'Numbers',
+            options: [
+              for (var i = 0; i < 5; i++)
+                SDGAFilterOption(value: i, label: 'Option $i'),
+            ],
+            values: const {},
+            onChanged: (_) {},
+            collapsedCount: 2,
+          ),
+        ],
+      ),
+    ),
   ],
 );
 
@@ -61,6 +81,14 @@ Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
   // The slide area and the carousel's selected dot.
   expect(find.bySemanticsLabel(l.carouselSlideLabel(1, 5)), findsNWidgets(2));
   expect(find.bySemanticsLabel(l.carouselPageLabel(2, 4)), findsOneWidget);
+  expect(find.text(l.filterButtonLabel), findsOneWidget);
+  expect(find.text(l.filterApplyButtonLabel), findsOneWidget);
+  expect(find.text(l.filterClearButtonLabel), findsOneWidget);
+
+  expect(find.text(l.filterShowMoreLabel(3)), findsOneWidget);
+  await tester.tap(find.text(l.filterShowMoreLabel(3)));
+  await tester.pump();
+  expect(find.text(l.filterShowLessLabel), findsOneWidget);
 }
 
 class _CustomLocalizations extends SDGALocalizationsEn {
@@ -68,6 +96,9 @@ class _CustomLocalizations extends SDGALocalizationsEn {
 
   @override
   String get increaseButtonLabel => 'More';
+
+  @override
+  String get filterApplyButtonLabel => 'Show results';
 
   @override
   String carouselSlideLabel(int slide, int count) => 'Picture $slide/$count';
@@ -97,9 +128,15 @@ void main() {
       expect(l.stepSemanticLabel(2, 4), 'Step 2 of 4');
       expect(l.carouselSlideLabel(2, 5), 'Slide 2 of 5');
       expect(l.carouselPageLabel(2, 4), 'Page 2 of 4');
+      expect(l.filterButtonLabel, 'Filter');
+      expect(l.filterApplyButtonLabel, 'Apply');
+      expect(l.filterClearButtonLabel, 'Clear');
+      expect(l.filterShowMoreLabel(3), 'Show 3 more');
+      expect(l.filterShowLessLabel, 'Show less');
       expect(l.carouselPreviousButtonLabel, 'Previous page');
       expect(l.carouselNextButtonLabel, 'Next page');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
+      expect(l.filterPanelLabel, 'Filters');
     });
 
     test('Arabic, with Western digits', () {
@@ -110,12 +147,18 @@ void main() {
       expect(l.stepSemanticLabel(2, 4), 'الخطوة 2 من 4');
       expect(l.carouselSlideLabel(2, 5), 'الشريحة 2 من 5');
       expect(l.carouselPageLabel(2, 4), 'الصفحة 2 من 4');
+      expect(l.filterButtonLabel, 'تصفية');
+      expect(l.filterApplyButtonLabel, 'تطبيق');
+      expect(l.filterClearButtonLabel, 'مسح');
+      expect(l.filterShowMoreLabel(12), 'عرض المزيد (12)');
+      expect(l.filterShowLessLabel, 'عرض أقل');
       expect(l.carouselPreviousButtonLabel, 'الصفحة السابقة');
       expect(l.carouselNextButtonLabel, 'الصفحة التالية');
       expect(
         l.dateRangeSemanticLabel('1 يناير', '5 يناير'),
         'من 1 يناير إلى 5 يناير',
       );
+      expect(l.filterPanelLabel, 'عوامل التصفية');
     });
 
     test('forLocale picks Arabic for Arabic only', () {
@@ -288,7 +331,10 @@ void main() {
       await _expectTexts(tester, const _CustomLocalizations());
       expect(find.bySemanticsLabel('More'), findsOneWidget);
       expect(find.bySemanticsLabel('Increase'), findsNothing);
+      expect(find.text('Show results'), findsOneWidget);
       expect(find.bySemanticsLabel('Picture 1/5'), findsNWidgets(2));
+      // Texts the override doesn't change stay English.
+      expect(find.text('Clear'), findsOneWidget);
       handle.dispose();
     });
 
@@ -307,6 +353,7 @@ void main() {
               stepCountFormatter: (context, step, count) => '$step/$count',
               semanticsLabel: 'First',
             ),
+            SDGAFilterButton(label: const Text('Refine'), onPressed: () {}),
           ],
         ),
         locale: _ar,
@@ -316,7 +363,31 @@ void main() {
       expect(find.bySemanticsLabel('Up'), findsOneWidget);
       expect(find.text('1/2'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^First')), findsOneWidget);
+      expect(find.text('Refine'), findsOneWidget);
       handle.dispose();
+    });
+
+    testWidgets('a panel without callbacks or labels has no footer', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SDGAFilterPanel(
+          applyLabel: const Text('Go'),
+          sections: const [SizedBox(height: 20)],
+        ),
+        locale: _en,
+      );
+      expect(find.byType(SDGAButton), findsOneWidget);
+      expect(find.text('Go'), findsOneWidget);
+      expect(find.text('Clear'), findsNothing);
+
+      await _pump(
+        tester,
+        const SDGAFilterPanel(sections: [SizedBox(height: 20)]),
+        locale: _en,
+      );
+      expect(find.byType(SDGAButton), findsNothing);
     });
   });
 }

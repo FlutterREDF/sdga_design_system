@@ -63,7 +63,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
 -  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.

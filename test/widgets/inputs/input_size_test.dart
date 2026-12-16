@@ -421,4 +421,56 @@ void main() {
       });
     });
   }
+
+  group('filtration', () {
+    testWidgets('the text range uses medium (32px) fields', (tester) async {
+      await pumpSDGA(
+        tester,
+        _box(
+          SDGAFilterSection.textRange(
+            title: 'Price',
+            start: '',
+            end: '',
+            startLabel: 'Min',
+            endLabel: 'Max',
+            suffixText: 'SAR',
+            onStartChanged: (_) {},
+            onEndChanged: (_) {},
+          ),
+        ),
+      );
+      final Finder fields = find.byType(SDGATextField);
+      expect(fields, findsNWidgets(2));
+      for (final Element field in fields.evaluate()) {
+        final SDGATextField widget = field.widget as SDGATextField;
+        expect(widget.decoration.size, SDGAInputSize.medium);
+      }
+      _expectTextStyle(_editableStyle(tester), _specs[SDGAInputSize.medium]!);
+      // The label, an 8px gap and the 32px field.
+      final double label = tester.getSize(find.text('Min')).height;
+      expect(tester.getSize(fields.first).height, label + 8 + 32);
+      // The dash is centred on the 32px field box.
+      final Rect dash = tester.getRect(find.byIcon(SDGAIconsStroke.remove01));
+      final Rect field = tester.getRect(fields.first);
+      expect(dash.center.dy, field.bottom - 16);
+    });
+
+    testWidgets('the date field keeps the DGA date field size (large)', (
+      tester,
+    ) async {
+      await pumpSDGA(
+        tester,
+        _box(
+          SDGAFilterSection.date(
+            title: 'Date',
+            value: null,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(SDGATextField)).height, 40);
+    });
+  });
 }

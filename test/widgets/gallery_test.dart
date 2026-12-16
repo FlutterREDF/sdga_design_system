@@ -1262,6 +1262,117 @@ List<_Entry> _forms() {
         child: Text('child'),
       ),
     ),
+    (
+      'SDGAFilterPanel every section',
+      () => SDGAFilterPanel(
+        elevated: true,
+        applyLabel: const Text('Apply filters (9)'),
+        onApply: _noop,
+        clearLabel: const Text('Clear filters'),
+        onClear: _noop,
+        sections: [
+          SDGAFilterSection<String>.checkboxes(
+            title: 'Checkboxes',
+            summary: '(1 selection)',
+            options: const [
+              SDGAFilterOption(value: 'RUH', label: 'Riyadh', count: 22),
+              SDGAFilterOption(value: 'JED', label: 'Jeddah', count: 12),
+              SDGAFilterOption(value: 'DMM', label: 'Dammam', enabled: false),
+            ],
+            values: const {'RUH'},
+            onChanged: _noop1,
+            searchHintText: 'Search',
+            collapsedCount: 2,
+            showMoreLabel: (n) => Text('Show $n more'),
+            showLessLabel: const Text('Show less'),
+          ),
+          SDGAFilterSection<String>.singleSelect(
+            title: 'Single select',
+            options: const [
+              SDGAFilterOption(value: 'H', label: 'Highest', count: 22),
+              SDGAFilterOption(value: 'L', label: 'Lowest', count: 22),
+            ],
+            value: 'H',
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection<int>.radio(
+            title: 'Radio',
+            options: const [
+              SDGAFilterOption(value: 1, label: 'One'),
+              SDGAFilterOption(value: 2, label: 'Two', enabled: false),
+            ],
+            value: 1,
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection<int>.chips(
+            title: 'Chips',
+            options: const [
+              SDGAFilterOption(value: 1, label: 'Item'),
+              SDGAFilterOption(value: 2, label: 'Item Loooong', count: 3),
+            ],
+            values: const {2},
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.rangeSlider(
+            title: 'Range',
+            values: const RangeValues(20, 70),
+            max: 100,
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.textRange(
+            title: 'Price',
+            start: '10000',
+            end: '',
+            startLabel: 'Min',
+            endLabel: 'Max',
+            suffixText: 'SAR',
+            onStartChanged: _noop1,
+            onEndChanged: _noop1,
+          ),
+          SDGAFilterSection.date(
+            title: 'Date',
+            value: DateTime(2025, 3, 4),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.dateRange(
+            title: 'Period',
+            value: null,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: null,
+          ),
+          const SDGAFilterSection(title: 'Custom', child: SDGAPlaceholder()),
+        ],
+      ),
+    ),
+    (
+      'SDGAFilterPanel no footer',
+      () => const SDGAFilterPanel(
+        sections: [SDGAFilterSection(title: 'Custom', child: Text('Body'))],
+      ),
+    ),
+    for (final placement in SDGAFilterPlacement.values)
+      (
+        'SDGAFilterBar ${placement.name}',
+        () => SDGAFilterBar(
+          placement: placement,
+          button: SDGAFilterButton(
+            label: const Text('Filter'),
+            activeCount: 3,
+            onPressed: _noop,
+          ),
+          appliedFilters: [
+            for (final city in ['Riyadh', 'Jeddah', 'Dammam'])
+              SDGAAppliedFilter(label: Text(city), onDeleted: _noop),
+          ],
+        ),
+      ),
+    (
+      'SDGAFilterButton disabled',
+      () => const SDGAFilterButton(label: Text('Filter'), onPressed: null),
+    ),
   ];
 }
 

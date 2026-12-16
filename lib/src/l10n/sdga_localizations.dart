@@ -153,6 +153,26 @@ abstract class SDGALocalizations {
   /// and "End Date" placeholders of [MaterialLocalizations] while nothing is
   /// selected.
   String dateRangeSemanticLabel(String start, String end);
+
+  /// How screen readers announce [showSDGAFilterPanel]'s anchored panel.
+  String get filterPanelLabel;
+
+  /// The label of [SDGAFilterButton], for example "Filter".
+  String get filterButtonLabel;
+
+  /// The label of [SDGAFilterPanel]'s apply button, for example "Apply".
+  String get filterApplyButtonLabel;
+
+  /// The label of [SDGAFilterPanel]'s clear button, for example "Clear".
+  String get filterClearButtonLabel;
+
+  /// The label of the button that shows the [hiddenCount] hidden options of
+  /// a collapsed [SDGAFilterSection.checkboxes], for example "Show 3 more".
+  String filterShowMoreLabel(int hiddenCount);
+
+  /// The label of the button that collapses an expanded
+  /// [SDGAFilterSection.checkboxes] again, for example "Show less".
+  String get filterShowLessLabel;
 }
 
 /// The English [SDGALocalizations].
@@ -189,6 +209,24 @@ class SDGALocalizationsEn extends SDGALocalizations {
 
   @override
   String dateRangeSemanticLabel(String start, String end) => '$start to $end';
+
+  @override
+  String get filterPanelLabel => 'Filters';
+
+  @override
+  String get filterButtonLabel => 'Filter';
+
+  @override
+  String get filterApplyButtonLabel => 'Apply';
+
+  @override
+  String get filterClearButtonLabel => 'Clear';
+
+  @override
+  String filterShowMoreLabel(int hiddenCount) => 'Show $hiddenCount more';
+
+  @override
+  String get filterShowLessLabel => 'Show less';
 }
 
 /// The Arabic [SDGALocalizations].
@@ -227,6 +265,24 @@ class SDGALocalizationsAr extends SDGALocalizations {
   @override
   String dateRangeSemanticLabel(String start, String end) =>
       'من $start إلى $end';
+
+  @override
+  String get filterPanelLabel => 'عوامل التصفية';
+
+  @override
+  String get filterButtonLabel => 'تصفية';
+
+  @override
+  String get filterApplyButtonLabel => 'تطبيق';
+
+  @override
+  String get filterClearButtonLabel => 'مسح';
+
+  @override
+  String filterShowMoreLabel(int hiddenCount) => 'عرض المزيد ($hiddenCount)';
+
+  @override
+  String get filterShowLessLabel => 'عرض أقل';
 }
 
 class _SDGALocalizationsDelegate

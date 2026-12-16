@@ -9,6 +9,7 @@ export 'chips/chips.dart';
 export 'content_switcher/content_switcher.dart';
 export 'date_pickers/date_pickers.dart';
 export 'dialogs/dialogs.dart';
+export 'filtration/filtration.dart';
 export 'icons/icons.dart';
 export 'indicators/indicators.dart';
 export 'inputs/inputs.dart';

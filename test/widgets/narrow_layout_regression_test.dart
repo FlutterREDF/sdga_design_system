@@ -90,4 +90,22 @@ void main() {
     final double width = tester.getSize(find.byType(SDGATag)).width;
     expect(width, lessThan(200));
   });
+
+  testWidgets('SDGAFilterButton wraps a long label', (tester) async {
+    await pumpSDGA(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 280,
+          child: SDGAFilterButton(
+            label: const Text(long),
+            activeCount: 3,
+            onPressed: () {},
+          ),
+        ),
+      ),
+      mediaQuery: twoX,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
