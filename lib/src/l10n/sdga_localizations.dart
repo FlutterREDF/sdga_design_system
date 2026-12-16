@@ -127,6 +127,24 @@ abstract class SDGALocalizations {
   /// [step] is one-based.
   String stepSemanticLabel(int step, int stepCount);
 
+  /// The accessibility label of [SDGACarousel]'s slide area and of its dots,
+  /// for example "Slide 2 of 5".
+  ///
+  /// [slide] is one-based.
+  String carouselSlideLabel(int slide, int count);
+
+  /// The accessibility label of a dot of a standalone
+  /// [SDGACarouselIndicator], for example "Page 2 of 4".
+  ///
+  /// [page] is one-based.
+  String carouselPageLabel(int page, int count);
+
+  /// The accessibility label of [SDGACarouselArrow]'s previous button.
+  String get carouselPreviousButtonLabel;
+
+  /// The accessibility label of [SDGACarouselArrow]'s next button.
+  String get carouselNextButtonLabel;
+
   /// What screen readers hear for the range selected in
   /// [SDGADateRangePickerDialog]'s header, for example
   /// "Jan 1, 2026 to Jan 5, 2026".
@@ -158,6 +176,18 @@ class SDGALocalizationsEn extends SDGALocalizations {
       'Step $step of $stepCount';
 
   @override
+  String carouselSlideLabel(int slide, int count) => 'Slide $slide of $count';
+
+  @override
+  String carouselPageLabel(int page, int count) => 'Page $page of $count';
+
+  @override
+  String get carouselPreviousButtonLabel => 'Previous page';
+
+  @override
+  String get carouselNextButtonLabel => 'Next page';
+
+  @override
   String dateRangeSemanticLabel(String start, String end) => '$start to $end';
 }
 
@@ -181,6 +211,18 @@ class SDGALocalizationsAr extends SDGALocalizations {
   @override
   String stepSemanticLabel(int step, int stepCount) =>
       'الخطوة $step من $stepCount';
+
+  @override
+  String carouselSlideLabel(int slide, int count) => 'الشريحة $slide من $count';
+
+  @override
+  String carouselPageLabel(int page, int count) => 'الصفحة $page من $count';
+
+  @override
+  String get carouselPreviousButtonLabel => 'الصفحة السابقة';
+
+  @override
+  String get carouselNextButtonLabel => 'الصفحة التالية';
 
   @override
   String dateRangeSemanticLabel(String start, String end) =>

@@ -4,6 +4,7 @@ export 'avatars/avatars.dart';
 export 'banners/banners.dart';
 export 'buttons/buttons.dart';
 export 'cards/cards.dart';
+export 'carousel/carousel.dart';
 export 'chips/chips.dart';
 export 'content_switcher/content_switcher.dart';
 export 'date_pickers/date_pickers.dart';

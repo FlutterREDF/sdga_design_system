@@ -58,7 +58,7 @@ Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist. `SDGAIcon` was rem
 The design system provides a vast range of widgets, prefixed with SDGA. These include:
 
 -  **Actions**: `SDGAButton`, `SDGALink`, `SDGAChip`, `SDGAAction`.
--  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
+-  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGACarousel`, `SDGACarouselIndicator`, `SDGACarouselArrow`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
 -  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`.
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.

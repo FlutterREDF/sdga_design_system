@@ -41,6 +41,11 @@ Widget _widgets() => Column(
   children: [
     const SDGANumberInput(value: 1),
     const SDGARadialStepper(currentStepIndex: 1, stepCount: 4),
+    SDGACarousel(
+      height: 100,
+      children: [for (var i = 0; i < 5; i++) SizedBox(key: ValueKey(i))],
+    ),
+    const SDGACarouselIndicator(count: 4, currentIndex: 1),
   ],
 );
 
@@ -53,6 +58,9 @@ Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
     find.bySemanticsLabel(RegExp('^${l.stepSemanticLabel(2, 4)}')),
     findsOneWidget,
   );
+  // The slide area and the carousel's selected dot.
+  expect(find.bySemanticsLabel(l.carouselSlideLabel(1, 5)), findsNWidgets(2));
+  expect(find.bySemanticsLabel(l.carouselPageLabel(2, 4)), findsOneWidget);
 }
 
 class _CustomLocalizations extends SDGALocalizationsEn {
@@ -60,6 +68,9 @@ class _CustomLocalizations extends SDGALocalizationsEn {
 
   @override
   String get increaseButtonLabel => 'More';
+
+  @override
+  String carouselSlideLabel(int slide, int count) => 'Picture $slide/$count';
 }
 
 class _CustomDelegate extends LocalizationsDelegate<SDGALocalizations> {
@@ -84,6 +95,10 @@ void main() {
       expect(l.decreaseButtonLabel, 'Decrease');
       expect(l.stepCount(2, 4), '2 of 4');
       expect(l.stepSemanticLabel(2, 4), 'Step 2 of 4');
+      expect(l.carouselSlideLabel(2, 5), 'Slide 2 of 5');
+      expect(l.carouselPageLabel(2, 4), 'Page 2 of 4');
+      expect(l.carouselPreviousButtonLabel, 'Previous page');
+      expect(l.carouselNextButtonLabel, 'Next page');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
     });
 
@@ -93,6 +108,10 @@ void main() {
       expect(l.decreaseButtonLabel, 'إنقاص');
       expect(l.stepCount(2, 4), '2 من 4');
       expect(l.stepSemanticLabel(2, 4), 'الخطوة 2 من 4');
+      expect(l.carouselSlideLabel(2, 5), 'الشريحة 2 من 5');
+      expect(l.carouselPageLabel(2, 4), 'الصفحة 2 من 4');
+      expect(l.carouselPreviousButtonLabel, 'الصفحة السابقة');
+      expect(l.carouselNextButtonLabel, 'الصفحة التالية');
       expect(
         l.dateRangeSemanticLabel('1 يناير', '5 يناير'),
         'من 1 يناير إلى 5 يناير',
@@ -269,6 +288,7 @@ void main() {
       await _expectTexts(tester, const _CustomLocalizations());
       expect(find.bySemanticsLabel('More'), findsOneWidget);
       expect(find.bySemanticsLabel('Increase'), findsNothing);
+      expect(find.bySemanticsLabel('Picture 1/5'), findsNWidgets(2));
       handle.dispose();
     });
 

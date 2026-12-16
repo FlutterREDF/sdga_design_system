@@ -461,6 +461,62 @@ List<_Entry> _display() => [
       onDismissPressed: _noop,
     ),
   ),
+  for (final style in SDGACarouselStyle.values)
+    for (final autoPlay in [false, true])
+      (
+        'SDGACarousel ${style.name} autoPlay=$autoPlay',
+        () => SDGACarousel(
+          height: 160,
+          style: style,
+          autoPlay: autoPlay,
+          children: [
+            for (int i = 0; i < 4; i++) SDGAPlaceholder(message: 'Slide $i'),
+          ],
+        ),
+      ),
+  (
+    'SDGACarousel.builder subtle small arrows, loop',
+    () => SDGACarousel.builder(
+      height: 120,
+      style: SDGACarouselStyle.arrows,
+      arrowStyle: SDGACarouselArrowStyle.subtle,
+      arrowSize: SDGAWidgetSize.small,
+      loop: true,
+      itemCount: 3,
+      itemBuilder: (context, i) => Text('Item $i'),
+    ),
+  ),
+  for (final size in SDGAWidgetSize.values)
+    (
+      'SDGACarouselIndicator ${size.name}',
+      () => SDGACarouselIndicator(
+        count: 5,
+        currentIndex: 1,
+        size: size,
+        onDotPressed: _noop1,
+      ),
+    ),
+  for (final style in SDGACarouselArrowStyle.values)
+    for (final size in SDGAWidgetSize.values)
+      (
+        'SDGACarouselArrow ${style.name} ${size.name}',
+        () => Row(
+          children: [
+            SDGACarouselArrow(
+              direction: SDGACarouselArrowDirection.previous,
+              style: style,
+              size: size,
+              onPressed: null,
+            ),
+            SDGACarouselArrow(
+              direction: SDGACarouselArrowDirection.next,
+              style: style,
+              size: size,
+              onPressed: _noop,
+            ),
+          ],
+        ),
+      ),
 ];
 
 List<_Entry> _containers() => [
