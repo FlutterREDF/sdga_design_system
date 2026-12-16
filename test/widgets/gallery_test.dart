@@ -368,6 +368,66 @@ List<_Entry> _display() => [
     'SDGACircularProgressBar indeterminate',
     () => const SDGACircularProgressBar(semanticsLabel: 'Loading'),
   ),
+  for (final enabled in [true, false])
+    (
+      'SDGASkeleton enabled=$enabled',
+      () => SDGASkeleton(
+        enabled: enabled,
+        semanticLabel: 'Loading',
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SDGASkeletonCircle(size: 48),
+                SizedBox(width: 12),
+                Expanded(
+                  child: SDGASkeletonLine(size: SDGASkeletonLineSize.small),
+                ),
+              ],
+            ),
+            SizedBox(height: 12),
+            SDGASkeletonBox.square(size: 240),
+            SizedBox(height: 12),
+            SDGASkeletonLine(lines: 3, lastLineWidthFactor: 0.6),
+            SizedBox(height: 12),
+            SDGASkeletonLine.text(text: 'Sample text'),
+            SizedBox(height: 12),
+            SDGASkeletonBox.rectangle(),
+            SizedBox(height: 12),
+            SDGASkeletonBox.rectangle(size: SDGAWidgetSize.small, short: true),
+          ],
+        ),
+      ),
+    ),
+  (
+    'SDGASkeleton custom colors',
+    () => const SDGASkeleton(
+      baseColor: Color(0xFFEEEEEE),
+      highlightColor: Color(0xFFFAFAFA),
+      child: SDGASkeletonBox(width: 200, height: 40),
+    ),
+  ),
+  ('SDGASkeletonCircle alone', () => const SDGASkeletonCircle(size: 64)),
+  for (final enabled in [true, false])
+    (
+      'SDGASkeleton sweep enabled=$enabled',
+      () => SDGASkeleton(
+        animation: SDGASkeletonAnimation.sweep,
+        enabled: enabled,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SDGASkeletonCircle(size: 48),
+            SizedBox(height: 12),
+            SDGASkeletonLine(lines: 2),
+            SizedBox(height: 12),
+            Text('Any widget becomes a silhouette'),
+            Icon(SDGAIconsStroke.home01),
+          ],
+        ),
+      ),
+    ),
   for (final t in SDGAAlertType.values)
     (
       'SDGABanner ${t.name} full',
