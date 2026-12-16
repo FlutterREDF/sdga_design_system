@@ -838,7 +838,9 @@ class _CalendarRangePickerDialog extends StatelessWidget {
                 const SizedBox(width: SDGANumbers.spacingXL),
                 Expanded(
                   child: Semantics(
-                    label: '$helpText $startDateText to $endDateText',
+                    // SDGA: localized "to" (Flutter hard-codes English).
+                    label:
+                        '$helpText ${SDGALocalizations.of(context).dateRangeSemanticLabel(startDateText, endDateText)}',
                     excludeSemantics: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2174,7 +2176,14 @@ class _InputDateRangePickerDialog extends StatelessWidget {
     );
     final String semanticDateText =
         selectedStartDate != null && selectedEndDate != null
-        ? '${calendarDelegate.formatMediumDate(selectedStartDate!, localizations)} - ${calendarDelegate.formatMediumDate(selectedEndDate!, localizations)}'
+        // SDGA: a localized "start to end" instead of Flutter's "start - end".
+        ? SDGALocalizations.of(context).dateRangeSemanticLabel(
+            calendarDelegate.formatMediumDate(
+              selectedStartDate!,
+              localizations,
+            ),
+            calendarDelegate.formatMediumDate(selectedEndDate!, localizations),
+          )
         : '';
 
     final Widget header = _DatePickerHeader(

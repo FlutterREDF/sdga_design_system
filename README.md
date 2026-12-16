@@ -103,6 +103,25 @@ The design system includes comprehensive Hijri (Islamic) calendar support.
 All date picker widgets (`SDGACalendarDatePicker`, `SDGAYearPicker`, `showSDGADatePicker`, `showSDGADateRangePicker`) support both Gregorian and Hijri calendars. To enable Hijri mode, pass `HijriDateTime` instances instead of `DateTime` and include a `HijriCalendarDelegate`.
 
 
+### Localizations
+The widgets' default texts (for example the number input's "Increase" / "Decrease" labels, the filter panel's "Apply" / "Clear" buttons and the carousel's "Slide 2 of 5" label) come from `SDGALocalizations`, which ships English and Arabic. It needs no setup: without the delegate, Arabic texts are used when the app's locale is Arabic and English texts otherwise. Texts that Flutter's `MaterialLocalizations` already has (such as the "Delete" tooltip or the pagination's "Next page" label) come from there.
+
+To load the texts through Flutter's localizations like the Material ones, add the delegate:
+
+```dart
+MaterialApp(
+  localizationsDelegates: const [
+    SDGALocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: const [Locale('en'), Locale('ar')],
+)
+```
+
+To change some texts or add a language, extend `SDGALocalizationsEn`, `SDGALocalizationsAr` or `SDGALocalizations` and list your own `LocalizationsDelegate<SDGALocalizations>` before `SDGALocalizations.delegate`. A widget's own parameter (such as `increaseButtonLabel`) still takes precedence.
+
 ## Usage
 After installing and configuring the SDGATheme, you can start using the SDGA UI components in your Flutter app. Below are a few examples demonstrating the usage of different widgets:
 
