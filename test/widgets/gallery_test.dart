@@ -1290,6 +1290,26 @@ List<_Entry> _navigation() => [
             ),
           ),
         ),
+  for (final style in SDGAWidgetStyle.values)
+    for (final size in SDGARadialStepperSize.values)
+      (
+        'SDGARadialStepper ${style.name} ${size.name}',
+        () => SDGARadialStepper(
+          currentStepIndex: 1,
+          stepCount: 4,
+          size: size,
+          style: style,
+          title: const Text('Payment details'),
+          description: const Text('Enter your card details'),
+          previousStep: const Text('Previous: Address'),
+          nextStep: const Text('Next: Review'),
+        ),
+      ),
+  for (final current in [0, 3])
+    (
+      'SDGARadialStepper ring only step ${current + 1}',
+      () => SDGARadialStepper(currentStepIndex: current, stepCount: 4),
+    ),
   (
     'SDGAMenu closed anchor',
     () => SDGAMenu(

@@ -64,7 +64,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
 -  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`.
--  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
+-  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
 -  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
 -  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").

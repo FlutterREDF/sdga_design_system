@@ -108,6 +108,17 @@ abstract class SDGALocalizations {
       ? const SDGALocalizationsAr()
       : const SDGALocalizationsEn();
 
+  /// The step count in [SDGARadialStepper]'s ring, for example "2 of 4".
+  ///
+  /// [step] is one-based.
+  String stepCount(int step, int stepCount);
+
+  /// What screen readers hear for [SDGARadialStepper]'s step, for example
+  /// "Step 2 of 4".
+  ///
+  /// [step] is one-based.
+  String stepSemanticLabel(int step, int stepCount);
+
   /// What screen readers hear for the range selected in
   /// [SDGADateRangePickerDialog]'s header, for example
   /// "Jan 1, 2026 to Jan 5, 2026".
@@ -126,6 +137,13 @@ class SDGALocalizationsEn extends SDGALocalizations {
   const SDGALocalizationsEn();
 
   @override
+  String stepCount(int step, int stepCount) => '$step of $stepCount';
+
+  @override
+  String stepSemanticLabel(int step, int stepCount) =>
+      'Step $step of $stepCount';
+
+  @override
   String dateRangeSemanticLabel(String start, String end) => '$start to $end';
 }
 
@@ -136,6 +154,13 @@ class SDGALocalizationsEn extends SDGALocalizations {
 class SDGALocalizationsAr extends SDGALocalizations {
   /// Creates the Arabic texts.
   const SDGALocalizationsAr();
+
+  @override
+  String stepCount(int step, int stepCount) => '$step من $stepCount';
+
+  @override
+  String stepSemanticLabel(int step, int stepCount) =>
+      'الخطوة $step من $stepCount';
 
   @override
   String dateRangeSemanticLabel(String start, String end) =>

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -35,15 +36,51 @@ Future<void> _pump(
   await tester.pump();
 }
 
+/// Every widget with a default text from [SDGALocalizations].
+Widget _widgets() => Column(
+  children: [const SDGARadialStepper(currentStepIndex: 1, stepCount: 4)],
+);
+
+/// Checks that every default text of [_widgets] comes from [l].
+Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
+  expect(find.text(l.stepCount(2, 4)), findsOneWidget);
+  expect(
+    find.bySemanticsLabel(RegExp('^${l.stepSemanticLabel(2, 4)}')),
+    findsOneWidget,
+  );
+}
+
+class _CustomLocalizations extends SDGALocalizationsEn {
+  const _CustomLocalizations();
+}
+
+class _CustomDelegate extends LocalizationsDelegate<SDGALocalizations> {
+  const _CustomDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'en';
+
+  @override
+  Future<SDGALocalizations> load(Locale locale) =>
+      SynchronousFuture<SDGALocalizations>(const _CustomLocalizations());
+
+  @override
+  bool shouldReload(_CustomDelegate old) => false;
+}
+
 void main() {
   group('built-in texts', () {
     test('English', () {
       const l = SDGALocalizationsEn();
+      expect(l.stepCount(2, 4), '2 of 4');
+      expect(l.stepSemanticLabel(2, 4), 'Step 2 of 4');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
     });
 
     test('Arabic, with Western digits', () {
       const l = SDGALocalizationsAr();
+      expect(l.stepCount(2, 4), '2 من 4');
+      expect(l.stepSemanticLabel(2, 4), 'الخطوة 2 من 4');
       expect(
         l.dateRangeSemanticLabel('1 يناير', '5 يناير'),
         'من 1 يناير إلى 5 يناير',
@@ -116,6 +153,32 @@ void main() {
   group('widget defaults', () {
     for (final delegate in [false, true]) {
       final String setup = delegate ? 'with' : 'without';
+      testWidgets('English $setup the delegate', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, _widgets(), locale: _en, delegate: delegate);
+        await _expectTexts(tester, const SDGALocalizationsEn());
+        handle.dispose();
+      });
+
+      testWidgets('Arabic $setup the delegate', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, _widgets(), locale: _ar, delegate: delegate);
+        await _expectTexts(tester, const SDGALocalizationsAr());
+        expect(find.text('Apply'), findsNothing);
+        handle.dispose();
+      });
+
+      testWidgets('an unsupported locale falls back to English $setup the '
+          'delegate', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, _widgets(), locale: _fr, delegate: delegate);
+        await _expectTexts(tester, const SDGALocalizationsEn());
+        handle.dispose();
+      });
+    }
+
+    for (final delegate in [false, true]) {
+      final String setup = delegate ? 'with' : 'without';
       for (final (locale, l) in [
         (_en, const SDGALocalizationsEn() as SDGALocalizations),
         (_ar, const SDGALocalizationsAr()),
@@ -181,5 +244,43 @@ void main() {
         });
       }
     }
+
+    testWidgets('an app-provided delegate overrides the texts', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _widgets(),
+        locale: _en,
+        delegate: true,
+        extra: const [_CustomDelegate()],
+      );
+      await _expectTexts(tester, const _CustomLocalizations());
+      handle.dispose();
+    });
+
+    testWidgets('widget parameters still win over the localizations', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        Column(
+          children: [
+            SDGARadialStepper(
+              currentStepIndex: 0,
+              stepCount: 2,
+              stepCountFormatter: (context, step, count) => '$step/$count',
+              semanticsLabel: 'First',
+            ),
+          ],
+        ),
+        locale: _ar,
+        delegate: true,
+        extra: const [_CustomDelegate()],
+      );
+      expect(find.text('1/2'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^First')), findsOneWidget);
+      handle.dispose();
+    });
   });
 }

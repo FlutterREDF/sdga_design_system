@@ -35,8 +35,10 @@ class SDGAColorScheme {
     required this.isDark,
     ChipColorScheme? chips,
     ProgressBarColorScheme? progressBars,
+    RadialStepperColorScheme? radialSteppers,
   }) : _chips = chips,
-       _progressBars = progressBars;
+       _progressBars = progressBars,
+       _radialSteppers = radialSteppers;
 
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
@@ -93,6 +95,22 @@ class SDGAColorScheme {
   static final ProgressBarColorScheme _defaultDarkProgressBars =
       ProgressBarColorScheme.dark();
 
+  final RadialStepperColorScheme? _radialSteppers;
+
+  /// Color scheme for radial steppers ([SDGARadialStepper]).
+  ///
+  /// When the unnamed constructor is called without `radialSteppers`, this
+  /// falls back to [RadialStepperColorScheme.light] or
+  /// [RadialStepperColorScheme.dark], based on [isDark].
+  RadialStepperColorScheme get radialSteppers =>
+      _radialSteppers ??
+      (isDark ? _defaultDarkRadialSteppers : _defaultLightRadialSteppers);
+
+  static final RadialStepperColorScheme _defaultLightRadialSteppers =
+      RadialStepperColorScheme.light();
+  static final RadialStepperColorScheme _defaultDarkRadialSteppers =
+      RadialStepperColorScheme.dark();
+
   /// Color scheme for stepper components.
   final StepperColorScheme steppers;
 
@@ -129,6 +147,7 @@ class SDGAColorScheme {
       icons = IconColorScheme.light(),
       links = LinkColorScheme.light(),
       _progressBars = ProgressBarColorScheme.light(),
+      _radialSteppers = RadialStepperColorScheme.light(),
       steppers = StepperColorScheme.light(),
       tables = TableColorScheme.light(),
       tags = TagColorScheme.light(),
@@ -152,6 +171,7 @@ class SDGAColorScheme {
       icons = IconColorScheme.dark(),
       links = LinkColorScheme.dark(),
       _progressBars = ProgressBarColorScheme.dark(),
+      _radialSteppers = RadialStepperColorScheme.dark(),
       steppers = StepperColorScheme.dark(),
       tables = TableColorScheme.dark(),
       tags = TagColorScheme.dark(),
@@ -183,6 +203,7 @@ class SDGAColorScheme {
         icons: icons.lerp(other.icons, t),
         links: links.lerp(other.links, t),
         progressBars: progressBars.lerp(other.progressBars, t),
+        radialSteppers: radialSteppers.lerp(other.radialSteppers, t),
         steppers: steppers.lerp(other.steppers, t),
         tables: tables.lerp(other.tables, t),
         tags: tags.lerp(other.tags, t),
@@ -208,6 +229,7 @@ class SDGAColorScheme {
           other.icons == icons &&
           other.links == links &&
           other.progressBars == progressBars &&
+          other.radialSteppers == radialSteppers &&
           other.steppers == steppers &&
           other.tables == tables &&
           other.tags == tags &&
@@ -228,6 +250,7 @@ class SDGAColorScheme {
     icons,
     links,
     progressBars,
+    radialSteppers,
     steppers,
     tables,
     tags,
@@ -2957,6 +2980,100 @@ class ProgressBarColorScheme {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ProgressBarColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages the ring track and on-color colors of radial steppers
+/// ([SDGARadialStepper]).
+///
+/// The other colors (the brand and neutral arcs, and the text) come from the
+/// shared [BackgroundColorScheme], [TextColorScheme] and [StepperColorScheme]
+/// tokens.
+///
+/// DGA binds the on-color track to `Alpha/alpha-white-30` and the secondary
+/// and tertiary text to `Text/text-oncolor-secondary` and
+/// `Text/text-oncolor-tertiary`. In dark mode those turn into black alphas,
+/// while the arc and the title stay white, so a dark on-color stepper would
+/// mix black and white on the same colored surface. These colors stay white
+/// in both modes.
+@protected
+class RadialStepperColorScheme {
+  /// The track of the brand and neutral styles: the steps still to come.
+  ///
+  /// DGA binds it to `Background/background-neutral-200`, Neutral 600 in
+  /// dark mode, where the brand arc has only 1.6:1 contrast against it. The
+  /// dark value is Neutral 800 instead (3.1:1), the track of
+  /// [SDGACircularProgressBar] in dark mode.
+  final Color track;
+
+  /// The track of the on-color style ([SDGAWidgetStyle.onColor]).
+  final Color trackOnColor;
+
+  /// The description text of the on-color style.
+  final Color textOnColorSecondary;
+
+  /// The previous and next step text of the on-color style.
+  final Color textOnColorTertiary;
+
+  /// Creates a custom RadialStepperColorScheme
+  const RadialStepperColorScheme({
+    required this.track,
+    required this.trackOnColor,
+    required this.textOnColorSecondary,
+    required this.textOnColorTertiary,
+  });
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  RadialStepperColorScheme.light()
+    : track = SDGAColors.neutral.shade200,
+      trackOnColor = SDGAColors.whiteAlpha.alpha30,
+      textOnColorSecondary = SDGAColors.whiteAlpha.alpha80,
+      textOnColorTertiary = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  RadialStepperColorScheme.dark()
+    : track = SDGAColors.neutral.shade800,
+      trackOnColor = SDGAColors.whiteAlpha.alpha30,
+      textOnColorSecondary = SDGAColors.whiteAlpha.alpha80,
+      textOnColorTertiary = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.lerp}
+  RadialStepperColorScheme lerp(RadialStepperColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      return RadialStepperColorScheme(
+        track: Color.lerp(track, other.track, t)!,
+        trackOnColor: Color.lerp(trackOnColor, other.trackOnColor, t)!,
+        textOnColorSecondary: Color.lerp(
+          textOnColorSecondary,
+          other.textOnColorSecondary,
+          t,
+        )!,
+        textOnColorTertiary: Color.lerp(
+          textOnColorTertiary,
+          other.textOnColorTertiary,
+          t,
+        )!,
+      );
+    }
+  }
+
+  List<Color> get _values => [
+    track,
+    trackOnColor,
+    textOnColorSecondary,
+    textOnColorTertiary,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RadialStepperColorScheme && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hashAll(_values);
