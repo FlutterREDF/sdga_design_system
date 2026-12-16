@@ -1,8 +1,11 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
+/// Demo of [SDGANavigationBar] at the bottom of its own screen.
 class NavigationBarPage extends BaseComponentsPage {
   const NavigationBarPage({super.key});
 
@@ -13,132 +16,123 @@ class NavigationBarPage extends BaseComponentsPage {
 class _NavigationBarPageState
     extends BaseComponentsPageState<NavigationBarPage> {
   int _selectedIndex = 0;
-  bool _showBadge = false;
+  bool _showBadge = true;
   bool _onColor = false;
   bool _disabled = false;
   int _itemCount = 4;
 
+  /// The index of the item "Disable" turns off.
+  static const int _disabledIndex = 2;
+
+  static const List<IconData> _icons = [
+    SDGAIconsStroke.home01,
+    SDGAIconsStroke.message01,
+    SDGAIconsStroke.creditCard,
+    SDGAIconsStroke.userCircle,
+    SDGAIconsStroke.menu01,
+  ];
+
   @override
   bool get wrapWithFill => false;
 
-  @override
-  bool get placeContentAtBottom => true;
+  String _title(int index) => [
+    l10n.demoHome,
+    l10n.demoMessages,
+    l10n.demoPayments,
+    l10n.profile,
+    l10n.demoMore,
+  ][index];
 
   @override
   Widget buildContent() {
-    return SDGANavigationBar(
-      onColor: _onColor,
-      items: List.generate(_itemCount, (index) {
-        final isSelected = index == _selectedIndex;
-        final isDisabled = _disabled && index == 2; // Disable third item
-        return SDGANavigationBarItem(
-          title: Text(_getItemTitle(index)),
-          icon: Icon(_getItemIcon(index)),
-          selected: isSelected,
-          badge: _showBadge && index == 1
-              ? const SDGABadge(count: 3, color: SDGATagColor.error)
-              : null,
-          onPressed: isDisabled
-              ? null
-              : () {
-                  setState(() => _selectedIndex = index);
-                },
-        );
-      }),
+    final colors = SDGAColorScheme.of(context);
+    return PreviewFrame(
+      child: Scaffold(
+        backgroundColor: colors.backgrounds.body,
+        appBar: SDGAAppBar(title: Text(_title(_selectedIndex))),
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _icons[_selectedIndex],
+                  size: 40,
+                  color: colors.icons.primary,
+                ),
+                const SizedBox(height: SDGANumbers.spacingMD),
+                Text(
+                  l10n.navBarSelected(_title(_selectedIndex)),
+                  textAlign: TextAlign.center,
+                  style: SDGATextStyles.textMediumMedium.copyWith(
+                    color: colors.texts.defaultColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: SDGANavigationBar(
+          onColor: _onColor,
+          items: [
+            for (var index = 0; index < _itemCount; index++)
+              SDGANavigationBarItem(
+                title: Text(_title(index)),
+                icon: Icon(_icons[index]),
+                selected: index == _selectedIndex,
+                badge: _showBadge && index == 1
+                    ? const SDGABadge(count: 3, color: SDGATagColor.error)
+                    : null,
+                onPressed: _disabled && index == _disabledIndex
+                    ? null
+                    : () => setState(() => _selectedIndex = index),
+              ),
+          ],
+        ),
+      ),
     );
-  }
-
-  String _getItemTitle(int index) {
-    switch (index) {
-      case 0:
-        return 'Home';
-      case 1:
-        return 'Messages';
-      case 2:
-        return 'Profile';
-      case 3:
-        return 'Settings';
-      case 4:
-        return 'More';
-      default:
-        return 'Item $index';
-    }
-  }
-
-  IconData _getItemIcon(int index) {
-    switch (index) {
-      case 0:
-        return SDGAIconsStroke.home01;
-      case 1:
-        return SDGAIconsStroke.message01;
-      case 2:
-        return SDGAIconsStroke.userCircle;
-      case 3:
-        return SDGAIconsStroke.settings01;
-      case 4:
-        return SDGAIconsStroke.menu01;
-      default:
-        return SDGAIconsStroke.circleArrowRight01;
-    }
   }
 
   @override
   List<Widget> buildProperties() {
     return [
-      _buildOnColorProperty(),
-      _buildShowBadgeProperty(),
-      _buildDisabledProperty(),
-      _buildItemCountProperty(),
-      _buildSelectedIndexProperty(),
+      buildSelectionProperty(
+        title: l10n.navBarItemCount,
+        value: '$_itemCount',
+        values: const [2, 3, 4, 5],
+        getText: (count) => '$count',
+        onSelected: (count) => setState(() {
+          _itemCount = count;
+          if (_selectedIndex >= count) _selectedIndex = count - 1;
+        }),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSelected,
+        value: _title(_selectedIndex),
+        values: List.generate(_itemCount, (index) => index),
+        getText: _title,
+        onSelected: (index) => setState(() => _selectedIndex = index),
+      ),
+      buildSwitchProperty(
+        title: l10n.propOnColor,
+        value: _onColor,
+        onChanged: (v) => setState(() => _onColor = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.navBarBadge,
+        value: _showBadge,
+        onChanged: (v) => setState(() => _showBadge = v),
+      ),
+      if (_itemCount > _disabledIndex)
+        buildSwitchProperty(
+          title: l10n.navBarDisableItem,
+          value: _disabled,
+          onChanged: (v) => setState(() {
+            _disabled = v;
+            if (v && _selectedIndex == _disabledIndex) _selectedIndex = 0;
+          }),
+        ),
     ];
-  }
-
-  Widget _buildOnColorProperty() {
-    return SDGASwitchListTile(
-      value: _onColor,
-      title: const Text('On Color'),
-      onChanged: (value) => setState(() => _onColor = value),
-    );
-  }
-
-  Widget _buildShowBadgeProperty() {
-    return SDGASwitchListTile(
-      value: _showBadge,
-      title: const Text('Show Badge'),
-      onChanged: (value) => setState(() => _showBadge = value),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disable Profile Item'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildItemCountProperty() {
-    return buildSelectionProperty(
-      title: 'Item Count',
-      value: _itemCount.toString(),
-      values: [2, 3, 4, 5],
-      getText: (item) => item.toString(),
-      onSelected: (item) => setState(() {
-        _itemCount = item;
-        if (_selectedIndex >= item) {
-          _selectedIndex = item - 1;
-        }
-      }),
-    );
-  }
-
-  Widget _buildSelectedIndexProperty() {
-    return buildSelectionProperty(
-      title: 'Selected Index',
-      value: _selectedIndex.toString(),
-      values: List.generate(_itemCount, (index) => index),
-      getText: (item) => '$item (${_getItemTitle(item)})',
-      onSelected: (item) => setState(() => _selectedIndex = item),
-    );
   }
 }

@@ -5,11 +5,11 @@ maintainer: OGhareeb
 homepage: https://design.dga.gov.sa/
 repository: https://github.com/FlutterREDF/sdga_design_system
 screenshots:
-  - description: Cards Screenshot
+  - description: The example app's component catalog in light and dark mode
+    path: screens/screenshot_home.png
+  - description: SDGACard in light and dark mode
     path: screens/screenshot_cards.png
-  - description: Drawer Screenshot
-    path: screens/screenshot_drawer.png
-  - description: Text Inputs Screenshot
+  - description: SDGATextField with a label and helper text in light and dark mode
     path: screens/screenshot_text_input.png
 
 environment:

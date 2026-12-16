@@ -1,0 +1,365 @@
+import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:sdga_design_system/sdga_design_system.dart';
+
+List<SDGAFilterOption<String>> _cities(AppLocalizations l10n) => [
+  SDGAFilterOption(value: 'riyadh', label: l10n.cityRiyadh, count: 22),
+  SDGAFilterOption(value: 'jeddah', label: l10n.cityJeddah, count: 18),
+  SDGAFilterOption(value: 'makkah', label: l10n.cityMakkah, count: 9),
+  SDGAFilterOption(value: 'madinah', label: l10n.cityMadinah, count: 7),
+  SDGAFilterOption(value: 'dammam', label: l10n.cityDammam, count: 5),
+  SDGAFilterOption(
+    value: 'abha',
+    label: l10n.cityAbha,
+    count: 0,
+    enabled: false,
+  ),
+];
+
+List<SDGAFilterOption<String>> _sorts(AppLocalizations l10n) => [
+  SDGAFilterOption(value: 'newest', label: l10n.filtrationSortNewest),
+  SDGAFilterOption(value: 'oldest', label: l10n.filtrationSortOldest),
+  SDGAFilterOption(value: 'mostViewed', label: l10n.filtrationSortMostViewed),
+];
+
+List<SDGAFilterOption<String>> _statuses(AppLocalizations l10n) => [
+  SDGAFilterOption(value: 'open', label: l10n.filtrationStatusOpen),
+  SDGAFilterOption(value: 'inReview', label: l10n.filtrationStatusInReview),
+  SDGAFilterOption(value: 'closed', label: l10n.filtrationStatusClosed),
+];
+
+List<SDGAFilterOption<String>> _topics(AppLocalizations l10n) => [
+  SDGAFilterOption(value: 'health', label: l10n.filtrationTopicHealth),
+  SDGAFilterOption(value: 'education', label: l10n.filtrationTopicEducation),
+  SDGAFilterOption(value: 'transport', label: l10n.filtrationTopicTransport),
+  SDGAFilterOption(value: 'housing', label: l10n.filtrationTopicHousing),
+];
+
+List<SDGAFilterOption<String>> _ratings(AppLocalizations l10n) => [
+  SDGAFilterOption(
+    value: 'highest',
+    label: l10n.filtrationRatingHighest,
+    count: 22,
+  ),
+  SDGAFilterOption(
+    value: 'lowest',
+    label: l10n.filtrationRatingLowest,
+    count: 22,
+  ),
+];
+
+/// The label of the option with [value] in [options].
+String _labelOf(List<SDGAFilterOption<String>> options, String value) =>
+    options.firstWhere((option) => option.value == value).label;
+
+const RangeValues _fullRange = RangeValues(0, 100);
+
+/// The filter values. The page keeps the applied ones, and the panel edits a
+/// copy (the draft) until "Apply" is pressed.
+class _Filters {
+  Set<String> cities = {};
+  String? sort;
+  String? status;
+  Set<String> tags = {};
+  RangeValues score = _fullRange;
+  String minPrice = '';
+  String maxPrice = '';
+  DateTime? date;
+  String? rating;
+  double stars = 0;
+
+  _Filters copy() => _Filters()
+    ..cities = Set.of(cities)
+    ..sort = sort
+    ..status = status
+    ..tags = Set.of(tags)
+    ..score = score
+    ..minPrice = minPrice
+    ..maxPrice = maxPrice
+    ..date = date
+    ..rating = rating
+    ..stars = stars;
+
+  int get count =>
+      cities.length +
+      tags.length +
+      [sort, status, date, rating].whereType<Object>().length +
+      (score != _fullRange ? 1 : 0) +
+      (minPrice.isNotEmpty || maxPrice.isNotEmpty ? 1 : 0) +
+      (stars > 0 ? 1 : 0);
+}
+
+enum _Presentation { automatic, bottomSheet, anchored }
+
+class FiltrationPage extends BaseComponentsPage {
+  const FiltrationPage({super.key});
+
+  @override
+  State<FiltrationPage> createState() => _FiltrationPageState();
+}
+
+class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
+  _Filters _applied = _Filters()..cities = {'riyadh', 'jeddah'};
+  SDGAFilterPlacement _placement = SDGAFilterPlacement.start;
+  _Presentation _presentation = _Presentation.automatic;
+  bool _inlinePanel = false;
+  bool _search = true;
+  bool _collapse = true;
+
+  // The panel shown inline edits this draft directly.
+  late _Filters _inlineDraft = _applied.copy();
+
+  @override
+  bool get wrapWithFill => false;
+
+  Future<void> _openFilters(BuildContext buttonContext) async {
+    _Filters draft = _applied.copy();
+    await showSDGAFilterPanel<void>(
+      context: buttonContext,
+      placement: _placement,
+      asBottomSheet: switch (_presentation) {
+        _Presentation.automatic => null,
+        _Presentation.bottomSheet => true,
+        _Presentation.anchored => false,
+      },
+      builder: (context, setSheetState) => _buildPanel(
+        draft,
+        update: (change) => setSheetState(() => change(draft)),
+        onApply: () {
+          setState(() => _applied = draft);
+          Navigator.pop(context);
+        },
+        onClear: () => setSheetState(() => draft = _Filters()),
+      ),
+    );
+  }
+
+  SDGAFilterPanel _buildPanel(
+    _Filters filters, {
+    required void Function(void Function(_Filters filters) change) update,
+    required VoidCallback onApply,
+    required VoidCallback onClear,
+  }) {
+    return SDGAFilterPanel(
+      title: Text(l10n.filtrationTitle),
+      applyLabel: Text(l10n.filtrationApply(filters.count)),
+      onApply: onApply,
+      clearLabel: Text(l10n.filtrationClear),
+      onClear: onClear,
+      sections: [
+        SDGAFilterSection<String>.checkboxes(
+          title: l10n.filtrationCity,
+          summary: '(${l10n.filtrationSelectedCount(filters.cities.length)})',
+          options: _cities(l10n),
+          values: filters.cities,
+          onChanged: (value) => update((f) => f.cities = value),
+          searchHintText: _search ? l10n.filtrationSearchHint : null,
+          collapsedCount: _collapse ? 3 : null,
+        ),
+        SDGAFilterSection<String>.singleSelect(
+          title: l10n.filtrationSort,
+          options: _sorts(l10n),
+          value: filters.sort,
+          toggleable: true,
+          onChanged: (value) => update((f) => f.sort = value),
+        ),
+        SDGAFilterSection<String>.radio(
+          title: l10n.filtrationStatus,
+          options: _statuses(l10n),
+          value: filters.status,
+          toggleable: true,
+          onChanged: (value) => update((f) => f.status = value),
+        ),
+        SDGAFilterSection<String>.chips(
+          title: l10n.filtrationTopics,
+          options: _topics(l10n),
+          values: filters.tags,
+          onChanged: (value) => update((f) => f.tags = value),
+        ),
+        SDGAFilterSection.rangeSlider(
+          title: l10n.filtrationScore,
+          values: filters.score,
+          min: _fullRange.start,
+          max: _fullRange.end,
+          divisions: 20,
+          valueFormatter: (value) => value.round().toString(),
+          onChanged: (value) => update((f) => f.score = value),
+        ),
+        SDGAFilterSection.textRange(
+          title: l10n.filtrationPrice,
+          start: filters.minPrice,
+          end: filters.maxPrice,
+          startLabel: l10n.filtrationPriceMin,
+          endLabel: l10n.filtrationPriceMax,
+          startHintText: '0',
+          endHintText: '10000',
+          suffixText: l10n.filtrationCurrency,
+          onStartChanged: (value) => update((f) => f.minPrice = value),
+          onEndChanged: (value) => update((f) => f.maxPrice = value),
+        ),
+        SDGAFilterSection.date(
+          title: l10n.filtrationDate,
+          value: filters.date,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onChanged: (value) => update((f) => f.date = value),
+        ),
+        SDGAFilterSection<String>.singleSelect(
+          title: l10n.filtrationRating,
+          options: _ratings(l10n),
+          value: filters.rating,
+          toggleable: true,
+          onChanged: (value) => update((f) => f.rating = value),
+        ),
+        SDGAFilterSection(
+          title: l10n.filtrationStars,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SDGARatingBar(
+              value: filters.stars,
+              allowFractions: false,
+              onChanged: (value) => update((f) => f.stars = value),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<SDGAAppliedFilter> _appliedFilters() {
+    final _Filters f = _applied;
+    SDGAAppliedFilter chip(String label, void Function() remove) =>
+        SDGAAppliedFilter(
+          key: ValueKey(label),
+          label: Text(label),
+          deleteButtonTooltipMessage: l10n.filtrationRemove(label),
+          onDeleted: () => setState(remove),
+        );
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
+    return [
+      for (final city in f.cities)
+        chip(_labelOf(_cities(l10n), city), () => f.cities.remove(city)),
+      if (f.sort != null)
+        chip(_labelOf(_sorts(l10n), f.sort!), () => f.sort = null),
+      if (f.status != null)
+        chip(_labelOf(_statuses(l10n), f.status!), () => f.status = null),
+      for (final tag in f.tags)
+        chip(_labelOf(_topics(l10n), tag), () => f.tags.remove(tag)),
+      if (f.score != _fullRange)
+        chip(
+          l10n.filtrationScoreChip(f.score.start.round(), f.score.end.round()),
+          () => f.score = _fullRange,
+        ),
+      if (f.minPrice.isNotEmpty || f.maxPrice.isNotEmpty)
+        chip(l10n.filtrationPriceChip(f.minPrice, f.maxPrice), () {
+          f.minPrice = '';
+          f.maxPrice = '';
+        }),
+      if (f.date != null)
+        chip(localizations.formatCompactDate(f.date!), () => f.date = null),
+      if (f.rating != null)
+        chip(_labelOf(_ratings(l10n), f.rating!), () => f.rating = null),
+      if (f.stars > 0)
+        chip(l10n.filtrationStarsChip(f.stars.round()), () => f.stars = 0),
+    ];
+  }
+
+  @override
+  Widget buildContent() {
+    final CrossAxisAlignment alignment = switch (_placement) {
+      SDGAFilterPlacement.start => CrossAxisAlignment.start,
+      SDGAFilterPlacement.center => CrossAxisAlignment.center,
+      SDGAFilterPlacement.end => CrossAxisAlignment.end,
+    };
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: Column(
+        crossAxisAlignment: alignment,
+        children: [
+          SDGAFilterBar(
+            placement: _placement,
+            button: Builder(
+              builder: (buttonContext) => SDGAFilterButton(
+                focusNode: focusNode,
+                activeCount: _applied.count,
+                onPressed: () => _openFilters(buttonContext),
+              ),
+            ),
+            appliedFilters: _appliedFilters(),
+          ),
+          if (_inlinePanel) ...[
+            const SizedBox(height: SDGANumbers.spacingXL),
+            // A panel placed in the layout, as a side column would be on a
+            // tablet. It scrolls inside its fixed height.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320, maxHeight: 480),
+              child: _buildPanel(
+                _inlineDraft,
+                update: (change) => setState(() => change(_inlineDraft)),
+                onApply: () => setState(() => _applied = _inlineDraft.copy()),
+                onClear: () => setState(() => _inlineDraft = _Filters()),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _placementLabel(SDGAFilterPlacement placement) => switch (placement) {
+    SDGAFilterPlacement.start => l10n.filtrationPlacementStart,
+    SDGAFilterPlacement.center => l10n.filtrationPlacementCenter,
+    SDGAFilterPlacement.end => l10n.filtrationPlacementEnd,
+  };
+
+  String _presentationLabel(_Presentation presentation) =>
+      switch (presentation) {
+        _Presentation.automatic => l10n.filtrationPresentationAutomatic,
+        _Presentation.bottomSheet => l10n.filtrationPresentationSheet,
+        _Presentation.anchored => l10n.filtrationPresentationAnchored,
+      };
+
+  @override
+  List<Widget> buildProperties() {
+    return [
+      buildFocusProperty(),
+      buildSelectionProperty(
+        title: l10n.filtrationPlacement,
+        value: _placementLabel(_placement),
+        values: SDGAFilterPlacement.values,
+        getText: _placementLabel,
+        onSelected: (item) => setState(() => _placement = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.filtrationPresentation,
+        value: _presentationLabel(_presentation),
+        values: _Presentation.values,
+        getText: _presentationLabel,
+        onSelected: (item) => setState(() => _presentation = item),
+      ),
+      _switch(l10n.filtrationSearchField, _search, (v) => _search = v),
+      _switch(l10n.filtrationCollapse, _collapse, (v) => _collapse = v),
+      buildSwitchProperty(
+        title: l10n.filtrationInlinePanel,
+        subtitle: l10n.filtrationInlinePanelHint,
+        value: _inlinePanel,
+        onChanged: (v) => setState(() {
+          _inlinePanel = v;
+          _inlineDraft = _applied.copy();
+        }),
+      ),
+    ];
+  }
+
+  Widget _switch(String title, bool value, void Function(bool) update) {
+    return buildSwitchProperty(
+      title: title,
+      value: value,
+      onChanged: (v) => setState(() => update(v)),
+    );
+  }
+}

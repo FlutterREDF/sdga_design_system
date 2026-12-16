@@ -1,6 +1,52 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+
+/// The steps (title, description) of a sample government service request,
+/// shared by the stepper demos.
+List<(String, String)> demoServiceSteps(AppLocalizations l10n) => [
+  (l10n.serviceStepPersonalTitle, l10n.serviceStepPersonalDescription),
+  (l10n.serviceStepAddressTitle, l10n.serviceStepAddressDescription),
+  (l10n.serviceStepDocumentsTitle, l10n.serviceStepDocumentsDescription),
+  (l10n.serviceStepPaymentTitle, l10n.serviceStepPaymentDescription),
+  (l10n.serviceStepReviewTitle, l10n.serviceStepReviewDescription),
+  (l10n.serviceStepDoneTitle, l10n.serviceStepDoneDescription),
+];
+
+/// Back and Next buttons that move a stepper demo between its steps.
+Widget buildStepButtons({
+  required AppLocalizations l10n,
+  required int current,
+  required int count,
+  required ValueChanged<int> onChanged,
+  FocusNode? focusNode,
+  bool onColor = false,
+}) {
+  return Wrap(
+    spacing: SDGANumbers.spacingMD,
+    runSpacing: SDGANumbers.spacingMD,
+    alignment: WrapAlignment.center,
+    children: [
+      SDGAButton(
+        focusNode: focusNode,
+        style: SDGAButtonStyle.secondary,
+        size: SDGAWidgetSize.small,
+        onColor: onColor,
+        onPressed: current > 0 ? () => onChanged(current - 1) : null,
+        child: Text(l10n.stepBack),
+      ),
+      SDGAButton(
+        style: SDGAButtonStyle.secondary,
+        size: SDGAWidgetSize.small,
+        onColor: onColor,
+        onPressed: current < count - 1 ? () => onChanged(current + 1) : null,
+        child: Text(l10n.stepNext),
+      ),
+    ],
+  );
+}
 
 class StepperPage extends BaseComponentsPage {
   const StepperPage({super.key});
@@ -10,23 +56,23 @@ class StepperPage extends BaseComponentsPage {
 }
 
 class _StepperPageState extends BaseComponentsPageState<StepperPage> {
+  static const int _count = 5;
+
   SDGAStepperStyle _style = SDGAStepperStyle.circle;
   Axis _axis = Axis.vertical;
   bool _canPressCompletedSteps = true;
   bool _canPressUpcomingSteps = false;
   bool _showTitle = true;
-  bool _enabled = true;
+  bool _interactive = true;
   bool _showDescription = true;
   bool _enableAnimations = true;
   int _currentStep = 2;
   int _selectedStep = 2;
 
   @override
-  bool get wrapWithFill => _axis == Axis.horizontal;
-
-  @override
   Widget buildContent() {
-    final Widget child = SDGAStepper(
+    final steps = demoServiceSteps(l10n).take(_count);
+    final Widget stepper = SDGAStepper(
       style: _style,
       direction: _axis,
       enableAnimations: _enableAnimations,
@@ -34,158 +80,103 @@ class _StepperPageState extends BaseComponentsPageState<StepperPage> {
       canPressUpcomingSteps: _canPressUpcomingSteps,
       currentStepIndex: _currentStep,
       selectedStepIndex: _selectedStep,
-      onStepSelected: _enabled
-          ? (step) {
-              setState(() => _selectedStep = step);
-            }
+      onStepSelected: _interactive
+          ? (step) => setState(() => _selectedStep = step)
           : null,
       steps: [
-        SDGAStep(
-          title: _showTitle ? 'Step One' : null,
-          description: _showDescription ? 'This is step description' : null,
-        ),
-        SDGAStep(
-          title: _showTitle ? 'Step Two' : null,
-          description: _showDescription ? 'This is step description' : null,
-        ),
-        SDGAStep(
-          title: _showTitle ? 'Step Three' : null,
-          description: _showDescription ? 'This is step description' : null,
-        ),
-        SDGAStep(
-          title: _showTitle ? 'Step Four' : null,
-          description: _showDescription ? 'This is step description' : null,
-        ),
+        for (final (title, description) in steps)
+          SDGAStep(
+            title: _showTitle ? title : null,
+            description: _showDescription ? description : null,
+          ),
       ],
     );
-    switch (_axis) {
-      case Axis.horizontal:
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: SDGANumbers.spacingLG,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXL),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_axis == Axis.horizontal)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: SDGANumbers.spacingLG,
+              ),
+              child: stepper,
+            )
+          else
+            stepper,
+          const SizedBox(height: SDGANumbers.spacingXL),
+          buildStepButtons(
+            l10n: l10n,
+            focusNode: focusNode,
+            current: _currentStep,
+            count: _count,
+            onChanged: (step) => setState(() {
+              _currentStep = step;
+              _selectedStep = step;
+            }),
           ),
-          child: child,
-        );
-      case Axis.vertical:
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingLG),
-          child: child,
-        );
-    }
+        ],
+      ),
+    );
   }
 
   @override
   List<Widget> buildProperties() {
     return [
-      _buildNextStepProperty(),
-      _buildPreviousStepProperty(),
-      _buildDirectionProperty(),
-      _buildStyleProperty(),
-      _buildShowTitleProperty(),
-      _buildShowDescriptionProperty(),
-      _buildEnableAnimationsProperty(),
-      _buildEnabledProperty(),
-      if (_enabled) ...[
-        _buildCompletedIntractableProperty(),
-        _buildUpcomingIntractableProperty(),
+      buildFocusProperty(),
+      buildSelectionProperty(
+        title: l10n.propOrientation,
+        value: _axis.label(l10n),
+        values: Axis.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _axis = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _styleLabel(_style),
+        values: SDGAStepperStyle.values,
+        getText: _styleLabel,
+        onSelected: (item) => setState(() => _style = item),
+      ),
+      buildSwitchProperty(
+        title: l10n.stepperShowTitle,
+        value: _showTitle,
+        onChanged: (v) => setState(() => _showTitle = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.stepperShowDescription,
+        value: _showDescription,
+        onChanged: (v) => setState(() => _showDescription = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.stepperAnimations,
+        value: _enableAnimations,
+        onChanged: (v) => setState(() => _enableAnimations = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propInteractive,
+        value: _interactive,
+        onChanged: (v) => setState(() => _interactive = v),
+      ),
+      if (_interactive) ...[
+        buildSwitchProperty(
+          title: l10n.stepperCompletedSteps,
+          value: _canPressCompletedSteps,
+          onChanged: (v) => setState(() => _canPressCompletedSteps = v),
+        ),
+        buildSwitchProperty(
+          title: l10n.stepperUpcomingSteps,
+          value: _canPressUpcomingSteps,
+          onChanged: (v) => setState(() => _canPressUpcomingSteps = v),
+        ),
       ],
     ];
   }
 
-  Widget _buildNextStepProperty() {
-    return SDGAListTile(
-      title: const Text("Next Step"),
-      onTap: () {
-        if (_currentStep < 3) {
-          setState(() {
-            _currentStep++;
-            _selectedStep = _currentStep;
-          });
-        }
-      },
-    );
-  }
-
-  Widget _buildPreviousStepProperty() {
-    return SDGAListTile(
-      title: const Text("Previous Step"),
-      onTap: () {
-        if (_currentStep > 0) {
-          setState(() {
-            _currentStep--;
-            _selectedStep = _currentStep;
-          });
-        }
-      },
-    );
-  }
-
-  Widget _buildDirectionProperty() {
-    return buildSelectionProperty(
-      title: 'Direction',
-      value: _axis.name,
-      values: Axis.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _axis = item),
-    );
-  }
-
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAStepperStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  Widget _buildEnableAnimationsProperty() {
-    return SDGASwitchListTile(
-      value: _enableAnimations,
-      title: const Text('Enable Animations'),
-      onChanged: (value) => setState(() => _enableAnimations = value),
-    );
-  }
-
-  Widget _buildShowTitleProperty() {
-    return SDGASwitchListTile(
-      value: _showTitle,
-      title: const Text('Show Title'),
-      onChanged: (value) => setState(() => _showTitle = value),
-    );
-  }
-
-  Widget _buildShowDescriptionProperty() {
-    return SDGASwitchListTile(
-      value: _showDescription,
-      title: const Text('Show Description'),
-      onChanged: (value) => setState(() => _showDescription = value),
-    );
-  }
-
-  Widget _buildEnabledProperty() {
-    return SDGASwitchListTile(
-      value: _enabled,
-      title: const Text('Intractable'),
-      onChanged: (value) => setState(() => _enabled = value),
-    );
-  }
-
-  Widget _buildCompletedIntractableProperty() {
-    return SDGASwitchListTile(
-      value: _canPressCompletedSteps,
-      title: const Text('Allow switching to completed steps?'),
-      onChanged: (value) => setState(() => _canPressCompletedSteps = value),
-    );
-  }
-
-  Widget _buildUpcomingIntractableProperty() {
-    return SDGASwitchListTile(
-      value: _canPressUpcomingSteps,
-      title: const Text('Allow switching to upcoming steps?'),
-      onChanged: (value) => setState(() => _canPressUpcomingSteps = value),
-    );
-  }
+  String _styleLabel(SDGAStepperStyle style) => switch (style) {
+    SDGAStepperStyle.circle => l10n.stepperStyleCircle,
+    SDGAStepperStyle.dot => l10n.stepperStyleDot,
+  };
 }

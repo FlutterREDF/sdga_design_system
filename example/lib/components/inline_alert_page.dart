@@ -1,7 +1,10 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
-import 'package:sdga_icons/sdga_icons.dart';
+
+import 'alert_examples.dart';
 
 class InlineAlertPage extends BaseComponentsPage {
   const InlineAlertPage({super.key});
@@ -13,6 +16,7 @@ class InlineAlertPage extends BaseComponentsPage {
 class _InlineAlertPageState extends BaseComponentsPageState<InlineAlertPage> {
   SDGAAlertType _type = SDGAAlertType.success;
   bool _dismissible = false;
+  bool _dismissed = false;
   bool _showHelperText = true;
   bool _showActions = true;
   bool _coloredBackground = true;
@@ -21,85 +25,74 @@ class _InlineAlertPageState extends BaseComponentsPageState<InlineAlertPage> {
   Widget buildContent() {
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-      child: SDGAInlineAlert(
-        type: _type,
-        coloredBackground: _coloredBackground,
-        title: const Text('Alert message title'),
-        icon: const Icon(SDGAIconsStroke.helpCircle),
-        onDismissPressed: _dismissible ? () {} : null,
-        helperText: _showHelperText
-            ? const Text('When the alert needs a further detailed explanation')
-            : null,
-        actions: _showActions
-            ? [
-                SDGAButton(
-                  style: SDGAButtonStyle.subtle,
-                  size: SDGAWidgetSize.small,
-                  child: const Text('Button'),
-                  onPressed: () {},
-                ),
-                SDGAButton(
-                  style: SDGAButtonStyle.subtle,
-                  size: SDGAWidgetSize.small,
-                  child: const Text('Button'),
-                  onPressed: () {},
-                ),
-              ]
-            : null,
-      ),
+      child: _dismissed
+          ? DismissedAlert(
+              onShowAgain: () => setState(() => _dismissed = false),
+            )
+          : SDGAInlineAlert(
+              type: _type,
+              coloredBackground: _coloredBackground,
+              title: Text(_type.exampleTitle(l10n)),
+              icon: Icon(_type.exampleIcon),
+              onDismissPressed: _dismissible
+                  ? () => setState(() => _dismissed = true)
+                  : null,
+              helperText: _showHelperText
+                  ? Text(_type.exampleHelper(l10n))
+                  : null,
+              actions: _showActions
+                  ? [
+                      SDGAButton(
+                        style: SDGAButtonStyle.subtle,
+                        size: SDGAWidgetSize.small,
+                        onPressed: () {},
+                        child: Text(l10n.alertActionDetails),
+                      ),
+                      SDGAButton(
+                        style: SDGAButtonStyle.subtle,
+                        size: SDGAWidgetSize.small,
+                        onPressed: () {},
+                        child: Text(l10n.alertActionLater),
+                      ),
+                    ]
+                  : null,
+            ),
     );
   }
 
   @override
   List<Widget> buildProperties() {
     return [
-      _buildTypeProperty(),
-      _buildColoredBackgroundProperty(),
-      _buildDismissibleProperty(),
-      _buildShowHelperTextProperty(),
-      _buildShowActionsProperty(),
+      buildSelectionProperty(
+        title: l10n.propType,
+        value: _type.label(l10n),
+        values: SDGAAlertType.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _type = item),
+      ),
+      buildSwitchProperty(
+        title: l10n.alertPropColoredBackground,
+        value: _coloredBackground,
+        onChanged: (v) => setState(() => _coloredBackground = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propHelperText,
+        value: _showHelperText,
+        onChanged: (v) => setState(() => _showHelperText = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propActions,
+        value: _showActions,
+        onChanged: (v) => setState(() => _showActions = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.alertPropDismissible,
+        value: _dismissible,
+        onChanged: (v) => setState(() {
+          _dismissible = v;
+          _dismissed = false;
+        }),
+      ),
     ];
-  }
-
-  Widget _buildTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Type',
-      value: _type.name,
-      values: SDGAAlertType.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _type = item),
-    );
-  }
-
-  Widget _buildColoredBackgroundProperty() {
-    return SDGASwitchListTile(
-      value: _coloredBackground,
-      title: const Text('Colored Background'),
-      onChanged: (value) => setState(() => _coloredBackground = value),
-    );
-  }
-
-  Widget _buildDismissibleProperty() {
-    return SDGASwitchListTile(
-      value: _dismissible,
-      title: const Text('Dismissible'),
-      onChanged: (value) => setState(() => _dismissible = value),
-    );
-  }
-
-  Widget _buildShowHelperTextProperty() {
-    return SDGASwitchListTile(
-      value: _showHelperText,
-      title: const Text('Show Helper Text'),
-      onChanged: (value) => setState(() => _showHelperText = value),
-    );
-  }
-
-  Widget _buildShowActionsProperty() {
-    return SDGASwitchListTile(
-      value: _showActions,
-      title: const Text('Show Actions'),
-      onChanged: (value) => setState(() => _showActions = value),
-    );
   }
 }

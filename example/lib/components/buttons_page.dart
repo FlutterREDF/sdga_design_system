@@ -1,20 +1,69 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_icons/sdga_icons.dart';
 
-enum _SDGAButtonType {
-  button('Button'),
-  destructiveButton('Destructive Button'),
-  icon('Icon'),
-  destructiveIcon('Destructive Icon'),
-  menu('Menu'),
-  fab('Fab'),
-  close('Close');
+enum _ButtonType {
+  button,
+  icon,
+  destructiveButton,
+  destructiveIcon,
+  menu,
+  fab,
+  close;
 
-  final String text;
+  String label(AppLocalizations l10n) => switch (this) {
+    _ButtonType.button => l10n.buttonsTypeButton,
+    _ButtonType.icon => l10n.buttonsTypeIcon,
+    _ButtonType.destructiveButton => l10n.buttonsTypeDestructive,
+    _ButtonType.destructiveIcon => l10n.buttonsTypeDestructiveIcon,
+    _ButtonType.menu => l10n.buttonsTypeMenu,
+    _ButtonType.fab => l10n.buttonsTypeFab,
+    _ButtonType.close => l10n.buttonsTypeClose,
+  };
 
-  const _SDGAButtonType(this.text);
+  bool get hasLabel =>
+      this == _ButtonType.button ||
+      this == _ButtonType.destructiveButton ||
+      this == _ButtonType.menu ||
+      this == _ButtonType.fab;
+
+  bool get destructive =>
+      this == _ButtonType.destructiveButton ||
+      this == _ButtonType.destructiveIcon;
 }
+
+String _styleLabel(AppLocalizations l10n, SDGAButtonStyle style) =>
+    switch (style) {
+      SDGAButtonStyle.primaryBrand => l10n.buttonsStylePrimaryBrand,
+      SDGAButtonStyle.primaryNeutral => l10n.buttonsStylePrimaryNeutral,
+      SDGAButtonStyle.secondary => l10n.optSecondary,
+      SDGAButtonStyle.secondaryOutline => l10n.buttonsStyleSecondaryOutline,
+      SDGAButtonStyle.subtle => l10n.buttonsStyleSubtle,
+      SDGAButtonStyle.transparent => l10n.buttonsStyleTransparent,
+    };
+
+String _destructiveStyleLabel(
+  AppLocalizations l10n,
+  SDGADestructiveButtonStyle style,
+) => switch (style) {
+  SDGADestructiveButtonStyle.primary => l10n.optPrimary,
+  SDGADestructiveButtonStyle.secondary => l10n.optSecondary,
+  SDGADestructiveButtonStyle.secondaryOutline =>
+    l10n.buttonsStyleSecondaryOutline,
+  SDGADestructiveButtonStyle.subtle => l10n.buttonsStyleSubtle,
+  SDGADestructiveButtonStyle.transparent => l10n.buttonsStyleTransparent,
+};
+
+String _closeSizeLabel(AppLocalizations l10n, SDGACloseButtonSize size) =>
+    switch (size) {
+      SDGACloseButtonSize.xSmall => l10n.optExtraSmall,
+      SDGACloseButtonSize.small => l10n.optSmall,
+      SDGACloseButtonSize.medium => l10n.optMedium,
+      SDGACloseButtonSize.large => l10n.optLarge,
+    };
 
 class ButtonsPage extends BaseComponentsPage {
   const ButtonsPage({super.key});
@@ -24,263 +73,280 @@ class ButtonsPage extends BaseComponentsPage {
 }
 
 class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
-  _SDGAButtonType _type = _SDGAButtonType.button;
+  _ButtonType _type = _ButtonType.button;
   SDGAWidgetSize _size = SDGAWidgetSize.large;
   SDGACloseButtonSize _closeSize = SDGACloseButtonSize.large;
   SDGAButtonStyle _style = SDGAButtonStyle.primaryBrand;
   SDGAFabButtonStyle _fabStyle = SDGAFabButtonStyle.primaryBrand;
   SDGADestructiveButtonStyle _destructiveStyle =
       SDGADestructiveButtonStyle.primary;
+  bool _allStyles = false;
   bool _disabled = false;
   bool _onColor = false;
+  bool _leadingIcon = true;
   bool _trailingIcon = false;
-  bool _leadingIcon = false;
-  bool _showLabel = false;
+  bool _showLabel = true;
+  bool _longLabel = false;
+  bool _singleLine = false;
+
+  int? get _maxLines => _longLabel && _singleLine ? 1 : null;
+
+  VoidCallback? get _onPressed => _disabled ? null : () {};
 
   @override
   Key? get contentKey => ValueKey(_type);
 
   @override
+  bool get wrapWithFill => !_allStyles;
+
+  @override
   Color? get backgroundColor =>
       _onColor ? SDGAColorScheme.of(context).backgrounds.saFlag : null;
 
+  Widget _label() {
+    if (_longLabel) return Text(l10n.buttonsLongText);
+    return Text(switch (_type) {
+      _ButtonType.destructiveButton => l10n.delete,
+      _ButtonType.menu => l10n.buttonsMenuLabel,
+      _ButtonType.fab => l10n.buttonsFabLabel,
+      _ => l10n.buttonsLabel,
+    });
+  }
+
   @override
   Widget buildContent() {
+    final bool canShowAll = _canShowAllStyles;
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: _allStyles && canShowAll
+          ? Wrap(
+              spacing: SDGANumbers.spacingXL,
+              runSpacing: SDGANumbers.spacingXL,
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final (index, style) in _styles.indexed)
+                  _buildButton(style: style, focus: index == 0),
+              ],
+            )
+          : _buildButton(focus: true),
+    );
+  }
+
+  bool get _canShowAllStyles => _type != _ButtonType.close;
+
+  List<Object> get _styles => switch (_type) {
+    _ButtonType.destructiveButton ||
+    _ButtonType.destructiveIcon => SDGADestructiveButtonStyle.values,
+    _ButtonType.fab => SDGAFabButtonStyle.values,
+    _ => SDGAButtonStyle.values,
+  };
+
+  /// [style] overrides the selected style (for "show all styles").
+  Widget _buildButton({Object? style, required bool focus}) {
+    final FocusNode? node = focus ? focusNode : null;
+    final SDGAButtonStyle buttonStyle = style is SDGAButtonStyle
+        ? style
+        : _style;
+    final SDGADestructiveButtonStyle destructiveStyle =
+        style is SDGADestructiveButtonStyle ? style : _destructiveStyle;
+    final SDGAFabButtonStyle fabStyle = style is SDGAFabButtonStyle
+        ? style
+        : _fabStyle;
+    final Widget? leading = _leadingIcon
+        ? Icon(
+            _type.destructive
+                ? SDGAIconsStroke.delete02
+                : SDGAIconsStroke.add01,
+          )
+        : null;
+    final Widget? trailing = _trailingIcon
+        ? const Icon(SDGAIconsStroke.checkmarkCircle02)
+        : null;
+
     switch (_type) {
-      case _SDGAButtonType.button:
+      case _ButtonType.button:
         return SDGAButton(
           size: _size,
-          style: _style,
+          style: buttonStyle,
           onColor: _onColor,
-          leadingIcon: _leadingIcon ? const Icon(Icons.share) : null,
-          trailingIcon: _trailingIcon ? const Icon(Icons.favorite) : null,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
-          child: const Text('Button'),
+          leadingIcon: leading,
+          trailingIcon: trailing,
+          onPressed: _onPressed,
+          focusNode: node,
+          maxLines: _maxLines,
+          child: _label(),
         );
-      case _SDGAButtonType.icon:
+      case _ButtonType.icon:
         return SDGAButton.icon(
-          icon: const Icon(Icons.share),
+          icon: const Icon(SDGAIconsStroke.share08),
+          tooltip: l10n.buttonsShare,
           size: _size,
-          style: _style,
+          style: buttonStyle,
           onColor: _onColor,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
+          onPressed: _onPressed,
+          focusNode: node,
         );
-      case _SDGAButtonType.destructiveButton:
+      case _ButtonType.destructiveButton:
         return SDGAButton.destructive(
           size: _size,
-          style: _destructiveStyle,
+          style: destructiveStyle,
           onColor: _onColor,
-          leadingIcon: _leadingIcon ? const Icon(Icons.share) : null,
-          trailingIcon: _trailingIcon ? const Icon(Icons.favorite) : null,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
-          child: const Text('Button'),
+          leadingIcon: leading,
+          trailingIcon: trailing,
+          onPressed: _onPressed,
+          focusNode: node,
+          maxLines: _maxLines,
+          child: _label(),
         );
-      case _SDGAButtonType.destructiveIcon:
+      case _ButtonType.destructiveIcon:
         return SDGAButton.destructiveIcon(
-          icon: const Icon(Icons.share),
+          icon: const Icon(SDGAIconsStroke.delete02),
+          tooltip: l10n.delete,
           size: _size,
-          style: _destructiveStyle,
+          style: destructiveStyle,
           onColor: _onColor,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
+          onPressed: _onPressed,
+          focusNode: node,
         );
-      case _SDGAButtonType.menu:
+      case _ButtonType.menu:
         return SDGAButton.menu(
           size: _size,
-          style: _style,
-          leadingIcon: _leadingIcon ? const Icon(Icons.share) : null,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
-          child: _showLabel ? const Text('Button') : null,
+          style: buttonStyle,
+          leadingIcon: leading,
+          onPressed: _onPressed,
+          focusNode: node,
+          maxLines: _maxLines,
+          tooltip: _showLabel ? null : l10n.buttonsMenuLabel,
+          child: _showLabel ? _label() : null,
         );
-      case _SDGAButtonType.close:
+      case _ButtonType.close:
         return SDGAButton.close(
           size: _closeSize,
           onColor: _onColor,
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
+          onPressed: _onPressed,
+          focusNode: node,
         );
-      case _SDGAButtonType.fab:
+      case _ButtonType.fab:
         return SDGAButton.fab(
-          style: _fabStyle,
+          style: fabStyle,
           onColor: _onColor,
-          icon: const Icon(Icons.share),
-          onPressed: _disabled ? null : () {},
-          focusNode: focusNode,
-          child: _showLabel ? const Text('Button') : null,
+          icon: const Icon(SDGAIconsStroke.add01),
+          onPressed: _onPressed,
+          focusNode: node,
+          maxLines: _maxLines,
+          tooltip: _showLabel ? null : l10n.buttonsFabLabel,
+          child: _showLabel ? _label() : null,
         );
     }
   }
 
   @override
   List<Widget> buildProperties() {
-    final children = List<Widget>.from([
+    return [
       buildFocusProperty(),
-      _buildTypeProperty(),
-      if (_type != _SDGAButtonType.fab && _type != _SDGAButtonType.close)
-        _buildSizeProperty(),
-    ]);
-    switch (_type) {
-      case _SDGAButtonType.button:
-        children.addAll([
-          _buildStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-          _buildLeadingIconProperty(),
-          _buildTrailingIconProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.destructiveButton:
-        children.addAll([
-          _buildDestructiveStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-          _buildLeadingIconProperty(),
-          _buildTrailingIconProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.icon:
-        children.addAll([
-          _buildStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.destructiveIcon:
-        children.addAll([
-          _buildDestructiveStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.menu:
-        children.addAll([
-          _buildStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-          _buildShowLabelProperty(),
-          _buildLeadingIconProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.fab:
-        children.addAll([
-          _buildFabStyleProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-          _buildShowLabelProperty(),
-        ]);
-        break;
-      case _SDGAButtonType.close:
-        children.addAll([
-          _buildCloseSizeProperty(),
-          _buildDisabledProperty(),
-          _buildOnColorProperty(),
-        ]);
-        break;
-    }
-    return children;
+      buildSelectionProperty(
+        title: l10n.propType,
+        value: _type.label(l10n),
+        values: _ButtonType.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _type = item),
+      ),
+      if (_type == _ButtonType.close)
+        buildSelectionProperty(
+          title: l10n.propSize,
+          value: _closeSizeLabel(l10n, _closeSize),
+          values: SDGACloseButtonSize.values,
+          getText: (item) => _closeSizeLabel(l10n, item),
+          onSelected: (item) => setState(() => _closeSize = item),
+        )
+      else if (_type != _ButtonType.fab)
+        buildSelectionProperty(
+          title: l10n.propSize,
+          value: _size.label(l10n),
+          values: SDGAWidgetSize.values,
+          getText: (item) => item.label(l10n),
+          onSelected: (item) => setState(() => _size = item),
+        ),
+      ..._buildStyleProperties(),
+      buildSwitchProperty(
+        title: l10n.propDisabled,
+        value: _disabled,
+        onChanged: (v) => setState(() => _disabled = v),
+      ),
+      if (_type != _ButtonType.menu)
+        buildSwitchProperty(
+          title: l10n.propOnColor,
+          value: _onColor,
+          onChanged: (v) => setState(() => _onColor = v),
+        ),
+      if (_type == _ButtonType.menu || _type == _ButtonType.fab)
+        buildSwitchProperty(
+          title: l10n.buttonsShowLabel,
+          value: _showLabel,
+          onChanged: (v) => setState(() => _showLabel = v),
+        ),
+      if (_type == _ButtonType.button ||
+          _type == _ButtonType.destructiveButton ||
+          _type == _ButtonType.menu)
+        buildSwitchProperty(
+          title: l10n.propLeadingIcon,
+          value: _leadingIcon,
+          onChanged: (v) => setState(() => _leadingIcon = v),
+        ),
+      if (_type == _ButtonType.button || _type == _ButtonType.destructiveButton)
+        buildSwitchProperty(
+          title: l10n.propTrailingIcon,
+          value: _trailingIcon,
+          onChanged: (v) => setState(() => _trailingIcon = v),
+        ),
+      if (_type.hasLabel) ...[
+        buildSwitchProperty(
+          title: l10n.controlsLongLabel,
+          value: _longLabel,
+          onChanged: (v) => setState(() => _longLabel = v),
+        ),
+        if (_longLabel)
+          buildSwitchProperty(
+            title: l10n.buttonsSingleLine,
+            value: _singleLine,
+            onChanged: (v) => setState(() => _singleLine = v),
+          ),
+      ],
+    ];
   }
 
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
+  List<Widget> _buildStyleProperties() {
+    if (_type == _ButtonType.close) return const [];
+    final Widget allStyles = buildSwitchProperty(
+      title: l10n.buttonsAllStyles,
+      value: _allStyles,
+      onChanged: (v) => setState(() => _allStyles = v),
     );
-  }
-
-  Widget _buildOnColorProperty() {
-    return SDGASwitchListTile(
-      value: _onColor,
-      title: const Text('On Color'),
-      onChanged: (value) => setState(() => _onColor = value),
-    );
-  }
-
-  Widget _buildLeadingIconProperty() {
-    return SDGASwitchListTile(
-      value: _leadingIcon,
-      title: const Text('Leading Icon'),
-      onChanged: (value) => setState(() => _leadingIcon = value),
-    );
-  }
-
-  Widget _buildTrailingIconProperty() {
-    return SDGASwitchListTile(
-      value: _trailingIcon,
-      title: const Text('Trailing Icon'),
-      onChanged: (value) => setState(() => _trailingIcon = value),
-    );
-  }
-
-  Widget _buildShowLabelProperty() {
-    return SDGASwitchListTile(
-      value: _showLabel,
-      title: const Text('Show Label'),
-      onChanged: (value) => setState(() => _showLabel = value),
-    );
-  }
-
-  Widget _buildTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Type',
-      value: _type.text,
-      values: _SDGAButtonType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _type = item),
-    );
-  }
-
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGAWidgetSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
-
-  Widget _buildCloseSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _closeSize.name,
-      values: SDGACloseButtonSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _closeSize = item),
-    );
-  }
-
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAButtonStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  Widget _buildDestructiveStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _destructiveStyle.name,
-      values: SDGADestructiveButtonStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _destructiveStyle = item),
-    );
-  }
-
-  Widget _buildFabStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _fabStyle.name,
-      values: SDGAFabButtonStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _fabStyle = item),
-    );
+    final Widget style = switch (_type) {
+      _ButtonType.destructiveButton ||
+      _ButtonType.destructiveIcon => buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _destructiveStyleLabel(l10n, _destructiveStyle),
+        values: SDGADestructiveButtonStyle.values,
+        getText: (item) => _destructiveStyleLabel(l10n, item),
+        onSelected: (item) => setState(() => _destructiveStyle = item),
+      ),
+      _ButtonType.fab => buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _styleLabel(l10n, _fabStyle.normalStyle),
+        values: SDGAFabButtonStyle.values,
+        getText: (item) => _styleLabel(l10n, item.normalStyle),
+        onSelected: (item) => setState(() => _fabStyle = item),
+      ),
+      _ => buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _styleLabel(l10n, _style),
+        values: SDGAButtonStyle.values,
+        getText: (item) => _styleLabel(l10n, item),
+        onSelected: (item) => setState(() => _style = item),
+      ),
+    };
+    return [allStyles, if (!_allStyles) style];
   }
 }

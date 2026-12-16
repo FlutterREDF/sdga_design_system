@@ -1,14 +1,16 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-const List<String> _titles = [
-  "First Tab",
-  "Second Tab",
-  "Third Tab",
-  "Forth Tab",
-  "Fifth Tab",
+const List<IconData> _icons = [
+  SDGAIconsStroke.home01,
+  SDGAIconsStroke.dashboardSquare02,
+  SDGAIconsStroke.file01,
+  SDGAIconsStroke.creditCard,
+  SDGAIconsStroke.helpCircle,
 ];
 
 class TabsPage extends BaseComponentsPage {
@@ -20,18 +22,18 @@ class TabsPage extends BaseComponentsPage {
 
 class _TabsPageState extends BaseComponentsPageState<TabsPage>
     with SingleTickerProviderStateMixin {
+  late final TabController _tabController = TabController(
+    length: _icons.length,
+    vsync: this,
+  );
   SDGAWidgetSize _size = SDGAWidgetSize.large;
   Axis _axis = Axis.horizontal;
   bool _showDivider = true;
   bool _showIcons = true;
-  bool _disabled = false;
-  late TabController _tabController;
+  bool _disableOne = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: _titles.length, vsync: this);
-  }
+  /// The tab "Disable" turns off.
+  static const int _disabledIndex = 2;
 
   @override
   void dispose() {
@@ -39,78 +41,98 @@ class _TabsPageState extends BaseComponentsPageState<TabsPage>
     super.dispose();
   }
 
+  List<String> get _titles => [
+    l10n.tabsOverview,
+    l10n.tabsServices,
+    l10n.tabsRequests,
+    l10n.tabsPayments,
+    l10n.tabsSupport,
+  ];
+
   @override
   Widget buildContent() {
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: SDGATabBar(
-        controller: _tabController,
-        size: _size,
-        direction: _axis,
-        showBottomDivider: _showDivider,
-        tabs: List.generate(_titles.length, (index) {
-          return SDGATab(
-            text: _titles[index],
-            icon: _showIcons ? const Icon(SDGAIconsStroke.home06) : null,
-            enabled: !_disabled,
-          );
-        }),
+    final colors = SDGAColorScheme.of(context);
+    final titles = _titles;
+    final Widget tabBar = SDGATabBar(
+      controller: _tabController,
+      size: _size,
+      direction: _axis,
+      showBottomDivider: _showDivider,
+      tabs: [
+        for (var index = 0; index < titles.length; index++)
+          SDGATab(
+            text: titles[index],
+            icon: _showIcons ? Icon(_icons[index]) : null,
+            enabled: !(_disableOne && index == _disabledIndex),
+          ),
+      ],
+    );
+    // What the selected tab would show.
+    final Widget panel = AnimatedBuilder(
+      animation: _tabController,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+        child: Text(
+          l10n.tabsContent(titles[_tabController.index]),
+          textAlign: TextAlign.center,
+          style: SDGATextStyles.textMediumRegular.copyWith(
+            color: colors.texts.secondaryParagraph,
+          ),
+        ),
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: _axis == Axis.horizontal
+          ? Column(mainAxisSize: MainAxisSize.min, children: [tabBar, panel])
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                tabBar,
+                Flexible(child: panel),
+              ],
+            ),
     );
   }
 
   @override
   List<Widget> buildProperties() {
     return [
-      _buildDirectionProperty(),
-      _buildSizeProperty(),
-      _buildShowIconsProperty(),
-      _buildShowDividerProperty(),
-      _buildDisabledProperty(),
+      buildSelectionProperty(
+        title: l10n.propOrientation,
+        value: _axis.label(l10n),
+        values: Axis.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _axis = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _size.label(l10n),
+        values: SDGAWidgetSize.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      buildSwitchProperty(
+        title: l10n.tabsShowIcons,
+        value: _showIcons,
+        onChanged: (v) => setState(() => _showIcons = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.tabsShowDivider,
+        value: _showDivider,
+        onChanged: (v) => setState(() => _showDivider = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.tabsDisableOne,
+        value: _disableOne,
+        onChanged: (v) => setState(() {
+          _disableOne = v;
+          if (v && _tabController.index == _disabledIndex) {
+            _tabController.index = 0;
+          }
+        }),
+      ),
     ];
-  }
-
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGAWidgetSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
-
-  Widget _buildDirectionProperty() {
-    return buildSelectionProperty(
-      title: 'Direction',
-      value: _axis.name,
-      values: Axis.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _axis = item),
-    );
-  }
-
-  Widget _buildShowIconsProperty() {
-    return SDGASwitchListTile(
-      value: _showIcons,
-      title: const Text('Show Icons'),
-      onChanged: (value) => setState(() => _showIcons = value),
-    );
-  }
-
-  Widget _buildShowDividerProperty() {
-    return SDGASwitchListTile(
-      value: _showDivider,
-      title: const Text('Show Divider'),
-      onChanged: (value) => setState(() => _showDivider = value),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
   }
 }

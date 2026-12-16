@@ -1,29 +1,26 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-enum _AffixType {
-  none('None'),
-  textOnly('Text Solid'),
-  dropdown('Dropdown Solid'),
-  textOnlySubtle('Text Subtle'),
-  dropdownSubtle('Dropdown Subtle');
-
-  final String text;
-
-  const _AffixType(this.text);
+/// The labels of the input decoration styles, shared by the input pages.
+extension SDGAInputDecorationStyleLabel on SDGAInputDecorationStyle {
+  String label(AppLocalizations l10n) => switch (this) {
+    SDGAInputDecorationStyle.filledDefault => l10n.inputStyleDefault,
+    SDGAInputDecorationStyle.filledLighter => l10n.inputStyleLighter,
+    SDGAInputDecorationStyle.filledDarker => l10n.inputStyleDarker,
+  };
 }
 
-enum _TextInputExample {
-  playground('Playground'),
-  keyboardAndSelection('Keyboard Language & Select All'),
-  customError('Custom Error (errorBuilder)');
+enum _AffixType { none, text, dropdown, textSubtle, dropdownSubtle }
 
-  final String text;
+enum _Example { playground, keyboardAndSelection, validation }
 
-  const _TextInputExample(this.text);
-}
+enum _Title { mr, mrs, dr, eng }
+
+enum _Relation { self, parent, child, spouse }
 
 class TextInputPage extends BaseComponentsPage {
   const TextInputPage({super.key});
@@ -33,11 +30,8 @@ class TextInputPage extends BaseComponentsPage {
 }
 
 class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
-  final List<SDGADropdownItem<int>> _items = List.generate(
-    20,
-    (index) => SDGADropdownItem(value: index, label: 'Option ${index + 1}'),
-  );
   SDGAInputDecorationStyle _style = SDGAInputDecorationStyle.filledDefault;
+  SDGAInputSize _size = SDGAInputSize.large;
   _AffixType _prefixType = _AffixType.none;
   _AffixType _suffixType = _AffixType.none;
   bool _hasError = false;
@@ -52,9 +46,9 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   bool _showHelp = true;
   bool _showPrefixIcon = false;
   bool _showSuffixIcon = false;
-  int? _selectedPrefix;
-  int? _selectedSuffix;
-  _TextInputExample _example = _TextInputExample.playground;
+  _Title? _selectedTitle;
+  _Relation? _selectedRelation;
+  _Example _example = _Example.playground;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _amountController = TextEditingController(
     text: '1500.00',
@@ -64,69 +58,252 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   Key? get contentKey => ValueKey(_example);
 
   @override
+  bool get wrapWithFill => false;
+
+  @override
   void dispose() {
     _amountController.dispose();
     super.dispose();
   }
 
+  String _exampleLabel(_Example example) => switch (example) {
+    _Example.playground => l10n.textInputExamplePlayground,
+    _Example.keyboardAndSelection => l10n.textInputExampleKeyboard,
+    _Example.validation => l10n.textInputExampleValidation,
+  };
+
+  String _affixLabel(_AffixType type) => switch (type) {
+    _AffixType.none => l10n.optNone,
+    _AffixType.text => l10n.textInputAffixText,
+    _AffixType.dropdown => l10n.textInputAffixDropdown,
+    _AffixType.textSubtle => l10n.textInputAffixTextSubtle,
+    _AffixType.dropdownSubtle => l10n.textInputAffixDropdownSubtle,
+  };
+
+  String _titleLabel(_Title title) => switch (title) {
+    _Title.mr => l10n.textInputTitleMr,
+    _Title.mrs => l10n.textInputTitleMrs,
+    _Title.dr => l10n.textInputTitleDr,
+    _Title.eng => l10n.textInputTitleEng,
+  };
+
+  String _relationLabel(_Relation relation) => switch (relation) {
+    _Relation.self => l10n.textInputRelationSelf,
+    _Relation.parent => l10n.textInputRelationParent,
+    _Relation.child => l10n.textInputRelationChild,
+    _Relation.spouse => l10n.textInputRelationSpouse,
+  };
+
   @override
   Widget buildContent() {
-    switch (_example) {
-      case _TextInputExample.playground:
-        return _buildPlayground();
-      case _TextInputExample.keyboardAndSelection:
-        return _buildKeyboardAndSelection();
-      case _TextInputExample.customError:
-        return _buildCustomError();
-    }
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: switch (_example) {
+        _Example.playground => _buildPlayground(),
+        _Example.keyboardAndSelection => _buildKeyboardAndSelection(),
+        _Example.validation => _buildValidation(),
+      },
+    );
+  }
+
+  Widget _buildPlayground() {
+    return SDGATextField(
+      focusNode: focusNode,
+      maxLines: _multiline ? 4 : 1,
+      enabled: !_disabled,
+      readOnly: _readOnly,
+      onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: SDGAInputDecoration(
+        style: _style,
+        size: _size,
+        helperText: _showHelp ? l10n.textInputHelper : null,
+        errorText: _hasError ? l10n.textInputError : null,
+        hintText: _showHint ? l10n.textInputHint : null,
+        prefix: _multiline ? null : _buildPrefix(),
+        suffix: _multiline ? null : _buildSuffix(),
+        prefixIcon: _showPrefixIcon && !_multiline
+            ? const Icon(SDGAIconsStroke.user)
+            : null,
+        suffixIcon: _showSuffixIcon && !_multiline
+            ? const SDGAFeedbackIcon(addRing: true, size: SDGAWidgetSize.medium)
+            : null,
+        label: _showLabel
+            ? SDGALabel(
+                l10n.textInputLabel,
+                required: _required,
+                semiBold: _semiBoldLabel,
+                size: _largeLabel ? SDGALabelSize.large : SDGALabelSize.medium,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget? _buildPrefix() {
+    final List<SDGADropdownItem<_Title>> items = [
+      for (final title in _Title.values)
+        SDGADropdownItem(value: title, label: _titleLabel(title)),
+    ];
+    return switch (_prefixType) {
+      _AffixType.none => null,
+      _AffixType.text => SDGAInputTextAffix(l10n.textInputPrefixText),
+      _AffixType.textSubtle => SDGAInputTextAffix(
+        l10n.textInputPrefixText,
+        style: SDGAInputAffixStyle.subtle,
+      ),
+      _AffixType.dropdown ||
+      _AffixType.dropdownSubtle => SDGAInputDropdownAffix(
+        hint: l10n.textInputTitleChoose,
+        items: items,
+        selectedItem: _selectedTitle,
+        onSelected: (value) => setState(() => _selectedTitle = value),
+        style: _prefixType == _AffixType.dropdownSubtle
+            ? SDGAInputAffixStyle.subtle
+            : SDGAInputAffixStyle.solid,
+      ),
+    };
+  }
+
+  Widget? _buildSuffix() {
+    final List<SDGADropdownItem<_Relation>> items = [
+      for (final relation in _Relation.values)
+        SDGADropdownItem(value: relation, label: _relationLabel(relation)),
+    ];
+    return switch (_suffixType) {
+      _AffixType.none => null,
+      _AffixType.text => SDGAInputTextAffix(l10n.textInputSuffixText),
+      _AffixType.textSubtle => SDGAInputTextAffix(
+        l10n.textInputSuffixText,
+        style: SDGAInputAffixStyle.subtle,
+      ),
+      _AffixType.dropdown ||
+      _AffixType.dropdownSubtle => SDGAInputDropdownAffix(
+        hint: l10n.textInputRelation,
+        items: items,
+        selectedItem: _selectedRelation,
+        onSelected: (value) => setState(() => _selectedRelation = value),
+        style: _suffixType == _AffixType.dropdownSubtle
+            ? SDGAInputAffixStyle.subtle
+            : SDGAInputAffixStyle.solid,
+      ),
+    };
   }
 
   /// [SDGATextField.hintLocales] asks the keyboard to open in a given
   /// language, and [SDGATextField.selectAllOnFocus] selects the whole value
   /// when the field gains focus.
+  ///
+  /// The name and email fields have a fixed text direction on purpose (an
+  /// Arabic name is always typed RTL, an email LTR), which the note above
+  /// them says; their labels follow the app's language.
   Widget _buildKeyboardAndSelection() {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SDGANumbers.spacingXL,
+      children: [
+        buildHintText(l10n.textInputDirectionNote),
+        SDGATextField(
+          focusNode: focusNode,
+          hintLocales: const [Locale('ar')],
+          textDirection: TextDirection.rtl,
+          onTapOutside: (event) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
+          decoration: SDGAInputDecoration(
+            style: _style,
+            size: _size,
+            label: SDGALabel(l10n.arabicNameLabel),
+            helperText: l10n.arabicNameHelper,
+          ),
+        ),
+        SDGATextField(
+          hintLocales: const [Locale('en')],
+          keyboardType: TextInputType.emailAddress,
+          textDirection: TextDirection.ltr,
+          onTapOutside: (event) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
+          decoration: SDGAInputDecoration(
+            style: _style,
+            size: _size,
+            label: SDGALabel(l10n.emailLabel),
+            hintText: l10n.textInputEmailHint,
+            hintTextDirection: TextDirection.ltr,
+            helperText: l10n.emailHelper,
+          ),
+        ),
+        SDGATextField(
+          controller: _amountController,
+          selectAllOnFocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onTapOutside: (event) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
+          decoration: SDGAInputDecoration(
+            style: _style,
+            size: _size,
+            label: SDGALabel(l10n.amountLabel),
+            helperText: l10n.amountHelper,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// [SDGATextFormField.errorBuilder] replaces the validator's error widget.
+  /// The field keeps its error styling and the error is still announced.
+  Widget _buildValidation() {
+    return Form(
+      key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SDGANumbers.spacingXL,
         children: [
-          SDGATextField(
+          buildHintText(l10n.textInputValidationNote),
+          SDGATextFormField(
             focusNode: focusNode,
-            hintLocales: const [Locale('ar')],
-            textDirection: TextDirection.rtl,
+            keyboardType: TextInputType.number,
+            maxLength: 10,
             onTapOutside: (event) =>
                 FocusManager.instance.primaryFocus?.unfocus(),
             decoration: SDGAInputDecoration(
               style: _style,
-              label: SDGALabel(l10n.arabicNameLabel),
-              helperText: l10n.arabicNameHelper,
+              size: _size,
+              label: SDGALabel(l10n.nationalIdLabel, required: true),
+              hintText: l10n.nationalIdHint,
+              counterText: '',
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return l10n.nationalIdRequired;
+              }
+              if (!RegExp(r'^[12]\d{9}$').hasMatch(value)) {
+                return l10n.nationalIdInvalid;
+              }
+              return null;
+            },
+            errorBuilder: (context, errorText) => Wrap(
+              spacing: SDGANumbers.spacingMD,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                // Turns red on its own: the field is in its error state.
+                SDGAInputHelper(errorText),
+                SDGALink(
+                  size: SDGALinkSize.small,
+                  inline: true,
+                  onPressed: _showNationalIdFormat,
+                  child: Text(l10n.learnMore),
+                ),
+              ],
             ),
           ),
-          SDGATextField(
-            hintLocales: const [Locale('en')],
-            keyboardType: TextInputType.emailAddress,
-            textDirection: TextDirection.ltr,
-            onTapOutside: (event) =>
-                FocusManager.instance.primaryFocus?.unfocus(),
-            decoration: SDGAInputDecoration(
-              style: _style,
-              label: SDGALabel(l10n.emailLabel),
-              hintText: 'name@example.com',
-              helperText: l10n.emailHelper,
-            ),
-          ),
-          SDGATextField(
-            controller: _amountController,
-            selectAllOnFocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onTapOutside: (event) =>
-                FocusManager.instance.primaryFocus?.unfocus(),
-            decoration: SDGAInputDecoration(
-              style: _style,
-              label: SDGALabel(l10n.amountLabel),
-              helperText: l10n.amountHelper,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SDGAButton(
+              style: SDGAButtonStyle.primaryNeutral,
+              size: SDGAWidgetSize.medium,
+              onPressed: () => _formKey.currentState?.validate(),
+              child: Text(l10n.validate),
             ),
           ),
         ],
@@ -134,69 +311,7 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
     );
   }
 
-  /// [SDGATextFormField.errorBuilder] replaces the validator's error widget.
-  /// The field keeps its error styling and the error is still announced.
-  Widget _buildCustomError() {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: SDGANumbers.spacingXL,
-          children: [
-            SDGATextFormField(
-              focusNode: focusNode,
-              keyboardType: TextInputType.number,
-              maxLength: 10,
-              onTapOutside: (event) =>
-                  FocusManager.instance.primaryFocus?.unfocus(),
-              decoration: SDGAInputDecoration(
-                style: _style,
-                label: SDGALabel(l10n.nationalIdLabel, required: true),
-                hintText: l10n.nationalIdHint,
-                counterText: '',
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.nationalIdRequired;
-                }
-                if (!RegExp(r'^[12]\d{9}$').hasMatch(value)) {
-                  return l10n.nationalIdInvalid;
-                }
-                return null;
-              },
-              errorBuilder: (context, errorText) => Row(
-                spacing: SDGANumbers.spacingMD,
-                children: [
-                  // Turns red on its own: the field is in its error state.
-                  Expanded(child: SDGAInputHelper(errorText)),
-                  SDGALink(
-                    size: SDGALinkSize.small,
-                    inline: true,
-                    onPressed: _showNationalIdFormat,
-                    child: Text(l10n.learnMore),
-                  ),
-                ],
-              ),
-            ),
-            SDGAButton(
-              style: SDGAButtonStyle.primaryNeutral,
-              size: SDGAWidgetSize.medium,
-              onPressed: () => _formKey.currentState?.validate(),
-              child: Text(l10n.validate),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showNationalIdFormat() {
-    final l10n = AppLocalizations.of(context)!;
     showSDGADialog<void>(
       context: context,
       builder: (context) => SDGAAlertDialog(
@@ -214,280 +329,89 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
     );
   }
 
-  Widget _buildPlayground() {
-    return Padding(
-      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-      child: SDGATextField(
-        focusNode: focusNode,
-        maxLines: _multiline ? 4 : 1,
-        enabled: !_disabled,
-        readOnly: _readOnly,
-        onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
-        decoration: SDGAInputDecoration(
-          style: _style,
-          helperText: _showHelp ? 'Help Text' : null,
-          errorText: _hasError ? 'Error Text' : null,
-          hintText: _showHint ? "Enter Text" : null,
-          prefix: _getPrefix(),
-          suffix: _getSuffix(),
-          prefixIcon: _showPrefixIcon && !_multiline
-              ? const Icon(SDGAIconsStroke.search01)
-              : null,
-          suffixIcon: _showSuffixIcon && !_multiline
-              ? const SDGAFeedbackIcon(
-                  addRing: true,
-                  size: SDGAWidgetSize.medium,
-                )
-              : null,
-          label: _showLabel
-              ? SDGALabel(
-                  'Label',
-                  required: _required,
-                  semiBold: _semiBoldLabel,
-                  size: _largeLabel
-                      ? SDGALabelSize.large
-                      : SDGALabelSize.medium,
-                )
-              : null,
-        ),
-      ),
-    );
-  }
-
   @override
   List<Widget> buildProperties() {
-    if (_example != _TextInputExample.playground) {
-      return [_buildExampleProperty(), _buildStyleProperty()];
-    }
     return [
-      _buildExampleProperty(),
-      _buildStyleProperty(),
-      _buildMultilineProperty(),
-      _buildReadOnlyProperty(),
-      _buildDisabledProperty(),
-      _buildShowLabelProperty(),
-      if (_showLabel) ...[
-        _buildLargeLabelProperty(),
-        _buildSemiBoldLabelProperty(),
-        _buildRequiredProperty(),
-      ],
-      _buildShowHintProperty(),
-      _buildShowHelpProperty(),
-      _buildHasErrorProperty(),
-      if (!_multiline) ...[
-        _buildPrefixTypeProperty(),
-        _buildSuffixTypeProperty(),
-        _buildShowPrefixIconProperty(),
-        _buildShowSuffixIconProperty(),
-      ],
+      buildFocusProperty(),
+      buildSelectionProperty(
+        title: l10n.textInputExample,
+        value: _exampleLabel(_example),
+        values: _Example.values,
+        getText: _exampleLabel,
+        onSelected: (item) => setState(() => _example = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _style.label(l10n),
+        values: SDGAInputDecorationStyle.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _style = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _size.label(l10n),
+        values: SDGAInputSize.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      if (_example == _Example.playground) ..._buildPlaygroundProperties(),
     ];
   }
 
-  Widget? _getPrefix() {
-    if (_multiline) return null;
-    switch (_prefixType) {
-      case _AffixType.none:
-        return null;
-      case _AffixType.textOnly:
-        return const SDGAInputTextAffix('Prefix');
-      case _AffixType.dropdown:
-        return SDGAInputDropdownAffix(
-          hint: 'Select',
-          items: _items,
-          selectedItem: _selectedPrefix,
-          onSelected: (value) => setState(() => _selectedPrefix = value),
+  List<Widget> _buildPlaygroundProperties() {
+    Widget toggle(String title, bool value, void Function(bool) update) =>
+        buildSwitchProperty(
+          title: title,
+          value: value,
+          onChanged: (v) => setState(() => update(v)),
         );
-      case _AffixType.textOnlySubtle:
-        return const SDGAInputTextAffix(
-          'Prefix',
-          style: SDGAInputAffixStyle.subtle,
-        );
-      case _AffixType.dropdownSubtle:
-        return SDGAInputDropdownAffix(
-          hint: 'Select',
-          items: _items,
-          selectedItem: _selectedPrefix,
-          onSelected: (value) => setState(() => _selectedPrefix = value),
-          style: SDGAInputAffixStyle.subtle,
-        );
-    }
-  }
-
-  Widget? _getSuffix() {
-    if (_multiline) return null;
-    switch (_suffixType) {
-      case _AffixType.none:
-        return null;
-      case _AffixType.textOnly:
-        return const SDGAInputTextAffix('Suffix');
-      case _AffixType.dropdown:
-        return SDGAInputDropdownAffix(
-          hint: 'Select',
-          items: _items,
-          selectedItem: _selectedSuffix,
-          onSelected: (value) => setState(() => _selectedSuffix = value),
-        );
-      case _AffixType.textOnlySubtle:
-        return const SDGAInputTextAffix(
-          'Suffix',
-          style: SDGAInputAffixStyle.subtle,
-        );
-      case _AffixType.dropdownSubtle:
-        return SDGAInputDropdownAffix(
-          hint: 'Select',
-          items: _items,
-          selectedItem: _selectedSuffix,
-          onSelected: (value) => setState(() => _selectedSuffix = value),
-          style: SDGAInputAffixStyle.subtle,
-        );
-    }
-  }
-
-  Widget _buildExampleProperty() {
-    return buildSelectionProperty(
-      title: 'Example',
-      value: _example.text,
-      values: _TextInputExample.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _example = item),
-    );
-  }
-
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAInputDecorationStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  Widget _buildHasErrorProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_hasError'),
-      value: _hasError,
-      title: const Text('Has Error'),
-      onChanged: (value) => setState(() => _hasError = value),
-    );
-  }
-
-  Widget _buildReadOnlyProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_readOnly'),
-      value: _readOnly,
-      title: const Text('Read Only'),
-      onChanged: (value) => setState(() => _readOnly = value),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_disabled'),
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildMultilineProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_multiline'),
-      value: _multiline,
-      title: const Text('Multiline'),
-      onChanged: (value) => setState(() => _multiline = value),
-    );
-  }
-
-  Widget _buildShowLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showLabel'),
-      value: _showLabel,
-      title: const Text('Show Label'),
-      onChanged: (value) => setState(() => _showLabel = value),
-    );
-  }
-
-  Widget _buildRequiredProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_required'),
-      value: _required,
-      title: const Text('    Required'),
-      onChanged: (value) => setState(() => _required = value),
-    );
-  }
-
-  Widget _buildLargeLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_largeLabel'),
-      value: _largeLabel,
-      title: const Text('    Large Label'),
-      onChanged: (value) => setState(() => _largeLabel = value),
-    );
-  }
-
-  Widget _buildSemiBoldLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_semiBoldLabel'),
-      value: _semiBoldLabel,
-      title: const Text('    Semi-Bold Label'),
-      onChanged: (value) => setState(() => _semiBoldLabel = value),
-    );
-  }
-
-  Widget _buildShowHintProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showHint'),
-      value: _showHint,
-      title: const Text('Show Hint'),
-      onChanged: (value) => setState(() => _showHint = value),
-    );
-  }
-
-  Widget _buildShowHelpProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showHelp'),
-      value: _showHelp,
-      title: const Text('Show Help'),
-      onChanged: (value) => setState(() => _showHelp = value),
-    );
-  }
-
-  Widget _buildShowPrefixIconProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showPrefixIcon'),
-      value: _showPrefixIcon,
-      title: const Text('Show Prefix Icon'),
-      onChanged: (value) => setState(() => _showPrefixIcon = value),
-    );
-  }
-
-  Widget _buildShowSuffixIconProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showSuffixIcon'),
-      value: _showSuffixIcon,
-      title: const Text('Show Suffix Icon'),
-      onChanged: (value) => setState(() => _showSuffixIcon = value),
-    );
-  }
-
-  Widget _buildPrefixTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Prefix Type',
-      value: _prefixType.text,
-      values: _AffixType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _prefixType = item),
-    );
-  }
-
-  Widget _buildSuffixTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Suffix Type',
-      value: _suffixType.text,
-      values: _AffixType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _suffixType = item),
-    );
+    return [
+      buildPropertySection(l10n.inputSectionState),
+      toggle(l10n.textInputMultiline, _multiline, (v) => _multiline = v),
+      toggle(l10n.inputReadOnly, _readOnly, (v) => _readOnly = v),
+      toggle(l10n.propDisabled, _disabled, (v) => _disabled = v),
+      toggle(l10n.inputShowError, _hasError, (v) => _hasError = v),
+      buildPropertySection(l10n.inputSectionLabel),
+      toggle(l10n.inputShowLabel, _showLabel, (v) => _showLabel = v),
+      if (_showLabel) ...[
+        toggle(l10n.inputLargeLabel, _largeLabel, (v) => _largeLabel = v),
+        toggle(
+          l10n.inputSemiBoldLabel,
+          _semiBoldLabel,
+          (v) => _semiBoldLabel = v,
+        ),
+        toggle(l10n.propRequired, _required, (v) => _required = v),
+      ],
+      buildPropertySection(l10n.inputSectionContent),
+      toggle(l10n.inputShowPlaceholder, _showHint, (v) => _showHint = v),
+      toggle(l10n.inputShowHelper, _showHelp, (v) => _showHelp = v),
+      if (!_multiline) ...[
+        buildPropertySection(l10n.inputSectionAffixes),
+        buildSelectionProperty(
+          title: l10n.textInputPrefix,
+          value: _affixLabel(_prefixType),
+          values: _AffixType.values,
+          getText: _affixLabel,
+          onSelected: (item) => setState(() => _prefixType = item),
+        ),
+        buildSelectionProperty(
+          title: l10n.textInputSuffix,
+          value: _affixLabel(_suffixType),
+          values: _AffixType.values,
+          getText: _affixLabel,
+          onSelected: (item) => setState(() => _suffixType = item),
+        ),
+        toggle(
+          l10n.textInputPrefixIcon,
+          _showPrefixIcon,
+          (v) => _showPrefixIcon = v,
+        ),
+        toggle(
+          l10n.textInputSuffixIcon,
+          _showSuffixIcon,
+          (v) => _showSuffixIcon = v,
+        ),
+      ],
+    ];
   }
 }

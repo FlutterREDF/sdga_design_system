@@ -4,9 +4,9 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Screenshots
 
-![Screenshot Drawer](/screens/screenshot_drawer.png)
+![Screenshot Catalog](/screens/screenshot_home.png)
 ![Screenshot Cards](/screens/screenshot_cards.png)
-![Screenshot Text Field](/screens/screenshot_text_input.png)
+![Screenshot Text Input](/screens/screenshot_text_input.png)
 
 ## Installation
 

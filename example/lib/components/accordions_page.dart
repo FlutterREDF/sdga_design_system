@@ -1,4 +1,6 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -13,48 +15,37 @@ class _AccordionsPageState extends BaseComponentsPageState<AccordionsPage> {
   SDGAWidgetSize _size = SDGAWidgetSize.large;
   SDGAAccordionIconAffinity _affinity = SDGAAccordionIconAffinity.trailing;
   bool _flush = false;
+  bool _flushEnd = false;
+  bool _disableLast = false;
 
   @override
   bool get wrapWithFill => false;
 
   @override
   Widget buildContent() {
-    const String content =
-        'The accordion component delivers large amounts of content in a small space through progressive disclosure. The user gets key details about the underlying content and can choose to expand that content within the constraints of the accordion.';
+    final items = [
+      (l10n.accordionsQ1, l10n.accordionsA1),
+      (l10n.accordionsQ2, l10n.accordionsA2),
+      (l10n.accordionsQ3, l10n.accordionsA3),
+      (l10n.accordionsQ4, l10n.accordionsA4),
+      (l10n.accordionsQ5, l10n.accordionsA5),
+    ];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
       child: SDGAAccordionList(
         size: _size,
         initialOpenAccordionValue: 1,
         iconAffinity: _affinity,
         flushPadding: _flush,
-        children: const [
-          SDGAAccordion(
-            value: 1,
-            title: Text('Accordion 1', maxLines: 1),
-            body: Text(content),
-          ),
-          SDGAAccordion(
-            value: 2,
-            title: Text('Accordion 2', maxLines: 1),
-            body: Text(content),
-          ),
-          SDGAAccordion(
-            value: 3,
-            title: Text('Accordion 3', maxLines: 1),
-            body: Text(content),
-          ),
-          SDGAAccordion(
-            value: 4,
-            title: Text('Accordion 4', maxLines: 1),
-            body: Text(content),
-            disabled: true,
-          ),
-          SDGAAccordion(
-            value: 5,
-            title: Text('Accordion 5', maxLines: 1),
-            body: Text(content),
-          ),
+        flushEndPadding: _flushEnd,
+        children: [
+          for (final (index, (title, body)) in items.indexed)
+            SDGAAccordion(
+              value: index + 1,
+              title: Text(title),
+              body: Text(body),
+              disabled: _disableLast && index == items.length - 1,
+            ),
         ],
       ),
     );
@@ -63,37 +54,41 @@ class _AccordionsPageState extends BaseComponentsPageState<AccordionsPage> {
   @override
   List<Widget> buildProperties() {
     return [
-      _buildSizeProperty(),
-      _buildAffinityProperty(),
-      _buildFlushProperty(),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _size.label(l10n),
+        values: SDGAWidgetSize.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.accordionsIconPosition,
+        value: _affinityLabel(_affinity),
+        values: SDGAAccordionIconAffinity.values,
+        getText: _affinityLabel,
+        onSelected: (item) => setState(() => _affinity = item),
+      ),
+      buildSwitchProperty(
+        title: l10n.accordionsFlush,
+        value: _flush,
+        onChanged: (value) => setState(() => _flush = value),
+      ),
+      buildSwitchProperty(
+        title: l10n.accordionsFlushEnd,
+        value: _flushEnd,
+        onChanged: (value) => setState(() => _flushEnd = value),
+      ),
+      buildSwitchProperty(
+        title: l10n.accordionsDisableLast,
+        value: _disableLast,
+        onChanged: (value) => setState(() => _disableLast = value),
+      ),
     ];
   }
 
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGAWidgetSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
-
-  Widget _buildAffinityProperty() {
-    return buildSelectionProperty(
-      title: 'Icon Affinity',
-      value: _affinity.name,
-      values: SDGAAccordionIconAffinity.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _affinity = item),
-    );
-  }
-
-  Widget _buildFlushProperty() {
-    return SDGASwitchListTile(
-      value: _flush,
-      title: const Text('Flush', maxLines: 1),
-      onChanged: (value) => setState(() => _flush = value),
-    );
-  }
+  String _affinityLabel(SDGAAccordionIconAffinity affinity) =>
+      switch (affinity) {
+        SDGAAccordionIconAffinity.leading => l10n.accordionsIconStart,
+        SDGAAccordionIconAffinity.trailing => l10n.accordionsIconEnd,
+      };
 }

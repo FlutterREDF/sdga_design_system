@@ -1,6 +1,11 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+
+/// Where the dropdown's items come from.
+enum _Items { cities, long }
 
 class DropdownPage extends BaseComponentsPage {
   const DropdownPage({super.key});
@@ -11,6 +16,8 @@ class DropdownPage extends BaseComponentsPage {
 
 class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
   SDGAInputDecorationStyle _style = SDGAInputDecorationStyle.filledDefault;
+  SDGAInputSize _size = SDGAInputSize.large;
+  _Items _source = _Items.cities;
   List<int>? _selections;
   int? _selection;
   bool _multiselect = false;
@@ -26,69 +33,98 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
   bool _showHelp = true;
   bool _searchable = true;
 
-  final List<SDGADropdownItem<int>> _items = List.generate(
-    10000,
-    (index) => SDGADropdownItem(value: index, label: 'Option ${index + 1}'),
-  );
+  @override
+  bool get wrapWithFill => false;
+
+  // Rebuilds the input with fresh selections when the items change.
+  @override
+  Key? get contentKey => ValueKey((_source, _multiselect));
+
+  List<SDGADropdownItem<int>> _items() {
+    switch (_source) {
+      case _Items.cities:
+        final List<String> cities = [
+          l10n.cityRiyadh,
+          l10n.cityJeddah,
+          l10n.cityMakkah,
+          l10n.cityMadinah,
+          l10n.cityDammam,
+          l10n.cityAbha,
+          l10n.cityTabuk,
+          l10n.cityAlUla,
+        ];
+        return [
+          for (final (index, city) in cities.indexed)
+            SDGADropdownItem(value: index, label: city),
+        ];
+      case _Items.long:
+        // useBuilder keeps a list this long fast.
+        return List.generate(
+          10000,
+          (index) => SDGADropdownItem(
+            value: index,
+            label: l10n.dropdownOption(index + 1),
+          ),
+        );
+    }
+  }
 
   @override
   Widget buildContent() {
+    final List<SDGADropdownItem<int>> items = _items();
+    final bool cities = _source == _Items.cities;
     final Widget? label = _showLabel
         ? SDGALabel(
-            'Label',
+            cities ? l10n.dropdownLabel : l10n.dropdownLongLabel,
             required: _required,
             semiBold: _semiBoldLabel,
             size: _largeLabel ? SDGALabelSize.large : SDGALabelSize.medium,
           )
         : null;
-    Widget child;
-    if (_multiselect) {
-      child = SDGADropdownInput.multiselect(
-        useBuilder: true,
-        items: _items,
-        style: _style,
-        focusNode: focusNode,
-        readOnly: _readOnly,
-        addClearButton: _addClearButton,
-        helperText: _showHelp ? 'Help Text' : null,
-        errorText: _hasError ? 'Error Text' : null,
-        hintText: _showHint ? "Select" : null,
-        label: label,
-        enabled: !_disabled,
-        onMultiSelected: (value) => _selections = value,
-        initialSelections: _selections,
-        onFilter: _searchable
-            ? (value) => _items
-                  .where(
-                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()),
-                  )
-                  .toList()
-            : null,
-      );
-    } else {
-      child = SDGADropdownInput(
-        useBuilder: true,
-        items: _items,
-        style: _style,
-        focusNode: focusNode,
-        readOnly: _readOnly,
-        addClearButton: _addClearButton,
-        helperText: _showHelp ? 'Help Text' : null,
-        errorText: _hasError ? 'Error Text' : null,
-        hintText: _showHint ? "Select" : null,
-        label: label,
-        enabled: !_disabled,
-        onSelected: (value) => _selection = value,
-        initialSelection: _selection,
-        onFilter: _searchable
-            ? (value) => _items
-                  .where(
-                    (x) => x.label!.toLowerCase().contains(value.toLowerCase()),
-                  )
-                  .toList()
-            : null,
-      );
-    }
+    final String? hintText = _showHint
+        ? (cities ? l10n.dropdownHint : l10n.dropdownLongHint)
+        : null;
+    final String? helperText = _showHelp && cities ? l10n.dropdownHelper : null;
+    final String? errorText = _hasError ? l10n.dropdownError : null;
+    List<SDGADropdownItem<int>> filter(String query) => items
+        .where((x) => x.label!.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
+    final Widget child = _multiselect
+        ? SDGADropdownInput.multiselect(
+            useBuilder: true,
+            items: items,
+            style: _style,
+            size: _size,
+            focusNode: focusNode,
+            readOnly: _readOnly,
+            addClearButton: _addClearButton,
+            helperText: helperText,
+            errorText: errorText,
+            hintText: hintText,
+            label: label,
+            enabled: !_disabled,
+            onMultiSelected: (value) => _selections = value,
+            initialSelections: _selections,
+            onFilter: _searchable ? filter : null,
+          )
+        : SDGADropdownInput(
+            useBuilder: true,
+            items: items,
+            style: _style,
+            size: _size,
+            focusNode: focusNode,
+            readOnly: _readOnly,
+            addClearButton: _addClearButton,
+            helperText: helperText,
+            errorText: errorText,
+            hintText: hintText,
+            label: label,
+            enabled: !_disabled,
+            onSelected: (value) => _selection = value,
+            initialSelection: _selection,
+            onFilter: _searchable ? filter : null,
+          );
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
       child: Column(
@@ -96,283 +132,81 @@ class _DropdownPageState extends BaseComponentsPageState<DropdownPage> {
         children: [
           child,
           const SizedBox(height: SDGANumbers.spacingXL),
-          buildHintText(AppLocalizations.of(context)!.dropdownKeyboardHint),
+          buildHintText(l10n.dropdownKeyboardHint),
         ],
       ),
     );
   }
 
+  String _sourceLabel(_Items source) => switch (source) {
+    _Items.cities => l10n.dropdownItemsCities,
+    _Items.long => l10n.dropdownItemsLong,
+  };
+
   @override
   List<Widget> buildProperties() {
+    Widget toggle(String title, bool value, void Function(bool) update) =>
+        buildSwitchProperty(
+          title: title,
+          value: value,
+          onChanged: (v) => setState(() => update(v)),
+        );
     return [
-      _buildStyleProperty(),
-      _buildMultiselectProperty(),
-      _buildClearButtonProperty(),
-      _buildReadOnlyProperty(),
-      _buildSearchableProperty(),
-      _buildDisabledProperty(),
-      _buildShowLabelProperty(),
-      if (_showLabel) ...[
-        _buildLargeLabelProperty(),
-        _buildSemiBoldLabelProperty(),
-        _buildRequiredProperty(),
-      ],
-      _buildShowHintProperty(),
-      _buildShowHelpProperty(),
-      _buildHasErrorProperty(),
-    ];
-  }
-
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAInputDecorationStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  Widget _buildMultiselectProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_multiselect'),
-      value: _multiselect,
-      title: const Text('Multiselect'),
-      onChanged: (value) => setState(() => _multiselect = value),
-    );
-  }
-
-  Widget _buildClearButtonProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_addClearButton'),
-      value: _addClearButton,
-      title: const Text('Show clear button'),
-      onChanged: (value) => setState(() => _addClearButton = value),
-    );
-  }
-
-  Widget _buildHasErrorProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_hasError'),
-      value: _hasError,
-      title: const Text('Has Error'),
-      onChanged: (value) => setState(() => _hasError = value),
-    );
-  }
-
-  Widget _buildReadOnlyProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_readOnly'),
-      value: _readOnly,
-      title: const Text('Read Only'),
-      onChanged: (value) => setState(() => _readOnly = value),
-    );
-  }
-
-  Widget _buildSearchableProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_searchable'),
-      value: _searchable,
-      title: const Text('Allow Search'),
-      onChanged: (value) => setState(() => _searchable = value),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_disabled'),
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildShowLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showLabel'),
-      value: _showLabel,
-      title: const Text('Show Label'),
-      onChanged: (value) => setState(() => _showLabel = value),
-    );
-  }
-
-  Widget _buildRequiredProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_required'),
-      value: _required,
-      title: const Text('    Required'),
-      onChanged: (value) => setState(() => _required = value),
-    );
-  }
-
-  Widget _buildLargeLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_largeLabel'),
-      value: _largeLabel,
-      title: const Text('    Large Label'),
-      onChanged: (value) => setState(() => _largeLabel = value),
-    );
-  }
-
-  Widget _buildSemiBoldLabelProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_semiBoldLabel'),
-      value: _semiBoldLabel,
-      title: const Text('    Semi-Bold Label'),
-      onChanged: (value) => setState(() => _semiBoldLabel = value),
-    );
-  }
-
-  Widget _buildShowHintProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showHint'),
-      value: _showHint,
-      title: const Text('Show Hint'),
-      onChanged: (value) => setState(() => _showHint = value),
-    );
-  }
-
-  Widget _buildShowHelpProperty() {
-    return SDGASwitchListTile(
-      key: const ValueKey('_showHelp'),
-      value: _showHelp,
-      title: const Text('Show Help'),
-      onChanged: (value) => setState(() => _showHelp = value),
-    );
-  }
-}
-
-// DropdownMenuEntry labels and values for the first dropdown menu.
-enum ColorLabel {
-  blue('Blue', Colors.blue),
-  pink('Pink', Colors.pink),
-  green('Green', Colors.green),
-  yellow('Orange', Colors.orange),
-  grey('Grey', Colors.grey);
-
-  const ColorLabel(this.label, this.color);
-  final String label;
-  final Color color;
-}
-
-// DropdownMenuEntry labels and values for the second dropdown menu.
-enum IconLabel {
-  smile('Smile', Icons.sentiment_satisfied_outlined),
-  cloud('Cloud', Icons.cloud_outlined),
-  brush('Brush', Icons.brush_outlined),
-  heart('Heart', Icons.favorite);
-
-  const IconLabel(this.label, this.icon);
-  final String label;
-  final IconData icon;
-}
-
-class DropdownMenuExample extends StatefulWidget {
-  const DropdownMenuExample({super.key});
-
-  @override
-  State<DropdownMenuExample> createState() => _DropdownMenuExampleState();
-}
-
-class _DropdownMenuExampleState extends State<DropdownMenuExample> {
-  final TextEditingController colorController = TextEditingController();
-  final TextEditingController iconController = TextEditingController();
-  ColorLabel? selectedColor;
-  IconLabel? selectedIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
-      home: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    DropdownMenu<ColorLabel>(
-                      initialSelection: ColorLabel.green,
-                      controller: colorController,
-                      // requestFocusOnTap is enabled/disabled by platforms when it is null.
-                      // On mobile platforms, this is false by default. Setting this to true will
-                      // trigger focus request on the text field and virtual keyboard will appear
-                      // afterward. On desktop platforms however, this defaults to true.
-                      requestFocusOnTap: true,
-                      label: const Text('Color'),
-                      onSelected: (ColorLabel? color) {
-                        setState(() {
-                          selectedColor = color;
-                        });
-                      },
-                      dropdownMenuEntries: ColorLabel.values
-                          .map<DropdownMenuEntry<ColorLabel>>((
-                            ColorLabel color,
-                          ) {
-                            return DropdownMenuEntry<ColorLabel>(
-                              value: color,
-                              label: color.label,
-                              enabled: color.label != 'Grey',
-                              style: MenuItemButton.styleFrom(
-                                foregroundColor: color.color,
-                              ),
-                            );
-                          })
-                          .toList(),
-                    ),
-                    const SizedBox(width: 24),
-                    DropdownMenu<IconLabel>(
-                      controller: iconController,
-                      enableFilter: true,
-                      requestFocusOnTap: true,
-                      leadingIcon: const Icon(Icons.search),
-                      label: const Text('Icon'),
-                      inputDecorationTheme: const InputDecorationTheme(
-                        filled: true,
-                        contentPadding: EdgeInsets.symmetric(vertical: 5.0),
-                      ),
-                      onSelected: (IconLabel? icon) {
-                        setState(() {
-                          selectedIcon = icon;
-                        });
-                      },
-                      dropdownMenuEntries: IconLabel.values
-                          .map<DropdownMenuEntry<IconLabel>>((IconLabel icon) {
-                            return DropdownMenuEntry<IconLabel>(
-                              value: icon,
-                              label: icon.label,
-                              leadingIcon: Icon(icon.icon),
-                            );
-                          })
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-              if (selectedColor != null && selectedIcon != null)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      'You selected a ${selectedColor?.label} ${selectedIcon?.label}',
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Icon(
-                        selectedIcon?.icon,
-                        color: selectedColor?.color,
-                      ),
-                    ),
-                  ],
-                )
-              else
-                const Text('Please select a color and an icon.'),
-            ],
-          ),
-        ),
+      buildFocusProperty(),
+      buildSelectionProperty(
+        title: l10n.dropdownItems,
+        value: _sourceLabel(_source),
+        values: _Items.values,
+        getText: _sourceLabel,
+        onSelected: (item) => setState(() {
+          _source = item;
+          _selection = null;
+          _selections = null;
+        }),
       ),
-    );
+      buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _style.label(l10n),
+        values: SDGAInputDecorationStyle.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _style = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _size.label(l10n),
+        values: SDGAInputSize.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      toggle(l10n.dropdownMultiselect, _multiselect, (v) {
+        _multiselect = v;
+        _selection = null;
+        _selections = null;
+      }),
+      toggle(l10n.dropdownSearch, _searchable, (v) => _searchable = v),
+      toggle(
+        l10n.dropdownClearButton,
+        _addClearButton,
+        (v) => _addClearButton = v,
+      ),
+      buildPropertySection(l10n.inputSectionState),
+      toggle(l10n.inputReadOnly, _readOnly, (v) => _readOnly = v),
+      toggle(l10n.propDisabled, _disabled, (v) => _disabled = v),
+      toggle(l10n.inputShowError, _hasError, (v) => _hasError = v),
+      buildPropertySection(l10n.inputSectionLabel),
+      toggle(l10n.inputShowLabel, _showLabel, (v) => _showLabel = v),
+      if (_showLabel) ...[
+        toggle(l10n.inputLargeLabel, _largeLabel, (v) => _largeLabel = v),
+        toggle(
+          l10n.inputSemiBoldLabel,
+          _semiBoldLabel,
+          (v) => _semiBoldLabel = v,
+        ),
+        toggle(l10n.propRequired, _required, (v) => _required = v),
+      ],
+      buildPropertySection(l10n.inputSectionContent),
+      toggle(l10n.inputShowPlaceholder, _showHint, (v) => _showHint = v),
+      toggle(l10n.inputShowHelper, _showHelp, (v) => _showHelp = v),
+    ];
   }
 }

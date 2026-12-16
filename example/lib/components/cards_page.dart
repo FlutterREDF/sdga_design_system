@@ -1,17 +1,11 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-enum _SDGACardType {
-  normal('Default'),
-  expandable('Expandable'),
-  selectable('Selectable');
-
-  final String text;
-
-  const _SDGACardType(this.text);
-}
+enum _CardType { normal, expandable, selectable }
 
 class CardsPage extends BaseComponentsPage {
   const CardsPage({super.key});
@@ -21,9 +15,9 @@ class CardsPage extends BaseComponentsPage {
 }
 
 class _CardsPageState extends BaseComponentsPageState<CardsPage> {
-  _SDGACardType _type = _SDGACardType.normal;
+  _CardType _type = _CardType.normal;
   SDGACardEffect _effect = SDGACardEffect.shadow;
-  bool _showIcon = false;
+  bool _showIcon = true;
   bool _showTitle = true;
   bool _showDescription = true;
   bool _showImage = false;
@@ -40,132 +34,132 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
   @override
   bool get wrapWithFill => false;
 
+  Widget _buildCustomChild() {
+    final colors = SDGAColorScheme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingXL,
+          ),
+          child: Wrap(
+            spacing: SDGANumbers.spacingMD,
+            runSpacing: SDGANumbers.spacingMD,
+            children: [
+              for (final label in [
+                l10n.cardsTagPopular,
+                l10n.cardsTagOnline,
+                l10n.cardsTagFree,
+              ])
+                SDGATag(size: SDGATagSize.small, label: Text(label)),
+            ],
+          ),
+        ),
+        const SizedBox(height: SDGANumbers.spacing3XL),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SDGANumbers.spacingXL,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SDGARatingBar(
+                size: SDGAWidgetSize.small,
+                useBrandColors: false,
+                value: 3.5,
+              ),
+              const SizedBox(height: SDGANumbers.spacingXS),
+              Text(
+                l10n.cardsReviews(12),
+                style: SDGATextStyles.textExtraSmallRegular.copyWith(
+                  color: colors.texts.secondaryParagraph,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget buildContent() {
-    Widget? title = _showTitle ? const Text('Card Title') : null;
-    Widget? description = _showDescription
-        ? const Text('Some description about this card')
+    final Widget? title = _showTitle ? Text(l10n.cardsTitle) : null;
+    final Widget? description = _showDescription
+        ? Text(l10n.cardsDescription)
         : null;
-    Widget? image = _showImage
+    final Widget? image = _showImage
         ? Image.asset('assets/flag.jpeg', fit: BoxFit.cover)
         : null;
-    Widget? icon = _showIcon
+    final Widget? icon = _showIcon
         ? const SDGAFeaturedIcon(
-            icon: Icon(SDGAIconsStroke.checkmarkCircle02),
+            icon: Icon(SDGAIconsStroke.building03),
             circular: true,
             size: SDGAFeaturedIconSizes.large,
             color: SDGAWidgetColor.success,
             style: SDGAFeaturedIconStyle.light,
           )
         : null;
-    Widget? child = _showCustomChild || _type == _SDGACardType.expandable
-        ? Column(
-            children: [
-              SizedBox(
-                height: 24,
-                child: ListView.separated(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: SDGANumbers.spacingXL,
-                  ),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 3,
-                  itemBuilder: (context, index) => SDGATag(
-                    size: SDGATagSize.small,
-                    label: Text('Label $index'),
-                  ),
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: SDGANumbers.spacingMD),
-                ),
-              ),
-              const SizedBox(height: SDGANumbers.spacing3XL),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SDGANumbers.spacingXL,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SDGARatingBar(
-                      size: SDGAWidgetSize.small,
-                      useBrandColors: false,
-                      value: 3.5,
-                    ),
-                    const SizedBox(height: SDGANumbers.spacingXS),
-                    Text(
-                      '12 reviews',
-                      style: SDGATextStyles.textExtraSmallRegular.copyWith(
-                        color: SDGAColorScheme.of(
-                          context,
-                        ).links.iconNeutralVisited,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          )
+    final Widget? child = _showCustomChild || _type == _CardType.expandable
+        ? _buildCustomChild()
         : null;
-    Widget result;
-    switch (_type) {
-      case _SDGACardType.normal:
-        result = SDGACard(
-          effect: _effect,
-          icon: icon,
-          image: image,
-          title: title,
-          enabled: !_disabled,
-          description: description,
-          padChildHorizontally: false,
-          primaryAction: _showPrimaryButton
-              ? SDGAButton(
-                  style: SDGAButtonStyle.primaryBrand,
-                  size: SDGAWidgetSize.large,
-                  onPressed: () {},
-                  child: const Text('Action'),
-                )
-              : null,
-          secondaryAction: _showSecondaryButton
-              ? SDGAButton(
-                  style: SDGAButtonStyle.secondaryOutline,
-                  size: SDGAWidgetSize.large,
-                  onPressed: () {},
-                  child: const Text('Action'),
-                )
-              : null,
-          child: child,
-        );
-      case _SDGACardType.expandable:
-        result = SDGACard.expandable(
-          effect: _effect,
-          icon: icon,
-          image: image,
-          title: title,
-          description: description,
-          padChildHorizontally: false,
-          padExpandedChildHorizontally: false,
-          expandedChild: child!,
-          isExpanded: _expanded,
-          onExpandedChanged: _disabled
-              ? null
-              : (value) => setState(() => _expanded = value),
-        );
 
-      case _SDGACardType.selectable:
-        result = SDGACard.selectable(
-          focusNode: focusNode,
-          effect: _effect,
-          icon: icon,
-          image: image,
-          title: title,
-          description: description,
-          padChildHorizontally: false,
-          isSelected: _selected,
-          onSelectionChanged: _disabled
-              ? null
-              : (value) => setState(() => _selected = value),
-          child: child,
-        );
-    }
+    final Widget result = switch (_type) {
+      _CardType.normal => SDGACard(
+        effect: _effect,
+        icon: icon,
+        image: image,
+        title: title,
+        enabled: !_disabled,
+        description: description,
+        padChildHorizontally: false,
+        primaryAction: _showPrimaryButton
+            ? SDGAButton(
+                style: SDGAButtonStyle.primaryBrand,
+                onPressed: _disabled ? null : () {},
+                child: Text(l10n.cardsApply),
+              )
+            : null,
+        secondaryAction: _showSecondaryButton
+            ? SDGAButton(
+                style: SDGAButtonStyle.secondaryOutline,
+                onPressed: _disabled ? null : () {},
+                child: Text(l10n.cardsDetails),
+              )
+            : null,
+        child: child,
+      ),
+      _CardType.expandable => SDGACard.expandable(
+        effect: _effect,
+        icon: icon,
+        image: image,
+        title: title,
+        description: description,
+        padChildHorizontally: false,
+        padExpandedChildHorizontally: false,
+        expandedChild: child!,
+        isExpanded: _expanded,
+        onExpandedChanged: _disabled
+            ? null
+            : (value) => setState(() => _expanded = value),
+      ),
+      _CardType.selectable => SDGACard.selectable(
+        focusNode: focusNode,
+        effect: _effect,
+        icon: icon,
+        image: image,
+        title: title,
+        description: description,
+        padChildHorizontally: false,
+        isSelected: _selected,
+        onSelectionChanged: _disabled
+            ? null
+            : (value) => setState(() => _selected = value),
+        child: child,
+      ),
+    };
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
       child: Padding(
@@ -178,124 +172,73 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
   @override
   List<Widget> buildProperties() {
     return [
-      _buildTypeProperty(),
-      _buildEffectProperty(),
-      if (_type == _SDGACardType.selectable) ...[buildFocusProperty()],
-      _buildDisabledProperty(),
-      _buildShowImageProperty(),
-      _buildShowIconProperty(),
-      _buildShowTitleProperty(),
-      _buildShowDescriptionProperty(),
-      if (_type == _SDGACardType.normal) ...[
-        _buildShowChildProperty(),
-        _buildShowPrimaryButtonProperty(),
-        _buildShowSecondaryButtonProperty(),
+      if (_type == _CardType.selectable) buildFocusProperty(),
+      buildSelectionProperty(
+        title: l10n.propType,
+        value: _typeLabel(_type),
+        values: _CardType.values,
+        getText: _typeLabel,
+        onSelected: (item) => setState(() => _type = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.cardsEffect,
+        value: _effectLabel(_effect),
+        values: SDGACardEffect.values,
+        getText: _effectLabel,
+        onSelected: (item) => setState(() => _effect = item),
+      ),
+      _switch(l10n.propDisabled, _disabled, (v) => _disabled = v),
+      if (_type == _CardType.selectable)
+        _switch(l10n.propSelected, _selected, (v) => _selected = v),
+      if (_type == _CardType.expandable)
+        _switch(l10n.cardsExpanded, _expanded, (v) => _expanded = v),
+      buildPropertySection(l10n.cardsContentSection),
+      _switch(l10n.cardsShowImage, _showImage, (v) => _showImage = v),
+      _switch(l10n.cardsShowIcon, _showIcon, (v) => _showIcon = v),
+      _switch(l10n.cardsShowTitle, _showTitle, (v) => _showTitle = v),
+      _switch(
+        l10n.cardsShowDescription,
+        _showDescription,
+        (v) => _showDescription = v,
+      ),
+      if (_type != _CardType.expandable)
+        _switch(
+          l10n.cardsShowCustomContent,
+          _showCustomChild,
+          (v) => _showCustomChild = v,
+        ),
+      if (_type == _CardType.normal) ...[
+        _switch(
+          l10n.cardsPrimaryAction,
+          _showPrimaryButton,
+          (v) => _showPrimaryButton = v,
+        ),
+        _switch(
+          l10n.cardsSecondaryAction,
+          _showSecondaryButton,
+          (v) => _showSecondaryButton = v,
+        ),
       ],
-      if (_type == _SDGACardType.selectable) ...[
-        _buildShowChildProperty(),
-        _buildSelectedProperty(),
-      ],
-      if (_type == _SDGACardType.expandable) ...[_buildExpandedProperty()],
     ];
   }
 
-  Widget _buildTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Type',
-      value: _type.text,
-      values: _SDGACardType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _type = item),
+  Widget _switch(String title, bool value, void Function(bool) update) {
+    return buildSwitchProperty(
+      title: title,
+      value: value,
+      onChanged: (v) => setState(() => update(v)),
     );
   }
 
-  Widget _buildEffectProperty() {
-    return buildSelectionProperty(
-      title: 'Effect',
-      value: _effect.name,
-      values: SDGACardEffect.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _effect = item),
-    );
-  }
+  String _typeLabel(_CardType type) => switch (type) {
+    _CardType.normal => l10n.cardsTypeDefault,
+    _CardType.expandable => l10n.cardsTypeExpandable,
+    _CardType.selectable => l10n.cardsTypeSelectable,
+  };
 
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildShowImageProperty() {
-    return SDGASwitchListTile(
-      value: _showImage,
-      title: const Text('Show Image'),
-      onChanged: (value) => setState(() => _showImage = value),
-    );
-  }
-
-  Widget _buildShowIconProperty() {
-    return SDGASwitchListTile(
-      value: _showIcon,
-      title: const Text('Show Icon'),
-      onChanged: (value) => setState(() => _showIcon = value),
-    );
-  }
-
-  Widget _buildShowTitleProperty() {
-    return SDGASwitchListTile(
-      value: _showTitle,
-      title: const Text('Show Title'),
-      onChanged: (value) => setState(() => _showTitle = value),
-    );
-  }
-
-  Widget _buildShowDescriptionProperty() {
-    return SDGASwitchListTile(
-      value: _showDescription,
-      title: const Text('Show Description'),
-      onChanged: (value) => setState(() => _showDescription = value),
-    );
-  }
-
-  Widget _buildShowChildProperty() {
-    return SDGASwitchListTile(
-      value: _showCustomChild,
-      title: const Text('Show Custom Content'),
-      onChanged: (value) => setState(() => _showCustomChild = value),
-    );
-  }
-
-  Widget _buildShowPrimaryButtonProperty() {
-    return SDGASwitchListTile(
-      value: _showPrimaryButton,
-      title: const Text('Show Primary Button'),
-      onChanged: (value) => setState(() => _showPrimaryButton = value),
-    );
-  }
-
-  Widget _buildShowSecondaryButtonProperty() {
-    return SDGASwitchListTile(
-      value: _showSecondaryButton,
-      title: const Text('Show Secondary Button'),
-      onChanged: (value) => setState(() => _showSecondaryButton = value),
-    );
-  }
-
-  Widget _buildSelectedProperty() {
-    return SDGASwitchListTile(
-      value: _selected,
-      title: const Text('Selected'),
-      onChanged: (value) => setState(() => _selected = value),
-    );
-  }
-
-  Widget _buildExpandedProperty() {
-    return SDGASwitchListTile(
-      value: _expanded,
-      title: const Text('Expanded'),
-      onChanged: (value) => setState(() => _expanded = value),
-    );
-  }
+  String _effectLabel(SDGACardEffect effect) => switch (effect) {
+    SDGACardEffect.shadow => l10n.cardsEffectShadow,
+    SDGACardEffect.stroke => l10n.cardsEffectStroke,
+    SDGACardEffect.noShadow => l10n.cardsEffectNone,
+  };
 }
