@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: dga-compliance-review
+expected_outcome: |
+  A DGA compliance review of the given screen that flags each violation against the numbered Platforms Code checklist criteria, separates essential from secondary findings, and proposes fixes using SDGA widgets and tokens.

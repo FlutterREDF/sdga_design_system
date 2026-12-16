@@ -1,6 +1,6 @@
 # Forms reference (sdga_design_system)
 
-Covers text inputs, dropdowns, autocomplete, file upload, rating, checkbox/radio/switch and list tiles.
+Covers text inputs, dropdowns, autocomplete, file upload, rating, sliders, number inputs, checkbox/radio/switch and list tiles.
 Every signature here was taken from `lib/src/widgets/{inputs,toggleables,lists}`. Import everything with:
 
 ```dart
@@ -26,6 +26,8 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid 
 15. [List tiles: SDGAListTile, SDGACheckboxListTile, SDGARadioListTile, SDGASwitchListTile](#15-list-tiles)
 16. [SDGAInputDecorator (advanced)](#16-sdgainputdecorator-advanced)
 17. [Recipe: a validated form](#17-recipe-a-validated-form)
+18. [SDGASlider and SDGARangeSlider](#18-sdgaslider-and-sdgarangeslider)
+19. [SDGANumberInput and SDGANumberFormField](#19-sdganumberinput-and-sdganumberformfield)
 
 ---
 
@@ -62,9 +64,19 @@ const SDGAInputDecoration({
   Widget? counter, String? counterText,
   bool enabled = true,
   String? semanticCounterText,
+  SDGAInputSize size = SDGAInputSize.large,   // large 40px / medium 32px
 })
 SDGAInputDecoration copyWith({...same params...})
 ```
+
+`enum SDGAInputSize { medium, large }` (DGA "Size" of the text, number and dropdown inputs):
+
+| Size | Height | Input, hint and affix text | Affix padding / icon |
+|---|---|---|---|
+| `large` (default) | 40px | `textMediumRegular` (16/24) | 16px / 24px |
+| `medium` | 32px | `textSmallRegular` (14/20) | 12px / 20px |
+
+The label, helper and error text and the 20px field icons are the same in both. Affixes (§6) and `SDGANumberInput`'s buttons (§19) follow the decoration's `size`; there is no size on the affix itself. `SDGADropdownInput` (§7) and `SDGAInputDatePickerFormField` take their own `size:`. Use `large` by default (it is the closer one to the 44 px touch target); `medium` is for dense desktop layouts such as filter panels.
 
 `enum SDGAInputDecorationStyle { filledDefault, filledLighter, filledDarker }`:
 - `filledDefault` has a stroke.
@@ -90,8 +102,8 @@ const SDGAInputHelper(String text, {Key? key, bool? error})
 ```
 
 - `SDGALabel` adds a red `* ` prefix when `required: true`. Inside a decoration it picks up the disabled colour automatically, so leave `disabled` null.
-- `SDGAInputHelper` draws an info icon followed by the text. It turns red when `error` is true, or when it is inside an error decoration.
-- The example app uses `SDGALabel('Label', required: true, semiBold: true, size: SDGALabelSize.large)`.
+- `SDGAInputHelper` draws DGA's "?" help icon (`SDGAIconsStroke.helpCircle`, 20 px) followed by the text, in the normal and the error state. It turns red when `error` is true, or when it is inside an error decoration.
+- For a prominent form label use `SDGALabel('Label', required: true, semiBold: true, size: SDGALabelSize.large)`.
 
 ## 4. SDGATextField
 
@@ -138,7 +150,29 @@ SDGATextField(
 - The field has no own validation. Set `decoration.errorText` from your own state.
 - Dispose any controller or focus node you pass in. Swapping `focusNode` at runtime (node to null, null to node, or A to B) is safe.
 - `enabled: false` blocks pointer input (`IgnorePointer`) and makes the field non-focusable. `readOnly` still allows focus and text selection.
-- For multi-line input, set `maxLines: 4` and do not use `prefixIcon`/`suffixIcon`. The example app hides affixes in multi-line mode.
+- For multi-line input, set `maxLines: 4` and do not use `prefixIcon`/`suffixIcon` or affixes.
+
+#### DGA usage
+
+Applies to `SDGATextField`, `SDGATextFormField` and their `SDGAInputDecoration` (DGA "Input", checklist #34).
+- Every field needs a visible label (`label: SDGALabel(...)` or `labelText:`). The placeholder (`hintText`) is only a hint or example of the expected value, such as `'name@example.com'` or `'05XXXXXXXX'`; never use it as the label.
+- Put format rules, limits and the reason for asking in `helperText` ("8 إلى 20 حرفًا"). Show placeholders and helper text the same way on every field of a screen (checklist #34).
+- DGA types map to: standard input → plain decoration; input with icon → `prefixIcon` that shows the field's purpose (search, email); input with prefix/suffix → `prefix`/`suffix` affixes (§6) for context like a country code before a phone number or a currency after an amount; read-only input → `readOnly: true` (still focusable and selectable, unlike `enabled: false`).
+- Filled styles map to `SDGAInputDecorationStyle`: Default → `filledDefault`, Lighter → `filledLighter`, Darker → `filledDarker`. Pick one per screen and keep it; don't restyle the field's shape, radius, colours or spacing (checklist #34).
+- Errors go in `errorText` (via `validator` in forms) as text that says how to fix the input, not only a red border. The DGA "success feedback" icon is not exposed by the package.
+- Required states (Default, Hovered, Pressed, Focused, Read-only, Disabled) are built in. Don't remove the focus border; keyboard users need it.
+- Set `keyboardType` (`emailAddress`, `phone`, `number`) and `autofillHints` so the right keyboard opens. Fields must be reachable with Tab and Shift+Tab; use `textInputAction: TextInputAction.next` to move through a form.
+- Keep the touch target and text size; don't shrink the field height (see [design-guidelines.md §4.5](design-guidelines.md#45-touch-targets)).
+
+#### DGA usage: multi-line (textarea)
+
+DGA "Textarea" (checklist #24) is a multi-line `SDGATextField`/`SDGATextFormField`.
+- Use it for longer free text: comments, descriptions, messages. For a single value (name, email, ID), use a one-line field.
+- Set `maxLines` (and `minLines`) for the visible height; the field scrolls when the text is longer. The DGA resize handle and the non-resizable/no-scrollbar variants are not exposed by the package.
+- Same anatomy as an input: label, placeholder as a hint of the expected content, helper text for limits or why the information is needed.
+- For a character limit, set `maxLength` so the counter shows, and say the limit in `helperText`.
+- Show an error when forbidden characters are entered: reject them in the `validator` with a message naming the allowed characters, or block them with `inputFormatters`.
+- Use `readOnly: true` for content the user can read but not edit, `enabled: false` when the field does not apply.
 
 ## 5. SDGATextFormField
 
@@ -196,9 +230,12 @@ SDGATextFormField(
 )
 ```
 
+#### DGA usage
+- The DGA input and textarea rules in §4 apply here too. In a form, let `validator` produce the error text and use the wording rules in §17.
+
 ## 6. Affixes
 
-Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. In the decoration, `prefixText: 'SAR'` creates an `SDGAInputTextAffix` for you.
+Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. Their padding, text and icon size follow `SDGAInputDecoration.size` (§2). In the decoration, `prefixText: 'SAR'` creates an `SDGAInputTextAffix` for you.
 
 ```dart
 enum SDGAInputAffixStyle { solid, subtle }   // solid = neutral background, subtle = transparent
@@ -253,6 +290,7 @@ List<SDGADropdownItem<T>> Function(String value)? onFilter,   // non-null => sea
 bool useBuilder = false,           // lazy menu (fixed 36px rows unless wrapMenuItems)
 Widget? customSuffixIcon, TextOverflow? overflow = TextOverflow.ellipsis,
 int? maxLines = 1, bool wrapMenuItems = false,
+SDGAInputSize size = SDGAInputSize.large,   // §2
 
 // single only:   T? initialSelection, T? value, ValueChanged<T?>? onSelected,
 //                String Function(T? selectedItem)? customizeSelectionText
@@ -285,7 +323,7 @@ SDGADropdownInput<String>(
 **Keyboard** (no parameters): with the field focused and the menu open, Up/Down move a highlight that skips group titles, dividers and disabled items and wraps; the first press lands on the current selection if there is one. Enter selects the highlighted item (multiselect toggles it and keeps the menu open), Escape closes the menu. With `onFilter`, typing filters and highlights the first match. Focus stays in the field, so typing keeps working. Screen readers announce items as menu items with enabled/selected state (multiselect: checkbox menu items with checked state).
 
 **Modes**
-- Uncontrolled: pass `initialSelection` or `initialSelections`. The example app uses this together with `onSelected: (v) => _selection = v`.
+- Uncontrolled: pass `initialSelection` or `initialSelections`, and keep the result with `onSelected: (v) => _selection = v`.
 - Controlled: pass `value` or `values`, and `setState` in the callback.
 
 **Gotchas**
@@ -296,6 +334,17 @@ SDGADropdownInput<String>(
 - `readOnly: true` keeps the field focusable but never opens the menu (tap or keyboard) and never changes the value; the searchable variant's text field is read-only too.
 - Selecting in multiselect leaves the menu open and keeps values in the same order as `items`.
 - Unlike the text-field decoration, the label, helper and error are **direct parameters** here.
+
+#### DGA usage
+
+DGA "Dropdown" (checklist #13).
+- Use it to pick one option (default constructor) or several (`.multiselect`) from a known list. For a few options the user should see at once, use radios (§12) or checkboxes (§11). For free text with suggestions, use `SDGAAutocomplete` (§8).
+- Variants map to `style`: Default → `SDGAInputDecorationStyle.filledDefault`, Filled Lighter → `filledLighter`, Filled Darker → `filledDarker`.
+- The label tells the user what the list contains ("المدينة"); `hintText` is a short prompt such as "اختر".
+- Use `helperText` for guidance and `errorText` for a failed selection, written as text ("الرجاء اختيار المدينة"), never colour alone.
+- Required states (Default, Hovered, Pressed, Focused, Read-only, Disabled) are built in: `readOnly: true` for a value that can be seen but not changed, `enabled: false` when the field does not apply (checklist #13).
+- Only the list items are yours to change; keep the field's shape, radius, colours and spacing (checklist #13). Group long lists with `SDGADropdownItem.groupTitle`/`.divider`, and add `onFilter` (plus `useBuilder: true`) when the list is long enough to need search.
+- Keyboard and screen-reader behaviour (Up/Down, Enter, Escape, focus on the current selection, items announced with selected state) is built in; don't wrap the field in your own focus or key handlers.
 
 ## 8. SDGAAutocomplete
 
@@ -342,18 +391,24 @@ Use it to show an upload control and the list of chosen files. It is **presentat
 
 ```dart
 const SDGAFileInput<T>.single({Key? key, required Widget label, Widget? helperText,
-  String browseText = "Browse Files", SDGAFile<T>? file,
+  String? browseText,                       // default SDGALocalizations: "Browse Files" / "تصفح الملفات"
+  String? removeButtonTooltip,              // default MaterialLocalizations.deleteButtonTooltip
+  String? cancelUploadButtonTooltip,        // while uploading; default MaterialLocalizations.cancelButtonLabel
+  String? reuploadButtonTooltip,            // default SDGALocalizations: "Upload again" / "إعادة الرفع"
+  SDGAFile<T>? file,
   void Function(SDGAFile<T>)? onFilePressed, onRemoveFile, onReuploadFile,
+  void Function(SDGAFile<T>)? onCancelUpload,   // the X while uploading; falls back to onRemoveFile
   void Function()? onBrowseFile,
   Widget Function(BuildContext, SDGAFile<T>, WidgetBuilder)? fileWrapperBuilder})
 const SDGAFileInput<T>.multiple({...same, Widget? icon, required List<SDGAFile<T>>? files})
 
 const SDGAFile<T>({required T file, required String filename, String? errorMessage,
-  bool isUploading = false, bool canDelete = true, bool showReuploadButton = true})
+  bool isUploading = false, double? uploadProgress,   // 0.0-1.0, clamped
+  bool canDelete = true, bool showReuploadButton = true})
 const SDGAFile<T>.advanced({required T file, required String filename,
   required SDGAFileState Function(BuildContext) getFileState})   // compute state from context or a provider
-const SDGAFileState({String? errorMessage, bool isUploading = false, bool canDelete = true,
-  bool showReuploadButton = true})
+const SDGAFileState({String? errorMessage, bool isUploading = false, double? uploadProgress,
+  bool canDelete = true, bool showReuploadButton = true})
 ```
 
 ```dart
@@ -362,6 +417,7 @@ SDGAFileInput<String>.multiple(
   helperText: const Text('Max 2MB: .jpg, .png, .pdf'),
   onBrowseFile: _pick,                                        // null => disabled look
   onRemoveFile: (f) => setState(() => _files.remove(f)),
+  onCancelUpload: _cancelUpload,   // stop the request, then remove the file
   files: _files,   // e.g. SDGAFile(file: path, filename: 'id.pdf', isUploading: true)
 )
 ```
@@ -369,9 +425,23 @@ SDGAFileInput<String>.multiple(
 **Gotchas**
 - Setting `onBrowseFile: null` greys the whole control.
 - `.single` swaps the Browse button for the file row once `file` is non-null.
-- When a file has an error and `onReuploadFile` is set (and `showReuploadButton` is true), the re-upload button **replaces** the remove button.
+- When a file has an error and `onReuploadFile` is set (and `showReuploadButton` is true), the re-upload button **replaces** the remove button, except while the file `isUploading` (then the cancel X shows).
+- While a file `isUploading`, its X calls `onCancelUpload`, or `onRemoveFile` when that is null. With `onCancelUpload` set, the X shows on uploading files even without `onRemoveFile`; `canDelete: false` still hides it. Set `onCancelUpload` to actually stop the upload (cancel the request), not just drop the row.
 - Status icon: a spinner while `isUploading`, a red icon when there is an `errorMessage`, a green check otherwise.
+- `uploadProgress` adds an `SDGAProgressBar` under the file name: the value and a percentage while `isUploading`, then a full green bar (or red with `errorMessage`) once the upload ends. Set it back to `null` to drop the bar after the upload. Without it, an uploading file shows only the spinner (the DGA default). Screen readers hear the value labelled with the file name.
+- The remove, cancel-upload and upload-again buttons have tooltips that double as their accessible labels; override them with the `*Tooltip` parameters.
 - `label` and `helperText` are **widgets**, not strings.
+
+#### DGA usage
+
+DGA "File uploader" (checklist #20).
+- Variants map to the constructors: single file uploader → `.single`, multi files uploader → `.multiple`. When the upload size is known, report it with `uploadProgress` so long uploads show progress (checklist #46).
+- `helperText` must list the accepted file types and the maximum size ("الحد الأقصى 2 ميجابايت، الصيغ المسموحة: PDF أو JPG أو PNG").
+- Show each file's name with its extension in `filename` ("الهوية.pdf"), and its status: Uploading → `isUploading: true`, Failed → `errorMessage`, Completed → neither. Keep the remove action (`onRemoveFile`, `canDelete: true`) available for uploaded files and a cancel action for uploading ones (`onCancelUpload`, which should stop the upload) (checklist #20).
+- Check size and type when the user picks a file and, if it fails, still add it with an `errorMessage` that says what went wrong and how to fix it: "حجم الملف يتجاوز 2 ميجابايت، الرجاء اختيار ملف أصغر", "نوع الملف غير مدعوم، الملفات المسموحة: PDF أو JPG". For a failed upload, say so and offer `onReuploadFile` (checklist #20).
+- Disabled state → `onBrowseFile: null`. The DGA "Drag + Hovered" state and the drag-and-drop area are not exposed by the package; files are picked only through the browse button.
+- `browseText` defaults to "Browse Files", or "تصفح الملفات" in an Arabic locale (from `SDGALocalizations`, foundations.md §2.3).
+- `label` describes what to upload ("صورة الهوية الوطنية"), not just "Upload".
 
 ## 10. SDGARatingBar
 
@@ -394,6 +464,15 @@ SDGARatingBar(value: _rating, onChanged: (r) => setState(() => _rating = r))
 - With `allowFractions`, taps snap to 0.5 steps. The arrow keys and the accessibility increase/decrease actions go no lower than 0.5. Arrow direction follows RTL.
 - It uses tap and horizontal-drag recognisers: tapping or sliding across the stars rates, and a vertical page scroll that starts on the stars does not.
 - Swapping `focusNode` between a node and null at runtime is safe.
+
+#### DGA usage
+
+DGA "Rating" (checklist #32).
+- Use it to collect or show satisfaction, for example in feedback forms and service reviews. To show an existing score, pass `onChanged: null`.
+- Types map to `useBrandColors`: default → `false`, brand → `true`. Sizes map to `size`: `SDGAWidgetSize.small`, `.medium`, `.large`.
+- States: Normal and Pressed are built in; Selected is the filled stars from `value`; Half needs `allowFractions: true` (checklist #32). Set `allowFractions: false` when only whole stars make sense.
+- Tab focuses the bar as one stop and the arrow keys change the value; this is built in.
+- The bar has no label of its own. Put a visible question next to it ("ما مدى رضاك عن الخدمة؟") and merge them for screen readers: `MergeSemantics(child: Column(children: [Text(question), SDGARatingBar(...)]))`.
 
 ## 11. SDGACheckbox
 
@@ -427,6 +506,16 @@ SDGACheckbox.layout(
 - Every size works with `alertMessage`; on small/extraSmall the 24px alert icon slightly overhangs the box.
 - Long alert messages wrap. Helper and alert text start where the label does (8px after the control).
 - `readonly: true` shows the value in a muted control style but keeps the normal label colour. It has no tap action; semantics report it as enabled and read-only, not disabled. The same applies to `SDGARadio`.
+
+#### DGA usage
+
+DGA "Checkbox" (checklist #21).
+- Use a checkbox for one binary choice ("أوافق على الشروط والأحكام") or for picking any number of options from a group. For exactly one choice from a group, use `SDGARadio`; for a setting that applies immediately, use `SDGASwitch`.
+- Contextual states (checklist #21): Checked → `value: true`, Unchecked → `value: false`, Indeterminate → `tristate: true` with `value: null`. Use Indeterminate only on a parent checkbox whose child options are partly selected.
+- Interactive states: Default, Hovered and Focused are built in; Read-only → `readonly: true`; Disabled → `onChanged: null`.
+- Always give it a label. Prefer `.layout` with `labelText`, which makes the whole row the tap target; a bare `SDGACheckbox` needs `semanticLabel`.
+- Anatomy maps to `.layout`: helper text → `helperText` (what selecting it means), alert message → `alertMessage` with `alertType`.
+- Space toggles the focused checkbox and Tab moves between them; this is built in.
 
 ## 12. SDGARadio
 
@@ -470,6 +559,16 @@ RadioGroup<Gender>(
 - The group's `onChanged` is not called when the radio is already selected, unless `toggleable: true`; then a second tap calls it with `null`.
 - The radio is a fixed 32px. It has no `semanticLabel` parameter.
 
+#### DGA usage
+
+DGA "Radio" (checklist #22).
+- Use radios when the user must pick exactly one option and should see all options at once. For several selections use checkboxes; for a long list use `SDGADropdownInput`.
+- Don't preselect an option by default: start the `RadioGroup` with `groupValue: null` unless there is a safe, expected default.
+- Contextual states: Selected / Unselected come from `RadioGroup.groupValue`. Interactive states: Default, Hovered and Focused are built in; Read-only → `readonly: true`; Disabled → `enabled: false` (checklist #22).
+- Label every option with `.layout(labelText: ...)`, since the radio has no `semanticLabel`. Use `helperText` for an option that needs explanation and `alertMessage` for a problem with the choice.
+- Give the group a visible label above it (for example `SDGALabel('الجنس', required: true)`) so users know what the options answer.
+- Keyboard behaviour (one Tab stop for the group, arrow keys to move the selection) comes from `RadioGroup`; don't add focus nodes per option to change it.
+
 ## 13. SDGASwitch
 
 Use a switch for an on/off setting that takes effect immediately. Inside a form that is submitted later, prefer a checkbox.
@@ -492,6 +591,16 @@ SDGASwitch.layout(value: _notify, labelText: 'Notifications', trailSwitch: true,
 - The switch is 52×32 and supports dragging, which follows RTL.
 - It has no `readonly`, `style` or `semanticLabel`.
 - `onChanged` receives a `bool`, not a `bool?`.
+
+#### DGA usage
+
+DGA "Switch" (checklist #23).
+- Use a switch only for a binary on/off action that takes effect as soon as it is flipped (settings such as notifications or dark mode). If the choice is applied later by a submit button, use `SDGACheckbox`.
+- Contextual states: On / Off → `value`. A switch is off by default, so start new settings with `value: false` unless the setting is already on. Interactive states: Default, Hovered and Focused are built in; Disabled → `onChanged: null` (checklist #23).
+- The label names the setting ("الإشعارات"), not its state; don't write "تشغيل/إيقاف" in the label. Use `.layout(labelText: ...)`.
+- Helper text → `helperText` to explain what the setting does; alert message → `alertMessage` when flipping it has a consequence the user must know.
+- Update `value` in `onChanged` straight away so the visual state matches the real state. If the change can fail (a network call), revert `value` and show the error.
+- Space toggles and Tab focuses the switch; screen readers announce it as a toggle. Both are built in.
 
 ## 14. SDGAToggleableLayout
 
@@ -564,6 +673,12 @@ SDGASwitchListTile(
 - The minimum row height is 44.
 - `statesController` (on `SDGAListTile`, `SDGACheckboxListTile`, `SDGASwitchListTile`; not the radio tile) reports hovered, pressed, focused and disabled, and states you set on it drive the tile's styling. There is no selected styling.
 - The list tiles have no `.layout`-style helper or alert row. For per-option errors, use `SDGACheckbox.layout`.
+
+#### DGA usage
+- The checkbox, radio and switch rules in §11–§13 apply to their tiles: switch tiles for settings that apply immediately, checkbox tiles for multiple selection, radio tiles in a `RadioGroup` for one choice.
+- Every interactive row needs a clear `title`. If a `leading` icon or a `trailing` widget is the only cue for an action, give it a label (`Icon(..., semanticLabel: ...)` or a `tooltip:` on an icon button).
+- Keep the built-in 44 minimum row height; don't force tiles into a shorter `SizedBox` in dense lists.
+- Every row must be reachable with Tab/Shift+Tab with a visible focus state. This is built in; don't wrap tiles in `ExcludeFocus`.
 
 ## 16. SDGAInputDecorator (advanced)
 
@@ -680,3 +795,202 @@ Notes on the recipe:
 - `FormState.reset()` resets the `FormField` values, but the uncontrolled dropdown (`initialSelection`) keeps its internal selection. To reset it visually, drive it controlled (`value: state.value`; it clears once it has had a non-null value) or give it a new `Key`.
 - For a server-side error on a text field, pass `forceErrorText:` to `SDGATextFormField`. For the dropdown, pass your own `errorText`.
 - To mark a field as required, use `SDGALabel(required: true)`. This only draws the red `*`; you still need a validator.
+
+**DGA error messages** (checklist #43 error handling, #42 terminology):
+- Show every field error the same way and in the same place: in the field's own slot (`validator`/`errorText` for text fields and dropdowns, `alertMessage` for toggleables). Don't report some field errors in a toast or dialog and others under the field.
+- Keep the field's error text non-empty. A `maxLength` overflow sets an empty error, so add a validator message for the length too.
+- Write messages clear, short and in one consistent style that says what to do, for example "الرجاء إدخال البريد الإلكتروني" (Please enter your email address).
+- Use one pattern per kind of error across the app: missing text → "الرجاء إدخال …", missing selection → "الرجاء اختيار …", consent → "الرجاء الموافقة على الشروط والأحكام", wrong format → name the format and give an example ("صيغة البريد الإلكتروني غير صحيحة، مثال: name@example.com").
+- Confirm a successful submit with the same style everywhere, for example "تم حفظ البيانات بنجاح" in an `SDGANotificationToast`. Use `SDGAInlineAlert` above the form for a problem that stays until fixed, such as a server error that isn't tied to one field.
+- Use the same term for the same thing in the label, the hint, the error and the button. If the label says "رقم الهوية الوطنية", the error says "الرجاء إدخال رقم الهوية الوطنية", not a different word for it. Don't use two expressions for one meaning.
+- Button and message wording must match the action: a "إرسال" button leads to "تم إرسال الطلب بنجاح". Follow the agency's language guide if it has one.
+
+## 18. SDGASlider and SDGARangeSlider
+
+Use `SDGASlider` to pick one value from a range by dragging a thumb (volume, brightness, a distance radius), and `SDGARangeSlider` to pick a start and an end (a price range). They are Flutter's `Slider` and `RangeSlider` with the DGA styling plus the DGA field parts: a label above, the current value(s) beside the track and a helper text below. The shared parameter names and types (`value`/`values`, `onChanged`, `onChangeStart`, `onChangeEnd`, `min`, `max`, `divisions`, `label`/`labels`, `semanticFormatterCallback`) match Flutter's, so one can replace the other directly. Source: `lib/src/widgets/inputs/sdga_slider.dart`.
+
+```dart
+const SDGASlider({Key? key,
+  required double value,                    // assert min <= value <= max
+  required ValueChanged<double>? onChanged, // null => disabled
+  ValueChanged<double>? onChangeStart, ValueChanged<double>? onChangeEnd,
+  double min = 0.0, double max = 1.0,
+  int? divisions,                           // null => continuous; assert > 0
+  String? label,                            // value-indicator bubble text (discrete only)
+  SemanticFormatterCallback? semanticFormatterCallback,
+  FocusNode? focusNode, bool autofocus = false,
+  SDGAWidgetSize size = SDGAWidgetSize.small,   // small or medium; large asserts
+  String? labelText, String? helperText,
+  bool showValue = true,
+  String Function(double value)? valueFormatter})
+
+SDGARangeSlider({Key? key,                  // not const
+  required RangeValues values,              // assert min <= start <= end <= max
+  required ValueChanged<RangeValues>? onChanged,   // null => disabled
+  ValueChanged<RangeValues>? onChangeStart, ValueChanged<RangeValues>? onChangeEnd,
+  double min = 0.0, double max = 1.0, int? divisions,
+  RangeLabels? labels,
+  SemanticFormatterCallback? semanticFormatterCallback,
+  SDGAWidgetSize size = SDGAWidgetSize.small,
+  String? labelText, String? helperText,
+  bool showValues = true,
+  String Function(double value)? valueFormatter})
+```
+
+| Param | Notes |
+|---|---|
+| `label` / `labels` | The bubble above the thumb while dragging, as in `Slider.label`. Shown only when `divisions` is set (`ShowValueIndicator.onlyForDiscrete`). It is not the field label; use `labelText` for that. |
+| `labelText` | Field label above the track, drawn with `SDGALabel` (medium for small, large for medium size). Screen readers announce it as the slider's label (for the range slider, as the label of the group of thumbs). |
+| `helperText` | Hint below the track, after DGA's "?" help icon (`SDGAIconsStroke.helpCircle`, 16 px). |
+| `showValue` / `showValues` | The current value after the track (single), or the start value before and the end value after it (range). The text reserves the width of the formatted `min`/`max` so the track doesn't change length while dragging. It is hidden from screen readers because the slider announces its value. |
+| `valueFormatter` | Formats the side value(s). Default: as many decimals as the step needs (up to 2) when `divisions` is set; otherwise 0 for a range of 100 or more, 1 for 10 or more, else 2. Pass one to add units ("٥٠ كم", "SAR 200"). |
+| `semanticFormatterCallback` | What accessibility tools announce. Defaults to `valueFormatter`'s text, not Flutter's percentage. |
+| `size` | `small`: 4 px track, 12 px thumb. `medium`: 8 px track, 16 px thumb, larger label and helper text. `SDGAWidgetSize.large` fails an assert (renders as medium in release). |
+
+```dart
+SDGASlider(
+  labelText: 'مستوى الصوت',
+  helperText: 'يُطبَّق على جميع الأجهزة',
+  min: 0, max: 100,
+  value: _volume,
+  onChanged: (v) => setState(() => _volume = v),
+)
+
+SDGARangeSlider(
+  labelText: 'نطاق السعر',
+  min: 0, max: 1000, divisions: 20,
+  values: _price,                       // RangeValues(200, 600)
+  labels: RangeLabels('${_price.start.round()}', '${_price.end.round()}'),
+  valueFormatter: (v) => '${v.round()} ر.س',
+  onChanged: (r) => setState(() => _price = r),
+)
+```
+
+**Gotchas**
+- Controlled only: the parent owns `value`/`values` and rebuilds with what `onChanged` reports. The asserts fire if the value is outside `min`..`max` (clamp it yourself when `min`/`max` change).
+- Disabled when `onChanged` is null, and also when `max == min`. Disabled tracks and thumb use `globals.backgroundDisabledPrimary`/`backgroundDisabled`; the label, value and helper text switch to `globals.textDefaultDisabled`.
+- It fills the width it's given, like a `TextField`, so it needs a bounded width (not directly in a `Row` without `Expanded`). The touch row is 24 px tall.
+- Flutter's `Slider`/`RangeSlider` need a `Material` ancestor (a `Scaffold` is enough), as in §1.
+- RTL: the track, thumbs and arrow keys follow `Directionality`; in Arabic the minimum is on the right and the right arrow decreases.
+- Keyboard: `SDGASlider` uses `Slider`'s own focus and arrow-key handling (`focusNode`, `autofocus`). Flutter's `RangeSlider` doesn't handle arrow keys, so `SDGARangeSlider` adds them: each thumb is its own Tab stop, the arrows move the focused thumb by one division (or 5% / 10% on Apple platforms when continuous), and the thumbs stop where they meet. `SDGARangeSlider` has no `focusNode` or `autofocus`. Home, End, Page Up and Page Down are not handled by either.
+- The focus ring (2 px, black token) and hover halo appear in keyboard/mouse highlight mode only, not after touch.
+- Every shape is custom, so the slider looks the same under Material 2, Material 3 and `year2023: false`. Theme `SliderThemeData` overrides from the app are replaced by the package's.
+- No parameter needs a Flutter newer than the package minimum (3.41).
+
+#### DGA usage
+
+DGA "Slider".
+- Use a slider when an approximate value within a known range is enough and seeing the position matters (volume, brightness, a price or distance filter). When the user needs an exact number (an amount, an age, a quantity), use `SDGANumberInput` / `SDGANumberFormField` (§19) instead. For a few named options, use `SDGAContentSwitcher` or radios (§12), not a slider with divisions.
+- Variants: single-value → `SDGASlider`; range → `SDGARangeSlider`. Sizes: small (default) and medium.
+- Anatomy: label → `labelText`; helper text → `helperText`; value label → `showValue`/`showValues` with `valueFormatter`; the bubble while dragging → `label`/`labels` (discrete only). Separate min/max labels at the track ends are not exposed by the package; put the range in `helperText` ("من ٠ إلى ١٠٠") if users need it.
+- Always give a visible `labelText` that names what is adjusted ("مستوى الصوت"), so screen readers announce it with the value. Without one, wrap the slider in `Semantics(label: ...)`.
+- Format values with units in `valueFormatter`; the same text is announced, so it reads naturally (for example "٥٠ كم" rather than a bare number or a percentage).
+- Use `divisions` when only certain values are valid (steps of 50 SAR); it also makes each arrow press one step and enables the value bubble.
+- States: Default, Hovered, Focused and Dragged are built in; Disabled → `onChanged: null`. There is no error or read-only state.
+- Accessibility: each thumb is focusable with a visible focus ring, and the range slider's thumbs are separate nodes that announce their own values. The 24 px row meets the WCAG 2.2 minimum target size; give the slider room above and below on touch screens (design-guidelines.md §4.5).
+
+## 19. SDGANumberInput and SDGANumberFormField
+
+Use it for an exact number the user types or nudges up and down: a quantity, a number of guests, an age, a count of dependants. It is an `SDGATextField` with a + button as the prefix and a - button as the suffix. Both follow the reading direction, so in Arabic the + button is on the right. `SDGANumberFormField` wraps it in a `FormField<num>`, the way `SDGATextFormField` wraps `SDGATextField` (its source is derived from Flutter's `TextFormField`). Source: `lib/src/widgets/inputs/sdga_number_input.dart` and `sdga_number_form_field.dart`.
+
+```dart
+const SDGANumberInput({Key? key,
+  num? value,                               // null => empty field
+  ValueChanged<num?>? onChanged,            // null value => field is empty
+  ValueChanged<num?>? onSubmitted,          // called with the clamped value
+  num? min, num? max,                       // null => unbounded; assert min <= max
+  num step = 1,                             // assert > 0; whole number when decimalPlaces is 0
+  int decimalPlaces = 0,                    // 0 => ints; > 0 => doubles rounded to this many places
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  bool? enabled,                            // overrides decoration.enabled
+  bool readOnly = false,
+  FocusNode? focusNode, bool autofocus = false,
+  TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
+  bool showButtons = true,
+  SDGAInputAffixStyle? buttonStyle,         // null => subtle for filledLighter, solid otherwise
+  String? increaseButtonLabel,              // default SDGALocalizations: "Increase" / "زيادة"
+  String? decreaseButtonLabel})             // default "Decrease" / "إنقاص"
+
+SDGANumberFormField({Key? key,              // not const; extends FormField<num>
+  num? initialValue, ValueChanged<num?>? onChanged, ValueChanged<num?>? onSubmitted,
+  num? min, num? max, num step = 1, int decimalPlaces = 0,
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  bool? enabled, bool readOnly = false, FocusNode? focusNode, bool autofocus = false,
+  TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
+  bool showButtons = true, SDGAInputAffixStyle? buttonStyle,
+  String? increaseButtonLabel, String? decreaseButtonLabel,
+  FormFieldSetter<num>? onSaved, FormFieldValidator<num>? validator,
+  FormFieldErrorBuilder? errorBuilder,     // assert: not together with decoration.errorText
+  String? forceErrorText,
+  AutovalidateMode? autovalidateMode,      // null -> AutovalidateMode.disabled
+  String? restorationId})
+
+enum SDGAInputAffixStyle { solid, subtle }
+```
+
+| Param | Notes |
+|---|---|
+| `value` / `onChanged` | The field keeps its own value, starting from `value`, and reports every change. When the parent passes a different `value`, the field shows it and replaces what was typed. So it works with a parent that stores the value and without one. |
+| `min` / `max` | The buttons and arrow keys never step past them, and the button that would is disabled. A typed number is reported as typed (it can be out of range) and is clamped when the field loses focus or is submitted; `onChanged` fires again if clamping changed it. A minus sign can only be typed when `min` is null or negative. |
+| `step` | What one button press or arrow key adds or subtracts. From an empty field, a step starts at 0 and is clamped into `min`..`max`. |
+| `decimalPlaces` | 0 accepts whole numbers and reports `int`s. A positive value accepts up to that many digits after the separator, reports `double`s rounded to that many places, and pads the text to exactly that many places on blur (`2.5` → `2.50`). |
+| `decoration` | Label, hint, helper and error as for any input (§2). It must not have `prefix`, `prefixText`, `suffix` or `suffixText` while `showButtons` is true (assert); the buttons take those places. |
+| `readOnly` | Focusable and selectable, but typing, the buttons and the arrow keys do nothing. The buttons keep their normal look, as in DGA. |
+| `showButtons` | `false` hides both buttons; the arrow keys still step. |
+| `buttonStyle` | `solid` buttons are filled with `buttons.backgroundNeutralDefault`; `subtle` ones have no fill. Hover and press use `buttons.backgroundNeutralHovered` / `backgroundNeutralPressed`. |
+
+```dart
+SDGANumberInput(
+  value: _quantity,
+  min: 1, max: 10,
+  decoration: const SDGAInputDecoration(
+    label: SDGALabel('الكمية'),
+    hintText: '0',
+    helperText: 'من ١ إلى ١٠',
+  ),
+  onChanged: (v) => setState(() => _quantity = v),
+)
+
+SDGANumberFormField(
+  initialValue: 2,
+  min: 1, max: 8,
+  autovalidateMode: AutovalidateMode.onUserInteraction,
+  decoration: const SDGAInputDecoration(
+    label: SDGALabel('عدد المرافقين', required: true),
+    helperText: 'من ١ إلى ٨',
+  ),
+  validator: (v) {
+    if (v == null) return 'الرجاء إدخال عدد المرافقين';
+    if (v < 1 || v > 8) return 'يجب أن يكون العدد من ١ إلى ٨';
+    return null;
+  },
+  onSaved: (v) => _guests = v,
+)
+
+// An amount with two decimals, stepping by 0.25
+SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
+  decoration: const SDGAInputDecoration(labelText: 'عدد الساعات'),
+  onChanged: (v) => setState(() => _hours = v))
+```
+
+**Gotchas**
+- Values are `num?`: an `int` when `decimalPlaces` is 0, a `double` otherwise. Convert with `.toInt()` / `.toDouble()` where you need one type. Null means the field is empty, so a required field needs a validator.
+- Input filtering: the field shows a numeric keyboard (`TextInputType.numberWithOptions`, signed when negatives are allowed, decimal when `decimalPlaces > 0`) and rejects anything that isn't a number: letters, a second separator, extra decimals, a minus sign when `min >= 0`, or a number too long to parse. Eastern Arabic (٠-٩), Persian (۰-۹) and full-width digits are accepted and shown as Western digits; the Arabic decimal separator `٫` (and `,` used as a decimal comma) becomes `.`; bidi marks and spaces are dropped. Don't rely on exact handling of pasted thousands separators. The field always displays Western digits.
+- The validator sees the number as typed, before clamping, so it can explain the bounds ("من ١ إلى ٨"). After blur the value is clamped, so an out-of-range error clears itself on the next validation. A lone `-` becomes empty on blur.
+- Hold to repeat: a long press on a button repeats its step every 100 ms until release or until it hits `min`/`max`. The long press wins over the text field's own long press, so it doesn't select the text.
+- Keyboard: while the field has focus, Up and Down step the value (also through the bounds rule). The buttons are not in the Tab order and tapping one doesn't move the focus, like a native spin button. Enter submits and clamps.
+- Semantics: the text field's node gets `onIncrease` / `onDecrease` (with the next and previous values), so screen readers can adjust it like a slider (swipe up/down on Android). Each button is labelled ("Increase" / "Decrease", or "زيادة" / "إنقاص" when the app locale is Arabic); pass `increaseButtonLabel` / `decreaseButtonLabel` to be specific ("زيادة عدد المرافقين").
+- Layout: at `SDGAInputSize.large` (the default) the field is 40 px high with 56×40 px buttons and 24 px icons; at `medium` it is 32 px high with 44×32 px buttons and 20 px icons. Like any text field it needs a bounded width and a `Material` ancestor (§1).
+- `SDGANumberFormField.reset()` restores `initialValue` and then calls `onChanged`, as `SDGATextFormField` does. Without a `Form`, use a `GlobalKey<FormFieldState<num>>`.
+- `errorBuilder` and `forceErrorText` work as in `SDGATextFormField` (§5). A custom `decoration.error` wins over the validator's text.
+
+#### DGA usage
+
+DGA "Number Input".
+- Use it when the user needs an exact number in a small or bounded range and adjusting by a fixed step helps (quantity, number of guests, years of experience). For an approximate value where the position matters (a distance radius, a price range), use `SDGASlider` / `SDGARangeSlider` (§18). For numbers that are really identifiers or codes (national ID, phone, IBAN, OTP), use `SDGATextField` / `SDGATextFormField` with `keyboardType: TextInputType.number`; +/- steps make no sense there. For a large unbounded amount, a plain text field with a currency suffix (§6) is often clearer.
+- Anatomy: label → `decoration.label`/`labelText`; input field → the typed text; increment (+) and decrement (-) buttons → built in (`showButtons`); placeholder → `hintText` (an example such as "0", not a label); helper text → `helperText`, used to state the allowed range ("من ١ إلى ٨").
+- Set `step` to the increment DGA describes (+1 by default); use `decimalPlaces` only when fractions are meaningful.
+- States: Default, Hovered, Pressed and Focused are built in; Read-only → `readOnly: true`; Disabled → `enabled: false`. The error state comes from `errorText` or, in a form, `validator`.
+- Validation: tell the user the limits before they make a mistake (helper text), and when the value is out of range, say what is allowed rather than "invalid" (see the wording rules in §17). Clamping on blur fixes the value, but the message should still explain why it changed.
+- Accessibility: always give a visible label; it is announced with the value. DGA's spinbutton role is covered by the increase/decrease semantics actions and the Up/Down keys; `aria-valuemin`/`max` have no Flutter equivalent, so put the range in `helperText`. Keep the focus border (built in).
+- Touch: the default (`SDGAInputSize.large`) 56×40 px buttons meet the WCAG 2.2 minimum target size; keep that size on phones rather than `medium` (44×32) (design-guidelines.md §4.5).

@@ -33,7 +33,12 @@ class SDGAColorScheme {
     required this.texts,
     required this.tooltips,
     required this.isDark,
-  });
+    ChipColorScheme? chips,
+    ProgressBarColorScheme? progressBars,
+    RadialStepperColorScheme? radialSteppers,
+  }) : _chips = chips,
+       _progressBars = progressBars,
+       _radialSteppers = radialSteppers;
 
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
@@ -46,6 +51,18 @@ class SDGAColorScheme {
 
   /// Color scheme for buttons.
   final ButtonColorScheme buttons;
+
+  final ChipColorScheme? _chips;
+
+  /// Color scheme for chips ([SDGAChip]).
+  ///
+  /// When the unnamed constructor is called without `chips`, this falls back
+  /// to [ChipColorScheme.light] or [ChipColorScheme.dark], based on [isDark].
+  ChipColorScheme get chips =>
+      _chips ?? (isDark ? _defaultDarkChips : _defaultLightChips);
+
+  static final ChipColorScheme _defaultLightChips = ChipColorScheme.light();
+  static final ChipColorScheme _defaultDarkChips = ChipColorScheme.dark();
 
   /// Color scheme for various control elements (e.g., switches, checkboxes).
   final ControlsColorScheme controls;
@@ -61,6 +78,38 @@ class SDGAColorScheme {
 
   /// Color scheme for hyperlinks.
   final LinkColorScheme links;
+
+  final ProgressBarColorScheme? _progressBars;
+
+  /// Color scheme for progress bars ([SDGAProgressBar]).
+  ///
+  /// When the unnamed constructor is called without `progressBars`, this
+  /// falls back to [ProgressBarColorScheme.light] or
+  /// [ProgressBarColorScheme.dark], based on [isDark].
+  ProgressBarColorScheme get progressBars =>
+      _progressBars ??
+      (isDark ? _defaultDarkProgressBars : _defaultLightProgressBars);
+
+  static final ProgressBarColorScheme _defaultLightProgressBars =
+      ProgressBarColorScheme.light();
+  static final ProgressBarColorScheme _defaultDarkProgressBars =
+      ProgressBarColorScheme.dark();
+
+  final RadialStepperColorScheme? _radialSteppers;
+
+  /// Color scheme for radial steppers ([SDGARadialStepper]).
+  ///
+  /// When the unnamed constructor is called without `radialSteppers`, this
+  /// falls back to [RadialStepperColorScheme.light] or
+  /// [RadialStepperColorScheme.dark], based on [isDark].
+  RadialStepperColorScheme get radialSteppers =>
+      _radialSteppers ??
+      (isDark ? _defaultDarkRadialSteppers : _defaultLightRadialSteppers);
+
+  static final RadialStepperColorScheme _defaultLightRadialSteppers =
+      RadialStepperColorScheme.light();
+  static final RadialStepperColorScheme _defaultDarkRadialSteppers =
+      RadialStepperColorScheme.dark();
 
   /// Color scheme for stepper components.
   final StepperColorScheme steppers;
@@ -91,11 +140,14 @@ class SDGAColorScheme {
       backgrounds = BackgroundColorScheme.light(),
       borders = BorderColorScheme.light(),
       buttons = ButtonColorScheme.light(),
+      _chips = ChipColorScheme.light(),
       controls = ControlsColorScheme.light(),
       forms = FormColorScheme.light(),
       globals = GlobalColorScheme.light(),
       icons = IconColorScheme.light(),
       links = LinkColorScheme.light(),
+      _progressBars = ProgressBarColorScheme.light(),
+      _radialSteppers = RadialStepperColorScheme.light(),
       steppers = StepperColorScheme.light(),
       tables = TableColorScheme.light(),
       tags = TagColorScheme.light(),
@@ -112,11 +164,14 @@ class SDGAColorScheme {
       backgrounds = BackgroundColorScheme.dark(),
       borders = BorderColorScheme.dark(),
       buttons = ButtonColorScheme.dark(),
+      _chips = ChipColorScheme.dark(),
       controls = ControlsColorScheme.dark(),
       forms = FormColorScheme.dark(),
       globals = GlobalColorScheme.dark(),
       icons = IconColorScheme.dark(),
       links = LinkColorScheme.dark(),
+      _progressBars = ProgressBarColorScheme.dark(),
+      _radialSteppers = RadialStepperColorScheme.dark(),
       steppers = StepperColorScheme.dark(),
       tables = TableColorScheme.dark(),
       tags = TagColorScheme.dark(),
@@ -141,11 +196,14 @@ class SDGAColorScheme {
         backgrounds: backgrounds.lerp(other.backgrounds, t),
         borders: borders.lerp(other.borders, t),
         buttons: buttons.lerp(other.buttons, t),
+        chips: chips.lerp(other.chips, t),
         controls: controls.lerp(other.controls, t),
         forms: forms.lerp(other.forms, t),
         globals: globals.lerp(other.globals, t),
         icons: icons.lerp(other.icons, t),
         links: links.lerp(other.links, t),
+        progressBars: progressBars.lerp(other.progressBars, t),
+        radialSteppers: radialSteppers.lerp(other.radialSteppers, t),
         steppers: steppers.lerp(other.steppers, t),
         tables: tables.lerp(other.tables, t),
         tags: tags.lerp(other.tags, t),
@@ -164,11 +222,14 @@ class SDGAColorScheme {
           other.backgrounds == backgrounds &&
           other.borders == borders &&
           other.buttons == buttons &&
+          other.chips == chips &&
           other.controls == controls &&
           other.forms == forms &&
           other.globals == globals &&
           other.icons == icons &&
           other.links == links &&
+          other.progressBars == progressBars &&
+          other.radialSteppers == radialSteppers &&
           other.steppers == steppers &&
           other.tables == tables &&
           other.tags == tags &&
@@ -182,11 +243,14 @@ class SDGAColorScheme {
     backgrounds,
     borders,
     buttons,
+    chips,
     controls,
     forms,
     globals,
     icons,
     links,
+    progressBars,
+    radialSteppers,
     steppers,
     tables,
     tags,
@@ -361,15 +425,15 @@ class AlphaColorScheme {
       white80 = SDGAColors.blackAlpha.alpha80,
       white90 = SDGAColors.blackAlpha.alpha90,
       white100 = SDGAColors.blackAlpha.alpha100,
-      alphaError10 = const Color(0x19B42318),
+      alphaError10 = const Color(0x1AB42318),
       alphaError20 = const Color(0x33B42318),
-      alphaInfo10 = const Color(0x19175CD3),
+      alphaInfo10 = const Color(0x1A175CD3),
       alphaInfo20 = const Color(0x33175CD3),
-      alphaPrimary10 = const Color(0x19166A45),
+      alphaPrimary10 = const Color(0x1A166A45),
       alphaPrimary20 = const Color(0x33166A45),
-      alphaSuccess10 = const Color(0x19067647),
+      alphaSuccess10 = const Color(0x1A067647),
       alphaSuccess20 = const Color(0x33067647),
-      alphaWarning10 = const Color(0x19B54708),
+      alphaWarning10 = const Color(0x1AB54708),
       alphaWarning20 = const Color(0x33B54708);
 
   /// {@macro sdga.color_scheme.lerp}
@@ -603,10 +667,10 @@ class BackgroundColorScheme {
       body = SDGAColors.neutral.shade900,
       card = SDGAColors.neutral.shade800,
       error = SDGAColors.red,
-      error25 = const Color(0x19B42318),
+      error25 = const Color(0x1AB42318),
       error50 = const Color(0x33B42318),
       info = SDGAColors.blue,
-      info25 = const Color(0x19175CD3),
+      info25 = const Color(0x1A175CD3),
       info50 = const Color(0x33175CD3),
       menu = SDGAColors.neutral.shade800,
       navHeader = SDGAColors.primary.shade800,
@@ -630,13 +694,13 @@ class BackgroundColorScheme {
       secondary25 = SDGAColors.neutral.shade900,
       secondary50 = SDGAColors.neutral.shade800,
       success = SDGAColors.green,
-      success25 = const Color(0x19067647),
+      success25 = const Color(0x1A067647),
       success50 = const Color(0x33067647),
       tertiary = SDGAColors.tertiaryLavender,
       tertiary25 = SDGAColors.neutral.shade900,
       tertiary50 = SDGAColors.neutral.shade800,
       warning = SDGAColors.yellow,
-      warning25 = const Color(0x19B54708),
+      warning25 = const Color(0x1AB54708),
       warning50 = const Color(0x33B54708),
       white = SDGAColors.neutral.shade950,
       surfaceOnColor = SDGAColors.white;
@@ -854,7 +918,7 @@ class BorderColorScheme {
       neutralSecondary = SDGAColors.neutral.shade700,
       neutralTertiary = SDGAColors.neutral.shade800,
       onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
-      primary = SDGAColors.primary,
+      primary = SDGAColors.primary.shade300,
       primaryLight = SDGAColors.primary.shade200,
       secondary = SDGAColors.secondaryGold,
       secondaryLight = SDGAColors.secondaryGold.shade200,
@@ -1075,8 +1139,7 @@ class ButtonColorScheme {
       backgroundDisabledOnColor = SDGAColors.whiteAlpha.alpha20,
       backgroundNeutralDefault = SDGAColors.neutral.shade100,
       backgroundNeutralFocused = SDGAColors.neutral.shade100,
-      // Note: I have changed hovered from 100 to 200
-      // pressed from 200 to 300, for better visibility
+      // Figma has 100 / 200, which makes hovered the same as default.
       backgroundNeutralHovered = SDGAColors.neutral.shade200,
       backgroundNeutralPressed = SDGAColors.neutral.shade300,
       backgroundNeutralSelected = SDGAColors.neutral.shade200,
@@ -1107,10 +1170,17 @@ class ButtonColorScheme {
 
   /// {@macro sdga.color_scheme.dark_constructor}
   ButtonColorScheme.dark()
-    : backgroundBlackDefault = SDGAColors.neutral.shade950,
-      backgroundBlackFocused = SDGAColors.neutral.shade950,
-      backgroundBlackHovered = SDGAColors.neutral.shade800,
-      backgroundBlackPressed = SDGAColors.neutral,
+    // Figma reuses the light ramp (Neutral 950/800/600/700) in dark mode, so
+    // the neutral button's fill is the dark page colour and vanishes on dark
+    // surfaces and banners (about 1.1:1). Like control-neutral-checked
+    // (Neutral 950 -> 600), it is a mid grey instead: Neutral 500 keeps 3:1
+    // against dark surfaces and 4.5:1 for the white label, and the states
+    // step toward the background (hovered, selected, pressed: 600, 700,
+    // 800), as the light ones do (800, 700, 600).
+    : backgroundBlackDefault = SDGAColors.neutral.shade500,
+      backgroundBlackFocused = SDGAColors.neutral.shade500,
+      backgroundBlackHovered = SDGAColors.neutral,
+      backgroundBlackPressed = SDGAColors.neutral.shade800,
       backgroundBlackSelected = SDGAColors.neutral.shade700,
       backgroundDangerPrimaryDefault = SDGAColors.red,
       backgroundDangerPrimaryFocused = SDGAColors.red,
@@ -1442,6 +1512,140 @@ class ButtonColorScheme {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ButtonColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages colors for chips ([SDGAChip]).
+///
+/// Holds the chip-specific tokens from the DGA `Themes / Chip` collection.
+/// The other chip colors (the primary style, pressed and disabled states and
+/// the label) come from the shared [BackgroundColorScheme], [TextColorScheme]
+/// and [GlobalColorScheme] tokens.
+@protected
+class ChipColorScheme {
+  final Color backgroundNeutralDefault;
+  final Color backgroundNeutralFocused;
+  final Color backgroundNeutralHovered;
+  final Color backgroundNeutralSelected;
+  final Color backgroundOnColorDefault;
+  final Color backgroundOnColorDisabled;
+  final Color backgroundOnColorFocused;
+  final Color backgroundOnColorHovered;
+  final Color backgroundOnColorPressed;
+  final Color backgroundOnColorSelected;
+
+  /// Creates a custom ChipColorScheme
+  const ChipColorScheme({
+    required this.backgroundNeutralDefault,
+    required this.backgroundNeutralFocused,
+    required this.backgroundNeutralHovered,
+    required this.backgroundNeutralSelected,
+    required this.backgroundOnColorDefault,
+    required this.backgroundOnColorDisabled,
+    required this.backgroundOnColorFocused,
+    required this.backgroundOnColorHovered,
+    required this.backgroundOnColorPressed,
+    required this.backgroundOnColorSelected,
+  });
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  ChipColorScheme.light()
+    : backgroundNeutralDefault = SDGAColors.neutral.shade100,
+      backgroundNeutralFocused = SDGAColors.neutral.shade100,
+      backgroundNeutralHovered = SDGAColors.neutral.shade200,
+      backgroundNeutralSelected = SDGAColors.neutral.shade700,
+      backgroundOnColorDefault = SDGAColors.white,
+      backgroundOnColorDisabled = SDGAColors.whiteAlpha.alpha20,
+      backgroundOnColorFocused = SDGAColors.white,
+      backgroundOnColorHovered = SDGAColors.whiteAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.whiteAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  ChipColorScheme.dark()
+    : backgroundNeutralDefault = SDGAColors.neutral.shade800,
+      backgroundNeutralFocused = SDGAColors.neutral.shade800,
+      backgroundNeutralHovered = SDGAColors.neutral.shade600,
+      backgroundNeutralSelected = SDGAColors.neutral.shade700,
+      backgroundOnColorDefault = SDGAColors.black,
+      backgroundOnColorDisabled = SDGAColors.blackAlpha.alpha20,
+      backgroundOnColorFocused = SDGAColors.black,
+      backgroundOnColorHovered = SDGAColors.blackAlpha.alpha80,
+      backgroundOnColorPressed = SDGAColors.blackAlpha.alpha60,
+      backgroundOnColorSelected = SDGAColors.blackAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.lerp}
+  ChipColorScheme lerp(ChipColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+      return ChipColorScheme(
+        backgroundNeutralDefault: l(
+          backgroundNeutralDefault,
+          other.backgroundNeutralDefault,
+        ),
+        backgroundNeutralFocused: l(
+          backgroundNeutralFocused,
+          other.backgroundNeutralFocused,
+        ),
+        backgroundNeutralHovered: l(
+          backgroundNeutralHovered,
+          other.backgroundNeutralHovered,
+        ),
+        backgroundNeutralSelected: l(
+          backgroundNeutralSelected,
+          other.backgroundNeutralSelected,
+        ),
+        backgroundOnColorDefault: l(
+          backgroundOnColorDefault,
+          other.backgroundOnColorDefault,
+        ),
+        backgroundOnColorDisabled: l(
+          backgroundOnColorDisabled,
+          other.backgroundOnColorDisabled,
+        ),
+        backgroundOnColorFocused: l(
+          backgroundOnColorFocused,
+          other.backgroundOnColorFocused,
+        ),
+        backgroundOnColorHovered: l(
+          backgroundOnColorHovered,
+          other.backgroundOnColorHovered,
+        ),
+        backgroundOnColorPressed: l(
+          backgroundOnColorPressed,
+          other.backgroundOnColorPressed,
+        ),
+        backgroundOnColorSelected: l(
+          backgroundOnColorSelected,
+          other.backgroundOnColorSelected,
+        ),
+      );
+    }
+  }
+
+  List<Color> get _values => [
+    backgroundNeutralDefault,
+    backgroundNeutralFocused,
+    backgroundNeutralHovered,
+    backgroundNeutralSelected,
+    backgroundOnColorDefault,
+    backgroundOnColorDisabled,
+    backgroundOnColorFocused,
+    backgroundOnColorHovered,
+    backgroundOnColorPressed,
+    backgroundOnColorSelected,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChipColorScheme && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hashAll(_values);
@@ -2005,7 +2209,10 @@ class GlobalColorScheme {
   /// {@macro sdga.color_scheme.dark_constructor}
   GlobalColorScheme.dark()
     : backgroundDisabled = SDGAColors.neutral.shade700,
-      backgroundDisabledPrimary = SDGAColors.primary.shade700,
+      // Figma has Primary 700, one step from the enabled Primary 600, so a
+      // disabled control looked enabled. Like Primary 200 on white in light
+      // mode, the disabled shade fades toward the dark background.
+      backgroundDisabledPrimary = SDGAColors.primary.shade900,
       backgroundInverseDisabled = SDGAColors.neutral.shade700,
       borderDisabled = SDGAColors.neutral.shade400,
       controlDisabled = SDGAColors.whiteAlpha.alpha30,
@@ -2181,11 +2388,11 @@ class IconColorScheme {
 
   /// {@macro sdga.color_scheme.dark_constructor}
   IconColorScheme.dark()
-    : backgroundBrandLight = const Color(0x19166A45),
-      backgroundErrorLight = const Color(0x19B42318),
-      backgroundInfoLight = const Color(0x19175CD3),
-      backgroundSuccessLight = const Color(0x19067647),
-      backgroundWarningLight = const Color(0x19B54708),
+    : backgroundBrandLight = const Color(0x1A166A45),
+      backgroundErrorLight = const Color(0x1AB42318),
+      backgroundInfoLight = const Color(0x1A175CD3),
+      backgroundSuccessLight = const Color(0x1A067647),
+      backgroundWarningLight = const Color(0x1AB54708),
       defaultColor = SDGAColors.white,
       default400 = SDGAColors.neutral.shade500,
       default500 = SDGAColors.neutral.shade200,
@@ -2725,6 +2932,148 @@ class LinkColorScheme {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is LinkColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages colors for progress bars ([SDGAProgressBar]).
+///
+/// Holds the progress bar colors that have no suitable shared token. The
+/// other colors (the track, the brand, success and error fills, and the
+/// label, percentage and helper text) come from the shared
+/// [BackgroundColorScheme] and [TextColorScheme] tokens.
+@protected
+class ProgressBarColorScheme {
+  /// The fill of the neutral style ([SDGAWidgetStyle.neutral]).
+  ///
+  /// DGA binds it to `Button/button-background-black-selected`, which is
+  /// Neutral 700 in both modes. In dark mode that is almost invisible on the
+  /// Neutral 800 track, so the dark value is Neutral 500 instead.
+  final Color fillNeutral;
+
+  /// Creates a custom ProgressBarColorScheme
+  const ProgressBarColorScheme({required this.fillNeutral});
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  ProgressBarColorScheme.light() : fillNeutral = SDGAColors.neutral.shade700;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  ProgressBarColorScheme.dark() : fillNeutral = SDGAColors.neutral.shade500;
+
+  /// {@macro sdga.color_scheme.lerp}
+  ProgressBarColorScheme lerp(ProgressBarColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      return ProgressBarColorScheme(
+        fillNeutral: Color.lerp(fillNeutral, other.fillNeutral, t)!,
+      );
+    }
+  }
+
+  List<Color> get _values => [fillNeutral];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProgressBarColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages the ring track and on-color colors of radial steppers
+/// ([SDGARadialStepper]).
+///
+/// The other colors (the brand and neutral arcs, and the text) come from the
+/// shared [BackgroundColorScheme], [TextColorScheme] and [StepperColorScheme]
+/// tokens.
+///
+/// DGA binds the on-color track to `Alpha/alpha-white-30` and the secondary
+/// and tertiary text to `Text/text-oncolor-secondary` and
+/// `Text/text-oncolor-tertiary`. In dark mode those turn into black alphas,
+/// while the arc and the title stay white, so a dark on-color stepper would
+/// mix black and white on the same colored surface. These colors stay white
+/// in both modes.
+@protected
+class RadialStepperColorScheme {
+  /// The track of the brand and neutral styles: the steps still to come.
+  ///
+  /// DGA binds it to `Background/background-neutral-200`, Neutral 600 in
+  /// dark mode, where the brand arc has only 1.6:1 contrast against it. The
+  /// dark value is Neutral 800 instead (3.1:1), the track of
+  /// [SDGACircularProgressBar] in dark mode.
+  final Color track;
+
+  /// The track of the on-color style ([SDGAWidgetStyle.onColor]).
+  final Color trackOnColor;
+
+  /// The description text of the on-color style.
+  final Color textOnColorSecondary;
+
+  /// The previous and next step text of the on-color style.
+  final Color textOnColorTertiary;
+
+  /// Creates a custom RadialStepperColorScheme
+  const RadialStepperColorScheme({
+    required this.track,
+    required this.trackOnColor,
+    required this.textOnColorSecondary,
+    required this.textOnColorTertiary,
+  });
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  RadialStepperColorScheme.light()
+    : track = SDGAColors.neutral.shade200,
+      trackOnColor = SDGAColors.whiteAlpha.alpha30,
+      textOnColorSecondary = SDGAColors.whiteAlpha.alpha80,
+      textOnColorTertiary = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  RadialStepperColorScheme.dark()
+    : track = SDGAColors.neutral.shade800,
+      trackOnColor = SDGAColors.whiteAlpha.alpha30,
+      textOnColorSecondary = SDGAColors.whiteAlpha.alpha80,
+      textOnColorTertiary = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.lerp}
+  RadialStepperColorScheme lerp(RadialStepperColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      return RadialStepperColorScheme(
+        track: Color.lerp(track, other.track, t)!,
+        trackOnColor: Color.lerp(trackOnColor, other.trackOnColor, t)!,
+        textOnColorSecondary: Color.lerp(
+          textOnColorSecondary,
+          other.textOnColorSecondary,
+          t,
+        )!,
+        textOnColorTertiary: Color.lerp(
+          textOnColorTertiary,
+          other.textOnColorTertiary,
+          t,
+        )!,
+      );
+    }
+  }
+
+  List<Color> get _values => [
+    track,
+    trackOnColor,
+    textOnColorSecondary,
+    textOnColorTertiary,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RadialStepperColorScheme && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hashAll(_values);

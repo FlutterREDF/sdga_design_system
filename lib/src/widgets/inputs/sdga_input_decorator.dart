@@ -19,7 +19,6 @@ const EdgeInsets _contentPadding = EdgeInsets.symmetric(
 );
 const double _iconSize = 20.0;
 const double _gap = SDGANumbers.spacingMD;
-const double _minInputHeight = 40.0 - _gap * 2;
 
 typedef _ChildBaselineGetter =
     double Function(RenderBox child, BoxConstraints constraints);
@@ -50,6 +49,66 @@ enum SDGAInputDecorationStyle {
   filledDarker,
 }
 
+/// The size variants of an input field, as in the DGA design's "Size"
+/// property of the text, number and dropdown inputs.
+///
+/// The size sets the height of the field's container, the text style of its
+/// input, hint and affix texts, and the size of its prefix and suffix
+/// affixes. The label, the helper and error texts and the icons (20px) are
+/// the same in both sizes.
+///
+/// | Size     | Height | Text style                            | Affix padding | Affix icon |
+/// |----------|--------|---------------------------------------|---------------|------------|
+/// | [large]  | 40px   | [SDGATextStyles.textMediumRegular] (16/24) | 16px          | 24px       |
+/// | [medium] | 32px   | [SDGATextStyles.textSmallRegular] (14/20)  | 12px          | 20px       |
+///
+/// See also:
+///
+///  * [SDGAInputDecoration.size], which sets the size of a field.
+enum SDGAInputSize {
+  /// A 32px-high field with 14px text, used where space is tight, like the
+  /// filters of [SDGAFilterSection].
+  medium,
+
+  /// A 40px-high field with 16px text. The default.
+  large;
+
+  /// The height of the field's container (without its label and helper),
+  /// when the text isn't scaled.
+  double get height {
+    switch (this) {
+      case SDGAInputSize.medium:
+        return 32.0;
+      case SDGAInputSize.large:
+        return 40.0;
+    }
+  }
+
+  /// The text style of the field's input, hint and affix texts, without a
+  /// color.
+  TextStyle get textStyle {
+    switch (this) {
+      case SDGAInputSize.medium:
+        return SDGATextStyles.textSmallRegular;
+      case SDGAInputSize.large:
+        return SDGATextStyles.textMediumRegular;
+    }
+  }
+
+  // The space above and below the input text inside the container.
+  double get _verticalPadding {
+    switch (this) {
+      case SDGAInputSize.medium:
+        return SDGANumbers.spacingSM;
+      case SDGAInputSize.large:
+        return SDGANumbers.spacingMD;
+    }
+  }
+
+  // The smallest height of the input text: one line of [textStyle].
+  double get _minInputHeight => height - _verticalPadding * 2;
+}
+
 /// The labels, icons, and styles used to an input field.
 ///
 /// The [SDGATextField] and [SDGAInputDecorator] classes use [SDGAInputDecoration] objects
@@ -72,6 +131,7 @@ class SDGAInputDecoration {
   /// Similarly, only one of [suffix] and [suffixText] can be specified.
   const SDGAInputDecoration({
     this.style = SDGAInputDecorationStyle.filledDefault,
+    this.size = SDGAInputSize.large,
     this.label,
     this.labelText,
     this.helper,
@@ -119,6 +179,12 @@ class SDGAInputDecoration {
 
   /// Defines the visual style variant for the input decoration.
   final SDGAInputDecorationStyle style;
+
+  /// The size of the field: its height, its text style and the size of its
+  /// prefix and suffix affixes.
+  ///
+  /// Defaults to [SDGAInputSize.large], the 40px field.
+  final SDGAInputSize size;
 
   /// Optional widget that describes the input field.
   ///
@@ -382,6 +448,7 @@ class SDGAInputDecoration {
   /// by the new values.
   SDGAInputDecoration copyWith({
     SDGAInputDecorationStyle? style,
+    SDGAInputSize? size,
     Widget? label,
     String? labelText,
     Widget? helper,
@@ -409,6 +476,7 @@ class SDGAInputDecoration {
   }) {
     return SDGAInputDecoration(
       style: style ?? this.style,
+      size: size ?? this.size,
       label: label ?? this.label,
       labelText: labelText ?? this.labelText,
       helper: helper ?? this.helper,
@@ -446,6 +514,7 @@ class SDGAInputDecoration {
     }
     return other is SDGAInputDecoration &&
         other.style == style &&
+        other.size == size &&
         other.label == label &&
         other.labelText == labelText &&
         other.helper == helper &&
@@ -476,6 +545,7 @@ class SDGAInputDecoration {
   int get hashCode {
     final List<Object?> values = <Object?>[
       style,
+      size,
       label,
       labelText,
       helper,
@@ -508,6 +578,7 @@ class SDGAInputDecoration {
   String toString() {
     final List<String> description = <String>[
       'style: $style',
+      if (size != SDGAInputSize.large) 'size: $size',
       if (label != null) 'label: $label',
       if (labelText != null) 'labelText: "$labelText"',
       if (helper != null) 'helper: "$helper"',
@@ -792,7 +863,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   }
 
   TextStyle _getHintStyle(SDGAColorScheme colors) {
-    return SDGATextStyles.textMediumRegular.copyWith(
+    return widget.decoration.size.textStyle.copyWith(
       color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.forms.fieldTextPlaceholder,
@@ -812,7 +883,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
   }
 
   TextStyle _getAffixStyle(SDGAColorScheme colors) {
-    return SDGATextStyles.textMediumRegular.copyWith(
+    return widget.decoration.size.textStyle.copyWith(
       color: SDGAUtils.resolveWidgetState(
         _widgetState,
         fallback: colors.texts.secondaryParagraph,
@@ -910,6 +981,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     if (decoration.prefix != null || decoration.prefixText != null) {
       prefix = SDGAInputAffixWrapper(
         isPrefix: true,
+        size: decoration.size,
         containerSize: _sizes?.containerSize,
         affixSize: _sizes?.prefixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
@@ -924,6 +996,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     if (decoration.suffix != null || decoration.suffixText != null) {
       suffix = SDGAInputAffixWrapper(
         isPrefix: false,
+        size: decoration.size,
         containerSize: _sizes?.containerSize,
         affixSize: _sizes?.suffixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
@@ -1009,6 +1082,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             isEmpty: _isEmpty,
             maintainHintSize: decoration.maintainHintSize,
             maintainLabelSize: decoration.maintainLabelSize,
+            size: decoration.size,
           ),
           textDirection: textDirection,
           textBaseline: textBaseline,
@@ -1020,7 +1094,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
     );
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _minInputHeight),
+      constraints: BoxConstraints(minHeight: decoration.size._minInputHeight),
       child: SDGAInputDecoratorWrapper(
         disabled: _widgetState.contains(WidgetState.disabled),
         error: _widgetState.contains(WidgetState.error),
@@ -1579,6 +1653,9 @@ class _RenderDecoration extends RenderBox
 
   // EdgeInsets get contentPadding => decoration.contentPadding;
 
+  // The space above and below the input text inside the container.
+  double get _verticalPadding => decoration.size._verticalPadding;
+
   _SubtextSize? _computeSubtextSizes({
     required BoxConstraints constraints,
     required ChildLayouter layoutChild,
@@ -1715,9 +1792,11 @@ class _RenderDecoration extends RenderBox
       constraints.maxWidth - accessoryHorizontalInsets.horizontal,
     );
     final BoxConstraints inputConstraints = boxConstraints
-        .deflate(EdgeInsets.only(top: topHeight + bottomHeight + _gap * 2))
+        .deflate(
+          EdgeInsets.only(top: topHeight + bottomHeight + _verticalPadding * 2),
+        )
         .tighten(width: inputWidth)
-        .copyWith(minHeight: _minInputHeight);
+        .copyWith(minHeight: decoration.size._minInputHeight);
 
     final RenderBox? input = this.input;
     final RenderBox? hint = this.hint;
@@ -1747,7 +1826,7 @@ class _RenderDecoration extends RenderBox
         ? maxContainerHeight
         : math.min(
             math.max(
-              inputHeight + _gap * 2,
+              inputHeight + _verticalPadding * 2,
               math.max(prefixSize.height, suffixSize.height),
             ),
             maxContainerHeight,
@@ -1902,7 +1981,7 @@ class _RenderDecoration extends RenderBox
       suffixIconHeight,
     ].reduce(math.max);
 
-    return math.max(containerHeight, 40.0) + subtextHeight;
+    return math.max(containerHeight, decoration.size.height) + subtextHeight;
   }
 
   @override
@@ -1991,8 +2070,8 @@ class _RenderDecoration extends RenderBox
       _boxParentData(box).offset = Offset(
         x,
         lerpDouble(
-          top + _gap,
-          top + height - box.size.height - _gap,
+          top + _verticalPadding,
+          top + height - box.size.height - _verticalPadding,
           textAlignVerticalFactor,
         )!,
       );
@@ -2312,6 +2391,7 @@ class _Decoration {
     this.isEmpty = false,
     this.maintainHintSize = true,
     this.maintainLabelSize = false,
+    this.size = SDGAInputSize.large,
   });
 
   final Border? border;
@@ -2331,6 +2411,7 @@ class _Decoration {
   final bool isEmpty;
   final bool maintainHintSize;
   final bool maintainLabelSize;
+  final SDGAInputSize size;
 
   @override
   bool operator ==(Object other) {
@@ -2341,6 +2422,7 @@ class _Decoration {
       return false;
     }
     return other is _Decoration &&
+        other.size == size &&
         other.border == border &&
         other.fillColor == fillColor &&
         other.input == input &&
@@ -2377,6 +2459,7 @@ class _Decoration {
     isEmpty,
     maintainHintSize,
     maintainLabelSize,
+    size,
   );
 }
 

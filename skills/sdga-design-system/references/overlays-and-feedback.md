@@ -1,6 +1,6 @@
 # Overlays and feedback: dialogs, modals, inline alerts, toasts
 
-Covers `showSDGADialog`, `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGASimpleDialogOption`, `SDGAContentDialog`, `showSDGAModal`, `SDGADraggableScrollable`, `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast`, and `SDGAAlertType`.
+Covers `showSDGADialog`, `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGASimpleDialogOption`, `SDGAContentDialog`, `showSDGAModal`, `SDGADraggableScrollable`, `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast` with `showSDGANotificationToast`, `showSDGABanner`, and `SDGAAlertType`.
 Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIconsStroke`, `SDGAIconsSolid`, used with Flutter's `Icon`) come from the separate `package:sdga_icons/sdga_icons.dart`.
 
 ## Contents
@@ -9,12 +9,12 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 3. [SDGADialog](#3-sdgadialog-base-container)
 4. [SDGAAlertDialog](#4-sdgaalertdialog)
 5. [SDGAContentDialog](#5-sdgacontentdialog)
-6. [SDGASimpleDialog and SDGASimpleDialogOption](#6-sdgasimpledialog--sdgasimpledialogoption)
+6. [SDGASimpleDialog and SDGASimpleDialogOption](#6-sdgasimpledialog-and-sdgasimpledialogoption)
 7. [showSDGAModal](#7-showsdgamodal)
 8. [SDGADraggableScrollable](#8-sdgadraggablescrollable)
 9. [SDGAModal](#9-sdgamodal)
 10. [SDGAInlineAlert](#10-sdgainlinealert)
-11. [SDGANotificationToast](#11-sdganotificationtoast)
+11. [SDGANotificationToast and showSDGANotificationToast](#11-sdganotificationtoast-and-showsdganotificationtoast) (and `showSDGABanner`)
 12. [SDGAAlertType](#12-sdgaalerttype)
 13. [Cross-cutting gotchas](#13-cross-cutting-gotchas)
 
@@ -30,9 +30,19 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 | Fully custom dialog content | `showSDGADialog` + `SDGADialog` |
 | Bottom sheet with a title, header actions, body and stacked or side-by-side buttons; can be dragged and snapped | `showSDGAModal` + `SDGAModal` |
 | Non-blocking status message that stays in the layout (form errors, page-level info) | `SDGAInlineAlert` |
-| Transient notification card (success after save, and so on) | `SDGANotificationToast`, which you place and dismiss yourself (see §11) |
+| Transient notification card (success after save, and so on) | `showSDGANotificationToast(context:, toast: SDGANotificationToast(...))`, which queues, places and times it (see §11) |
+| Transient full-width notice over the top of the screen (DGA "Notification" banner) | `showSDGABanner(context:, banner: SDGABanner(...))` (see §11, "Banners over the screen") |
+| High-priority, persistent message pinned to the top of the page (service outage, account action required) | `SDGABanner`, see [actions-and-display.md §14](actions-and-display.md#14-sdgabanner) |
 
-Dialogs and modals are routes, so they return a `Future<T?>`. Inline alerts and toasts are plain widgets: they have no route, no result, and no timer.
+Dialogs and modals are routes, so they return a `Future<T?>`. Inline alerts are plain widgets: no route, no result, no timer. Toasts go through `showSDGANotificationToast`, which returns a controller whose `closed` future says why the toast closed.
+
+DGA decision rules:
+- **Temporary message** (disappears on its own) → `SDGANotificationToast`. **Persistent message** (stays until the condition changes or the user dismisses it) → `SDGAInlineAlert`. **Persistent and high priority, at the top of the page** → `SDGABanner` (DGA checklist #18).
+- **Dialogs and modals** are for confirmation, short feedback, and important alerts only. Don't put detailed or long data entry in a dialog or bottom sheet; push a full form screen instead (DGA checklist #19).
+- **Irreversible actions** (delete, cancel an application, revoke) need a confirmation dialog before they run; see §4 DGA usage.
+- **Match the type to the meaning**: `SDGAAlertType.success` only for a completed action, `error` for a failure the user must fix, `warning` for a problem that needs action, `info` for supplementary updates, `neutral` for general acknowledgements (DGA checklist #18).
+- **Be consistent**: the same kind of event gets the same component, type, position, and timing on every screen (DGA checklist #56). Show every toast with `showSDGANotificationToast` (same default position and timing everywhere) rather than an `OverlayEntry` or `SnackBar` per screen.
+- **Confirm submissions**: after the user sends feedback, a request, or a form, show a success confirmation (toast, or an inline alert on the result screen) that says it was received (DGA checklist #40).
 
 ---
 
@@ -78,8 +88,7 @@ final bool? confirmed = await showSDGADialog<bool>(
     title: const Text('Delete file?'),
     content: const Text('This action cannot be undone.'),
     actions: [
-      SDGAButton(
-        style: SDGAButtonStyle.primaryNeutral,
+      SDGAButton.destructive(
         size: SDGAWidgetSize.medium,
         onPressed: () => Navigator.pop(dialogContext, true),
         child: const Text('Delete'),
@@ -147,6 +156,16 @@ const SDGAAlertDialog({
 - When `scrollable: true` and both `title` and `content` are null, the icon is not rendered.
 - Its semantics role is `alertDialog`. On Android, Linux and Windows (decided by `defaultTargetPlatform`), the semantics label falls back to `MaterialLocalizations.alertDialogLabel`. You need a `MaterialApp` with localizations; the widget asserts this.
 
+#### DGA usage
+- Use it for a confirmation, a short piece of feedback, or a critical alert that must interrupt the flow (DGA checklist #19). For a non-blocking message use `SDGAInlineAlert` or `SDGANotificationToast` instead.
+- Give it a short `title` that summarises the decision ("Delete this file?") and a `content` that says what happens next and whether it can be undone. Write the text in Arabic first.
+- Set `icon` to an `SDGAFeaturedIcon` whose `color` matches the meaning (`SDGAWidgetColor.error` for destructive or failed, `warning`, `success`, and so on), so the type is not conveyed by text alone. See [design-guidelines.md §2.3](design-guidelines.md#23-dont-rely-on-colour-alone).
+- **Destructive confirmations**: the confirming action is `SDGAButton.destructive` (default `SDGADestructiveButtonStyle.primary`), labelled with the verb ("Delete", not "OK"), followed by a `SDGAButtonStyle.secondaryOutline` cancel button. Pass `barrierDismissible: false` so a stray tap doesn't decide, and treat `null` as cancel.
+- Keep the button order the same in every dialog of the app (primary first, since actions stack) (DGA checklist #56).
+- Keep the close X (`showCloseButton: true`) when the dialog can be cancelled; it already has a localised tooltip and semantics label. Esc also closes it, but only while `barrierDismissible` is true; system back closes it either way unless you add a `PopScope`.
+- Focus handling comes from the route: focus moves into the dialog, is trapped there while it is open, and returns to the opener on pop. Don't pass `requestFocus: false` for a dialog that asks for a decision.
+- Make it work on phones and desktops: cap the width with `constraints` on wide screens and set `scrollable: true` when the content can grow at large text scales.
+
 ---
 
 ## 5. SDGAContentDialog
@@ -200,6 +219,12 @@ Gotchas:
 - When `constraints` is set, `constrainWidth` is ignored.
 - Horizontal padding (16) shrinks to as little as 1/3 of that size as text scale rises from 1.0 to 2.0.
 
+#### DGA usage
+- Use it for focused content that still fits the DGA modal purpose: terms to accept, a short summary to confirm, one or two fields. If the body grows into a multi-field form, use a full screen instead (DGA checklist #19).
+- Always give it a `title`; it is what the dialog is announced by. Pass `semanticLabel` when the title is not plain text.
+- Set `showCloseButton: true` unless the user must choose one of the actions (the default here is `false`, unlike `SDGAAlertDialog`).
+- For a destructive pair in the `actions` row, use `SDGAButton.destructive` for the confirming action and keep the same order as your other dialogs (DGA checklist #56).
+
 ---
 
 ## 6. SDGASimpleDialog and SDGASimpleDialogOption
@@ -244,6 +269,11 @@ final String? lang = await showSDGADialog<String>(
 - Prefer `SDGASimpleDialogOption`, which has SDGA hover, pressed and focus styling, over Material's `SimpleDialogOption`, even though the class doc example uses the latter.
 - A disabled option (`onPressed: null`) renders with the disabled text colour and has no tap action.
 
+#### DGA usage
+- Use it only for a short, quick choice (a handful of options). Long or searchable lists belong on their own screen or in `showSDGAModal` with a list (DGA checklist #19).
+- Give it a `title` that names the choice ("Language"), and keep option labels short and parallel.
+- There is no close button, so keep `barrierDismissible: true` (the default) so the user can back out with a barrier tap, Esc, or back.
+
 ---
 
 ## 7. showSDGAModal
@@ -260,7 +290,7 @@ Future<T?> showSDGAModal<T>({
 })
 ```
 - It wraps `showModalBottomSheet(isScrollControlled: true, useSafeArea: true, enableDrag: false, backgroundColor: transparent, barrierColor: SDGAColors.blackAlpha.alpha30)` and puts your builder inside `SDGADraggableScrollable`. The sheet background, top radius and shadow come from `SDGADraggableScrollable`.
-- **You must attach the provided `ScrollController`** to a scrollable that wraps the whole `SDGAModal`. Otherwise drag and drag-to-close don't work on mobile.
+- **You must attach the provided `ScrollController`** to a scrollable that wraps the whole `SDGAModal`. Otherwise drag and drag-to-close don't work on mobile. The exception is `SDGAModal(pinActions: true)` (§9): return it directly, without a scroll view, and it uses the sheet's controller itself.
 - The future resolves to the value passed to `Navigator.pop(context, value)`. Drag-to-close, a barrier tap, back, and the header close button all resolve to `null`.
 
 ```dart
@@ -294,7 +324,7 @@ Gotchas:
 - `isDismissible: false` only blocks barrier taps. To make a modal truly non-dismissible, also pass `shouldCloseOnMinExtent: false`; that is honoured for touch drags and for the desktop/web grab-handle drag (it snaps back to the minimum).
 - **Keyboard**: the sheet lifts itself above the on-screen keyboard (`SDGADraggableScrollable` pads by `viewInsets.bottom` and removes that inset for its content). Don't add your own `viewInsets` padding, or it is applied twice.
 - **Safe area**: `useSafeArea: true` keeps the sheet clear of the status bar and cutouts, so a tall modal stops 56 px below the status bar.
-- It doesn't expose `routeSettings` or `padding`. For those, call `showModalBottomSheet` with the same flags and `SDGADraggableScrollable` directly, as the example `modals_page.dart` does.
+- It doesn't expose `routeSettings` or `padding`. For those, call `showModalBottomSheet` with the same flags and `SDGADraggableScrollable` directly.
 - With the defaults, dragging down to `minExtent` **closes** the sheet. The "min" snap point is a resting state only when `shouldCloseOnMinExtent: false`.
 
 ---
@@ -336,15 +366,39 @@ const SDGAModal({
   Axis actionsDirection = Axis.vertical,
   bool showCloseButton = true,         // only if headerTrailingAction == null
   bool padChildHorizontally = true,    // false for edge-to-edge horizontal scrollers
+  bool pinActions = false,             // keep actions below scrolling content
+  ScrollController? scrollController,  // only with pinActions; default: the enclosing sheet's
 })
 ```
 - Layout from top to bottom: grab handle (36x4), a header row with leading action, centred title and trailing action or close button, the body, then the actions.
 - `actionsDirection: Axis.vertical` (default) gives a stretched `Column` with 8 px gaps. `Axis.horizontal` gives a `Row` where each action is `Expanded`.
+- **`pinActions`**: by default the whole modal sits in your scroll view, so with long content the actions scroll out of sight. With `pinActions: true` the modal scrolls its header and `child` itself, and the actions stay at the bottom below a divider, above the keyboard and the safe area. Don't wrap it in a scroll view then; the content uses the enclosing `SDGADraggableScrollable`'s controller (or `scrollController`), so dragging the content still drags the sheet. It needs a bounded height, which the sheet gives it. Use it for long content with a required decision, such as terms with an "Accept" button.
+
+```dart
+showSDGAModal<void>(
+  context: context,
+  builder: (context, scrollController) => SDGAModal(   // no SingleChildScrollView
+    pinActions: true,
+    title: const Text('الشروط والأحكام'),
+    actions: [
+      SDGAButton(onPressed: () => Navigator.pop(context), child: const Text('موافق')),
+    ],
+    child: Text(termsText),
+  ),
+);
+```
 - The close button calls `Navigator.pop(context)`, which resolves to `null`. If you render `SDGAModal` inline instead of in a route, the close button pops the **page**, so pass `showCloseButton: false`.
 - The bottom safe area (home indicator) is applied to the last block: the actions (`max(MediaQuery.paddingOf(context).bottom, 16)`) or, without `actions`, the body (`max(paddingOf.bottom, 8)`).
 - `SDGAModal` paints no background (transparent `Material`). It relies on `SDGADraggableScrollable` for the card.
 - The header follows `Directionality`: `headerLeadingAction` sits at the start and the close button (trailing) at the end, so in RTL the close button is on the left.
 - On desktop and web, the grab handle can be dragged with the mouse (with `shouldCloseOnMinExtent: true` a fast fling or a release below 80% of the minimum closes the sheet; otherwise it snaps, and a release below the minimum settles at the minimum). On iOS and Android, drag works only through the scroll controller (§7). Replacing the `SDGAModal` with other content after a drag is safe.
+
+#### DGA usage
+- Use a bottom sheet for the same jobs as a dialog (confirm, short feedback, a quick choice or a short action list), typically on phones. Don't build long data-entry forms in it; push a form screen (DGA checklist #19).
+- Keep `title` to one concise line that summarises the sheet; put details in `child`.
+- Keep a way out: leave `showCloseButton: true` (or a `headerTrailingAction` that closes) and `isDismissible: true` unless the user must decide. The built-in close button has no tooltip or semantics label, so screen readers hear an unlabelled button; if that matters, pass your own `headerTrailingAction` with `SDGAButton.close(tooltip: ...)`.
+- For a destructive action in `actions`, use `SDGAButton.destructive` and pair it with a cancel button.
+- On wide screens (tablet, desktop, web) prefer a centred `showSDGADialog` over a bottom sheet so the layout suits the device (DGA modal page, "consider all device sizes").
 
 ---
 
@@ -386,9 +440,19 @@ if (_showError)
 - `icon` is required and is not chosen for you by `type`.
 - Actions sit in a fixed 32 px high horizontal `ListView`. Use small subtle buttons, and expect clipping at large text scales. Pass a bounded width: the widget uses `Expanded` internally, so it can't go in an unbounded-width `Row`.
 
+#### DGA usage
+- Use it for persistent messages that stay until the condition changes: form-level errors, the status of an ongoing task, a warning about the current page (DGA checklist #18). For a passing confirmation use `SDGANotificationToast`; for a high-priority page-wide notice use `SDGABanner`.
+- Place it at the top of the main content area, or directly above the section it is about, not floating over content.
+- Pick `type` by meaning: `info` for supplementary info or system updates, `success` for a completed action, `warning` for a problem that needs action, `error` for a failure that must be corrected, `neutral` for general acknowledgements. Pick an `icon` that matches (it is not chosen for you).
+- `coloredBackground` false or true are both DGA styles ("without" and "with background colour"); pick one per app and use it consistently (DGA checklist #56).
+- Write a short `title` that states what happened and a `helperText` that says what to do next. Clear, concise wording, Arabic first.
+- Actions are for actionable alerts only: one or two `SDGAButtonStyle.subtle` or `SDGAButtonStyle.transparent` buttons at `SDGAWidgetSize.small` (DGA calls these ghost or tertiary).
+- Make actionable alerts closeable: pass `onDismissPressed` and remove the alert in it (DGA checklist #18). Leave it out only for alerts that must stay until the problem is fixed.
+- It is a `liveRegion`, so it is announced when it appears. The close X has no semantics label, so screen readers hear an unlabelled button (not configurable from this widget).
+
 ---
 
-## 11. SDGANotificationToast
+## 11. SDGANotificationToast and showSDGANotificationToast
 
 ```dart
 const SDGANotificationToast({
@@ -397,43 +461,95 @@ const SDGANotificationToast({
   required Widget title,
   required Widget icon,
   Widget? helperText,
-  VoidCallback? onDismissPressed,     // null hides the close X (medium)
+  VoidCallback? onDismissPressed,     // standalone: null hides the close X (medium)
   List<Widget>? actions,
+  bool? compact,                      // null: compact below SDGANotificationToast.compactBreakpoint (600)
 })
 ```
-- Same layout as `SDGAInlineAlert`, but always on `colors.backgrounds.card`, with a semi-transparent start border and no `coloredBackground` option.
-- **There's no show function, overlay, queue or auto-dismiss timer.** You position it and remove it yourself. A typical approach uses an `OverlayEntry` and a `Timer` that you cancel:
+- It follows DGA's notification toast: a 40px featured icon, on `backgrounds.notificationWhite` with `shadow3XL`, and no `coloredBackground` option. It has two layouts:
+  - **Desktop** (screens 600px wide or more): icon, text and close button in one row, `actions` in a row below the text (wrapping onto more rows), and an 8px coloured line along the start edge. DGA uses small `SDGAButtonStyle.subtle` buttons here.
+  - **Compact / mobile** (narrower screens): icon and close button in a row above the text, `actions` stacked at full width, and the coloured line along the top. DGA uses medium `SDGAButtonStyle.secondary` buttons here.
+  - `compact: true`/`false` forces one layout. When you pass actions, pick their style from the same test: `final compact = MediaQuery.sizeOf(context).width < SDGANotificationToast.compactBreakpoint;`.
+
+### Showing it
 
 ```dart
-OverlayEntry? _toast;
-Timer? _toastTimer;
-
-void showToast(String msg) {
-  _hideToast();
-  _toast = OverlayEntry(
-    builder: (ctx) => PositionedDirectional(
-      top: MediaQuery.paddingOf(ctx).top + 16, start: 16, end: 16,
-      child: SDGANotificationToast(
-        type: SDGAAlertType.success,
-        icon: const Icon(SDGAIconsStroke.helpCircle),
-        title: Text(msg),
-        onDismissPressed: _hideToast,
-      ),
-    ),
-  );
-  Overlay.of(context).insert(_toast!);
-  _toastTimer = Timer(const Duration(seconds: 4), _hideToast);
-}
-
-void _hideToast() {
-  _toastTimer?.cancel(); _toastTimer = null;
-  _toast?.remove(); _toast = null;
-}
-
-@override
-void dispose() { _hideToast(); super.dispose(); }
+SDGANotificationToastController showSDGANotificationToast({
+  required BuildContext context,
+  required SDGANotificationToast toast,
+  Duration? duration,                 // null: 5 s, or 10 s when the toast has actions
+  bool persistent = false,            // true: no timer, stays until closed
+  SDGAToastPosition? position,        // null: bottomCenter compact, bottomEnd otherwise
+  EdgeInsetsGeometry? margin,         // null: 16 compact, 24 otherwise (from the safe area)
+  DismissDirection? dismissDirection, // null: towards the nearest edge
+})
 ```
-- `Overlay` children have no `Material` ancestor. That's fine for the toast itself; wrap it in `Material(type: MaterialType.transparency)` if your actions need ink.
+```dart
+late final SDGANotificationToastController controller;
+controller = showSDGANotificationToast(
+  context: context,
+  toast: SDGANotificationToast(
+    type: SDGAAlertType.success,
+    icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
+    title: const Text('File deleted'),
+    actions: [
+      SDGAButton(
+        style: SDGAButtonStyle.subtle,
+        size: SDGAWidgetSize.small,
+        onPressed: () {
+          restoreFile();
+          controller.close(); // actions don't close the toast by themselves
+        },
+        child: const Text('Undo'),
+      ),
+    ],
+  ),
+);
+final SDGAToastClosedReason reason = await controller.closed;
+```
+- **Controller**: `close()` closes it (or drops it from the queue if it isn't showing yet); `closed` completes with an `SDGAToastClosedReason` (`dismiss`, `swipe`, `timeout`, `hide`) after the exit animation; `isShowing` is false while queued and after closing.
+- **One at a time**: toasts are queued like `ScaffoldMessenger.showSnackBar`; newer ones wait until the current one closes. No need to hide the previous toast yourself.
+- **Placement**: the root `Overlay`, so it survives route changes and sits above dialogs; taps outside it go through. `SDGAToastPosition` is `topStart`, `topCenter`, `topEnd`, `bottomStart`, `bottomCenter`, `bottomEnd` (start/end follow `Directionality`). In the compact layout the toast spans the width, so only top/bottom matters; otherwise it's at most 484 px wide. It stays above the keyboard; raise the bottom `margin` to clear a bottom navigation bar.
+- **Timing**: the countdown pauses while the pointer hovers or keyboard focus is inside, and restarts from the full `duration` when it leaves. It never auto-closes while a screen reader is on (`MediaQueryData.accessibleNavigation`).
+- **Dismissing**: the helper always shows the close button (whatever `onDismissPressed` is); pressing it calls your `onDismissPressed`, if any, then closes. It can also be swiped away and closed with the screen reader's dismiss action.
+- **Context**: any context below the app's `Navigator` (a page or button under `MaterialApp`); the toast takes that context's themes. It throws if there's no `Overlay` ancestor (the context that builds `MaterialApp` itself).
+- With `disableAnimations` it appears and disappears without sliding.
+- Render `SDGANotificationToast` directly only for an inline preview; then dismissal is yours, and `onDismissPressed: null` hides the X.
+
+#### DGA usage
+- Use it for temporary, non-blocking messages that disappear on their own, such as "Saved" or "Request submitted" (DGA checklist #18). Anything the user must still see later belongs in an `SDGAInlineAlert`.
+- Keep the default position and timing on every screen (DGA checklist #56). Pass `position` only if the whole app uses another one.
+- The defaults (5 s, 10 s with actions, paused on hover and focus) follow DGA. Don't shorten them, and don't auto-dismiss critical errors: show those as an inline alert, or pass `persistent: true`.
+- Pick `type` by meaning, as for `SDGAInlineAlert`. A success toast after a submission doubles as the confirmation the DGA asks for (DGA checklist #40).
+- Don't fire toasts in quick succession; the queue shows them one by one, so a burst keeps the user waiting.
+- Keep `title` to one short sentence; put any extra line in `helperText`. If you add actions, keep them to one or two buttons styled for the layout (small subtle on desktop, medium secondary on phones, see above), and close the toast from the action's callback when it's done.
+- It is a `liveRegion`, so screen readers announce it once without moving focus. Its close X has no semantics label (not configurable), but the toast's dismiss action is exposed to screen readers.
+
+### Banners over the screen: showSDGABanner
+
+```dart
+SDGABannerController showSDGABanner({
+  required BuildContext context,
+  required SDGABanner banner,
+  Duration? duration,          // null: 5 s, or 10 s when the banner has a link or a button
+  bool persistent = false,     // true: no timer, stays until closed
+  bool showCountdown = true,   // false: the bottom line stays full
+})
+```
+```dart
+showSDGABanner(
+  context: context,
+  banner: const SDGABanner(
+    type: SDGAAlertType.info,
+    title: 'مهم:',
+    content: 'ستتوقف الخدمة الليلة من 1 إلى 3 صباحًا.',
+  ),
+);
+```
+- The DGA "Notification" (banner) shown for a while instead of in the layout: full width, just below the status bar, sliding down over the app bar. It works like `showSDGANotificationToast`: the root `Overlay`, one at a time (a queue separate from toasts'), the same controller API (`close()`, `closed` with an `SDGABannerClosedReason`, `isShowing`), the same pauses (hover, keyboard focus, screen reader), and the context's themes and `Directionality`.
+- The bottom line counts down: it shrinks towards the start edge and is gone when the banner closes. While paused it fills up again, and the full `duration` restarts on resume. It stays full when `persistent`, with a screen reader, with `disableAnimations`, or with `showCountdown: false`.
+- The close button is always shown; pressing it calls the banner's `onDismissPressed`, if any, then closes. It can also be swiped up. The link and button don't close it: call `controller.close()` from their callbacks.
+- Use it for short-lived, page-level notices. A message the user must keep seeing belongs in an `SDGABanner` in the page (or an `SDGAInlineAlert`); a result of the user's own action (saved, sent) is a toast.
 
 ---
 

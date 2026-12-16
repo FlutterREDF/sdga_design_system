@@ -23,7 +23,7 @@ The reference for `package:sdga_design_system` foundations: theme setup, colour 
 ```dart
 import 'package:sdga_design_system/sdga_design_system.dart';
 ```
-This is the only supported import. Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIconsStroke`, `SDGAIconsSolid`) are **not** re-exported. Add `sdga_icons: ^1.0.0` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';` (the example app does this).
+This is the only supported import. Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIconsStroke`, `SDGAIconsSolid`) are **not** re-exported. Add `sdga_icons: ^1.0.0` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';`.
 
 ## 2. Theme setup
 
@@ -44,7 +44,7 @@ MaterialApp(
   darkTheme: ThemeData.dark().applySDGATheme(),
 );
 
-// What the example app does (Material seed from the brand colour):
+// Option C: Material colours seeded from the brand colour, plus the SDGA tokens:
 theme: ThemeData.from(
   colorScheme: ColorScheme.fromSeed(seedColor: SDGAColors.primary, brightness: Brightness.light),
 ).applySDGATheme(),
@@ -54,8 +54,8 @@ darkTheme: ThemeData.from(
 ```
 - `applySDGATheme()` keeps the existing extensions and appends `SDGATheme.light()` if `ThemeData.brightness == Brightness.light`, otherwise `SDGATheme.dark()`. So **brightness decides light/dark tokens**. A `ThemeData.light().applySDGATheme()` used as `darkTheme` gives light tokens.
 - `copyWith(extensions: [...])` *replaces* the extension list. If you have other extensions, include them in the same list.
-- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, the field `colorScheme`, and `SDGATheme copyWith({SDGAColorScheme? colorScheme})` (returns `SDGATheme`; `lerp` also returns `SDGATheme`). There is no public way to tweak a single token: a custom scheme means `SDGAColorScheme(...)` with all 14 sub-schemes plus `isDark`, and the sub-schemes are `@protected` (§3).
-- `SDGATheme`, `SDGAColorScheme` and all 14 sub-schemes have value equality (`==`/`hashCode`), so `SDGATheme.light() == SDGATheme.light()`. An inline `ThemeData.light().applySDGATheme()` in a rebuilt `build` no longer re-animates the theme, though building `ThemeData` once is still cheaper.
+- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, the field `colorScheme`, and `SDGATheme copyWith({SDGAColorScheme? colorScheme})` (returns `SDGATheme`; `lerp` also returns `SDGATheme`). There is no public way to tweak a single token: a custom scheme means `SDGAColorScheme(...)` with the 14 required sub-schemes plus `isDark` (`chips`, `progressBars` and `radialSteppers` are optional and fall back to the light/dark defaults chosen by `isDark`), and the sub-schemes are `@protected` (§3).
+- `SDGATheme`, `SDGAColorScheme` and all 17 sub-schemes have value equality (`==`/`hashCode`), so `SDGATheme.light() == SDGATheme.light()`. An inline `ThemeData.light().applySDGATheme()` in a rebuilt `build` doesn't re-animate the theme, though building `ThemeData` once is still cheaper.
 - Light/dark switching animates through `SDGATheme.lerp` → `SDGAColorScheme.lerp`. `isDark` flips at t = 0.5.
 
 ### 2.2 Font: IBM Plex Sans Arabic
@@ -72,6 +72,20 @@ For your own text, prefer `SDGATextStyles.x.copyWith(color: ...)`.
 ### 2.3 RTL / Arabic
 - Widgets lay out with `EdgeInsetsDirectional`/`AlignmentDirectional` and read `Directionality`. Provide the locale the normal Flutter way: add `flutter_localizations`, `GlobalMaterialLocalizations.delegate`, `GlobalWidgetsLocalizations.delegate`, `GlobalCupertinoLocalizations.delegate`, `supportedLocales: [Locale('ar'), Locale('en')]`, and `locale:`. `MaterialApp` then sets RTL for `ar`.
 - The date pickers and accordion use `MaterialLocalizations.of(context)`, so a `MaterialApp` (or a `Localizations` with Material delegates) is required above them.
+- **Package texts: `SDGALocalizations`.** The widgets' own default texts (number input "Increase"/"Decrease", radial stepper "2 of 4" and "Step 2 of 4", carousel slide/page/arrow labels, filter button, Apply/Clear and "Show 3 more", file input "Browse Files" and "Upload again", the anchored filter panel's "Filters", the date range picker's screen-reader label "start to end" via `dateRangeSemanticLabel(start, end)`) come from `SDGALocalizations`, in English and Arabic.
+  - **No setup needed**: without the delegate, `SDGALocalizations.of(context)` picks Arabic when the locale's language is `ar` and English otherwise, and never fails. Adding `SDGALocalizations.delegate` to `localizationsDelegates` is optional; it accepts every locale (Arabic for `ar`, English for the rest).
+  - **To change texts or add a language**, extend `SDGALocalizationsEn`, `SDGALocalizationsAr` or `SDGALocalizations`, and list your own `LocalizationsDelegate<SDGALocalizations>` **before** `SDGALocalizations.delegate`:
+    ```dart
+    class AppSDGATexts extends SDGALocalizationsAr {
+      const AppSDGATexts();
+      @override
+      String get filterApplyButtonLabel => 'عرض النتائج';
+    }
+    // delegate: isSupported => locale.languageCode == 'ar',
+    //           load => SynchronousFuture<SDGALocalizations>(const AppSDGATexts())
+    ```
+  - A widget's own parameter (`increaseButtonLabel`, `browseText`, `applyLabel`, ...) still wins. Texts with numbers use Western digits.
+  - Texts Flutter already has (delete, cancel, previous/next page tooltips) come from `MaterialLocalizations` instead, so keep `GlobalMaterialLocalizations.delegate` for Arabic.
 - For Hijri dates, see the date-pickers reference (`HijriDateTime`, `HijriCalendarDelegate`, `DateTime.toHijri()`).
 
 ### 2.4 Scaffold background
@@ -86,8 +100,9 @@ Container(color: colors.backgrounds.card,
   child: Text('Hi', style: SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.defaultColor)));
 if (colors.isDark) { /* dark-only tweaks */ }
 ```
-The token *names* are the same in light and dark; the values switch. **Groups** (fields on `SDGAColorScheme`): `alphas`, `backgrounds`, `borders`, `buttons`, `controls`, `forms`, `globals`, `icons`, `links`, `steppers`, `tables`, `tags`, `texts`, `tooltips`, plus `bool isDark`.
-The group classes (`AlphaColorScheme`, `BackgroundColorScheme`, `BorderColorScheme`, `ButtonColorScheme`, `ControlsColorScheme`, `FormColorScheme`, `GlobalColorScheme`, `IconColorScheme`, `LinkColorScheme`, `StepperColorScheme`, `TableColorScheme`, `TagColorScheme`, `TextColorScheme`, `TooltipColorScheme`) each have `.light()`, `.dark()`, a const all-required constructor and `lerp`. They are marked `@protected`: read them through `SDGAColorScheme`, don't construct them.
+The token *names* are the same in light and dark; the values switch. **Groups** (17 fields on `SDGAColorScheme`): `alphas`, `backgrounds`, `borders`, `buttons`, `chips`, `controls`, `forms`, `globals`, `icons`, `links`, `progressBars`, `radialSteppers`, `steppers`, `tables`, `tags`, `texts`, `tooltips`, plus `bool isDark`.
+The group classes (`AlphaColorScheme`, `BackgroundColorScheme`, `BorderColorScheme`, `ButtonColorScheme`, `ChipColorScheme`, `ControlsColorScheme`, `FormColorScheme`, `GlobalColorScheme`, `IconColorScheme`, `LinkColorScheme`, `ProgressBarColorScheme`, `RadialStepperColorScheme`, `StepperColorScheme`, `TableColorScheme`, `TagColorScheme`, `TextColorScheme`, `TooltipColorScheme`) each have `.light()`, `.dark()`, a const all-required constructor and `lerp`. They are marked `@protected`: read them through `SDGAColorScheme`, don't construct them.
+In the unnamed `SDGAColorScheme(...)` constructor, 14 groups plus `isDark` are `required`; `chips`, `progressBars` and `radialSteppers` are optional (`ChipColorScheme?`, `ProgressBarColorScheme?`, `RadialStepperColorScheme?`) and, when omitted, the getters return the matching `.light()`/`.dark()` scheme according to `isDark`. `SDGAColorScheme.light()`/`.dark()` set all 17.
 
 Light → dark values are shown as palette shades (see §4). The tokens marked ★ are the ones the package widgets use most.
 
@@ -95,19 +110,25 @@ Light → dark values are shown as palette shades (see §4). The tokens marked �
 
 **`backgrounds`** (41): `white`★ (white → neutral950), `body` (neutral50 → neutral900), `card` (white → neutral800), `menu` (white → neutral800), `black` (black → white), `navHeader` (primary800), `notificationWhite`, `surfaceOnColor` (white, both), `primary`★, `primary25/50/200/400`, `secondary`, `secondary25/50`, `tertiary`, `tertiary25/50`, `saFlag`, `saFlag25/50`, `neutral25/50/100/200/300/400/800`, `error`, `info`, `success`, `warning` (each with `25`/`50` variants, e.g. `error25`, `success50`).
 
-**`borders`** (25): `neutralPrimary`★ (neutral300 → neutral500), `neutralSecondary`, `neutralTertiary`, `black`★ (black → white; used for focus rings), `white`, `white40`, `disabled`, `backgroundNeutral`, `backgroundWhite`, `onColorTransparent30`, `transparent10`, `primary`, `primaryLight`, `secondary`, `secondaryLight`, `tertiary`, `tertiaryLight`, `error`, `errorLight`, `info`, `infoLight`, `success`, `successLight`, `warning`, `warningLight`.
+**`borders`** (25): `neutralPrimary`★ (neutral300 → neutral500), `neutralSecondary`, `neutralTertiary`, `black`★ (black → white; used for focus rings), `white`, `white40`, `disabled`, `backgroundNeutral`, `backgroundWhite`, `onColorTransparent30`, `transparent10`, `primary` (primary600 → primary300), `primaryLight`, `secondary`, `secondaryLight`, `tertiary`, `tertiaryLight`, `error`, `errorLight`, `info`, `infoLight`, `success`, `successLight`, `warning`, `warningLight`.
 
 **`icons`** (27): `defaultColor`★, `default400`, `default500`, `onColor`, `neutral`, `neutralLight`, `primary`, `primary400`, `primaryLight`, `secondary`, `secondaryLight`, `tertiary`, `tertiaryLight`, `error`, `errorLight`, `info`, `infoLight`, `success`, `successLight`, `warning`, `warningLight`, `backgroundBrandLight`, `backgroundErrorLight`, `backgroundInfoLight`, `backgroundSuccessLight`, `backgroundWarningLight`, `unselectedTabIcon`.
 
-**`globals`** (9, disabled states): `textDefaultDisabled`★ (neutral400), `textDefaultOnColorDisabled`, `iconDefaultDisabled`, `iconDefaultOnColorDisabled`, `borderDisabled`, `backgroundDisabled`, `backgroundDisabledPrimary`, `backgroundInverseDisabled`, `controlDisabled`.
+**`globals`** (9, disabled states): `textDefaultDisabled`★ (neutral400), `textDefaultOnColorDisabled`, `iconDefaultDisabled`, `iconDefaultOnColorDisabled`, `borderDisabled`, `backgroundDisabled`, `backgroundDisabledPrimary` (primary200 → primary900; DGA has primary700 in dark, one step from the enabled primary600, so the package fades it toward the background to make disabled switches, sliders and selected dates read as disabled), `backgroundInverseDisabled`, `controlDisabled`.
 
-**`buttons`** (45): the pattern is `background{Black|DangerPrimary|DangerSecondary|Neutral|OnColor|Primary|Transparent}{Default|Focused|Hovered|Pressed|Selected}`, plus `backgroundDisabledOnColor`, `buttonIconTransparentHoveredOnColor`, `iconTransparentPressedOnColor`, `iconTransparentSelectedOnColor`, `labelDangerPrimary{Default|Hovered|Pressed}OnColor`, `labelTransparent{Hovered|Pressed|Selected}OnColor`.
+**`buttons`** (45): the pattern is `background{Black|DangerPrimary|DangerSecondary|Neutral|OnColor|Primary|Transparent}{Default|Focused|Hovered|Pressed|Selected}`, for example `backgroundNeutralHovered`/`backgroundNeutralPressed` (neutral200/neutral300 → neutral700/neutral600; DGA's light neutral100 hover would match the default fill), plus `backgroundDisabledOnColor`, `buttonIconTransparentHoveredOnColor`, `iconTransparentPressedOnColor`, `iconTransparentSelectedOnColor`, `labelDangerPrimary{Default|Hovered|Pressed}OnColor`, `labelTransparent{Hovered|Pressed|Selected}OnColor`.
 
 **`controls`** (18; checkbox/radio/switch): `border`, `boarderDisabled` (sic), `disabled`, `iconDisabled`, `iconHovered`, `iconPressed`, `pressed`, `rippleEffect`, `primary`, `primaryChecked`, `primaryFocused`, `primaryHovered`, `primaryPressed`, `primaryReadonly`, `neutralChecked`, `neutralFocused`, `neutralHovered`, `neutralPressed`.
 
 **`forms`** (34): `fieldBackground{Default|Darker|Lighter|Pressed}`, `fieldBorder{Default|Error|Hovered|Pressed}`, `fieldText{Filled|Focused|Helper|Hovered|Label|Placeholder|Pressed|Readonly}`, `optionBackgroundHover`, `optionBackgroundPressed`, `textFormTitle`, `textFormParagraph`, `textareaScrollbarBar`, `datecellBackground{100|200|300|600|Default|Disabled|Focused|Hovered|Pressed}`, `datecellTodayBackground{Default|Focused|Hovered|Pressed}`.
 
 **`links`** (49): `{primary|secondary|tertiary|neutral|danger|onColor}` plus `{''|Focused|Hovered|Pressed|Visited}` (e.g. `primaryHovered`, `neutralVisited`), `onColorDisabled`, `disabled`, `linkOnColorFocused`, and `icon{Primary|Neutral|Danger}{Focused|Hovered|Pressed|Visited}`, `iconOnColor{Disabled|Hovered|Pressed|Visited}`.
+
+**`chips`** (10; `SDGAChip`): `backgroundNeutral{Default|Focused|Hovered|Selected}` (Default/Focused neutral100 → neutral800, Hovered neutral200 → neutral600, Selected neutral700 both), `backgroundOnColor{Default|Disabled|Focused|Hovered|Pressed|Selected}` (white → black; Disabled/Hovered/Pressed/Selected are white at 20/80/60/70% in light and black at the same alphas in dark). The primary style, pressed/disabled neutral states and the label use shared `backgrounds`, `texts` and `globals` tokens.
+
+**`progressBars`** (1; `SDGAProgressBar`): `fillNeutral` (neutral700 → neutral500), the fill of the neutral style; DGA uses Neutral 700 in both modes, which is near-invisible on the dark Neutral 800 track. The track, brand/success/error fills and the text use shared `backgrounds` and `texts` tokens.
+
+**`radialSteppers`** (4; `SDGARadialStepper`): `track` (neutral200 → neutral800), the track of the brand and neutral styles; DGA uses Neutral 600 in dark, where the brand arc has only 1.6:1 contrast, so the dark value matches the `SDGACircularProgressBar` track instead. `trackOnColor` (white 30%), `textOnColorSecondary` (white 80%) and `textOnColorTertiary` (white 70%) serve the on-color style and stay white in both modes (DGA's on-color text tokens turn into black alphas in dark). The arc, step count, title and the brand/neutral text use shared `backgrounds`, `texts` and `steppers` tokens.
 
 **`tags`** (33): `background{Neutral|Error|Info|Success|Warning}` and `…Light`, `backgroundOnColor`, `border{Neutral|Error|Info|Success|Warning}` and `…Light`, `borderOnColor`, `text{Neutral|Error|Info|Success|Warning}`, `icon{Neutral|Error|Info|Success|Warning}`, `dot`.
 
@@ -125,9 +146,10 @@ Common choices: page background `backgrounds.body`; surfaces `backgrounds.card` 
 
 Use these only for brand constants that must not change with the theme. Otherwise use `SDGAColorScheme`.
 - `SDGAColors.black` (`0xFF161616`), `SDGAColors.white` (`0xFFFFFFFF`).
-- Swatches of type `SDGAColor extends ColorSwatch<int>`: `primary` (green, base `0xFF1B8354` = shade600), `secondaryGold` (base `0xFFDBA102` = 600), `tertiaryLavender` (base `0xFF80519F` = **500**), `neutral` (base `0xFF4D5761` = 600), `red` (error, `0xFFD92C20` = 600), `blue` (info, `0xFF156FEE` = 600), `green` (success, `0xFF069454` = 600), `yellow` (warning, `0xFFDC6803` = 600).
+- Swatches of type `SDGAColor extends ColorSwatch<int>`: `primary` (green, base `0xFF1B8354` = shade600), `secondaryGold` (base `0xFFDBA102` = 600), `tertiaryLavender` (base `0xFF80519F` = **500**), `neutral` (base `0xFF4D5761` = 600), `red` (error, `0xFFD92D20` = 600), `blue` (info, `0xFF1570EF` = 600), `green` (success, `0xFF079455` = 600), `yellow` (warning, `0xFFDC6803` = 600).
+- The palette matches the DGA library exactly. Don't copy hex values from other sources.
 - Shades are `25, 50, 100, 200, …, 900, 950`. Read them with getters `shade25`, `shade50`, `shade100` … `shade950`, or `SDGAColors.primary[700]!`. The swatch itself is usable as a `Color` (its base).
-- Alpha helpers: `SDGAColors.blackAlpha`, `whiteAlpha`, `primaryAlpha` expose `alpha0, alpha10, alpha20, …, alpha100`. `SDGAColors.redAlpha`, `blueAlpha`, `greenAlpha`, `yellowAlpha` expose only `alpha10` and `alpha20`. Example: `SDGAColors.blackAlpha.alpha30`. The classes `AlphaColor`/`BasicAlphaColor` are hidden, so you can't write them as a type. Use `Color`.
+- Alpha helpers: `SDGAColors.blackAlpha`, `whiteAlpha`, `primaryAlpha` expose `alpha0, alpha10, alpha20, …, alpha100`. `SDGAColors.redAlpha`, `blueAlpha`, `greenAlpha`, `yellowAlpha` expose only `alpha10` and `alpha20`. Alpha values: `alpha10` `0x1A`, `alpha20` `0x33`, `alpha30` `0x4D`, `alpha40` `0x66`, `alpha50` `0x80`, `alpha60` `0x99`, `alpha70` `0xB2`, `alpha80` `0xCC`, `alpha90` `0xE5`, `alpha100` `0xFF`. Example: `SDGAColors.blackAlpha.alpha30`. The classes `AlphaColor`/`BasicAlphaColor` are hidden, so you can't write them as a type. Use `Color`.
 
 ## 5. Typography: `SDGATextStyles`
 
@@ -166,13 +188,26 @@ BorderRadius.circular(SDGANumbers.radiusMedium);
 
 ## 7. Shadows: `SDGAShadows`
 
-`static const List<BoxShadow>`, colour base `#101828` (not theme-aware): `shadowXS`, `shadowSmall`, `shadowMedium`, `shadowLarge`, `shadowXL`, `shadow2XL`, `shadow3XL`, `shadowDrawer`. Usage: `BoxDecoration(boxShadow: SDGAShadows.shadowMedium)`. Cards, menus, dropdowns, tooltips, dialogs and the modal use them internally.
+`static const List<BoxShadow>`, colour base `#101828` (not theme-aware). Values are `offset(x, y) blur spread alpha`:
+
+| Shadow | Layers |
+|---|---|
+| `shadowXS` | (0, 1) 2 0 `0x0D` |
+| `shadowSmall` | (0, 1) 3 0 `0x0D` + (0, 1) 2 0 `0x0D` (DGA shadow-sm) |
+| `shadowMedium` | (0, 4) 8 -2 `0x1A` + (0, 2) 4 -2 `0x0F` |
+| `shadowLarge` | (0, 12) 16 -4 `0x14` + (0, 4) 6 -2 `0x08` (DGA shadow-lg) |
+| `shadowXL` | (0, 20) 24 -4 `0x14` + (0, 8) 8 -4 `0x08` |
+| `shadow2XL` | (0, 24) 48 -12 `0x2E` |
+| `shadow3XL` | (0, 32) 64 -12 `0x24` |
+| `shadowDrawer` | (4, 18) 24 0 `0x1A` |
+
+Usage: `BoxDecoration(boxShadow: SDGAShadows.shadowMedium)`. Cards, menus, dropdowns, tooltips, dialogs and the modal use them internally.
 
 ## 8. Shared enums
 
 From `lib/src/shared/enums.dart`:
 - `SDGAWidgetSize { small, medium, large }`: the `size:` parameter of buttons, inputs, alerts, tabs, pagination, accordion, cards and others. `SDGAButton` defaults to `large`.
-- `SDGAWidgetStyle { neutral, brand, onColor }`: used by `SDGALink`, `SDGASpinner`, `SDGABanner`, `SDGAFileInput`. Use `onColor` on brand or dark surfaces.
+- `SDGAWidgetStyle { neutral, brand, onColor }`: used by `SDGALink`, `SDGASpinner`, `SDGABanner`, `SDGAFileInput`, `SDGAChip`, `SDGAProgressBar` and `SDGARadialStepper`. Use `onColor` on brand or dark surfaces.
 - `SDGAWidgetColor { neutral, info, success, warning, error }`, with helpers `getIconColor(colors)`, `getColor(colors)` (`backgrounds.*`), `getTextColor(colors)`, `getLightColor(colors)` (`backgrounds.*50`), `getBorderColor(colors)`. Used by `SDGACard`, `SDGAFeaturedIcon`, `SDGAFeedbackIcon` and `SDGAFileInput`.
 - `SDGAAlertType { neutral, success, info, warning, error }`, each with a `.color` (`SDGAWidgetColor`). Used by `SDGAInlineAlert`, `SDGANotificationToast`, `SDGABanner` and toggleable alert messages.
 
@@ -203,7 +238,7 @@ Future<T?> showSDGADialog<T>({
   bool? requestFocus,   // null = route default (takes focus); false keeps focus on the page
 });
 ```
-This wraps `showDialog` with `barrierColor: SDGAColors.blackAlpha.alpha30`. Return an `SDGAAlertDialog`, `SDGAContentDialog`, `SDGADialog` or `SDGASimpleDialog`.
+This wraps `showDialog` with `barrierColor: SDGAColors.blackAlpha.alpha30` (`#161616` at `0x4D`, 30%). Return an `SDGAAlertDialog`, `SDGAContentDialog`, `SDGADialog` or `SDGASimpleDialog`.
 ```dart
 final ok = await showSDGADialog<bool>(
   context: context,
@@ -250,9 +285,9 @@ showSDGAModal<void>(
 ## 11. Hidden and internal symbols
 
 `lib/sdga_design_system.dart` is `export 'src/src.dart' hide …`. These are **not part of the public API**, so never reference them (and never reach them through `package:sdga_design_system/src/...`):
-`SaltedKey`, `BasicAlphaColor`, `AlphaColor`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`, `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGADatePickerStyles`.
-Also treat these as internal: the `@protected` sub-scheme classes (`AlphaColorScheme` … `TooltipColorScheme`; read them through `SDGAColorScheme`, don't construct them) and every `_`-prefixed type.
-Barrels: `src.dart` → `hijri/`, `shared/` (constants, custom_borders, enums, numbers, utils), `theme/` (color_scheme, colors, shadows, text_styles, theme), `utils/` (dialog_utils, modal_utils), `widgets/` (one barrel per folder; files such as `sdga_modal_draggable.dart` and `sdga_date_range_picker.dart` are `part`s and are exported through their library).
+`SaltedKey`, `BasicAlphaColor`, `AlphaColor`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`, `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGADatePickerStyles`, `sdgaDefaultSliderFormatter`.
+Also treat these as internal: the `@protected` sub-scheme classes (`AlphaColorScheme` … `TooltipColorScheme`, including `ChipColorScheme`, `ProgressBarColorScheme` and `RadialStepperColorScheme`; read them through `SDGAColorScheme`, don't construct them) and every `_`-prefixed type. `SDGAProgressRing` and `SDGAPausedIndeterminate` (in `widgets/indicators/`) are shared helpers of `SDGACircularProgressBar`, `SDGAProgressBar` and `SDGARadialStepper` that the indicators barrel does not export; use those widgets instead.
+Barrels: `src.dart` → `hijri/`, `l10n/` (`SDGALocalizations`), `shared/` (constants, custom_borders, enums, numbers, utils), `theme/` (color_scheme, colors, shadows, text_styles, theme), `utils/` (dialog_utils, modal_utils, notification_toast_utils), `widgets/` (one barrel per folder; files such as `sdga_modal_draggable.dart` and `sdga_date_range_picker.dart` are `part`s and are exported through their library).
 
 ## 12. Do / don't
 

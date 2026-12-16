@@ -117,6 +117,7 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.maxLines,
   }) : _type = _SDGAButtonType.button,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = null,
@@ -143,6 +144,7 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.maxLines,
   }) : _type = _SDGAButtonType.destructiveButton,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = style,
@@ -168,7 +170,8 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  }) : _type = _SDGAButtonType.icon,
+  }) : maxLines = null,
+       _type = _SDGAButtonType.icon,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = null,
        fabStyle = null,
@@ -194,7 +197,8 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  }) : _type = _SDGAButtonType.destructiveIcon,
+  }) : maxLines = null,
+       _type = _SDGAButtonType.destructiveIcon,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = style,
        style = null,
@@ -221,6 +225,7 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.maxLines,
   }) : _type = _SDGAButtonType.fab,
        closeSize = SDGACloseButtonSize.large,
        size = SDGAWidgetSize.large,
@@ -247,6 +252,7 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.maxLines,
   }) : _type = _SDGAButtonType.menu,
        closeSize = SDGACloseButtonSize.large,
        onColor = false,
@@ -273,7 +279,8 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
-  }) : _type = _SDGAButtonType.close,
+  }) : maxLines = null,
+       _type = _SDGAButtonType.close,
        size = SDGAWidgetSize.large,
        closeSize = size,
        style = null,
@@ -396,6 +403,25 @@ class SDGAButton extends StatelessWidget {
   /// If null, the button will not display a tooltip.
   final String? tooltip;
 
+  /// The maximum number of lines for the label ([child]).
+  ///
+  /// The label always shrinks to the width the button is given. By default
+  /// (null) a label that doesn't fit wraps onto more lines and the button
+  /// grows taller, as Flutter's own buttons do, so that nothing is cut off
+  /// with large text. The button never gets shorter than its usual height.
+  ///
+  /// As with Flutter's buttons, a label is laid out with the width left by
+  /// the icons, so a [Row] label should use `mainAxisSize: MainAxisSize.min`,
+  /// or it stretches the button to the full width.
+  ///
+  /// Set it to `1` to keep the button one line high and end a label that
+  /// doesn't fit with an ellipsis instead. Only use this for short, known
+  /// labels: text cut off at large text sizes can't be read.
+  ///
+  /// Applies to [Text] labels through the [DefaultTextStyle]; a [Text] that
+  /// sets its own `maxLines` wins.
+  final int? maxLines;
+
   final _SDGAButtonType _type;
 
   @override
@@ -490,6 +516,14 @@ class SDGAButton extends StatelessWidget {
         button: isSemanticButton ?? true,
         child: DefaultTextStyle(
           style: _textStyle,
+          // A label that wraps is centred, like a single line, and only as
+          // wide as its longest line, so the icons stay next to it.
+          textAlign: TextAlign.center,
+          textWidthBasis: TextWidthBasis.longestLine,
+          maxLines: maxLines,
+          overflow: maxLines == null
+              ? TextOverflow.clip
+              : TextOverflow.ellipsis,
           child: IconTheme.merge(
             data: IconThemeData(size: _iconSize),
             child: child,
@@ -516,7 +550,10 @@ class SDGAButton extends StatelessWidget {
             if (trailingIcon != null || child != null)
               const SizedBox(width: _kGap),
           ],
-          ?child,
+          // Loose, so a label that fits keeps its own width, and one that
+          // doesn't shrinks to the space left by the icons (see [maxLines]).
+          // A loose Flexible is fine in a min-size Row with unbounded width.
+          if (child != null) Flexible(child: child!),
           if (trailingIcon != null || _type == _SDGAButtonType.menu) ...[
             if (child != null) const SizedBox(width: _kGap),
             trailingIcon ?? const Icon(SDGAIconsStroke.arrowDown01),

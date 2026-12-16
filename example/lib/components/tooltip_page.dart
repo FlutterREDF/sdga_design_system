@@ -1,15 +1,10 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-enum _TooltipPlacement {
-  auto('Auto (Preferred Position)'),
-  beside('Beside Target (Position Delegate)');
-
-  final String text;
-
-  const _TooltipPlacement(this.text);
-}
+enum _Placement { preferred, beside }
 
 class TooltipPage extends BaseComponentsPage {
   const TooltipPage({super.key});
@@ -25,50 +20,52 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
   bool _showBeak = true;
   bool _inverted = true;
   bool _wide = false;
-  _TooltipPlacement _placement = _TooltipPlacement.auto;
+  _Placement _placement = _Placement.preferred;
+  SDGATooltipPosition _position = SDGATooltipPosition.bottom;
 
   @override
   Widget buildContent() {
+    // Targets at the start, centre and end, to see how the bubble keeps
+    // within the screen.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingLG),
-      child: Row(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _wrapWithTooltip(
-            child: const SDGAFeedbackIcon(
-              type: SDGAFeedbackIconType.confirmation,
-              color: SDGAWidgetColor.neutral,
-            ),
+          Row(
+            children: [
+              _wrapWithTooltip(child: _target()),
+              const Spacer(),
+              _wrapWithTooltip(key: _key, child: _target()),
+              const Spacer(),
+              _wrapWithTooltip(child: _target()),
+            ],
           ),
-          const Spacer(),
-          _wrapWithTooltip(
-            key: _key,
-            child: const SDGAFeedbackIcon(
-              type: SDGAFeedbackIconType.confirmation,
-              color: SDGAWidgetColor.neutral,
-            ),
-          ),
-          const Spacer(),
-          _wrapWithTooltip(
-            child: const SDGAFeedbackIcon(
-              type: SDGAFeedbackIconType.confirmation,
-              color: SDGAWidgetColor.neutral,
-            ),
-          ),
+          const SizedBox(height: SDGANumbers.spacing3XL),
+          buildHintText(l10n.tooltipHint),
         ],
       ),
     );
   }
 
-  /// Places the bubble beside the target, vertically centred on it, on the
-  /// right if it fits there and on the left otherwise.
+  Widget _target() => const SDGAFeedbackIcon(
+    type: SDGAFeedbackIconType.confirmation,
+    color: SDGAWidgetColor.neutral,
+  );
+
+  /// Places the bubble beside the target, vertically centred on it, after
+  /// the target if it fits there and before it otherwise (in reading order).
   Offset _placeBesideTarget(TooltipPositionContext position) {
     // verticalOffset is half the target's height plus the beak's length.
     final double gap = position.verticalOffset - position.targetSize.height / 2;
     final double halfWidth = position.targetSize.width / 2;
     final Size bubble = position.tooltipSize;
-    double x = position.target.dx + halfWidth + gap;
-    if (x + bubble.width > position.overlaySize.width) {
-      x = position.target.dx - halfWidth - gap - bubble.width;
+    final double after = position.target.dx + halfWidth + gap;
+    final double before = position.target.dx - halfWidth - gap - bubble.width;
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    double x = rtl ? before : after;
+    if (x < 0 || x + bubble.width > position.overlaySize.width) {
+      x = rtl ? after : before;
     }
     final double maxY = position.overlaySize.height - bubble.height;
     final double y = (position.target.dy - bubble.height / 2).clamp(
@@ -79,20 +76,19 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
   }
 
   Widget _wrapWithTooltip({Key? key, required Widget child}) {
-    final String message = _wide
-        ? AppLocalizations.of(context)!.tooltipWideBody
-        : "Max width of tooltips is 240px - text will wrap automatically";
+    final String message = _wide ? l10n.tooltipWideBody : l10n.tooltipBody;
     return SDGATooltip(
       key: key,
       inverted: _inverted,
       showBeak: _showBeak,
       triggerMode: TooltipTriggerMode.tap,
+      preferredPosition: _position,
       constraints: _wide ? const BoxConstraints(maxWidth: 320) : null,
-      positionDelegate: _placement == _TooltipPlacement.beside
+      positionDelegate: _placement == _Placement.beside
           ? _placeBesideTarget
           : null,
       semanticMessage: message,
-      title: _showTitle ? const Text("Tooltip title") : null,
+      title: _showTitle ? Text(l10n.tooltipTitle) : null,
       body: Text(message),
       icon: _showIcon
           ? const SDGAFeedbackIcon.customSize(
@@ -109,72 +105,61 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
   @override
   List<Widget> buildProperties() {
     return [
-      _buildShowTooltip(),
-      _buildShowIconProperty(),
-      _buildShowTitleProperty(),
-      _buildShowBeakProperty(),
-      _buildInvertedProperty(),
-      _buildPlacementProperty(),
-      _buildWideProperty(),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingSM),
+        child: SDGAListTile(
+          title: Text(l10n.tooltipShow),
+          onTap: () {
+            // On phones the properties are in a sheet that covers the
+            // targets: close it first.
+            final route = ModalRoute.of(context);
+            if (route != null && !route.isCurrent) {
+              Navigator.of(context).pop();
+            }
+            _key.currentState?.ensureTooltipVisible();
+          },
+        ),
+      ),
+      buildSelectionProperty(
+        title: l10n.tooltipPlacement,
+        value: _placementLabel(_placement),
+        values: _Placement.values,
+        getText: _placementLabel,
+        onSelected: (item) => setState(() => _placement = item),
+      ),
+      if (_placement == _Placement.preferred)
+        buildSelectionProperty(
+          title: l10n.tooltipPreferredPosition,
+          value: _positionLabel(_position),
+          values: SDGATooltipPosition.values,
+          getText: _positionLabel,
+          onSelected: (item) => setState(() => _position = item),
+        ),
+      _switch(l10n.tooltipShowIcon, _showIcon, (v) => _showIcon = v),
+      _switch(l10n.tooltipShowTitle, _showTitle, (v) => _showTitle = v),
+      _switch(l10n.tooltipShowBeak, _showBeak, (v) => _showBeak = v),
+      _switch(l10n.tooltipInverted, _inverted, (v) => _inverted = v),
+      _switch(l10n.tooltipWide, _wide, (v) => _wide = v),
     ];
   }
 
-  Widget _buildShowTooltip() {
-    return SDGAListTile(
-      title: const Text("Show Tooltip"),
-      onTap: () {
-        _key.currentState?.ensureTooltipVisible();
-      },
+  Widget _switch(String title, bool value, void Function(bool) update) {
+    return buildSwitchProperty(
+      title: title,
+      value: value,
+      onChanged: (v) => setState(() => update(v)),
     );
   }
 
-  Widget _buildShowIconProperty() {
-    return SDGASwitchListTile(
-      value: _showIcon,
-      title: const Text('Show Icon'),
-      onChanged: (value) => setState(() => _showIcon = value),
-    );
-  }
+  String _placementLabel(_Placement placement) => switch (placement) {
+    _Placement.preferred => l10n.tooltipPlacementAuto,
+    _Placement.beside => l10n.tooltipPlacementBeside,
+  };
 
-  Widget _buildShowTitleProperty() {
-    return SDGASwitchListTile(
-      value: _showTitle,
-      title: const Text('Show Title'),
-      onChanged: (value) => setState(() => _showTitle = value),
-    );
-  }
-
-  Widget _buildShowBeakProperty() {
-    return SDGASwitchListTile(
-      value: _showBeak,
-      title: const Text('Show Beak (Small Arrow)'),
-      onChanged: (value) => setState(() => _showBeak = value),
-    );
-  }
-
-  Widget _buildInvertedProperty() {
-    return SDGASwitchListTile(
-      value: _inverted,
-      title: const Text('Inverted'),
-      onChanged: (value) => setState(() => _inverted = value),
-    );
-  }
-
-  Widget _buildPlacementProperty() {
-    return buildSelectionProperty(
-      title: 'Placement',
-      value: _placement.text,
-      values: _TooltipPlacement.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _placement = item),
-    );
-  }
-
-  Widget _buildWideProperty() {
-    return SDGASwitchListTile(
-      value: _wide,
-      title: const Text('Wide Bubble (Constraints, max 320px)'),
-      onChanged: (value) => setState(() => _wide = value),
-    );
-  }
+  String _positionLabel(SDGATooltipPosition position) => switch (position) {
+    SDGATooltipPosition.top => l10n.tooltipPositionTop,
+    SDGATooltipPosition.bottom => l10n.tooltipPositionBottom,
+    SDGATooltipPosition.left => l10n.tooltipPositionLeft,
+    SDGATooltipPosition.right => l10n.tooltipPositionRight,
+  };
 }

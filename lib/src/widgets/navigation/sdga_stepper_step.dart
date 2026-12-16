@@ -148,56 +148,61 @@ class __StepState extends State<_Step> {
           ),
           if (widget.step.title != null || widget.step.description != null)
             const SizedBox.square(dimension: SDGANumbers.spacingMD),
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, child) {
-              final bool focused = _controller.value.contains(
-                WidgetState.focused,
-              );
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  border: focused
-                      ? Border.all(
-                          color: colors.borders.black,
-                          width: 2,
-                          strokeAlign: -1,
-                        )
-                      : null,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                  child: child,
-                ),
-              );
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.step.title != null)
-                  AnimatedDefaultTextStyle(
-                    key: SaltedKey(context, 'title'),
-                    duration: _kSelectedStepDuration,
-                    style: titleStyle.copyWith(
-                      color: _upcoming
-                          ? colors.steppers.textSecondary
-                          : colors.steppers.textPrimary,
-                    ),
-                    child: Text(widget.step.title!),
+          // Loose, so the title and description of a vertical stepper wrap
+          // to the width they get (with an unbounded width, a loose flexible
+          // child of a min-size Flex is laid out like a plain child).
+          Flexible(
+            child: ListenableBuilder(
+              listenable: _controller,
+              builder: (context, child) {
+                final bool focused = _controller.value.contains(
+                  WidgetState.focused,
+                );
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: focused
+                        ? Border.all(
+                            color: colors.borders.black,
+                            width: 2,
+                            strokeAlign: -1,
+                          )
+                        : null,
                   ),
-                if (widget.step.title != null &&
-                    widget.step.description != null)
-                  const SizedBox(height: SDGANumbers.spacingXS),
-                if (widget.step.description != null)
-                  AnimatedDefaultTextStyle(
-                    key: SaltedKey(context, 'description'),
-                    duration: _kSelectedStepDuration,
-                    style: SDGATextStyles.textSmallRegular.copyWith(
-                      color: colors.steppers.textSecondary,
-                    ),
-                    child: Text(widget.step.description!),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                    child: child,
                   ),
-              ],
+                );
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.step.title != null)
+                    AnimatedDefaultTextStyle(
+                      key: SaltedKey(context, 'title'),
+                      duration: _kSelectedStepDuration,
+                      style: titleStyle.copyWith(
+                        color: _upcoming
+                            ? colors.steppers.textSecondary
+                            : colors.steppers.textPrimary,
+                      ),
+                      child: Text(widget.step.title!),
+                    ),
+                  if (widget.step.title != null &&
+                      widget.step.description != null)
+                    const SizedBox(height: SDGANumbers.spacingXS),
+                  if (widget.step.description != null)
+                    AnimatedDefaultTextStyle(
+                      key: SaltedKey(context, 'description'),
+                      duration: _kSelectedStepDuration,
+                      style: SDGATextStyles.textSmallRegular.copyWith(
+                        color: colors.steppers.textSecondary,
+                      ),
+                      child: Text(widget.step.description!),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -613,16 +618,38 @@ class _RenderStep extends RenderBox {
     );
   }
 
+  double get _dimension => data.isCircle ? _kCircleDimension : _kDotDimension;
+
+  // The indicator stretches along the stepper's axis to draw the line to the
+  // next step, so its intrinsic size is just the indicator's.
+  @override
+  double computeMinIntrinsicWidth(double height) => _dimension;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _dimension;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _dimension;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _dimension;
+
+  @override
+  @protected
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final double dimension = _dimension;
+    if (constraints.hasBoundedWidth) {
+      return constraints.tighten(height: dimension).biggest;
+    } else if (constraints.hasBoundedHeight) {
+      return constraints.tighten(width: dimension).biggest;
+    } else {
+      return constraints.constrain(Size.square(dimension));
+    }
+  }
+
   @override
   void performLayout() {
-    final double dimension = data.isCircle ? _kCircleDimension : _kDotDimension;
-    if (constraints.hasBoundedWidth) {
-      size = constraints.tighten(height: dimension).biggest;
-    } else if (constraints.hasBoundedHeight) {
-      size = constraints.tighten(width: dimension).biggest;
-    } else {
-      size = constraints.constrain(Size.square(dimension));
-    }
+    size = computeDryLayout(constraints);
   }
 
   @override

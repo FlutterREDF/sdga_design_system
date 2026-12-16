@@ -1,3 +1,9 @@
-export 'l10n/app_localizations.dart';
+export 'app/app_navigation.dart';
+export 'app/app_settings.dart';
+export 'app/catalog.dart';
+export 'app/catalog_view.dart';
+export 'app/home_page.dart';
+export 'app/labels.dart';
 export 'components/components.dart';
-export 'pages/pages.dart';
+export 'foundations/foundations.dart';
+export 'l10n/app_localizations.dart';

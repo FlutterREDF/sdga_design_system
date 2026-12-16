@@ -1,4 +1,6 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -10,123 +12,94 @@ class SwitchPage extends BaseComponentsPage {
 }
 
 class _SwitchPageState extends BaseComponentsPageState<SwitchPage> {
-  SDGAAlertType _alertType = SDGAAlertType.error;
+  SDGAAlertType _alertType = SDGAAlertType.warning;
   bool _disabled = false;
-  bool _selected = false;
-  bool _showLabel = false;
-  bool _showHelperText = false;
+  bool _selected = true;
+  bool _showLabel = true;
+  bool _showHelperText = true;
   bool _showAlertMessage = false;
   bool _trailSwitch = false;
 
+  ValueChanged<bool>? get _onChanged =>
+      _disabled ? null : (value) => setState(() => _selected = value);
+
   @override
   Widget buildContent() {
-    if (_showLabel) {
-      return Padding(
-        padding: const EdgeInsets.all(SDGAConstants.spacing2),
-        child: SDGASwitch.layout(
-          focusNode: focusNode,
-          value: _selected,
-          labelText: "Switch Label",
-          helperText: _showHelperText
-              ? 'When a selection needs a further detailed explanation, it goes here.'
-              : null,
-          alertMessage: _showAlertMessage ? 'Error/Warning message' : null,
-          alertType: _alertType,
-          trailSwitch: _trailSwitch,
-          onChanged: _disabled
-              ? null
-              : (value) {
-                  setState(() => _selected = value);
-                },
-        ),
-      );
-    } else {
-      return SDGASwitch(
-        focusNode: focusNode,
-        value: _selected,
-        onChanged: _disabled
-            ? null
-            : (value) {
-                setState(() => _selected = value);
-              },
-      );
-    }
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_showLabel)
+            SDGASwitch.layout(
+              focusNode: focusNode,
+              value: _selected,
+              labelText: l10n.switchLabel,
+              helperText: _showHelperText ? l10n.switchHelper : null,
+              alertMessage: _showAlertMessage ? l10n.switchAlert : null,
+              alertType: _alertType,
+              trailSwitch: _trailSwitch,
+              onChanged: _onChanged,
+            )
+          else
+            SDGASwitch(
+              focusNode: focusNode,
+              value: _selected,
+              onChanged: _onChanged,
+            ),
+          const SizedBox(height: SDGANumbers.spacingXL),
+          buildHintText(_selected ? l10n.switchOn : l10n.switchOff),
+        ],
+      ),
+    );
   }
 
   @override
   List<Widget> buildProperties() {
     return [
       buildFocusProperty(),
-      _buildSelectedProperty(),
-      _buildDisabledProperty(),
-      _buildShowLabelProperty(),
+      buildPropertySection(l10n.controlsStateSection),
+      buildSwitchProperty(
+        title: l10n.propSelected,
+        value: _selected,
+        onChanged: (v) => setState(() => _selected = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propDisabled,
+        value: _disabled,
+        onChanged: (v) => setState(() => _disabled = v),
+      ),
+      buildPropertySection(l10n.controlsLabelSection),
+      buildSwitchProperty(
+        title: l10n.controlsWithLabel,
+        value: _showLabel,
+        onChanged: (v) => setState(() => _showLabel = v),
+      ),
       if (_showLabel) ...[
-        _buildAlertTypeProperty(),
-        _buildShowHelperTextProperty(),
-        _buildShowAlertMessageProperty(),
-        _buildTrailSwitchProperty(),
+        buildSwitchProperty(
+          title: l10n.switchTrailing,
+          value: _trailSwitch,
+          onChanged: (v) => setState(() => _trailSwitch = v),
+        ),
+        buildSwitchProperty(
+          title: l10n.propHelperText,
+          value: _showHelperText,
+          onChanged: (v) => setState(() => _showHelperText = v),
+        ),
+        buildSwitchProperty(
+          title: l10n.controlsAlertMessage,
+          value: _showAlertMessage,
+          onChanged: (v) => setState(() => _showAlertMessage = v),
+        ),
+        if (_showAlertMessage)
+          buildSelectionProperty(
+            title: l10n.controlsAlertType,
+            value: _alertType.label(l10n),
+            values: SDGAAlertType.values,
+            getText: (item) => item.label(l10n),
+            onSelected: (item) => setState(() => _alertType = item),
+          ),
       ],
     ];
-  }
-
-  Widget _buildAlertTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Alert Type',
-      value: _alertType.name,
-      values: SDGAAlertType.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _alertType = item),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildSelectedProperty() {
-    return SDGASwitchListTile(
-      value: _selected,
-      title: const Text('Selected'),
-      onChanged: (value) => setState(() => _selected = value),
-    );
-  }
-
-  Widget _buildShowLabelProperty() {
-    return SDGASwitchListTile(
-      value: _showLabel,
-      title: const Text('Show Label'),
-      onChanged: (value) {
-        setState(() => _showLabel = value);
-        FocusManager.instance.primaryFocus?.unfocus();
-      },
-    );
-  }
-
-  Widget _buildShowHelperTextProperty() {
-    return SDGASwitchListTile(
-      value: _showHelperText,
-      title: const Text('Show Helper Text'),
-      onChanged: (value) => setState(() => _showHelperText = value),
-    );
-  }
-
-  Widget _buildShowAlertMessageProperty() {
-    return SDGASwitchListTile(
-      value: _showAlertMessage,
-      title: const Text('Show Alert Message'),
-      onChanged: (value) => setState(() => _showAlertMessage = value),
-    );
-  }
-
-  Widget _buildTrailSwitchProperty() {
-    return SDGASwitchListTile(
-      value: _trailSwitch,
-      title: const Text('Trail Switch'),
-      onChanged: (value) => setState(() => _trailSwitch = value),
-    );
   }
 }

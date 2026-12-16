@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_icons/sdga_icons.dart';
 
 /// A widget that displays helper text below an input field.
 ///
@@ -39,11 +40,9 @@ class SDGAInputHelper extends StatelessWidget {
         : colors.texts.primaryParagraph;
     return Row(
       children: [
-        SDGAFeedbackIcon.customColor(
-          type: SDGAFeedbackIconType.info,
-          size: SDGAWidgetSize.medium,
-          iconColor: color,
-        ),
+        // DGA's helper text uses the "?" (help) icon, also in the error
+        // state.
+        Icon(SDGAIconsStroke.helpCircle, size: 20, color: color),
         const SizedBox(width: SDGANumbers.spacingMD),
         Expanded(
           child: Text(

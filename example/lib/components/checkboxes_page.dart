@@ -1,4 +1,6 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -16,164 +18,193 @@ class _CheckboxesPageState extends BaseComponentsPageState<CheckboxesPage> {
   bool _disabled = false;
   bool _readonly = false;
   bool? _selected = false;
-  bool _intermediate = false;
-  bool _showLabel = false;
+  bool _tristate = false;
+  bool _showLabel = true;
   bool _showHelperText = false;
   bool _showAlertMessage = false;
+  bool _group = false;
+  final List<bool> _cities = [true, false, false];
+
+  ValueChanged<bool?>? get _onChanged => _disabled
+      ? null
+      : (value) => setState(() {
+          _tristate = value == null;
+          _selected = value;
+        });
+
+  @override
+  bool get wrapWithFill => !_group;
 
   @override
   Widget buildContent() {
-    if (_showLabel) {
-      return Padding(
-        padding: const EdgeInsets.all(SDGAConstants.spacing2),
-        child: SDGACheckbox.layout(
-          value: _selected,
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: _group
+          ? _buildGroup()
+          : _showLabel
+          ? SDGACheckbox.layout(
+              value: _selected,
+              style: _style,
+              size: _size,
+              readonly: _readonly,
+              tristate: _tristate,
+              focusNode: focusNode,
+              labelText: l10n.checkboxesLabel,
+              helperText: _showHelperText ? l10n.checkboxesHelper : null,
+              alertMessage: _showAlertMessage ? l10n.checkboxesAlert : null,
+              alertType: _alertType,
+              onChanged: _onChanged,
+            )
+          : SDGACheckbox(
+              value: _selected,
+              style: _style,
+              size: _size,
+              readonly: _readonly,
+              tristate: _tristate,
+              focusNode: focusNode,
+              onChanged: _onChanged,
+            ),
+    );
+  }
+
+  /// A "select all" checkbox whose indeterminate state reflects its
+  /// children.
+  Widget _buildGroup() {
+    final names = [l10n.cityRiyadh, l10n.cityJeddah, l10n.cityMakkah];
+    final int count = _cities.where((c) => c).length;
+    final bool? all = count == 0
+        ? false
+        : count == _cities.length
+        ? true
+        : null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: SDGANumbers.spacingLG,
+      children: [
+        SDGACheckbox.layout(
+          value: all,
+          tristate: true,
           style: _style,
           size: _size,
           readonly: _readonly,
-          tristate: _intermediate,
           focusNode: focusNode,
-          labelText: "Radio Label",
-          helperText: _showHelperText
-              ? 'When a selection needs a further detailed explanation, it goes here.'
-              : null,
-          alertMessage: _showAlertMessage ? 'Error/Warning message' : null,
-          alertType: _alertType,
-          onChanged: _disabled ? null : _onChange,
+          labelText: l10n.checkboxesSelectAll,
+          onChanged: _disabled
+              ? null
+              : (_) => setState(() => _cities.fillRange(0, 3, all != true)),
         ),
-      );
-    } else {
-      return SDGACheckbox(
-        value: _selected,
-        style: _style,
-        size: _size,
-        readonly: _readonly,
-        tristate: _intermediate,
-        focusNode: focusNode,
-        onChanged: _disabled ? null : _onChange,
-      );
-    }
+        for (int i = 0; i < names.length; i++)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: SDGANumbers.spacing3XL,
+            ),
+            child: SDGACheckbox.layout(
+              value: _cities[i],
+              style: _style,
+              size: _size,
+              readonly: _readonly,
+              labelText: names[i],
+              onChanged: _disabled
+                  ? null
+                  : (value) => setState(() => _cities[i] = value ?? false),
+            ),
+          ),
+      ],
+    );
   }
 
   @override
   List<Widget> buildProperties() {
     return [
       buildFocusProperty(),
-      _buildStyleProperty(),
-      _buildSizeProperty(),
-      _buildSelectedProperty(),
-      _buildIntermediateProperty(),
-      _buildReadOnlyProperty(),
-      _buildDisabledProperty(),
-      _buildShowLabelProperty(),
-      if (_showLabel) ...[
-        _buildAlertTypeProperty(),
-        _buildShowHelperTextProperty(),
-        _buildShowAlertMessageProperty(),
+      buildSwitchProperty(
+        title: l10n.checkboxesGroup,
+        value: _group,
+        onChanged: (v) => setState(() => _group = v),
+      ),
+      buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _styleLabel(_style),
+        values: SDGAToggleableStyle.values,
+        getText: _styleLabel,
+        onSelected: (item) => setState(() => _style = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _sizeLabel(_size),
+        values: SDGACheckBoxSize.values,
+        getText: _sizeLabel,
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      buildPropertySection(l10n.controlsStateSection),
+      if (!_group) ...[
+        buildSwitchProperty(
+          title: l10n.propSelected,
+          value: _selected ?? false,
+          onChanged: (v) => setState(() {
+            _selected = v;
+            _tristate = false;
+          }),
+        ),
+        buildSwitchProperty(
+          title: l10n.checkboxesIndeterminate,
+          value: _tristate,
+          onChanged: (v) => setState(() {
+            _tristate = v;
+            _selected = v ? null : false;
+          }),
+        ),
+      ],
+      buildSwitchProperty(
+        title: l10n.controlsReadOnly,
+        value: _readonly,
+        onChanged: (v) => setState(() => _readonly = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propDisabled,
+        value: _disabled,
+        onChanged: (v) => setState(() => _disabled = v),
+      ),
+      if (!_group) ...[
+        buildPropertySection(l10n.controlsLabelSection),
+        buildSwitchProperty(
+          title: l10n.controlsWithLabel,
+          value: _showLabel,
+          onChanged: (v) => setState(() => _showLabel = v),
+        ),
+        if (_showLabel) ...[
+          buildSwitchProperty(
+            title: l10n.propHelperText,
+            value: _showHelperText,
+            onChanged: (v) => setState(() => _showHelperText = v),
+          ),
+          buildSwitchProperty(
+            title: l10n.controlsAlertMessage,
+            value: _showAlertMessage,
+            onChanged: (v) => setState(() => _showAlertMessage = v),
+          ),
+          if (_showAlertMessage)
+            buildSelectionProperty(
+              title: l10n.controlsAlertType,
+              value: _alertType.label(l10n),
+              values: SDGAAlertType.values,
+              getText: (item) => item.label(l10n),
+              onSelected: (item) => setState(() => _alertType = item),
+            ),
+        ],
       ],
     ];
   }
 
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAToggleableStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
+  String _styleLabel(SDGAToggleableStyle style) => switch (style) {
+    SDGAToggleableStyle.neutral => l10n.optNeutral,
+    SDGAToggleableStyle.brand => l10n.optBrand,
+  };
 
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGACheckBoxSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
-
-  Widget _buildAlertTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Alert Type',
-      value: _alertType.name,
-      values: SDGAAlertType.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _alertType = item),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
-
-  Widget _buildReadOnlyProperty() {
-    return SDGASwitchListTile(
-      value: _readonly,
-      title: const Text('Readonly'),
-      onChanged: (value) => setState(() => _readonly = value),
-    );
-  }
-
-  Widget _buildSelectedProperty() {
-    return SDGASwitchListTile(
-      value: _selected ?? false,
-      title: const Text('Selected'),
-      onChanged: (value) => setState(() {
-        _selected = value;
-        _intermediate = false;
-      }),
-    );
-  }
-
-  Widget _buildIntermediateProperty() {
-    return SDGASwitchListTile(
-      value: _intermediate,
-      title: const Text('Intermediate'),
-      onChanged: (value) => setState(() {
-        _intermediate = value;
-        if (_intermediate) {
-          _selected = null;
-        } else {
-          _selected = false;
-        }
-      }),
-    );
-  }
-
-  Widget _buildShowLabelProperty() {
-    return SDGASwitchListTile(
-      value: _showLabel,
-      title: const Text('Show Label'),
-      onChanged: (value) => setState(() => _showLabel = value),
-    );
-  }
-
-  Widget _buildShowHelperTextProperty() {
-    return SDGASwitchListTile(
-      value: _showHelperText,
-      title: const Text('Show Helper Text'),
-      onChanged: (value) => setState(() => _showHelperText = value),
-    );
-  }
-
-  Widget _buildShowAlertMessageProperty() {
-    return SDGASwitchListTile(
-      value: _showAlertMessage,
-      title: const Text('Show Alert Message'),
-      onChanged: (value) => setState(() => _showAlertMessage = value),
-    );
-  }
-
-  void _onChange(bool? value) {
-    setState(() {
-      _intermediate = value == null;
-      _selected = value ?? false;
-    });
-  }
+  String _sizeLabel(SDGACheckBoxSize size) => switch (size) {
+    SDGACheckBoxSize.medium => l10n.optMedium,
+    SDGACheckBoxSize.small => l10n.optSmall,
+    SDGACheckBoxSize.extraSmall => l10n.optExtraSmall,
+  };
 }

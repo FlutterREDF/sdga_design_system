@@ -18,6 +18,8 @@ void _noop1(Object? _) {}
 const _icon = Icon(SDGAIconsStroke.home01);
 const _phone = Size(390, 844);
 const _desktop = Size(1280, 800);
+const _longLabel =
+    'A long label that does not fit on one line of a phone screen at large text';
 
 // SDGATabBar currently crashes under a DefaultTabController (see
 // navigation/tab_bar_default_controller_test.dart), so the gallery passes an
@@ -106,6 +108,23 @@ List<_Entry> _buttons() => [
       () => SDGAButton.close(size: size, onPressed: _noop),
     ),
   (
+    'SDGAButton long label (wraps)',
+    () => SDGAButton(
+      onPressed: _noop,
+      leadingIcon: _icon,
+      trailingIcon: _icon,
+      child: const Text(_longLabel),
+    ),
+  ),
+  (
+    'SDGAButton long label, maxLines 1',
+    () => SDGAButton.menu(
+      maxLines: 1,
+      onPressed: _noop,
+      child: const Text(_longLabel),
+    ),
+  ),
+  (
     'SDGAButton with tooltip',
     () => SDGAButton.icon(
       tooltip: 'Add',
@@ -116,6 +135,38 @@ List<_Entry> _buttons() => [
 ];
 
 List<_Entry> _display() => [
+  for (final style in SDGAWidgetStyle.values)
+    for (final size in SDGAWidgetSize.values)
+      for (final selected in [false, true])
+        (
+          'SDGAChip ${style.name} ${size.name} selected=$selected',
+          () => SDGAChip(
+            style: style,
+            size: size,
+            selected: selected,
+            leadingIcon: _icon,
+            label: const Text('Chip'),
+            onSelected: _noop1,
+          ),
+        ),
+  (
+    'SDGAChip action, square, with delete',
+    () => SDGAChip(
+      rounded: false,
+      label: const Text('Chip'),
+      onPressed: _noop,
+      onDeleted: _noop,
+    ),
+  ),
+  (
+    'SDGAChip disabled',
+    () => SDGAChip(
+      enabled: false,
+      label: const Text('Disabled'),
+      onDeleted: _noop,
+    ),
+  ),
+  ('SDGAChip static', () => const SDGAChip(label: Text('Static'))),
   for (final style in SDGAWidgetStyle.values)
     for (final size in SDGALinkSize.values)
       (
@@ -138,6 +189,16 @@ List<_Entry> _display() => [
     ),
   ),
   ('SDGALink disabled', () => const SDGALink(child: Text('Disabled'))),
+  for (final inline in [false, true])
+    (
+      'SDGALink long label inline=$inline',
+      () => SDGALink(
+        inline: inline,
+        icon: const Icon(SDGAIconsStroke.link02),
+        onPressed: _noop,
+        child: const Text(_longLabel),
+      ),
+    ),
   for (final c in SDGATagColor.values)
     for (final size in SDGATagSize.values) ...[
       (
@@ -285,6 +346,117 @@ List<_Entry> _display() => [
         'SDGASpinner ${style.name} ${size.name}',
         () => SDGASpinner(style: style, size: size, semanticsLabel: 'Loading'),
       ),
+  for (final style in [SDGAWidgetStyle.brand, SDGAWidgetStyle.neutral])
+    for (final size in SDGAWidgetSize.values)
+      (
+        'SDGAProgressBar ${style.name} ${size.name}',
+        () => SDGAProgressBar(
+          value: 0.5,
+          style: style,
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+        ),
+      ),
+  (
+    'SDGAProgressBar large success',
+    () => const SDGAProgressBar(
+      value: 1,
+      size: SDGAWidgetSize.large,
+      success: true,
+      labelText: 'Label',
+      helperText: 'Success',
+    ),
+  ),
+  (
+    'SDGAProgressBar large error',
+    () => const SDGAProgressBar(
+      value: 0,
+      size: SDGAWidgetSize.large,
+      error: true,
+      labelText: 'Label',
+      helperText: 'Something went wrong with a long message that wraps',
+    ),
+  ),
+  (
+    'SDGAProgressBar indeterminate',
+    () => const SDGAProgressBar(labelText: 'Loading'),
+  ),
+  for (final style in SDGACircularProgressBarStyle.values)
+    for (final size in SDGACircularProgressBarSize.values)
+      (
+        'SDGACircularProgressBar ${style.name} ${size.name}',
+        () => SDGACircularProgressBar(
+          value: 0.5,
+          style: style,
+          size: size,
+          caption: size.supportsCaption ? const Text('Active users') : null,
+        ),
+      ),
+  (
+    'SDGACircularProgressBar indeterminate',
+    () => const SDGACircularProgressBar(semanticsLabel: 'Loading'),
+  ),
+  for (final enabled in [true, false])
+    (
+      'SDGASkeleton enabled=$enabled',
+      () => SDGASkeleton(
+        enabled: enabled,
+        semanticLabel: 'Loading',
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SDGASkeletonCircle(size: 48),
+                SizedBox(width: 12),
+                Expanded(
+                  child: SDGASkeletonLine(size: SDGASkeletonLineSize.small),
+                ),
+              ],
+            ),
+            SizedBox(height: 12),
+            SDGASkeletonBox.square(size: 240),
+            SizedBox(height: 12),
+            SDGASkeletonLine(lines: 3, lastLineWidthFactor: 0.6),
+            SizedBox(height: 12),
+            SDGASkeletonLine.text(text: 'Sample text'),
+            SizedBox(height: 12),
+            SDGASkeletonBox.rectangle(),
+            SizedBox(height: 12),
+            SDGASkeletonBox.rectangle(size: SDGAWidgetSize.small, short: true),
+          ],
+        ),
+      ),
+    ),
+  (
+    'SDGASkeleton custom colors',
+    () => const SDGASkeleton(
+      baseColor: Color(0xFFEEEEEE),
+      highlightColor: Color(0xFFFAFAFA),
+      child: SDGASkeletonBox(width: 200, height: 40),
+    ),
+  ),
+  ('SDGASkeletonCircle alone', () => const SDGASkeletonCircle(size: 64)),
+  for (final enabled in [true, false])
+    (
+      'SDGASkeleton sweep enabled=$enabled',
+      () => SDGASkeleton(
+        animation: SDGASkeletonAnimation.sweep,
+        enabled: enabled,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SDGASkeletonCircle(size: 48),
+            SizedBox(height: 12),
+            SDGASkeletonLine(lines: 2),
+            SizedBox(height: 12),
+            Text('Any widget becomes a silhouette'),
+            Icon(SDGAIconsStroke.home01),
+          ],
+        ),
+      ),
+    ),
   for (final t in SDGAAlertType.values)
     (
       'SDGABanner ${t.name} full',
@@ -308,6 +480,72 @@ List<_Entry> _display() => [
       contentWidget: Text('C'),
     ),
   ),
+  (
+    'SDGABanner link only, no title',
+    () => SDGABanner(
+      type: SDGAAlertType.error,
+      content: 'A short message',
+      linkChild: const Text('More'),
+      onLinkPressed: _noop,
+      onDismissPressed: _noop,
+    ),
+  ),
+  for (final style in SDGACarouselStyle.values)
+    for (final autoPlay in [false, true])
+      (
+        'SDGACarousel ${style.name} autoPlay=$autoPlay',
+        () => SDGACarousel(
+          height: 160,
+          style: style,
+          autoPlay: autoPlay,
+          children: [
+            for (int i = 0; i < 4; i++) SDGAPlaceholder(message: 'Slide $i'),
+          ],
+        ),
+      ),
+  (
+    'SDGACarousel.builder subtle small arrows, loop',
+    () => SDGACarousel.builder(
+      height: 120,
+      style: SDGACarouselStyle.arrows,
+      arrowStyle: SDGACarouselArrowStyle.subtle,
+      arrowSize: SDGAWidgetSize.small,
+      loop: true,
+      itemCount: 3,
+      itemBuilder: (context, i) => Text('Item $i'),
+    ),
+  ),
+  for (final size in SDGAWidgetSize.values)
+    (
+      'SDGACarouselIndicator ${size.name}',
+      () => SDGACarouselIndicator(
+        count: 5,
+        currentIndex: 1,
+        size: size,
+        onDotPressed: _noop1,
+      ),
+    ),
+  for (final style in SDGACarouselArrowStyle.values)
+    for (final size in SDGAWidgetSize.values)
+      (
+        'SDGACarouselArrow ${style.name} ${size.name}',
+        () => Row(
+          children: [
+            SDGACarouselArrow(
+              direction: SDGACarouselArrowDirection.previous,
+              style: style,
+              size: size,
+              onPressed: null,
+            ),
+            SDGACarouselArrow(
+              direction: SDGACarouselArrowDirection.next,
+              style: style,
+              size: size,
+              onPressed: _noop,
+            ),
+          ],
+        ),
+      ),
 ];
 
 List<_Entry> _containers() => [
@@ -456,6 +694,11 @@ List<_Entry> _containers() => [
   (
     'SDGAPlaceholder',
     () => const SDGAPlaceholder(message: 'MAP', fallbackHeight: 120),
+  ),
+  (
+    'SDGAPlaceholder dense',
+    () =>
+        const SDGAPlaceholder(message: 'MAP', fallbackHeight: 80, dense: true),
   ),
   for (final e in [true, false])
     ('SDGAExpandIcon $e', () => SDGAExpandIcon(isExpanded: e, iconSize: 24)),
@@ -681,6 +924,29 @@ List<_Entry> _forms() {
       ),
     ),
     (
+      'SDGAFileInput.multiple upload progress',
+      () => SDGAFileInput<String>.multiple(
+        label: const Text('Upload'),
+        onBrowseFile: _noop,
+        onRemoveFile: _noop1,
+        files: const [
+          SDGAFile(
+            file: 'a',
+            filename: 'uploading.pdf',
+            isUploading: true,
+            uploadProgress: 0.4,
+          ),
+          SDGAFile(file: 'b', filename: 'done.pdf', uploadProgress: 1),
+          SDGAFile(
+            file: 'c',
+            filename: 'failed.pdf',
+            uploadProgress: 0.7,
+            errorMessage: 'Connection lost',
+          ),
+        ],
+      ),
+    ),
+    (
       'SDGAFileInput disabled',
       () => const SDGAFileInput<String>.multiple(
         label: Text('Upload'),
@@ -701,6 +967,154 @@ List<_Entry> _forms() {
     (
       'SDGARatingBar read-only',
       () => const SDGARatingBar(value: 2, allowFractions: false),
+    ),
+    for (final size in [SDGAWidgetSize.small, SDGAWidgetSize.medium]) ...[
+      (
+        'SDGASlider ${size.name}',
+        () => SDGASlider(
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+          min: 0,
+          max: 100,
+          value: 20,
+          onChanged: _noop1,
+        ),
+      ),
+      (
+        'SDGARangeSlider ${size.name}',
+        () => SDGARangeSlider(
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+          min: 0,
+          max: 100,
+          divisions: 10,
+          labels: const RangeLabels('20', '70'),
+          values: const RangeValues(20, 70),
+          onChanged: _noop1,
+        ),
+      ),
+    ],
+    for (final style in SDGAInputDecorationStyle.values)
+      (
+        'SDGANumberInput ${style.name}',
+        () => SDGANumberInput(
+          value: 3,
+          min: 0,
+          max: 10,
+          decoration: SDGAInputDecoration(
+            style: style,
+            labelText: 'Quantity',
+            helperText: 'Between 0 and 10',
+          ),
+          onChanged: _noop1,
+        ),
+      ),
+    (
+      'SDGANumberInput decimal error',
+      () => const SDGANumberInput(
+        value: 2.5,
+        step: 0.5,
+        decimalPlaces: 1,
+        decoration: SDGAInputDecoration(errorText: 'Too high'),
+      ),
+    ),
+    (
+      'SDGANumberInput disabled',
+      () => const SDGANumberInput(value: 1, enabled: false),
+    ),
+    (
+      'SDGANumberInput readOnly',
+      () => const SDGANumberInput(value: 1, readOnly: true),
+    ),
+    (
+      'SDGANumberFormField',
+      () => SDGANumberFormField(
+        initialValue: 1,
+        min: 1,
+        validator: (value) => value == null ? 'Required' : null,
+      ),
+    ),
+    for (final size in SDGAInputSize.values) ...[
+      (
+        'SDGATextField size ${size.name} with affixes',
+        () => SDGATextField(
+          initialValue: 'Value',
+          decoration: SDGAInputDecoration(
+            size: size,
+            labelText: 'Label',
+            hintText: 'Hint',
+            helperText: 'Helper',
+            prefixIcon: const Icon(SDGAIconsStroke.search01),
+            prefix: SDGAInputDropdownAffix<String>(
+              hint: 'Code',
+              icon: _icon,
+              items: const [SDGADropdownItem(value: '+966', label: '+966')],
+              selectedItem: '+966',
+              onSelected: _noop1,
+            ),
+            suffixText: 'SAR',
+          ),
+        ),
+      ),
+      (
+        'SDGANumberInput size ${size.name}',
+        () => SDGANumberInput(
+          value: 3,
+          decoration: SDGAInputDecoration(size: size, labelText: 'Quantity'),
+          onChanged: _noop1,
+        ),
+      ),
+      (
+        'SDGADropdownInput size ${size.name}',
+        () => SDGADropdownInput<String>(
+          size: size,
+          labelText: 'City',
+          addClearButton: true,
+          items: items,
+          initialSelection: 'RUH',
+          onSelected: _noop1,
+        ),
+      ),
+      (
+        'SDGADropdownInput searchable size ${size.name}',
+        () => SDGADropdownInput<String>(
+          size: size,
+          hintText: 'Search',
+          items: items,
+          onSelected: _noop1,
+          onFilter: (_) => items,
+        ),
+      ),
+      (
+        'SDGAAutocomplete size ${size.name}',
+        () => SDGAAutocomplete<String>(
+          decoration: SDGAInputDecoration(size: size, hintText: 'City'),
+          optionsBuilder: (_) => const ['Riyadh'],
+        ),
+      ),
+      (
+        'SDGAInputDatePickerFormField size ${size.name}',
+        () => SDGAInputDatePickerFormField(
+          size: size,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+      ),
+    ],
+    ('SDGASlider bare', () => SDGASlider(value: 0.5, onChanged: _noop1)),
+    (
+      'SDGASlider disabled',
+      () => const SDGASlider(value: 0.5, labelText: 'Off', onChanged: null),
+    ),
+    (
+      'SDGARangeSlider disabled',
+      () => SDGARangeSlider(
+        values: const RangeValues(0.2, 0.7),
+        labelText: 'Off',
+        onChanged: null,
+      ),
     ),
     for (final style in SDGAToggleableStyle.values)
       for (final size in SDGACheckBoxSize.values)
@@ -876,6 +1290,117 @@ List<_Entry> _forms() {
         child: Text('child'),
       ),
     ),
+    (
+      'SDGAFilterPanel every section',
+      () => SDGAFilterPanel(
+        elevated: true,
+        applyLabel: const Text('Apply filters (9)'),
+        onApply: _noop,
+        clearLabel: const Text('Clear filters'),
+        onClear: _noop,
+        sections: [
+          SDGAFilterSection<String>.checkboxes(
+            title: 'Checkboxes',
+            summary: '(1 selection)',
+            options: const [
+              SDGAFilterOption(value: 'RUH', label: 'Riyadh', count: 22),
+              SDGAFilterOption(value: 'JED', label: 'Jeddah', count: 12),
+              SDGAFilterOption(value: 'DMM', label: 'Dammam', enabled: false),
+            ],
+            values: const {'RUH'},
+            onChanged: _noop1,
+            searchHintText: 'Search',
+            collapsedCount: 2,
+            showMoreLabel: (n) => Text('Show $n more'),
+            showLessLabel: const Text('Show less'),
+          ),
+          SDGAFilterSection<String>.singleSelect(
+            title: 'Single select',
+            options: const [
+              SDGAFilterOption(value: 'H', label: 'Highest', count: 22),
+              SDGAFilterOption(value: 'L', label: 'Lowest', count: 22),
+            ],
+            value: 'H',
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection<int>.radio(
+            title: 'Radio',
+            options: const [
+              SDGAFilterOption(value: 1, label: 'One'),
+              SDGAFilterOption(value: 2, label: 'Two', enabled: false),
+            ],
+            value: 1,
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection<int>.chips(
+            title: 'Chips',
+            options: const [
+              SDGAFilterOption(value: 1, label: 'Item'),
+              SDGAFilterOption(value: 2, label: 'Item Loooong', count: 3),
+            ],
+            values: const {2},
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.rangeSlider(
+            title: 'Range',
+            values: const RangeValues(20, 70),
+            max: 100,
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.textRange(
+            title: 'Price',
+            start: '10000',
+            end: '',
+            startLabel: 'Min',
+            endLabel: 'Max',
+            suffixText: 'SAR',
+            onStartChanged: _noop1,
+            onEndChanged: _noop1,
+          ),
+          SDGAFilterSection.date(
+            title: 'Date',
+            value: DateTime(2025, 3, 4),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: _noop1,
+          ),
+          SDGAFilterSection.dateRange(
+            title: 'Period',
+            value: null,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: null,
+          ),
+          const SDGAFilterSection(title: 'Custom', child: SDGAPlaceholder()),
+        ],
+      ),
+    ),
+    (
+      'SDGAFilterPanel no footer',
+      () => const SDGAFilterPanel(
+        sections: [SDGAFilterSection(title: 'Custom', child: Text('Body'))],
+      ),
+    ),
+    for (final placement in SDGAFilterPlacement.values)
+      (
+        'SDGAFilterBar ${placement.name}',
+        () => SDGAFilterBar(
+          placement: placement,
+          button: SDGAFilterButton(
+            label: const Text('Filter'),
+            activeCount: 3,
+            onPressed: _noop,
+          ),
+          appliedFilters: [
+            for (final city in ['Riyadh', 'Jeddah', 'Dammam'])
+              SDGAAppliedFilter(label: Text(city), onDeleted: _noop),
+          ],
+        ),
+      ),
+    (
+      'SDGAFilterButton disabled',
+      () => const SDGAFilterButton(label: Text('Filter'), onPressed: null),
+    ),
   ];
 }
 
@@ -1037,6 +1562,26 @@ List<_Entry> _navigation() => [
             ),
           ),
         ),
+  for (final style in SDGAWidgetStyle.values)
+    for (final size in SDGARadialStepperSize.values)
+      (
+        'SDGARadialStepper ${style.name} ${size.name}',
+        () => SDGARadialStepper(
+          currentStepIndex: 1,
+          stepCount: 4,
+          size: size,
+          style: style,
+          title: const Text('Payment details'),
+          description: const Text('Enter your card details'),
+          previousStep: const Text('Previous: Address'),
+          nextStep: const Text('Next: Review'),
+        ),
+      ),
+  for (final current in [0, 3])
+    (
+      'SDGARadialStepper ring only step ${current + 1}',
+      () => SDGARadialStepper(currentStepIndex: current, stepCount: 4),
+    ),
   (
     'SDGAMenu closed anchor',
     () => SDGAMenu(
@@ -1094,6 +1639,31 @@ List<_Entry> _overlays() => [
     'SDGAInlineAlert minimal',
     () => const SDGAInlineAlert(icon: _icon, title: Text('Title')),
   ),
+  for (final c in [false, true])
+    (
+      'SDGANotificationToast compact=$c',
+      () => SDGANotificationToast(
+        compact: c,
+        icon: _icon,
+        title: const Text('Saved'),
+        helperText: const Text('Helper'),
+        onDismissPressed: _noop,
+        actions: [
+          SDGAButton(
+            style: SDGAButtonStyle.secondary,
+            size: SDGAWidgetSize.medium,
+            onPressed: _noop,
+            child: const Text('Undo'),
+          ),
+          SDGAButton(
+            style: SDGAButtonStyle.secondary,
+            size: SDGAWidgetSize.medium,
+            onPressed: _noop,
+            child: const Text('Redo'),
+          ),
+        ],
+      ),
+    ),
   for (final t in SDGAAlertType.values)
     (
       'SDGANotificationToast ${t.name}',
@@ -1172,6 +1742,16 @@ List<_Entry> _overlays() => [
         child: const Text('Modal body'),
       ),
     ),
+  (
+    'SDGAModal inline pinned actions',
+    () => SDGAModal(
+      title: const Text('Modal'),
+      showCloseButton: false,
+      pinActions: true,
+      actions: [SDGAButton(onPressed: _noop, child: const Text('Apply'))],
+      child: const Text('Modal body'),
+    ),
+  ),
 ];
 
 List<_Entry> _dates() {

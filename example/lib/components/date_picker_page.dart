@@ -1,20 +1,12 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-enum _DatePickerMode {
-  calendar('Calendar Date Picker'),
-  yearPicker('Year Picker'),
-  cupertinoDate('Cupertino Date Picker'),
-  cupertinoTimer('Cupertino Timer Picker'),
-  dialog('Date Picker Dialog'),
-  rangeDialog('Date Range Picker Dialog');
-
-  final String text;
-  const _DatePickerMode(this.text);
-}
+enum _Mode { calendar, year, wheel, timer, dialog, rangeDialog }
 
 class DatePickerPage extends BaseComponentsPage {
   const DatePickerPage({super.key});
@@ -24,8 +16,8 @@ class DatePickerPage extends BaseComponentsPage {
 }
 
 class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
-  _DatePickerMode _mode = _DatePickerMode.calendar;
-  DateTime _selectedDate = DateTime.now();
+  _Mode _mode = _Mode.calendar;
+  DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
   late final DateTime _firstDate = DateTime(
     DateTime.now().year - 12,
     DateTime.now().month,
@@ -37,11 +29,11 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
     DateTime.now().day,
   );
   Duration _selectedTime = Duration.zero;
-  CupertinoDatePickerMode _cupertinoMode = CupertinoDatePickerMode.date;
+  CupertinoDatePickerMode _wheelMode = CupertinoDatePickerMode.date;
   CupertinoTimerPickerMode _timerMode = CupertinoTimerPickerMode.hms;
-  DatePickerEntryMode _calendarMode = DatePickerEntryMode.calendar;
+  DatePickerEntryMode _entryMode = DatePickerEntryMode.calendar;
   bool _useHijri = false;
-  DateTimeRange? _selectedRangeDate;
+  DateTimeRange? _selectedRange;
 
   @override
   Key? get contentKey => ValueKey(_mode);
@@ -49,360 +41,330 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   @override
   bool get wrapWithFill => false;
 
+  /// Formats Hijri dates in the app's language, like the pickers do.
+  HijriCalendarDelegate get _hijri => HijriCalendarDelegate(
+    locale: Localizations.localeOf(context).languageCode,
+  );
+
+  String _gregorianText(DateTime date) =>
+      MaterialLocalizations.of(context).formatFullDate(date);
+
+  String _hijriText(DateTime date) => _hijri.formatFullDate(
+    HijriDateTime.fromDatetime(date),
+    MaterialLocalizations.of(context),
+  );
+
+  /// The timer's value as h:mm:ss.
+  String _durationText(Duration duration) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${duration.inHours}:${two(duration.inMinutes % 60)}:'
+        '${two(duration.inSeconds % 60)}';
+  }
+
+  String _modeLabel(_Mode mode) => switch (mode) {
+    _Mode.calendar => l10n.datePickerModeCalendar,
+    _Mode.year => l10n.datePickerModeYear,
+    _Mode.wheel => l10n.datePickerModeWheel,
+    _Mode.timer => l10n.datePickerModeTimer,
+    _Mode.dialog => l10n.datePickerModeDialog,
+    _Mode.rangeDialog => l10n.datePickerModeRangeDialog,
+  };
+
+  String _wheelModeLabel(CupertinoDatePickerMode mode) => switch (mode) {
+    CupertinoDatePickerMode.time => l10n.datePickerWheelTime,
+    CupertinoDatePickerMode.date => l10n.datePickerWheelDate,
+    CupertinoDatePickerMode.dateAndTime => l10n.datePickerWheelDateAndTime,
+    CupertinoDatePickerMode.monthYear => l10n.datePickerWheelMonthYear,
+  };
+
+  String _timerModeLabel(CupertinoTimerPickerMode mode) => switch (mode) {
+    CupertinoTimerPickerMode.hm => l10n.datePickerTimerHm,
+    CupertinoTimerPickerMode.ms => l10n.datePickerTimerMs,
+    CupertinoTimerPickerMode.hms => l10n.datePickerTimerHms,
+  };
+
+  String _entryModeLabel(DatePickerEntryMode mode) => switch (mode) {
+    DatePickerEntryMode.calendar => l10n.datePickerEntryCalendar,
+    DatePickerEntryMode.input => l10n.datePickerEntryInput,
+    DatePickerEntryMode.calendarOnly => l10n.datePickerEntryCalendarOnly,
+    DatePickerEntryMode.inputOnly => l10n.datePickerEntryInputOnly,
+  };
+
+  Widget _value(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: SDGATextStyles.textMediumMedium.copyWith(
+        color: SDGAColorScheme.of(context).texts.defaultColor,
+      ),
+    );
+  }
+
   @override
   Widget buildContent() {
-    final formatter = HijriDateFormat('dd MMMM yyyy', 'en');
-    final gFormatter = DateFormat('dd MMMM yyyy', 'en');
-    final dateStr = _useHijri
-        ? formatter.format(HijriDateTime.fromDatetime(_selectedDate))
-        : gFormatter.format(_selectedDate);
+    final String dateText = _useHijri
+        ? _hijriText(_selectedDate)
+        : _gregorianText(_selectedDate);
 
-    Widget content;
-    switch (_mode) {
-      case _DatePickerMode.calendar:
-        if (_useHijri) {
-          content = SizedBox(
-            height: 350,
-            child: Padding(
-              padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-              child: SDGACalendarDatePicker.hijri(
-                key: const ValueKey("hijri_calendar"),
+    final Widget content = switch (_mode) {
+      _Mode.calendar => SizedBox(
+        height: 350,
+        child: _useHijri
+            ? SDGACalendarDatePicker.hijri(
+                key: const ValueKey('hijri_calendar'),
                 initialDate: HijriDateTime.fromDatetime(_selectedDate),
                 firstDate: HijriDateTime.fromDatetime(_firstDate),
                 lastDate: HijriDateTime.fromDatetime(_lastDate),
-                onDateChanged: onDateChanged,
-              ),
-            ),
-          );
-        } else {
-          content = SizedBox(
-            height: 350,
-            child: Padding(
-              padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-              child: SDGACalendarDatePicker(
-                key: const ValueKey("gregorian_calendar"),
+                onDateChanged: _onDateChanged,
+              )
+            : SDGACalendarDatePicker(
+                key: const ValueKey('gregorian_calendar'),
                 initialDate: _selectedDate,
                 firstDate: _firstDate,
                 lastDate: _lastDate,
-                onDateChanged: onDateChanged,
+                onDateChanged: _onDateChanged,
               ),
-            ),
-          );
-        }
-
-      case _DatePickerMode.yearPicker:
-        if (_useHijri) {
-          content = SizedBox(
-            height: 300,
-            child: Padding(
-              padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-              child: SDGAYearPicker(
+      ),
+      _Mode.year => SizedBox(
+        height: 300,
+        child: _useHijri
+            ? SDGAYearPicker(
                 firstDate: HijriDateTime.fromDatetime(_firstDate),
                 lastDate: HijriDateTime.fromDatetime(_lastDate),
                 selectedDate: HijriDateTime.fromDatetime(_selectedDate),
-                calendarDelegate: const HijriCalendarDelegate(),
-                onChanged: onDateChanged,
-              ),
-            ),
-          );
-        } else {
-          content = SizedBox(
-            height: 300,
-            child: Padding(
-              padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-              child: SDGAYearPicker(
+                calendarDelegate: _hijri,
+                onChanged: _onDateChanged,
+              )
+            : SDGAYearPicker(
                 firstDate: _firstDate,
                 lastDate: _lastDate,
                 selectedDate: _selectedDate,
-                onChanged: onDateChanged,
+                onChanged: _onDateChanged,
               ),
-            ),
-          );
-        }
-
-      case _DatePickerMode.cupertinoDate:
-        content = SizedBox(
-          height: 216,
-          child: Padding(
-            padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-            child: SDGACupertinoDatePicker(
-              key: ValueKey(_cupertinoMode),
-              mode: _cupertinoMode,
-              minimumDate: _firstDate,
-              maximumDate: _lastDate,
-              minimumYear: _firstDate.year,
-              maximumYear: _lastDate.year,
-              dateOrder: DatePickerDateOrder.dmy,
-              initialDateTime: _selectedDate,
-              onDateTimeChanged: onDateChanged,
-            ),
-          ),
-        );
-
-      case _DatePickerMode.cupertinoTimer:
-        content = SizedBox(
-          height: 216,
-          child: Padding(
-            padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-            child: SDGACupertinoTimerPicker(
-              key: ValueKey(_timerMode),
-              initialTimerDuration: _selectedTime,
-              mode: _timerMode,
-              onTimerDurationChanged: (Duration value) {
-                setState(() => _selectedTime = value);
-              },
-            ),
-          ),
-        );
-
-      case _DatePickerMode.dialog:
-        final formatter = DateFormat('dd MMMM yyyy', 'en');
-        final hijriFormatter = HijriDateFormat('dd MMMM yyyy', 'en');
-        final gregorianDateStr = formatter.format(_selectedDate);
-        final hijriDateStr = hijriFormatter.format(
-          HijriDateTime.fromDatetime(_selectedDate),
-        );
-        return Padding(
-          padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Gregorian: $gregorianDateStr',
-                style: SDGATextStyles.textLargeRegular,
-              ),
-              const SizedBox(height: SDGANumbers.spacingMD),
-              Text(
-                'Hijri: $hijriDateStr',
-                style: SDGATextStyles.textLargeRegular,
-              ),
-              const SizedBox(height: SDGANumbers.spacingXL),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SDGAButton(
-                    size: SDGAWidgetSize.large,
-                    onPressed: () async {
-                      final date = await showSDGADatePicker(
-                        context: context,
-                        firstDate: _firstDate,
-                        lastDate: _lastDate,
-                        initialDate: _selectedDate,
-                        initialEntryMode: _calendarMode,
-                      );
-                      if (date != null) onDateChanged(date);
-                    },
-                    child: const Text('Gregorian'),
-                  ),
-                  const SizedBox(width: SDGANumbers.spacingMD),
-                  SDGAButton(
-                    size: SDGAWidgetSize.large,
-                    style: SDGAButtonStyle.secondaryOutline,
-                    onPressed: () async {
-                      final date = await showSDGADatePicker(
-                        context: context,
-                        firstDate: HijriDateTime.fromDatetime(_firstDate),
-                        lastDate: HijriDateTime.fromDatetime(_lastDate),
-                        initialDate: HijriDateTime.fromDatetime(_selectedDate),
-                        initialEntryMode: _calendarMode,
-                        calendarDelegate: const HijriCalendarDelegate(),
-                      );
-                      if (date != null) onDateChanged(date);
-                    },
-                    child: const Text('Hijri'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-
-      case _DatePickerMode.rangeDialog:
-        final rangeFormatter = DateFormat('dd MMM yyyy', 'en');
-        final hijriFormatter = HijriDateFormat('dd MMMM yyyy', 'en');
-        final rangeStr = _selectedRangeDate != null
-            ? '${rangeFormatter.format(_selectedRangeDate!.start)} - ${rangeFormatter.format(_selectedRangeDate!.end)}'
-            : 'No range selected';
-        final hijriRangeStr = _selectedRangeDate != null
-            ? '${hijriFormatter.format(_selectedRangeDate!.start.toHijri())} - ${hijriFormatter.format(_selectedRangeDate!.end.toHijri())}'
-            : 'No range selected';
-        return Padding(
-          padding: const EdgeInsets.all(SDGANumbers.spacingXL),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Selected: $rangeStr',
-                style: SDGATextStyles.textLargeRegular,
-              ),
-              const SizedBox(height: SDGANumbers.spacingXL),
-              Text(
-                'Hijri: $hijriRangeStr',
-                style: SDGATextStyles.textLargeRegular,
-              ),
-              const SizedBox(height: SDGANumbers.spacingXL),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SDGAButton(
-                    size: SDGAWidgetSize.large,
-                    onPressed: () async {
-                      final range = await showSDGADateRangePicker(
-                        context: context,
-                        firstDate: _firstDate,
-                        lastDate: _lastDate,
-                        initialDateRange: _selectedRangeDate,
-                        initialEntryMode: _calendarMode,
-                      );
-                      if (range != null) {
-                        setState(() => _selectedRangeDate = range);
-                      }
-                    },
-                    child: const Text('Gregorian'),
-                  ),
-                  const SizedBox(width: SDGANumbers.spacingMD),
-                  SDGAButton(
-                    size: SDGAWidgetSize.large,
-                    style: SDGAButtonStyle.secondaryOutline,
-                    onPressed: () async {
-                      final range = await showSDGADateRangePicker(
-                        context: context,
-                        firstDate: HijriDateTime.fromDatetime(_firstDate),
-                        lastDate: HijriDateTime.fromDatetime(_lastDate),
-                        initialDateRange: _selectedRangeDate != null
-                            ? DateTimeRange<HijriDateTime>(
-                                start: HijriDateTime.fromDatetime(
-                                  _selectedRangeDate!.start,
-                                ),
-                                end: HijriDateTime.fromDatetime(
-                                  _selectedRangeDate!.end,
-                                ),
-                              )
-                            : null,
-                        initialEntryMode: _calendarMode,
-                        calendarDelegate: const HijriCalendarDelegate(),
-                      );
-                      if (range != null) {
-                        setState(() {
-                          _selectedRangeDate = DateTimeRange(
-                            start: (range.start as HijriDateTime).toDateTime(),
-                            end: (range.end as HijriDateTime).toDateTime(),
-                          );
-                        });
-                      }
-                    },
-                    child: const Text('Hijri'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-    }
+      ),
+      _Mode.wheel => SizedBox(
+        height: 216,
+        child: SDGACupertinoDatePicker(
+          key: ValueKey(_wheelMode),
+          mode: _wheelMode,
+          minimumDate: _firstDate,
+          maximumDate: _lastDate,
+          minimumYear: _firstDate.year,
+          maximumYear: _lastDate.year,
+          dateOrder: DatePickerDateOrder.dmy,
+          initialDateTime: _selectedDate,
+          onDateTimeChanged: _onDateChanged,
+        ),
+      ),
+      _Mode.timer => SizedBox(
+        height: 216,
+        child: SDGACupertinoTimerPicker(
+          key: ValueKey(_timerMode),
+          initialTimerDuration: _selectedTime,
+          mode: _timerMode,
+          onTimerDurationChanged: (Duration value) {
+            setState(() => _selectedTime = value);
+          },
+        ),
+      ),
+      _Mode.dialog => _buildDialogDemo(),
+      _Mode.rangeDialog => _buildRangeDialogDemo(),
+    };
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingXL),
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: SDGANumbers.spacingXL,
         children: [
-          const SizedBox(height: SDGANumbers.spacingXL),
-          Text('Selected: $dateStr', style: SDGATextStyles.textMediumMedium),
+          if (_mode == _Mode.timer)
+            _value(l10n.datePickerDuration(_durationText(_selectedTime)))
+          else if (_mode != _Mode.dialog && _mode != _Mode.rangeDialog)
+            _value(l10n.datePickerSelected(dateText)),
           content,
         ],
       ),
     );
   }
 
+  Widget _openButtons({
+    required VoidCallback onGregorian,
+    required VoidCallback onHijri,
+  }) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: SDGANumbers.spacingMD,
+      runSpacing: SDGANumbers.spacingMD,
+      children: [
+        SDGAButton(
+          focusNode: focusNode,
+          onPressed: onGregorian,
+          child: Text(l10n.datePickerOpenGregorian),
+        ),
+        SDGAButton(
+          style: SDGAButtonStyle.secondaryOutline,
+          onPressed: onHijri,
+          child: Text(l10n.datePickerOpenHijri),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDialogDemo() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SDGANumbers.spacingMD,
+      children: [
+        _value(l10n.datePickerGregorianValue(_gregorianText(_selectedDate))),
+        _value(l10n.datePickerHijriValue(_hijriText(_selectedDate))),
+        const SizedBox(height: SDGANumbers.spacingMD),
+        _openButtons(
+          onGregorian: () async {
+            final date = await showSDGADatePicker(
+              context: context,
+              firstDate: _firstDate,
+              lastDate: _lastDate,
+              initialDate: _selectedDate,
+              initialEntryMode: _entryMode,
+            );
+            if (date != null) _onDateChanged(date);
+          },
+          onHijri: () async {
+            final date = await showSDGADatePicker(
+              context: context,
+              firstDate: HijriDateTime.fromDatetime(_firstDate),
+              lastDate: HijriDateTime.fromDatetime(_lastDate),
+              initialDate: HijriDateTime.fromDatetime(_selectedDate),
+              initialEntryMode: _entryMode,
+              calendarDelegate: _hijri,
+            );
+            if (date != null) _onDateChanged(date);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRangeDialogDemo() {
+    final DateTimeRange? range = _selectedRange;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SDGANumbers.spacingMD,
+      children: [
+        _value(
+          l10n.datePickerGregorianValue(
+            range == null
+                ? l10n.datePickerNoRange
+                : l10n.datePickerRange(
+                    _gregorianText(range.start),
+                    _gregorianText(range.end),
+                  ),
+          ),
+        ),
+        _value(
+          l10n.datePickerHijriValue(
+            range == null
+                ? l10n.datePickerNoRange
+                : l10n.datePickerRange(
+                    _hijriText(range.start),
+                    _hijriText(range.end),
+                  ),
+          ),
+        ),
+        const SizedBox(height: SDGANumbers.spacingMD),
+        _openButtons(
+          onGregorian: () async {
+            final picked = await showSDGADateRangePicker(
+              context: context,
+              firstDate: _firstDate,
+              lastDate: _lastDate,
+              initialDateRange: _selectedRange,
+              initialEntryMode: _entryMode,
+            );
+            if (picked != null) setState(() => _selectedRange = picked);
+          },
+          onHijri: () async {
+            final picked = await showSDGADateRangePicker(
+              context: context,
+              firstDate: HijriDateTime.fromDatetime(_firstDate),
+              lastDate: HijriDateTime.fromDatetime(_lastDate),
+              initialDateRange: range == null
+                  ? null
+                  : DateTimeRange<HijriDateTime>(
+                      start: HijriDateTime.fromDatetime(range.start),
+                      end: HijriDateTime.fromDatetime(range.end),
+                    ),
+              initialEntryMode: _entryMode,
+              calendarDelegate: _hijri,
+            );
+            if (picked != null) {
+              setState(() {
+                _selectedRange = DateTimeRange(
+                  start: (picked.start as HijriDateTime).toDateTime(),
+                  end: (picked.end as HijriDateTime).toDateTime(),
+                );
+              });
+            }
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   List<Widget> buildProperties() {
     return [
-      _buildModeProperty(),
-      if (_mode == _DatePickerMode.cupertinoDate) ...[
-        _buildCupertinoModeProperty(),
+      buildSelectionProperty(
+        title: l10n.datePickerMode,
+        value: _modeLabel(_mode),
+        values: _Mode.values,
+        getText: _modeLabel,
+        onSelected: (item) => setState(() => _mode = item),
+      ),
+      if (_mode == _Mode.wheel)
+        buildSelectionProperty(
+          title: l10n.datePickerWheelMode,
+          value: _wheelModeLabel(_wheelMode),
+          values: CupertinoDatePickerMode.values,
+          getText: _wheelModeLabel,
+          onSelected: (item) => setState(() => _wheelMode = item),
+        ),
+      if (_mode == _Mode.timer)
+        buildSelectionProperty(
+          title: l10n.datePickerTimerMode,
+          value: _timerModeLabel(_timerMode),
+          values: CupertinoTimerPickerMode.values,
+          getText: _timerModeLabel,
+          onSelected: (item) => setState(() => _timerMode = item),
+        ),
+      if (_mode == _Mode.dialog || _mode == _Mode.rangeDialog) ...[
+        buildFocusProperty(),
+        buildSelectionProperty(
+          title: l10n.datePickerEntryMode,
+          value: _entryModeLabel(_entryMode),
+          values: DatePickerEntryMode.values,
+          getText: _entryModeLabel,
+          onSelected: (item) => setState(() => _entryMode = item),
+        ),
       ],
-      if (_mode == _DatePickerMode.cupertinoTimer) ...[
-        _buildTimerModeProperty(),
-      ],
-      if (_mode == _DatePickerMode.dialog ||
-          _mode == _DatePickerMode.rangeDialog) ...[
-        _buildCalendarModeProperty(),
-      ],
-      if (_mode == _DatePickerMode.calendar ||
-          _mode == _DatePickerMode.yearPicker) ...[
-        _buildHijriProperty(),
-      ],
+      if (_mode == _Mode.calendar || _mode == _Mode.year)
+        buildSwitchProperty(
+          title: l10n.datePickerHijri,
+          value: _useHijri,
+          onChanged: (value) => setState(() => _useHijri = value),
+        ),
     ];
   }
 
-  Widget _buildModeProperty() {
-    return buildSelectionProperty(
-      title: 'Mode',
-      value: _mode.text,
-      values: _DatePickerMode.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _mode = item),
-    );
-  }
-
-  Widget _buildCupertinoModeProperty() {
-    return buildSelectionProperty(
-      title: 'Cupertino Mode',
-      value: _cupertinoMode.name,
-      values: CupertinoDatePickerMode.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _cupertinoMode = item),
-    );
-  }
-
-  Widget _buildTimerModeProperty() {
-    return buildSelectionProperty(
-      title: 'Timer Mode',
-      value: _timerMode.name,
-      values: CupertinoTimerPickerMode.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _timerMode = item),
-    );
-  }
-
-  Widget _buildCalendarModeProperty() {
-    return buildSelectionProperty(
-      title: 'Entry Mode',
-      value: _calendarMode.name,
-      values: DatePickerEntryMode.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _calendarMode = item),
-    );
-  }
-
-  Widget _buildHijriProperty() {
-    return SDGASwitchListTile(
-      value: _useHijri,
-      title: const Text('Use Hijri Calendar'),
-      onChanged: (value) => setState(() => _useHijri = value),
-    );
-  }
-
-  void onDateChanged(DateTime date) {
+  void _onDateChanged(DateTime date) {
     // Convert a Hijri date to its Gregorian DateTime first: a HijriDateTime's
     // year/month/day getters return Hijri values.
     final DateTime gregorian = date is HijriDateTime ? date.toDateTime() : date;
-
-    // Compare only the date part, ignoring time
-    final dateOnly = DateTime(gregorian.year, gregorian.month, gregorian.day);
-    final firstDateOnly = DateTime(
-      _firstDate.year,
-      _firstDate.month,
-      _firstDate.day,
-    );
-    final lastDateOnly = DateTime(
-      _lastDate.year,
-      _lastDate.month,
-      _lastDate.day,
-    );
-
-    if (dateOnly.isAfter(firstDateOnly) && dateOnly.isBefore(lastDateOnly) ||
-        dateOnly.isAtSameMomentAs(firstDateOnly) ||
-        dateOnly.isAtSameMomentAs(lastDateOnly)) {
-      setState(() => _selectedDate = gregorian);
+    final DateTime day = DateUtils.dateOnly(gregorian);
+    if (day.isBefore(DateUtils.dateOnly(_firstDate)) ||
+        day.isAfter(DateUtils.dateOnly(_lastDate))) {
+      return;
     }
+    setState(() => _selectedDate = gregorian);
   }
 }

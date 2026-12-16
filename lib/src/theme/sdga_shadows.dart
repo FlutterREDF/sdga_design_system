@@ -55,12 +55,12 @@ class SDGAShadows {
     BoxShadow(
       blurRadius: 3,
       offset: Offset(0, 1),
-      color: Color(_shadowColor | 0x1A000000),
+      color: Color(_shadowColor | 0x0D000000),
     ),
     BoxShadow(
       blurRadius: 2,
       offset: Offset(0, 1),
-      color: Color(_shadowColor | 0x0F000000),
+      color: Color(_shadowColor | 0x0D000000),
     ),
   ];
 
@@ -96,7 +96,7 @@ class SDGAShadows {
   static const List<BoxShadow> shadowLarge = [
     BoxShadow(
       blurRadius: 16,
-      spreadRadius: -6,
+      spreadRadius: -4,
       offset: Offset(0, 12),
       color: Color(_shadowColor | 0x14000000),
     ),

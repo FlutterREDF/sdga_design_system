@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_design_system/src/widgets/inputs/input_size_metrics.dart';
 
 const Radius _affixRadius = Radius.circular(SDGANumbers.radiusSmall);
 
@@ -53,16 +54,17 @@ class SDGAInputAffix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final SDGAInputAffixWrapper? wrapper = SDGAInputAffixWrapper.maybeOf(
       context,
     );
     final bool disabled = wrapper?.disabled == true;
+    final SDGAInputSize size = wrapper?.size ?? SDGAInputSize.large;
+    // The DGA "Input Prefix-Suffix" binds Button/button-background-neutral-
+    // default (and Global/background-disabled when disabled), like the
+    // buttons of SDGANumberInput and SDGAInputDropdownAffix.
     final Color? color = style == SDGAInputAffixStyle.solid
         ? disabled
               ? colors.globals.backgroundDisabled
-              : isDark
-              ? SDGAColors.neutral.shade700
               : colors.buttons.backgroundNeutralDefault
         : null;
     return DecoratedBox(
@@ -79,14 +81,14 @@ class SDGAInputAffix extends StatelessWidget {
       ),
       child: Padding(
         padding: padded
-            ? const EdgeInsets.symmetric(
-                horizontal: SDGANumbers.spacingLG,
+            ? EdgeInsets.symmetric(
+                horizontal: size.affixHorizontalPadding,
                 vertical: SDGANumbers.spacingXXS,
               )
             : EdgeInsets.zero,
         child: AnimatedDefaultTextStyle(
           duration: kThemeAnimationDuration,
-          style: SDGATextStyles.textMediumRegular.copyWith(
+          style: size.textStyle.copyWith(
             color: disabled
                 ? colors.globals.textDefaultDisabled
                 : colors.texts.secondaryParagraph,
@@ -450,6 +452,7 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
       context,
     );
     final bool disabled = !_menuHasEnabledItem || wrapper?.disabled == true;
+    final SDGAInputSize size = wrapper?.size ?? SDGAInputSize.large;
     final Size? containerSize = wrapper?.containerSize;
     final Size? affixSize = wrapper?.affixSize;
     final BoxConstraints constraints;
@@ -546,15 +549,18 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 vertical: SDGANumbers.spacingXXS,
-                horizontal: SDGANumbers.spacingXL,
+                horizontal: size.affixHorizontalPadding,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.icon != null) ...[
-                    widget.icon!,
+                    IconTheme.merge(
+                      data: IconThemeData(size: size.affixIconSize),
+                      child: widget.icon!,
+                    ),
                     const SizedBox(width: SDGANumbers.spacingXS),
                   ],
                   if (widget.maxTextWidth != null) ...[
@@ -568,7 +574,10 @@ class _SDGAInputDropdownAffixState<T> extends State<SDGAInputDropdownAffix<T>> {
                     text,
                   ],
                   const SizedBox(width: SDGANumbers.spacingXS),
-                  SDGAExpandIcon(isExpanded: _isOpen, iconSize: 20),
+                  SDGAExpandIcon(
+                    isExpanded: _isOpen,
+                    iconSize: size.affixChevronSize,
+                  ),
                 ],
               ),
             ),
@@ -646,6 +655,7 @@ class SDGAInputAffixWrapper extends InheritedWidget {
     required this.disabled,
     required this.containerSize,
     required this.affixSize,
+    this.size = SDGAInputSize.large,
   });
 
   /// If the affix is displayed as prefix, if false it means it's displayed
@@ -663,12 +673,19 @@ class SDGAInputAffixWrapper extends InheritedWidget {
   /// The size this affix takes
   final Size? affixSize;
 
+  /// The size of the parent input, which sets the affix's padding, text
+  /// style and icon size.
+  ///
+  /// Defaults to [SDGAInputSize.large].
+  final SDGAInputSize size;
+
   @override
   bool updateShouldNotify(covariant SDGAInputAffixWrapper oldWidget) {
     return isPrefix != oldWidget.isPrefix ||
         disabled != oldWidget.disabled ||
         containerSize != oldWidget.containerSize ||
-        affixSize != oldWidget.affixSize;
+        affixSize != oldWidget.affixSize ||
+        size != oldWidget.size;
   }
 
   /// Finds this [SDGAInputAffixWrapper] in the widget tree.

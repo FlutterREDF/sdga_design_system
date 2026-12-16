@@ -25,6 +25,22 @@ void main() {
   final light = SDGAColorScheme.light();
   final dark = SDGAColorScheme.dark();
 
+  test('disabled primary is clearly dimmer than enabled primary', () {
+    for (final scheme in [light, dark]) {
+      final disabled = scheme.globals.backgroundDisabledPrimary;
+      final enabled = scheme.backgrounds.primary;
+      final background = scheme.backgrounds.body;
+      // The disabled shade sits closer to the page background than the
+      // enabled one, in both modes.
+      expect(
+        contrast(disabled, background),
+        lessThan(contrast(enabled, background) / 1.5),
+        reason: 'isDark: ${scheme.isDark}',
+      );
+    }
+    expect(dark.globals.backgroundDisabledPrimary, SDGAColors.primary.shade900);
+  });
+
   test('light and dark schemes report isDark', () {
     expect(light.isDark, isFalse);
     expect(dark.isDark, isTrue);
@@ -134,5 +150,32 @@ void main() {
       isNot(light.tables.boarderRowSelectedHovered.toARGB32()),
     );
     expect(border.computeLuminance(), lessThan(0.2));
+  });
+
+  test('dark buttons.backgroundBlack* is a visible neutral ramp, not the '
+      'light one', () {
+    final b = dark.buttons;
+    // The page colour is backgrounds.white (Neutral 950 in dark).
+    expect(
+      contrast(b.backgroundBlackDefault, dark.backgrounds.white),
+      greaterThanOrEqualTo(3.0),
+    );
+    expect(
+      contrast(dark.texts.onColorPrimary, b.backgroundBlackDefault),
+      greaterThanOrEqualTo(4.5),
+    );
+    for (final c in [
+      b.backgroundBlackDefault,
+      b.backgroundBlackFocused,
+      b.backgroundBlackHovered,
+      b.backgroundBlackPressed,
+      b.backgroundBlackSelected,
+    ]) {
+      expect(c, isInSwatch(SDGAColors.neutral, 'neutral'));
+    }
+    expect(b.backgroundBlackHovered, isNot(b.backgroundBlackDefault));
+    expect(b.backgroundBlackPressed, isNot(b.backgroundBlackHovered));
+    // Light mode keeps Figma's ramp.
+    expect(light.buttons.backgroundBlackDefault, SDGAColors.neutral.shade950);
   });
 }

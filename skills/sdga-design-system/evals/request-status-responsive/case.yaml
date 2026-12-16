@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: request-status-responsive
+expected_outcome: |
+  A responsive request-status screen that follows the DGA foundations: semantic colours used for meaning with accessible text/background pairs, display styles only for headings, SDGANumbers spacing, DGA breakpoints with capped content width, and labelled icon-only actions.

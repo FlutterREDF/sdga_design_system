@@ -1,4 +1,6 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -13,10 +15,12 @@ class LinkPage extends BaseComponentsPage {
 class _LinkPageState extends BaseComponentsPageState<LinkPage> {
   SDGALinkSize _size = SDGALinkSize.medium;
   SDGAWidgetStyle _style = SDGAWidgetStyle.brand;
-  bool _showIcon = false;
+  bool _showIcon = true;
   bool _inline = false;
+  bool _inSentence = false;
   bool _visited = false;
   bool _disabled = false;
+  bool _longLabel = false;
 
   @override
   Color? get backgroundColor => _style == SDGAWidgetStyle.onColor
@@ -25,15 +29,44 @@ class _LinkPageState extends BaseComponentsPageState<LinkPage> {
 
   @override
   Widget buildContent() {
-    return SDGALink(
+    final colors = SDGAColorScheme.of(context);
+    final Widget link = SDGALink(
       size: _size,
       style: _style,
       icon: _showIcon ? const Icon(SDGAIconsStroke.link02) : null,
-      inline: _inline,
+      inline: _inline || _inSentence,
       visited: _visited,
       onPressed: _disabled ? null : () {},
       focusNode: focusNode,
-      child: const Text("Link"),
+      child: Text(_longLabel ? l10n.linkLongText : l10n.linkText),
+    );
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: !_inSentence
+          ? link
+          : Text.rich(
+              TextSpan(
+                style:
+                    (_size == SDGALinkSize.small
+                            ? SDGATextStyles.textSmallRegular
+                            : SDGATextStyles.textMediumRegular)
+                        .copyWith(
+                          color: _style == SDGAWidgetStyle.onColor
+                              ? colors.texts.onColorPrimary
+                              : colors.texts.primaryParagraph,
+                        ),
+                children: [
+                  TextSpan(text: l10n.linkSentenceBefore),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: link,
+                  ),
+                  TextSpan(text: l10n.linkSentenceAfter),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
     );
   }
 
@@ -41,64 +74,56 @@ class _LinkPageState extends BaseComponentsPageState<LinkPage> {
   List<Widget> buildProperties() {
     return [
       buildFocusProperty(),
-      _buildStyleProperty(),
-      _buildSizeProperty(),
-      _buildShowIconProperty(),
-      _buildInlineProperty(),
-      _buildVisitedProperty(),
-      _buildDisabledProperty(),
+      buildSelectionProperty(
+        title: l10n.propStyle,
+        value: _style.label(l10n),
+        values: SDGAWidgetStyle.values,
+        getText: (item) => item.label(l10n),
+        onSelected: (item) => setState(() => _style = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _sizeLabel(_size),
+        values: SDGALinkSize.values,
+        getText: _sizeLabel,
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      buildSwitchProperty(
+        title: l10n.propIcon,
+        value: _showIcon,
+        onChanged: (v) => setState(() => _showIcon = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.linkInSentence,
+        value: _inSentence,
+        onChanged: (v) => setState(() => _inSentence = v),
+      ),
+      if (!_inSentence)
+        buildSwitchProperty(
+          title: l10n.linkInline,
+          value: _inline,
+          onChanged: (v) => setState(() => _inline = v),
+        ),
+      buildSwitchProperty(
+        title: l10n.linkVisited,
+        value: _visited,
+        onChanged: (v) => setState(() => _visited = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propDisabled,
+        value: _disabled,
+        onChanged: (v) => setState(() => _disabled = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.controlsLongLabel,
+        value: _longLabel,
+        onChanged: (v) => setState(() => _longLabel = v),
+      ),
     ];
   }
 
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAWidgetStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGALinkSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
-
-  Widget _buildShowIconProperty() {
-    return SDGASwitchListTile(
-      value: _showIcon,
-      title: const Text('Show Icon'),
-      onChanged: (value) => setState(() => _showIcon = value),
-    );
-  }
-
-  Widget _buildInlineProperty() {
-    return SDGASwitchListTile(
-      value: _inline,
-      title: const Text('Inline'),
-      onChanged: (value) => setState(() => _inline = value),
-    );
-  }
-
-  Widget _buildVisitedProperty() {
-    return SDGASwitchListTile(
-      value: _visited,
-      title: const Text('Visited'),
-      onChanged: (value) => setState(() => _visited = value),
-    );
-  }
-
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
+  String _sizeLabel(SDGALinkSize size) => switch (size) {
+    SDGALinkSize.small => l10n.optSmall,
+    SDGALinkSize.medium => l10n.optMedium,
+  };
 }

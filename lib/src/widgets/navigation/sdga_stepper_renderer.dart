@@ -5,8 +5,6 @@ part of 'sdga_stepper.dart';
 
 class _StepperParentData extends ContainerBoxParentData<RenderBox> {}
 
-typedef _ChildSizingFunction = double Function(RenderBox child, double extent);
-
 class _Stepper extends MultiChildRenderObjectWidget {
   const _Stepper({
     super.children,
@@ -79,105 +77,122 @@ class _RenderStepper extends RenderBox
     }
   }
 
-  double _getIntrinsicSize({
-    required Axis sizingDirection,
-    required double
-    extent, // the extent in the direction that isn't the sizing direction
-    required _ChildSizingFunction
-    childSize, // a method to find the size in the sizing direction
-  }) {
-    if (_direction == sizingDirection) {
-      // INTRINSIC MAIN SIZE
-      // Intrinsic main size is the smallest size the flex container can take
-      // while maintaining the min/max-content contributions of its flex items.
-      double totalFlex = 0.0;
-      double inflexibleSpace = 0.0;
-      double maxFlexFractionSoFar = 0.0;
+  bool get _isVertical => _direction == Axis.vertical;
+
+  /// The child's natural size along the stepper's axis, given its size
+  /// across it.
+  double _childMainSize(RenderBox child, double crossSize) => _isVertical
+      ? child.getMaxIntrinsicHeight(crossSize)
+      : child.getMaxIntrinsicWidth(crossSize);
+
+  /// The (main, cross) size [child] gets in [performLayout] when the steps
+  /// have [_childConstraints] (each step is laid out on its own with them).
+  (double, double) _constrainedChildSize(RenderBox child) {
+    final BoxConstraints c = _childConstraints!;
+    final double minMain = (_isVertical ? c.minHeight : c.minWidth) + _padding;
+    final double maxMain = (_isVertical ? c.maxHeight : c.maxWidth) + _padding;
+    final double minCross = _isVertical ? c.minWidth : c.minHeight;
+    final double maxCross = _isVertical ? c.maxWidth : c.maxHeight;
+    // A step's indicator stretches to the step's max main size (to draw the
+    // line to the next step) when it is bounded.
+    double mainSize(double natural) =>
+        maxMain.isFinite ? maxMain : clampDouble(natural, minMain, maxMain);
+    if (_isVertical) {
+      // The width is picked first, then the labels wrap to it.
+      final double cross = clampDouble(
+        child.getMaxIntrinsicWidth(double.infinity),
+        minCross,
+        maxCross,
+      );
+      return (mainSize(child.getMaxIntrinsicHeight(cross)), cross);
+    } else {
+      final double main = mainSize(child.getMaxIntrinsicWidth(double.infinity));
+      final double cross = clampDouble(
+        child.getMaxIntrinsicHeight(main),
+        minCross,
+        maxCross,
+      );
+      return (main, cross);
+    }
+  }
+
+  /// The intrinsic size along the stepper's axis, for [crossExtent] across
+  /// it.
+  ///
+  /// Mirrors [_computeSizes]: without [_childConstraints], every step gets
+  /// the size of the largest one plus [_padding]. The steps of a horizontal
+  /// stepper get an unbounded width (their labels don't wrap), and those of
+  /// a vertical one wrap their labels to the available width.
+  double _intrinsicMainSize(double crossExtent) {
+    if (_childConstraints != null) {
+      double total = 0.0;
       for (
         RenderBox? child = firstChild;
         child != null;
         child = childAfter(child)
       ) {
-        final int flex = _getFlex(child);
-        totalFlex += flex;
-        if (flex > 0) {
-          final double flexFraction = childSize(child, extent) / flex;
-          maxFlexFractionSoFar = math.max(maxFlexFractionSoFar, flexFraction);
-        } else {
-          inflexibleSpace += childSize(child, extent);
-        }
+        total += _constrainedChildSize(child).$1;
       }
-      return maxFlexFractionSoFar * totalFlex + inflexibleSpace;
-    } else {
-      // INTRINSIC CROSS SIZE
-      // Intrinsic cross size is the max of the intrinsic cross sizes of the
-      // children, after the flexible children are fit into the available space,
-      // with the children sized using their max intrinsic dimensions.
-      final bool isHorizontal = _direction == Axis.horizontal;
-
-      Size layoutChild(RenderBox child, BoxConstraints constraints) {
-        final double mainAxisSizeFromConstraints = isHorizontal
-            ? constraints.maxWidth
-            : constraints.maxHeight;
-        final double maxMainAxisSize = mainAxisSizeFromConstraints.isFinite
-            ? mainAxisSizeFromConstraints
-            : (isHorizontal
-                  ? child.getMaxIntrinsicWidth(double.infinity)
-                  : child.getMaxIntrinsicHeight(double.infinity));
-        return isHorizontal
-            ? Size(maxMainAxisSize, childSize(child, maxMainAxisSize))
-            : Size(childSize(child, maxMainAxisSize), maxMainAxisSize);
-      }
-
-      return _computeSizes(
-        constraints: isHorizontal
-            ? BoxConstraints(maxWidth: extent)
-            : BoxConstraints(maxHeight: extent),
-        layoutChild: layoutChild,
-        getBaseline: ChildLayoutHelper.getDryBaseline,
-      ).axisSize.crossAxisExtent;
+      return total;
     }
+    double largest = 0.0;
+    int count = 0;
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
+      count++;
+      largest = math.max(
+        largest,
+        _childMainSize(child, _isVertical ? crossExtent : double.infinity),
+      );
+    }
+    return count * (largest + _padding);
+  }
+
+  /// The intrinsic size across the stepper's axis. The steps' cross size
+  /// doesn't depend on the stepper's main size.
+  double _intrinsicCrossSize({required bool min}) {
+    double largest = 0.0;
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
+      final double cross;
+      if (_childConstraints != null) {
+        cross = _constrainedChildSize(child).$2;
+      } else if (_isVertical) {
+        // Labels wrap to the width, so the smallest width is the widest
+        // step's min intrinsic width.
+        cross = min
+            ? child.getMinIntrinsicWidth(double.infinity)
+            : child.getMaxIntrinsicWidth(double.infinity);
+      } else {
+        cross = child.getMaxIntrinsicHeight(double.infinity);
+      }
+      largest = math.max(largest, cross);
+    }
+    return largest;
   }
 
   @override
-  double computeMinIntrinsicWidth(double height) {
-    return _getIntrinsicSize(
-      sizingDirection: Axis.horizontal,
-      extent: height,
-      childSize: (RenderBox child, double extent) =>
-          child.getMinIntrinsicWidth(extent),
-    );
-  }
+  double computeMinIntrinsicWidth(double height) =>
+      _isVertical ? _intrinsicCrossSize(min: true) : _intrinsicMainSize(height);
 
   @override
-  double computeMaxIntrinsicWidth(double height) {
-    return _getIntrinsicSize(
-      sizingDirection: Axis.horizontal,
-      extent: height,
-      childSize: (RenderBox child, double extent) =>
-          child.getMaxIntrinsicWidth(extent),
-    );
-  }
+  double computeMaxIntrinsicWidth(double height) => _isVertical
+      ? _intrinsicCrossSize(min: false)
+      : _intrinsicMainSize(height);
 
   @override
-  double computeMinIntrinsicHeight(double width) {
-    return _getIntrinsicSize(
-      sizingDirection: Axis.vertical,
-      extent: width,
-      childSize: (RenderBox child, double extent) =>
-          child.getMinIntrinsicHeight(extent),
-    );
-  }
+  double computeMinIntrinsicHeight(double width) =>
+      _isVertical ? _intrinsicMainSize(width) : _intrinsicCrossSize(min: true);
 
   @override
-  double computeMaxIntrinsicHeight(double width) {
-    return _getIntrinsicSize(
-      sizingDirection: Axis.vertical,
-      extent: width,
-      childSize: (RenderBox child, double extent) =>
-          child.getMaxIntrinsicHeight(extent),
-    );
-  }
+  double computeMaxIntrinsicHeight(double width) =>
+      _isVertical ? _intrinsicMainSize(width) : _intrinsicCrossSize(min: false);
 
   @override
   double? computeDistanceToActualBaseline(TextBaseline baseline) {
@@ -417,15 +432,10 @@ class _RenderStepper extends RenderBox
     _clipRectLayer.layer = null;
     super.dispose();
   }
-
-  static int _getFlex(RenderBox child) {
-    return 0;
-  }
 }
 
 extension _SizeExt on Size {
   double get mainAxisExtent => width;
-  double get crossAxisExtent => height;
 
   Size toSize(Axis direction) => _convert(this, direction);
 

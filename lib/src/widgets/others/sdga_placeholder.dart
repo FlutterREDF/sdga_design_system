@@ -26,6 +26,7 @@ class SDGAPlaceholder extends StatelessWidget {
     this.message = 'CONTENT',
     this.fallbackWidth = 280.0,
     this.fallbackHeight = 280.0,
+    this.dense = false,
   });
 
   /// The message to display in the placeholder.
@@ -49,6 +50,18 @@ class SDGAPlaceholder extends StatelessWidget {
   ///  * [fallbackWidth], the same but horizontally.
   final double fallbackHeight;
 
+  /// Whether to use the smaller message text of the DGA library's
+  /// `Size=Small` variant (10 px regular instead of 14 px semi-bold).
+  ///
+  /// Defaults to `false`.
+  final bool dense;
+
+  // Figma: spacing-xl.
+  static const double _padding = SDGANumbers.spacingXL;
+
+  // Figma: a 1 px border with 2 px dashes and 2 px gaps.
+  static const List<double> _dashPattern = [2.0, 2.0];
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -62,15 +75,25 @@ class SDGAPlaceholder extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: SDGADashedBorder(
-              border: BorderSide(color: colors.borders.success),
+              border: BorderSide(color: colors.borders.primary),
+              circularInterval: _dashPattern,
             ),
-            color: colors.backgrounds.success50,
+            borderRadius: const BorderRadius.all(
+              Radius.circular(SDGANumbers.radiusSmall),
+            ),
+            color: colors.backgrounds.primary50,
           ),
-          child: Center(
-            child: Text(
-              message,
-              style: SDGATextStyles.textSmallSemiBold.copyWith(
-                color: colors.texts.primary,
+          child: Padding(
+            padding: const EdgeInsets.all(_padding),
+            child: Center(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style:
+                    (dense
+                            ? SDGATextStyles.textExtraExtraSmallRegular
+                            : SDGATextStyles.textSmallSemiBold)
+                        .copyWith(color: colors.texts.primary),
               ),
             ),
           ),

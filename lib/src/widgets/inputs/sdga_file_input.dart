@@ -22,6 +22,7 @@ class SDGAFileState {
   const SDGAFileState({
     this.errorMessage,
     this.isUploading = false,
+    this.uploadProgress,
     this.canDelete = true,
     this.showReuploadButton = true,
   });
@@ -41,6 +42,26 @@ class SDGAFileState {
   /// {@endtemplate}
   final bool isUploading;
 
+  /// {@template sdga.file.upload_progress}
+  /// How much of the file has been uploaded, from 0.0 to 1.0, or null when
+  /// the progress isn't known.
+  ///
+  /// When it is set, an [SDGAProgressBar] is shown below the file name:
+  ///
+  /// * while [isUploading] is true, the bar shows this value, with the
+  ///   percentage next to it;
+  /// * after the upload, the bar is full and green, or full and red when
+  ///   [errorMessage] is set. Set it back to null to show the file without a
+  ///   bar once the upload is done.
+  ///
+  /// When it is null, an uploading file shows only the spinner before its
+  /// name, as in the DGA design. Values outside 0.0 to 1.0 are clamped.
+  ///
+  /// The progress bar reports the value to screen readers, labelled with
+  /// the file name.
+  /// {@endtemplate}
+  final double? uploadProgress;
+
   /// {@template sdga.file.can_delete}
   /// Controls whether a delete button is shown for this file in [SDGAFileInput].
   ///
@@ -58,6 +79,7 @@ class SDGAFileState {
   /// The reupload button will only be displayed when all these conditions are met:
   /// - This property is set to true
   /// - [errorMessage] is not null
+  /// - [isUploading] is false
   /// - [SDGAFileInput.onReuploadFile] callback is provided
   ///
   /// Defaults to `true`.
@@ -93,6 +115,7 @@ class SDGAFile<T> {
     required this.filename,
     this.errorMessage,
     this.isUploading = false,
+    this.uploadProgress,
     this.canDelete = true,
     this.showReuploadButton = true,
   }) : getFileState = null;
@@ -121,6 +144,7 @@ class SDGAFile<T> {
     required SDGAFileState Function(BuildContext context) this.getFileState,
   }) : errorMessage = null,
        isUploading = false,
+       uploadProgress = null,
        canDelete = true,
        showReuploadButton = true;
 
@@ -142,6 +166,9 @@ class SDGAFile<T> {
 
   /// {@macro sdga.file.is_uploading}
   final bool isUploading;
+
+  /// {@macro sdga.file.upload_progress}
+  final double? uploadProgress;
 
   /// {@macro sdga.file.can_delete}
   final bool canDelete;
@@ -197,13 +224,17 @@ class SDGAFileInput<T> extends StatelessWidget {
     super.key,
     required this.label,
     this.helperText,
-    this.browseText = "Browse Files",
+    this.browseText,
     this.file,
     this.onFilePressed,
     this.onRemoveFile,
+    this.onCancelUpload,
     this.onReuploadFile,
     this.onBrowseFile,
     this.fileWrapperBuilder,
+    this.removeButtonTooltip,
+    this.cancelUploadButtonTooltip,
+    this.reuploadButtonTooltip,
   }) : files = null,
        icon = null,
        _type = _SDGAFileInputType.single;
@@ -218,13 +249,17 @@ class SDGAFileInput<T> extends StatelessWidget {
     required this.label,
     this.icon,
     this.helperText,
-    this.browseText = "Browse Files",
+    this.browseText,
     required this.files,
     this.onFilePressed,
     this.onRemoveFile,
+    this.onCancelUpload,
     this.onReuploadFile,
     this.onBrowseFile,
     this.fileWrapperBuilder,
+    this.removeButtonTooltip,
+    this.cancelUploadButtonTooltip,
+    this.reuploadButtonTooltip,
   }) : file = null,
        _type = _SDGAFileInputType.multiple;
 
@@ -240,12 +275,29 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// Callback function called when a file needs to be removed.
   ///
   /// The button is displayed only when [SDGAFile.canDelete] is set to true.
+  /// While the file is uploading, the same button cancels the upload: its
+  /// tooltip is then [cancelUploadButtonTooltip], and it calls
+  /// [onCancelUpload] instead when that is set.
   final void Function(SDGAFile<T> file)? onRemoveFile;
+
+  /// Callback function called when the user cancels the upload of a file.
+  ///
+  /// While a file is uploading ([SDGAFile.isUploading]), its remove button
+  /// (labelled [cancelUploadButtonTooltip], "Cancel" by default) calls this
+  /// callback, so the app can stop the upload. When it is null, the button
+  /// calls [onRemoveFile].
+  ///
+  /// Like the remove button, the cancel button is displayed only when
+  /// [SDGAFile.canDelete] is set to true. When this callback is set, an
+  /// uploading file shows it even without [onRemoveFile].
+  final void Function(SDGAFile<T> file)? onCancelUpload;
 
   /// Callback function called when a file needs to be reuploaded.
   ///
   /// The button is displayed only when [SDGAFile.errorMessage] is not null,
-  /// and the [SDGAFile.showReuploadButton] is set to true.
+  /// the [SDGAFile.showReuploadButton] is set to true and the file isn't
+  /// uploading ([SDGAFile.isUploading]), when the cancel button shows
+  /// instead.
   final void Function(SDGAFile<T> file)? onReuploadFile;
 
   /// Callback function called when the browse button is pressed.
@@ -269,8 +321,11 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// {@macro sdga.text_style}
   final Widget? helperText;
 
-  /// The text for the browse button
-  final String browseText;
+  /// The text for the browse button.
+  ///
+  /// Defaults to [SDGALocalizations.fileInputBrowseButtonLabel]:
+  /// "Browse Files", or "تصفح الملفات" when the app's locale is Arabic.
+  final String? browseText;
 
   /// A function that wraps each file widget to provide additional functionality.
   ///
@@ -298,6 +353,25 @@ class SDGAFileInput<T> extends StatelessWidget {
     WidgetBuilder builder,
   )?
   fileWrapperBuilder;
+
+  /// The tooltip and accessibility label of the button that removes a file.
+  ///
+  /// Defaults to [MaterialLocalizations.deleteButtonTooltip] ("Delete").
+  final String? removeButtonTooltip;
+
+  /// The tooltip and accessibility label of the remove button while the file
+  /// is uploading ([SDGAFile.isUploading]), when the button cancels the
+  /// upload.
+  ///
+  /// Defaults to [MaterialLocalizations.cancelButtonLabel] ("Cancel").
+  final String? cancelUploadButtonTooltip;
+
+  /// The tooltip and accessibility label of the button that uploads a failed
+  /// file again (see [onReuploadFile]).
+  ///
+  /// Defaults to [SDGALocalizations.fileInputReuploadButtonLabel] ("Upload
+  /// again", or "إعادة الرفع" in Arabic).
+  final String? reuploadButtonTooltip;
 
   final _SDGAFileInputType _type;
 
@@ -346,7 +420,10 @@ class SDGAFileInput<T> extends StatelessWidget {
                   ? SDGAButtonStyle.primaryNeutral
                   : SDGAButtonStyle.secondary,
               onPressed: onBrowseFile,
-              child: Text(browseText),
+              child: Text(
+                browseText ??
+                    SDGALocalizations.of(context).fileInputBrowseButtonLabel,
+              ),
             ),
           )
         else
@@ -431,7 +508,14 @@ class SDGAFileInput<T> extends StatelessWidget {
                 style: SDGAButtonStyle.secondary,
                 size: SDGAWidgetSize.medium,
                 onPressed: onBrowseFile,
-                child: Text(browseText),
+                child: Builder(
+                  builder: (context) => Text(
+                    browseText ??
+                        SDGALocalizations.of(
+                          context,
+                        ).fileInputBrowseButtonLabel,
+                  ),
+                ),
               ),
             ],
           ),
@@ -461,10 +545,16 @@ class SDGAFileInput<T> extends StatelessWidget {
       state = SDGAFileState(
         errorMessage: file.errorMessage,
         isUploading: file.isUploading,
+        uploadProgress: file.uploadProgress,
         canDelete: file.canDelete,
         showReuploadButton: file.showReuploadButton,
       );
     }
+    // While uploading, the X cancels the upload: onCancelUpload when set,
+    // onRemoveFile otherwise.
+    final void Function(SDGAFile<T> file)? onRemove = state.isUploading
+        ? onCancelUpload ?? onRemoveFile
+        : onRemoveFile;
     Widget child = Row(
       children: [
         Expanded(
@@ -502,7 +592,10 @@ class SDGAFileInput<T> extends StatelessWidget {
             ),
           ),
         ),
+        // An uploading file shows the cancel button, even with an error
+        // message left from a previous attempt.
         if (onReuploadFile != null &&
+            !state.isUploading &&
             state.errorMessage != null &&
             state.showReuploadButton) ...[
           const SizedBox(width: SDGANumbers.spacingMD),
@@ -515,10 +608,13 @@ class SDGAFileInput<T> extends StatelessWidget {
               size: SDGACloseButtonSize.medium,
               icon: const Icon(SDGAIconsStroke.uploadCircle01),
               removeBackground: true,
+              tooltip:
+                  reuploadButtonTooltip ??
+                  SDGALocalizations.of(context).fileInputReuploadButtonLabel,
               onPressed: () => onReuploadFile!.call(file),
             ),
           ),
-        ] else if (onRemoveFile != null && state.canDelete) ...[
+        ] else if (onRemove != null && state.canDelete) ...[
           const SizedBox(width: SDGANumbers.spacingMD),
           Padding(
             padding: const EdgeInsets.symmetric(
@@ -528,12 +624,24 @@ class SDGAFileInput<T> extends StatelessWidget {
             child: SDGAButton.close(
               size: SDGACloseButtonSize.small,
               removeBackground: true,
-              onPressed: () => onRemoveFile!.call(file),
+              tooltip: state.isUploading
+                  ? cancelUploadButtonTooltip ??
+                        MaterialLocalizations.of(context).cancelButtonLabel
+                  : removeButtonTooltip ??
+                        MaterialLocalizations.of(context).deleteButtonTooltip,
+              onPressed: () => onRemove(file),
             ),
           ),
         ],
       ],
     );
+    final double? progress = state.uploadProgress?.clamp(0.0, 1.0);
+    if (progress != null) {
+      child = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [child, _buildProgress(colors, file, state, progress)],
+      );
+    }
     if (state.errorMessage != null) {
       child = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -594,4 +702,52 @@ class SDGAFileInput<T> extends StatelessWidget {
       );
     }
   }
+
+  /// The progress bar below the file name, aligned with the name, with the
+  /// percentage after it while the file is uploading.
+  Widget _buildProgress(
+    SDGAColorScheme colors,
+    SDGAFile<T> file,
+    SDGAFileState state,
+    double progress,
+  ) {
+    final bool error = !state.isUploading && state.errorMessage != null;
+    final bool success = !state.isUploading && state.errorMessage == null;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: _kProgressStartInset,
+        end: SDGANumbers.spacingMD,
+        bottom: SDGANumbers.spacingMD,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SDGAProgressBar(
+              value: progress,
+              success: success,
+              error: error,
+              semanticsLabel: file.filename,
+            ),
+          ),
+          if (state.isUploading) ...[
+            const SizedBox(width: SDGANumbers.spacingMD),
+            // The progress bar announces the value.
+            ExcludeSemantics(
+              child: Text(
+                '${(progress * 100).round()}%',
+                style: SDGATextStyles.textExtraSmallMedium.copyWith(
+                  color: colors.texts.primaryParagraph,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
+
+// The file name starts after the row padding, the 20px status icon and the
+// gap after it.
+const double _kProgressStartInset =
+    SDGANumbers.spacingMD + 20.0 + SDGANumbers.spacingMD;

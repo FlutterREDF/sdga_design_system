@@ -1,18 +1,11 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-enum _SDGAListType {
-  tile('Normal List Tile'),
-  switchTile('Switch List Tile'),
-  radioTile('Radio List Tile'),
-  checkboxTile('Checkbox List Tile');
-
-  final String text;
-
-  const _SDGAListType(this.text);
-}
+enum _ListType { tile, switchTile, radioTile, checkboxTile }
 
 class ListPage extends BaseComponentsPage {
   const ListPage({super.key});
@@ -22,15 +15,15 @@ class ListPage extends BaseComponentsPage {
 }
 
 class _ListPageState extends BaseComponentsPageState<ListPage> {
-  _SDGAListType _type = _SDGAListType.tile;
+  _ListType _type = _ListType.tile;
   SDGAToggleableStyle _style = SDGAToggleableStyle.brand;
   bool _disabled = false;
-  bool _trailingIcon = false;
-  bool _leadingIcon = false;
-  bool _showDescription = false;
+  bool _trailingIcon = true;
+  bool _leadingIcon = true;
+  bool _showDescription = true;
   bool _selected = false;
-  int? _radioValue;
-  bool _intermediate = false;
+  int? _radioValue = 0;
+  bool _tristate = false;
   bool? _checked = false;
 
   @override
@@ -38,100 +31,89 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
 
   @override
   Widget buildContent() {
-    Widget child;
-    switch (_type) {
-      case _SDGAListType.tile:
-        child = SDGAListTile(
-          title: const Text("Title"),
-          focusNode: focusNode,
-          enabled: !_disabled,
-          onTap: () {},
-          subtitle: _showDescription
-              ? const Text("Description goes here")
-              : null,
-          leading: _leadingIcon
-              ? const Icon(SDGAIconsStroke.settingsError01)
-              : null,
-          trailing: _trailingIcon
-              ? const Icon(SDGAIconsStroke.arrowRight01)
-              : null,
-        );
-        break;
-      case _SDGAListType.radioTile:
-        // Several tiles in one RadioGroup, so the arrow keys can move the
-        // selection between them.
-        final l10n = AppLocalizations.of(context)!;
-        final titles = [l10n.cityRiyadh, l10n.cityJeddah, l10n.cityDammam];
-        child = Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioGroup<int>(
-              groupValue: _radioValue,
-              onChanged: (value) => setState(() => _radioValue = value),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (int i = 0; i < titles.length; i++)
-                    SDGARadioListTile<int>(
-                      title: Text(titles[i]),
-                      focusNode: i == 0 ? focusNode : null,
-                      value: i,
-                      toggleable: true,
-                      enabled: !_disabled,
-                      style: _style,
-                      subtitle: _showDescription
-                          ? const Text("Description goes here")
-                          : null,
-                      leading: _leadingIcon
-                          ? const Icon(SDGAIconsStroke.settingsError01)
-                          : null,
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: SDGANumbers.spacingXL),
-            buildHintText(l10n.radioKeyboardHint),
-          ],
-        );
-        break;
-      case _SDGAListType.checkboxTile:
-        child = SDGACheckboxListTile(
-          title: const Text("Title"),
-          focusNode: focusNode,
-          value: _checked,
-          tristate: _intermediate,
-          style: _style,
-          subtitle: _showDescription
-              ? const Text("Description goes here")
-              : null,
-          leading: _leadingIcon
-              ? const Icon(SDGAIconsStroke.settingsError01)
-              : null,
-          onChanged: _disabled ? null : _onChange,
-        );
-        break;
-      case _SDGAListType.switchTile:
-        child = SDGASwitchListTile(
-          title: const Text("Title"),
-          focusNode: focusNode,
-          value: _selected,
-          subtitle: _showDescription
-              ? const Text("Description goes here")
-              : null,
-          leading: _leadingIcon
-              ? const Icon(SDGAIconsStroke.settingsError01)
-              : null,
-          onChanged: _disabled
-              ? null
-              : (value) {
-                  setState(() => _selected = value);
-                },
-        );
-        break;
-    }
+    final Widget child = switch (_type) {
+      _ListType.tile => SDGAListTile(
+        title: Text(l10n.listTileTitle),
+        focusNode: focusNode,
+        enabled: !_disabled,
+        onTap: () {},
+        subtitle: _showDescription ? Text(l10n.listTileSubtitle) : null,
+        leading: _leadingIcon ? const Icon(SDGAIconsStroke.userAccount) : null,
+        // An arrow that points forward in both directions.
+        trailing: _trailingIcon
+            ? Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? SDGAIconsStroke.arrowLeft01
+                    : SDGAIconsStroke.arrowRight01,
+              )
+            : null,
+      ),
+      _ListType.radioTile => _buildRadioTiles(),
+      _ListType.checkboxTile => SDGACheckboxListTile(
+        title: Text(l10n.listCheckboxTitle),
+        focusNode: focusNode,
+        value: _checked,
+        tristate: _tristate,
+        style: _style,
+        subtitle: _showDescription ? Text(l10n.listCheckboxSubtitle) : null,
+        leading: _leadingIcon
+            ? const Icon(SDGAIconsStroke.fileValidation)
+            : null,
+        onChanged: _disabled
+            ? null
+            : (value) => setState(() => _checked = value),
+      ),
+      _ListType.switchTile => SDGASwitchListTile(
+        title: Text(l10n.listSwitchTitle),
+        focusNode: focusNode,
+        value: _selected,
+        subtitle: _showDescription ? Text(l10n.listSwitchSubtitle) : null,
+        leading: _leadingIcon ? const Icon(SDGAIconsStroke.mail01) : null,
+        onChanged: _disabled
+            ? null
+            : (value) => setState(() => _selected = value),
+      ),
+    };
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SDGANumbers.spacingLG),
+      padding: const EdgeInsets.all(SDGANumbers.spacingLG),
       child: child,
+    );
+  }
+
+  Widget _buildRadioTiles() {
+    final titles = [l10n.cityRiyadh, l10n.cityJeddah, l10n.cityDammam];
+    // Several tiles in one RadioGroup, so the arrow keys can move the
+    // selection between them.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RadioGroup<int>(
+          groupValue: _radioValue,
+          onChanged: (value) => setState(() => _radioValue = value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int i = 0; i < titles.length; i++)
+                SDGARadioListTile<int>(
+                  title: Text(titles[i]),
+                  focusNode: i == 0 ? focusNode : null,
+                  value: i,
+                  toggleable: true,
+                  enabled: !_disabled,
+                  style: _style,
+                  subtitle: _showDescription
+                      ? Text(l10n.listRadioSubtitle)
+                      : null,
+                  leading: _leadingIcon
+                      ? const Icon(SDGAIconsStroke.location01)
+                      : null,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SDGANumbers.spacingXL),
+        buildHintText(l10n.radioKeyboardHint),
+      ],
     );
   }
 
@@ -139,124 +121,65 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
   List<Widget> buildProperties() {
     return [
       buildFocusProperty(),
-      _buildTypeProperty(),
-      if (_type != _SDGAListType.tile && _type != _SDGAListType.switchTile) ...[
-        _buildStyleProperty(),
-      ],
-      _buildDisabledProperty(),
-      _buildShowDescriptionProperty(),
-      _buildLeadingIconProperty(),
-      if (_type == _SDGAListType.tile) ...[
-        _buildTrailingIconProperty(),
-      ] else if (_type == _SDGAListType.checkboxTile) ...[
-        _buildCheckedProperty(),
-        _buildIntermediateProperty(),
-      ] else if (_type == _SDGAListType.radioTile) ...[
-        _buildRadioSelectedProperty(),
-      ] else ...[
-        _buildSelectedProperty(),
+      buildSelectionProperty(
+        title: l10n.propType,
+        value: _typeLabel(_type),
+        values: _ListType.values,
+        getText: _typeLabel,
+        onSelected: (item) => setState(() => _type = item),
+      ),
+      if (_type == _ListType.radioTile || _type == _ListType.checkboxTile)
+        buildSelectionProperty(
+          title: l10n.propStyle,
+          value: _styleLabel(_style),
+          values: SDGAToggleableStyle.values,
+          getText: _styleLabel,
+          onSelected: (item) => setState(() => _style = item),
+        ),
+      _switch(l10n.propDisabled, _disabled, (v) => _disabled = v),
+      _switch(
+        l10n.listShowDescription,
+        _showDescription,
+        (v) => _showDescription = v,
+      ),
+      _switch(l10n.propLeadingIcon, _leadingIcon, (v) => _leadingIcon = v),
+      if (_type == _ListType.tile)
+        _switch(l10n.propTrailingIcon, _trailingIcon, (v) => _trailingIcon = v),
+      if (_type == _ListType.switchTile)
+        _switch(l10n.propSelected, _selected, (v) => _selected = v),
+      if (_type == _ListType.radioTile)
+        _switch(
+          l10n.propSelected,
+          _radioValue != null,
+          (v) => _radioValue = v ? 0 : null,
+        ),
+      if (_type == _ListType.checkboxTile) ...[
+        _switch(l10n.listChecked, _checked ?? false, (v) => _checked = v),
+        _switch(l10n.listIndeterminate, _tristate && _checked == null, (v) {
+          _tristate = v;
+          _checked = v ? null : false;
+        }),
       ],
     ];
   }
 
-  Widget _buildTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Type',
-      value: _type.text,
-      values: _SDGAListType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _type = item),
+  Widget _switch(String title, bool value, void Function(bool) update) {
+    return buildSwitchProperty(
+      title: title,
+      value: value,
+      onChanged: (v) => setState(() => update(v)),
     );
   }
 
-  Widget _buildDisabledProperty() {
-    return SDGASwitchListTile(
-      value: _disabled,
-      title: const Text('Disabled'),
-      onChanged: (value) => setState(() => _disabled = value),
-    );
-  }
+  String _typeLabel(_ListType type) => switch (type) {
+    _ListType.tile => l10n.listTypeTile,
+    _ListType.switchTile => l10n.listTypeSwitch,
+    _ListType.radioTile => l10n.listTypeRadio,
+    _ListType.checkboxTile => l10n.listTypeCheckbox,
+  };
 
-  Widget _buildShowDescriptionProperty() {
-    return SDGASwitchListTile(
-      value: _showDescription,
-      title: const Text('Show Description'),
-      onChanged: (value) => setState(() => _showDescription = value),
-    );
-  }
-
-  Widget _buildLeadingIconProperty() {
-    return SDGASwitchListTile(
-      value: _leadingIcon,
-      title: const Text('Leading Icon'),
-      onChanged: (value) => setState(() => _leadingIcon = value),
-    );
-  }
-
-  Widget _buildTrailingIconProperty() {
-    return SDGASwitchListTile(
-      value: _trailingIcon,
-      title: const Text('Trailing Icon'),
-      onChanged: (value) => setState(() => _trailingIcon = value),
-    );
-  }
-
-  Widget _buildSelectedProperty() {
-    return SDGASwitchListTile(
-      value: _selected,
-      title: const Text('Selected'),
-      onChanged: (value) => setState(() => _selected = value),
-    );
-  }
-
-  Widget _buildRadioSelectedProperty() {
-    return SDGASwitchListTile(
-      value: _radioValue != null,
-      title: const Text('Selected'),
-      onChanged: (value) => setState(() => _radioValue = value ? 0 : null),
-    );
-  }
-
-  Widget _buildCheckedProperty() {
-    return SDGASwitchListTile(
-      value: _checked ?? false,
-      title: const Text('Checked'),
-      onChanged: (value) => setState(() {
-        _checked = value;
-        _intermediate = false;
-      }),
-    );
-  }
-
-  Widget _buildIntermediateProperty() {
-    return SDGASwitchListTile(
-      value: _intermediate,
-      title: const Text('Intermediate'),
-      onChanged: (value) => setState(() {
-        _intermediate = value;
-        if (_intermediate) {
-          _checked = null;
-        } else {
-          _checked = false;
-        }
-      }),
-    );
-  }
-
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGAToggleableStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
-
-  void _onChange(bool? value) {
-    setState(() {
-      _intermediate = value == null;
-      _checked = value ?? false;
-    });
-  }
+  String _styleLabel(SDGAToggleableStyle style) => switch (style) {
+    SDGAToggleableStyle.neutral => l10n.optNeutral,
+    SDGAToggleableStyle.brand => l10n.optBrand,
+  };
 }

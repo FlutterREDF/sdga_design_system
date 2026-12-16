@@ -1,6 +1,6 @@
-# Navigation and menus: app bar, drawer, navigation bar, tabs, stepper, menu, tooltip
+# Navigation and menus: app bar, drawer, navigation bar, tabs, steppers, menu, tooltip
 
-Covers `SDGAAppBar`, `SDGAAppBarAction`, `SDGADrawer`, `SDGADrawerHeader`, `SDGADrawerItem`, `SDGADrawerSubItem`, `SDGANavigationBar`, `SDGANavigationBarItem`, `SDGATabBar`, `SDGATab`, `SDGAStepper`, `SDGAStep`, `SDGAStepperStyle`, `SDGAMenu`, `SDGAMenuItem`, `SDGAMenuController`, `SDGATooltip`, `SDGATooltipState` and `SDGATooltipPosition`, plus an app-shell recipe built on `SDGAScaffold`.
+Covers `SDGAAppBar`, `SDGAAppBarAction`, `SDGADrawer`, `SDGADrawerHeader`, `SDGADrawerItem`, `SDGADrawerSubItem`, `SDGANavigationBar`, `SDGANavigationBarItem`, `SDGATabBar`, `SDGATab`, `SDGAStepper`, `SDGAStep`, `SDGAStepperStyle`, `SDGARadialStepper`, `SDGARadialStepperSize`, `SDGAStepCountFormatter`, `SDGAMenu`, `SDGAMenuItem`, `SDGAMenuController`, `SDGATooltip`, `SDGATooltipState` and `SDGATooltipPosition`, plus an app-shell recipe built on `SDGAScaffold`.
 Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIconsStroke`, `SDGAIconsSolid`, used with Flutter's `Icon`) come from `package:sdga_icons/sdga_icons.dart`.
 
 ## Contents
@@ -15,6 +15,7 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 9. [SDGATooltip](#9-sdgatooltip)
 10. [Recipe: app shell (SDGAScaffold, app bar, drawer, navigation bar)](#10-recipe-app-shell)
 11. [Cross-cutting gotchas](#11-cross-cutting-gotchas)
+12. [SDGARadialStepper, SDGARadialStepperSize, SDGAStepCountFormatter](#12-sdgaradialstepper)
 
 ## 1. Choosing a component
 
@@ -25,9 +26,19 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 | Side navigation panel | `SDGADrawer` with an optional `SDGADrawerHeader`, and `SDGADrawerItem` entries |
 | Bottom navigation with 2 to 5 destinations | `SDGANavigationBar` |
 | Switching between sibling views, horizontal or vertical | `SDGATabBar` with a Flutter `TabController` |
-| Progress through an ordered multi-step flow | `SDGAStepper` |
+| Progress through an ordered multi-step flow | `SDGAStepper` (all steps visible, linear); `SDGARadialStepper` (a compact "2 of 4" ring, §12) on small screens or with many steps |
 | Popup list of actions anchored to a button | `SDGAMenu` (use `SDGAMenu.builder` for long lazy lists) |
 | Explaining a control on long-press, tap or hover | `SDGATooltip` |
+
+**DGA decision rules**
+- **Tabs or content switcher:** both swap related views in place, without a new page. Use `SDGAContentSwitcher` (see actions-and-display.md) for 2 to 4 options; above 4, use `SDGATabBar`, which also handles overflow with its "more" button.
+- **Tabs or navigation bar:** `SDGATabBar` switches views inside one screen or section; `SDGANavigationBar` moves between the app's top-level destinations. Don't use tabs as the app's main navigation.
+- **Drawer or navigation bar:** on phones, put the 2 to 5 most-used top-level destinations in `SDGANavigationBar`. Use `SDGADrawer` when there are more destinations, when they need grouping (`SDGADrawerItem.expandable`), or on wide screens, where the drawer or a rail replaces the bottom bar ([design-guidelines.md §4.3](design-guidelines.md#43-breakpoints-and-grid)). The navigation must stay usable at every screen size and orientation (DGA checklist #5, #29).
+- **Stepper or radial stepper:** `SDGAStepper` shows every step's title and state in a row or column, so use it when the steps are few and there is room, or when users jump between steps. `SDGARadialStepper` shows only the current step (a ring with "2 of 4", plus optional title, description and previous/next labels), so use it where a horizontal stepper doesn't fit: phones, narrow panels, or flows with many steps. It is not tappable.
+- **Stepper or tabs:** use `SDGAStepper` only when the order matters (forms, wizards, request flows); use tabs when the user can visit the views in any order.
+- **Menu or drawer:** `SDGAMenu` is a temporary list of actions or options anchored to a control; it is not a place for app-level navigation.
+- **Grouping and labels (DGA checklist #49):** group related destinations under one expandable drawer item or one menu group title, keep each label short and specific (a noun for a destination, a verb for an action), and use the same label for a destination everywhere it appears (drawer, navigation bar, app bar title).
+- **External destinations:** any drawer item, menu item, tab or app bar action that leaves the app (opens a browser or another app) must show the "Link Square" external-link icon, for example `Icon(SDGAIconsStroke.linkSquare01)` as `trailing` (DGA checklist #14, #29).
 
 Selection is **controlled** throughout. The navigation bar, drawer, stepper and menu keep no "current item" state of their own: you hold it in your state and rebuild with `selected:` or index values. Only `SDGATabBar` takes its selection from a `TabController`.
 
@@ -96,6 +107,15 @@ SDGAScaffold(
 - Title and subtitle text scaling is clamped to 1.34.
 - There is no sliver app bar. Icon actions use `SDGAAppBarAction.icon(icon: ...)`.
 
+#### DGA usage
+The DGA's Navigation Header page is written for the web header (logo, navigation links, actions). On mobile it maps to `SDGAAppBar` for the title and actions, with the navigation links moved into `SDGADrawer` or `SDGANavigationBar`.
+- Use the bar as shipped: don't override `backgroundColor`, height or border to restyle it (DGA checklist #29). Use `SDGAAppBar.main` on top-level screens and the default constructor on screens reached from them.
+- Don't put a row of navigation links in the app bar. On small screens, move them into the drawer or navigation bar, and keep the bar usable at every width and orientation (DGA checklist #29); on wide screens a drawer is still the place for them.
+- Give the screen a title that names where the user is. It is the mobile equivalent of the header's "selected" navigation item.
+- An action that opens an external site must carry the external-link icon (DGA checklist #29).
+- Keyboard and screen readers: every action needs a label (`tooltip:` on icon actions; text actions are self-labelling) and must be reachable by Tab with a visible focus ring, which `SDGAAppBarAction` already provides. Keep the title as header semantics (`excludeHeaderSemantics: false`, the default). A "skip to content" link is web-only; Flutter's focus traversal starts at the app bar and the body is reached directly by screen readers.
+- Check contrast if you set a custom `backgroundColor` ([design-guidelines.md §2](design-guidelines.md#2-contrast-and-accessible-colour-pairs)).
+
 ## 3. SDGAAppBarAction
 
 ```dart
@@ -111,6 +131,12 @@ const SDGAAppBarAction.icon({Key? key, required Widget icon, VoidCallback? onPre
 ```dart
 SDGAAppBarAction(child: const Text('Skip'), onPressed: () {})
 ```
+
+#### DGA usage
+- DGA "Icon Only" header action → `SDGAAppBarAction.icon`. Use it only for familiar actions (search, notifications, settings, menu) and always pass `tooltip:`, which is also the screen-reader label.
+- DGA "Text only" → `SDGAAppBarAction(child: Text(...))`, for actions whose meaning is already clear from a short word (Skip, Done).
+- The DGA "Inline" (icon and text side by side) and "Top" (icon above text) action variants are not exposed by the package.
+- States: Default, Pressed, Focused and Disabled come from the underlying `SDGAButton`; Hovered appears with a mouse. Disable an action that can't run right now with `onPressed: null` instead of hiding it, so the layout doesn't jump.
 
 ## 4. SDGADrawer family
 
@@ -203,6 +229,15 @@ SDGADrawer(
 - Without a header, the drawer adds the status-bar inset (`viewPadding.top`) above its items itself; with a header, `SDGADrawerHeader` does.
 - Tapping an item does not close the drawer. Call `Scaffold.of(ctx).closeDrawer()` or `Navigator.pop(ctx)` with a context that is inside the scaffold.
 
+#### DGA usage
+- DGA "Link" item → `SDGADrawerItem` (goes straight to a page); DGA "Parent (link with dropdown)" → `SDGADrawerItem.expandable` with `SDGADrawerSubItem` children. A parent only groups its children and is not itself a destination, so don't give it its own page.
+- Mark the current page with `selected: true` on exactly one item or sub-item (DGA checklist #44). Close the drawer after a selection, as described in the gotchas.
+- Disable a destination that is temporarily unavailable (`onTap: null` on a link, `enabled: false` on an expandable) rather than removing it, so the menu keeps its shape.
+- Group and label (DGA checklist #49): put related pages under one expandable parent, separate unrelated groups with `SDGADrawerItem.divider()`, and keep labels short and specific; a `leading` icon helps users recognise the section. Keep nesting to one level, which is all the package supports.
+- Use `trailing` for a status or count (for example `SDGATag.status`); for an item that opens an external site, use the external-link icon as `trailing` (DGA checklist #29).
+- Focus: items are reachable with Tab and show a focus ring. The DGA also asks for arrow-key movement, moving focus into a sub-menu when it opens and an "expanded/collapsed" state announced to screen readers; these are not exposed by the package.
+- Keep `onColor` and `overlay` backgrounds readable: don't put extra coloured content inside the drawer that breaks text contrast ([design-guidelines.md §2](design-guidelines.md#2-contrast-and-accessible-colour-pairs)).
+
 ## 5. SDGANavigationBar
 
 ```dart
@@ -238,6 +273,7 @@ SDGANavigationBar(
 - There is no `currentIndex` or `onTap` on the bar. Each item carries its own `selected` and `onPressed`.
 - `SDGANavigationBarItem` is a plain data class, not a widget.
 - Do not make the bar `const`; the constructor runs asserts.
+- The bar has a fixed height, so item titles stay on one line: a plain `Text` gets `maxLines: 1` with an ellipsis and is **not** enlarged by the text scale (as in `BottomNavigationBar`). Keep titles to one short word; long Arabic titles get cut off.
 
 ## 6. SDGATabBar
 
@@ -288,6 +324,14 @@ class _S extends State<W> with SingleTickerProviderStateMixin {
 - A horizontal bar takes `constraints.biggest` as its width, so it needs a **bounded width**. Inside a `Row`, wrap it in `Expanded`; never put it in a horizontal scroll view.
 - `preferredSize` is the same for vertical bars. Only use a horizontal bar as `SDGAAppBar.bottom`.
 
+#### DGA usage
+- Use tabs to switch between related categories of content on the same screen without navigating away. For 2 to 4 options a content switcher (`SDGAContentSwitcher`) is the lighter choice; for moving between app sections use `SDGANavigationBar` or `SDGADrawer` (§1).
+- DGA "Horizontal tablist" → `direction: Axis.horizontal` (the default); "Vertical tablist" → `direction: Axis.vertical`, for wide layouts with a side column. Horizontal tabs must not scroll or wrap; let the bar move extra tabs into its "more" button, which is the DGA's overflow pattern.
+- Keep tab titles short and parallel (all nouns); the icon is optional and only supports the title.
+- States: Selected/Unselected follow the `TabController`; Disabled is `SDGATab(enabled: false)`; Hovered and Focused are drawn by the bar (DGA checklist #25). Keep a disabled tab visible rather than removing it, so the order of the others stays stable.
+- Always pair the bar with exactly one panel per tab (`TabBarView` or an `IndexedStack` driven by the same controller); a tab that changes nothing is not a tab.
+- Tabs are announced as selectable buttons with their selected state, and Tab moves focus between them. The DGA's arrow-key and Home/End navigation inside the tab list is not exposed by the package.
+
 ## 7. SDGAStepper
 
 ```dart
@@ -337,9 +381,18 @@ SingleChildScrollView(           // horizontal steppers overflow; let them scrol
 - There are no generics, no per-step state and no `SDGAStepperState`: just `SDGAStep(title:, description:)` and `currentStepIndex:`.
 - `currentStepIndex` is clamped visually: a negative value shows every step as upcoming, and `steps.length` shows every step as completed. Keep it in `0..steps.length` yourself.
 - The current or selected step scrolls itself into view inside the nearest `Scrollable`, both on first build and on change.
-- A horizontal stepper in a width-constrained parent shows the debug overflow stripes. Wrap it in a horizontal `SingleChildScrollView`, as the example does.
+- A horizontal stepper in a width-constrained parent shows the debug overflow stripes. Wrap it in a horizontal `SingleChildScrollView`.
+- In a vertical stepper, long titles and descriptions wrap onto more lines instead of overflowing.
 - `SDGAStepperStyle.dot` draws the completed tick centred in the 16px dot (also in RTL).
-- Adding or removing steps while mounted is safe; the current step no longer flashes as completed.
+- Adding or removing steps while mounted is safe.
+
+#### DGA usage
+- Use a stepper to show progress through an ordered, multi-step process (a form split over several screens, a request wizard). Don't use it for views that can be visited in any order; use `SDGATabBar` for those.
+- DGA "Horizontal steps" → `direction: Axis.horizontal`, for few steps with short titles on wide screens; "Vertical steps" → `direction: Axis.vertical`, which suits phones and steps with descriptions. Horizontal steps run start to end and mirror automatically in RTL.
+- DGA step states map to `currentStepIndex`: steps before it are Completed, the step at it is Current, steps after it are Upcoming (DGA checklist #47). Advance it only when the step is actually done (validated), never on mere navigation.
+- Give each step a short `title` (a noun such as "Documents"); use `description` for an optional line of detail.
+- Make steps tappable (`onStepSelected`) only when going back to them really works. By default completed steps can be revisited and upcoming ones can't; keep it that way unless the steps are independent. Non-tappable steps are not focusable, which is what the DGA asks for.
+- Screen readers: the package does not announce each step's state (completed, current, upcoming) or the step count. Give the surrounding screen that context, for example a heading or text like "Step 2 of 3: Documents" near the stepper.
 
 ## 8. SDGAMenu
 
@@ -414,6 +467,14 @@ SDGAMenu(
 - **Web:** `open(position:)`, `alignment` and `alignmentOffset` are honoured. Only when none is given does the menu prefer to open above the anchor if it fits.
 - A `GlobalKey<...>` cannot reach the menu state. Use `SDGAMenuController`. `open` and `toggle` assert that the menu is mounted; `close()` is a no-op when detached.
 
+#### DGA usage
+- Use a menu for a short list of actions or options shown on a temporary surface, opened from a button (overflow "more", a sort control, a row's actions). For app-level navigation use `SDGADrawer` or `SDGANavigationBar` instead.
+- Group related items under `SDGAMenuItem.groupTitle` and separate groups with `SDGAMenuItem.divider()` (DGA checklist #49).
+- DGA trailing-element variants all go in `trailing`: "Text" → a `Text` (for example a shortcut or value), "Tag" → `SDGATag`, "Switch" → `SDGASwitch`, "Icon" → an `Icon`, "Button" → an `SDGAButton`, "None" → no `trailing`. A `leading` icon is optional and should represent the item's function or category.
+- When the trailing control does something different from the item's `onTap` (a switch or button), set `excludeTrailingFocus: false` so keyboard users can reach it.
+- States: Default, Hovered, Pressed and Focused are drawn by the item, and Disabled is `onTap: null` (DGA checklist #16). Show an unavailable action as disabled rather than hiding it. The DGA "Selected" state has no visual in the package: `selected:` only sets semantics.
+- Keep item labels short, start actions with a verb ("Rename", "Download PDF"), and add the external-link icon as `trailing` on items that leave the app.
+
 ## 9. SDGATooltip
 
 ```dart
@@ -479,7 +540,17 @@ SDGATooltip(
 - Long press is the default, so a tooltip wrapping a button does not interfere with taps. Use `tap` mode only for non-interactive children.
 - `ensureTooltipVisible` keeps the tooltip open until the user taps elsewhere, presses Escape, or `dismissAllToolTips()` is called.
 - `left` and `right` are physical sides. In RTL, pick the side yourself (or compute it in a `positionDelegate`).
-- With `ignorePointer: true`, hovering the bubble no longer keeps it open.
+- With `ignorePointer: true`, hovering the bubble doesn't keep it open.
+
+#### DGA usage
+- Use a tooltip for short, supplementary help about a control or icon (what an icon button does, the format a field expects). Never put information the user needs to finish a task only in a tooltip; show it as helper text or an inline alert instead.
+- DGA "Default" (light bubble) → `inverted: false`; "Inverted" (dark bubble) → `inverted: true`.
+- DGA placement Top/Bottom/Left/Right → `preferredPosition: SDGATooltipPosition.top/.bottom/.left/.right`; the beak (`showBeak: true`) points at the trigger (DGA checklist #33). The DGA's start/centre/end alignment along that side is not exposed as a parameter: the bubble is centred on the child, and other alignments need a `positionDelegate`. Because `left`/`right` are physical, choose them per text direction in RTL.
+- Content: an optional `title` (a few words), then a `body` of one or two short sentences. Keep it within the 240px default width; long text means the content belongs on the screen, not in a tooltip.
+- Place it where it doesn't hide the control it describes or other controls the user needs next.
+- Interactive content (links, buttons) does not belong in a tooltip; use a dialog or modal instead.
+- Accessibility: always set `semanticMessage` (the screen-reader text). The tooltip already dismisses on Escape and stays open while hovered. Showing on keyboard focus, which the DGA asks for, is not exposed by the package; for keyboard users, make sure the same help is available elsewhere (helper text or the control's own label). On touch, avoid relying on auto-hide for longer text: use `TooltipTriggerMode.tap` on non-interactive children, or a longer `showDuration`.
+- Keep the bubble's text size as shipped and the contrast as shipped; don't override the background colour ([design-guidelines.md §2](design-guidelines.md#2-contrast-and-accessible-colour-pairs)).
 
 ## 10. Recipe: app shell
 
@@ -580,8 +651,93 @@ Variations:
 
 ## 11. Cross-cutting gotchas
 
-- **Constness:** `SDGAAppBar`, `SDGANavigationBar` and `SDGAStep` constructors are **not** `const`. `SDGATab`, `SDGANavigationBarItem`, `SDGADrawerItem`, `SDGAMenuItem`, `SDGATooltip`, `SDGAStepper` and `SDGATabBar` are.
+- **Constness:** `SDGAAppBar`, `SDGANavigationBar` and `SDGAStep` constructors are **not** `const`. `SDGATab`, `SDGANavigationBarItem`, `SDGADrawerItem`, `SDGAMenuItem`, `SDGATooltip`, `SDGAStepper`, `SDGARadialStepper` and `SDGATabBar` are.
 - **Labels:** drawer items take a `String label`. Menu items, tabs (`child`) and navigation bar items (`title`) take widgets, while `SDGATab` also accepts `text`.
 - **Disabled state** is implied by a null callback on `SDGADrawerItem`, `SDGADrawerSubItem`, `SDGAMenuItem`, `SDGANavigationBarItem` and `SDGAAppBarAction`. `SDGATab` and `SDGADrawerItem.expandable` use an explicit `enabled` flag.
 - **Text and icon styles** are applied through `DefaultTextStyle` and `IconTheme`. Do not hard-code text styles in labels unless you need to override them.
 - **Keep controllers in State** and dispose them (`TabController`), or create them once (`SDGAMenuController`); never create one inside `build`.
+
+## 12. SDGARadialStepper
+
+**Use for** showing progress through a known number of ordered steps in little space: a ring split into `stepCount` equal parts with the step count ("2 of 4") in the middle and, optionally, the current step's title, description and the previous and next steps beside it. This is DGA's "Radial Stepper". With no `title`, `description`, `previousStep` or `nextStep` it is the ring alone, DGA's compact "Circular Stepper". It is display-only (no taps, no focus); you drive it with `currentStepIndex`.
+
+```dart
+const SDGARadialStepper({
+  Key? key,
+  required int currentStepIndex,       // 0-based, like SDGAStepper; 0 <= index < stepCount (asserted)
+  required int stepCount,              // > 0 (asserted)
+  Widget? title,                       // the current step's name, usually a Text
+  Widget? description,                 // a short line about the current step
+  Widget? previousStep,                // e.g. Text('السابق: العنوان')
+  Widget? nextStep,                    // e.g. Text('التالي: المراجعة')
+  SDGARadialStepperSize size = SDGARadialStepperSize.medium,   // 64px ring
+  SDGAWidgetStyle style = SDGAWidgetStyle.brand,
+  bool showStepCount = true,           // the "2 of 4" text in the ring
+  SDGAStepCountFormatter? stepCountFormatter,   // default: SDGARadialStepper.defaultStepCountFormatter
+  String? semanticsLabel,              // default "Step 2 of 4" / "الخطوة 2 من 4"
+})
+
+typedef SDGAStepCountFormatter = String Function(BuildContext context, int step, int stepCount);  // step is 1-based
+
+enum SDGARadialStepperSize {   // .diameter / .strokeWidth, logical px
+  extraSmall,   // 40 / 2.5
+  small,        // 48 / 3
+  medium,       // 64 / 4  (default)
+  large,        // 80 / 7
+  extraLarge,   // 120 / 10
+}
+```
+
+| Param | Notes |
+|---|---|
+| `currentStepIndex` | The finished steps and the current step are filled, so step 1 of 4 shows a quarter and the last step a full ring. Out-of-range values throw an assertion in debug; there is no clamping. |
+| `title`, `description`, `previousStep`, `nextStep` | Any widget. They stack in a column beside the ring in the order previous, title, description, next (8px after the ring, 4px apart). The package styles them through `DefaultTextStyle`: title in the size's SemiBold style and `steppers.textPrimary`, description in `steppers.textSecondary`, previous/next in `steppers.textTertiary`. Pass `null` to leave a line out (for example no `previousStep` on step 1). |
+| `style` | `brand` (primary arc, the default), `neutral` (black arc, `backgrounds.black`) or `onColor` (white arc and text on a coloured surface such as `backgrounds.primary` or `saFlag`). |
+| `size` | Sets the ring and all text styles together: the count is `textSmallBold` at `medium`, `textLargeBold` at `large`, `displayExtraSmallBold` at `extraLarge`, and scaled-down 8.75/10.5px bold at `extraSmall`/`small`. |
+| `showStepCount` | `false` hides the "2 of 4" text but screen readers still hear the step. |
+| `stepCountFormatter` | Builds the ring text from the 1-based `step` and `stepCount`. The text is one line and scales down to fit the ring, so keep it short. |
+| `semanticsLabel` | Replaces the spoken step announcement (not the visible count). |
+
+**Step count text.** `SDGARadialStepper.defaultStepCountFormatter` (a public static) returns `SDGALocalizations.of(context).stepCount(step, stepCount)`: `'$step of $stepCount'`, or `'$step من $stepCount'` when the locale's language is Arabic. It uses Western digits, like the rest of the package. The language comes from the `Localizations` locale, not from `Directionality`, so an RTL `Directionality` alone still gives English text. To change the text app-wide (another language, Arabic-Indic digits), override `stepCount` in an `SDGALocalizations` subclass ([foundations.md §2.3](foundations.md#23-rtl--arabic)); for one stepper, pass a formatter:
+
+```dart
+SDGARadialStepper(
+  currentStepIndex: 1,
+  stepCount: 4,
+  stepCountFormatter: (context, step, count) => '$step/$count',
+)
+```
+
+**Example** (full radial stepper, Arabic):
+```dart
+SDGARadialStepper(
+  currentStepIndex: _current,                     // 0-based, kept in your State
+  stepCount: 4,
+  title: const Text('الدفع'),
+  description: const Text('سداد رسوم الخدمة'),
+  previousStep: const Text('السابق: العنوان'),
+  nextStep: const Text('التالي: المراجعة'),
+)
+
+// Compact circular stepper: the ring and "2 من 4" only.
+const SDGARadialStepper(currentStepIndex: 1, stepCount: 4, size: SDGARadialStepperSize.small)
+```
+
+**Gotchas**
+- **Controlled:** it keeps no state. Change `currentStepIndex` (and the step texts) in `setState`; the Back/Next buttons are yours (for example two `SDGAButton`s below or beside it).
+- **Direction:** the ring starts at 12 o'clock and fills counter-clockwise, towards the text, as in DGA. In RTL the whole widget mirrors: the ring sits on the right and fills clockwise.
+- **Layout:** it is a `Row(mainAxisSize: min)` with the text in a `Flexible`, so long text wraps inside a bounded width; the text column keeps 16px of end padding (DGA's text frame). It works under `IntrinsicHeight` and in `SliverFillRemaining(hasScrollBody: false)`, and stays inside a phone width at 2x text scale.
+- **Animation:** step changes animate over 300ms (`Curves.easeInOut`); with `MediaQuery.disableAnimations` the ring jumps. The first build shows the target value, not an animation from 0.
+- **Semantics:** the whole stepper is one merged node. Its label is the step announcement ("Step 2 of 4", or `semanticsLabel`) followed by the text lines in order, for example "Step 2 of 4, Previous: Address, Payment, Pay the service fee, Next: Review". The ring and the visible count are excluded, and no progress `value` is exposed. The node is a live region, so screen readers announce the new step when `currentStepIndex` changes.
+- **Colours:** the track and the on-color text come from `SDGAColorScheme.radialSteppers` (see foundations.md); the arc and the other text use `backgrounds`, `texts` and `steppers` tokens.
+- It is built on the same internal ring as `SDGACircularProgressBar` (a `CircularProgressIndicator`), but exposes none of its parameters. For a percentage rather than a step count, use `SDGACircularProgressBar`.
+
+#### DGA usage
+- Use the radial stepper to show where the user is in an ordered multi-step process when a full `SDGAStepper` doesn't fit, typically on phones or with many steps. When there is room and seeing every step helps, prefer `SDGAStepper`. For percentage progress (uploads, loading), use `SDGACircularProgressBar` or `SDGAProgressBar`.
+- DGA variants: "Primary" → `style: SDGAWidgetStyle.brand`; "Neutral" → `SDGAWidgetStyle.neutral`, when the stepper should blend in. On a brand or coloured background use `SDGAWidgetStyle.onColor`.
+- DGA anatomy maps to the parameters: the ring with the "1 of 4" current-step indicator, `title`, `description`, `nextStep`, and `previousStep` (shown from the second step onwards, so pass `null` on step 1). Leave all four out for the compact circular stepper.
+- Keep the title a short noun for the step; use the description for what the user has to do in this step. Write the previous/next labels as "Previous: <step>" / "Next: <step>" ("السابق: …" / "التالي: …").
+- Pick the size to fit the screen (DGA: adapt the indicator to the screen width): `small` or `medium` on phones, `large`/`extraLarge` only where the stepper is the page's main progress element.
+- Advance `currentStepIndex` only when the step is actually complete (validated), as with `SDGAStepper`.
+- Accessibility: DGA asks for a progress role with the current and total steps, and for the step title and next step to be read with it. The widget covers this with one merged label ("Step 2 of 4" plus the step texts); it does not expose a progress value. The step is always available as text, not only as the ring's fill.
+- DGA asks that step changes be announced (`aria-live="polite"`). The stepper is a live region, so this happens automatically; don't announce it again yourself. The stepper is not focusable or interactive, which matches DGA's keyboard guidance for non-interactive steps; the Back/Next buttons provide the keyboard path.

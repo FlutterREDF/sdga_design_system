@@ -1,16 +1,11 @@
 import 'package:example/example.dart';
+// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_icons/sdga_icons.dart';
 
-enum _SDGATagType {
-  tag('Tag'),
-  icon('Icon'),
-  status('Status');
-
-  final String text;
-
-  const _SDGATagType(this.text);
-}
+enum _TagType { tag, icon, status }
 
 class TagsPage extends BaseComponentsPage {
   const TagsPage({super.key});
@@ -20,165 +15,157 @@ class TagsPage extends BaseComponentsPage {
 }
 
 class _TagsPageState extends BaseComponentsPageState<TagsPage> {
-  _SDGATagType _type = _SDGATagType.tag;
+  _TagType _type = _TagType.tag;
   SDGATagColor _color = SDGATagColor.neutral;
   SDGATagSize _size = SDGATagSize.medium;
-  SDGATagStatus _status = SDGATagStatus.neutral;
-  SDGATagStyle _style = SDGATagStyle.inverted;
+  SDGATagStatus _status = SDGATagStatus.success;
+  SDGATagStyle _style = SDGATagStyle.subtle;
   bool _rounded = false;
   bool _outline = false;
   bool _trailingIcon = false;
-  bool _leadingIcon = false;
+  bool _leadingIcon = true;
 
   @override
   Key? get contentKey => ValueKey(_type);
 
   @override
   Color? get backgroundColor =>
-      _type != _SDGATagType.status && _color == SDGATagColor.onColor
+      _type != _TagType.status && _color == SDGATagColor.onColor
       ? SDGAColorScheme.of(context).backgrounds.saFlag
       : null;
 
   @override
   Widget buildContent() {
-    switch (_type) {
-      case _SDGATagType.tag:
-        return SDGATag(
-          label: const Text('Tag'),
+    final Widget tag = switch (_type) {
+      _TagType.tag => SDGATag(
+        label: Text(l10n.tagsLabel),
+        color: _color,
+        size: _size,
+        outline: _outline,
+        rounded: _rounded,
+        leadingIcon: _leadingIcon ? const Icon(SDGAIconsStroke.star) : null,
+        trailingIcon: _trailingIcon
+            ? const Icon(SDGAIconsStroke.checkmarkCircle02)
+            : null,
+      ),
+      _TagType.icon => Semantics(
+        label: l10n.tagsFavorite,
+        child: SDGATag.icon(
+          icon: const Icon(SDGAIconsStroke.favourite),
           color: _color,
           size: _size,
           outline: _outline,
           rounded: _rounded,
-          leadingIcon: _leadingIcon ? const Icon(Icons.share) : null,
-          trailingIcon: _trailingIcon ? const Icon(Icons.favorite) : null,
-        );
-      case _SDGATagType.icon:
-        return SDGATag.icon(
-          icon: const Icon(Icons.favorite),
-          color: _color,
-          size: _size,
-          outline: _outline,
-          rounded: _rounded,
-        );
-      case _SDGATagType.status:
-        return SDGATag.status(
-          label: const Text('Status'),
-          size: _size,
-          status: _status,
-          style: _style,
-        );
-    }
+        ),
+      ),
+      _TagType.status => SDGATag.status(
+        label: Text(_statusText(_status)),
+        size: _size,
+        status: _status,
+        style: _style,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.all(SDGANumbers.spacingXL),
+      child: tag,
+    );
   }
 
   @override
   List<Widget> buildProperties() {
-    final children = List<Widget>.from([
-      _buildTypeProperty(),
-      _buildSizeProperty(),
-    ]);
-    switch (_type) {
-      case _SDGATagType.tag:
-        children.addAll([
-          _buildColorProperty(),
-          _buildRoundedProperty(),
-          _buildOutlineProperty(),
-          _buildLeadingIconProperty(),
-          _buildTrailingIconProperty(),
-        ]);
-        break;
-      case _SDGATagType.icon:
-        children.addAll([
-          _buildColorProperty(),
-          _buildRoundedProperty(),
-          _buildOutlineProperty(),
-        ]);
-        break;
-      case _SDGATagType.status:
-        children.addAll([_buildStyleProperty(), _buildStatusProperty()]);
-        break;
-    }
-    return children;
+    return [
+      buildSelectionProperty(
+        title: l10n.propType,
+        value: _typeLabel(_type),
+        values: _TagType.values,
+        getText: _typeLabel,
+        onSelected: (item) => setState(() => _type = item),
+      ),
+      buildSelectionProperty(
+        title: l10n.propSize,
+        value: _sizeLabel(_size),
+        values: SDGATagSize.values,
+        getText: _sizeLabel,
+        onSelected: (item) => setState(() => _size = item),
+      ),
+      if (_type == _TagType.status) ...[
+        buildSelectionProperty(
+          title: l10n.tagsStatus,
+          value: _statusLabel(_status),
+          values: SDGATagStatus.values,
+          getText: _statusLabel,
+          onSelected: (item) => setState(() => _status = item),
+        ),
+        buildSelectionProperty(
+          title: l10n.propStyle,
+          value: _styleLabel(_style),
+          values: SDGATagStyle.values,
+          getText: _styleLabel,
+          onSelected: (item) => setState(() => _style = item),
+        ),
+      ] else ...[
+        buildSelectionProperty(
+          title: l10n.propColor,
+          value: tagColorLabel(l10n, _color),
+          values: SDGATagColor.values,
+          getText: (item) => tagColorLabel(l10n, item),
+          onSelected: (item) => setState(() => _color = item),
+        ),
+        _switch(l10n.propRounded, _rounded, (v) => _rounded = v),
+        _switch(l10n.tagsOutline, _outline, (v) => _outline = v),
+        if (_type == _TagType.tag) ...[
+          _switch(l10n.propLeadingIcon, _leadingIcon, (v) => _leadingIcon = v),
+          _switch(
+            l10n.propTrailingIcon,
+            _trailingIcon,
+            (v) => _trailingIcon = v,
+          ),
+        ],
+      ],
+    ];
   }
 
-  Widget _buildTypeProperty() {
-    return buildSelectionProperty(
-      title: 'Type',
-      value: _type.text,
-      values: _SDGATagType.values,
-      getText: (item) => item.text,
-      onSelected: (item) => setState(() => _type = item),
+  Widget _switch(String title, bool value, void Function(bool) update) {
+    return buildSwitchProperty(
+      title: title,
+      value: value,
+      onChanged: (v) => setState(() => update(v)),
     );
   }
 
-  Widget _buildSizeProperty() {
-    return buildSelectionProperty(
-      title: 'Size',
-      value: _size.name,
-      values: SDGATagSize.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _size = item),
-    );
-  }
+  String _typeLabel(_TagType type) => switch (type) {
+    _TagType.tag => l10n.tagsTypeTag,
+    _TagType.icon => l10n.tagsTypeIcon,
+    _TagType.status => l10n.tagsTypeStatus,
+  };
 
-  Widget _buildColorProperty() {
-    return buildSelectionProperty(
-      title: 'Color',
-      value: _color.name,
-      values: SDGATagColor.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _color = item),
-    );
-  }
+  String _sizeLabel(SDGATagSize size) => switch (size) {
+    SDGATagSize.medium => l10n.optMedium,
+    SDGATagSize.small => l10n.optSmall,
+    SDGATagSize.extraSmall => l10n.optExtraSmall,
+  };
 
-  Widget _buildStatusProperty() {
-    return buildSelectionProperty(
-      title: 'Status',
-      value: _status.name,
-      values: SDGATagStatus.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _status = item),
-    );
-  }
+  /// The status option's label (its meaning).
+  String _statusLabel(SDGATagStatus status) => switch (status) {
+    SDGATagStatus.neutral => l10n.optNeutral,
+    SDGATagStatus.error => l10n.optError,
+    SDGATagStatus.success => l10n.optSuccess,
+    SDGATagStatus.warning => l10n.optWarning,
+    SDGATagStatus.info => l10n.optInfo,
+  };
 
-  Widget _buildStyleProperty() {
-    return buildSelectionProperty(
-      title: 'Style',
-      value: _style.name,
-      values: SDGATagStyle.values,
-      getText: (item) => item.name,
-      onSelected: (item) => setState(() => _style = item),
-    );
-  }
+  /// A realistic text for a tag of [status].
+  String _statusText(SDGATagStatus status) => switch (status) {
+    SDGATagStatus.neutral => l10n.tagsStatusDraft,
+    SDGATagStatus.error => l10n.tagsStatusRejected,
+    SDGATagStatus.success => l10n.tagsStatusApproved,
+    SDGATagStatus.warning => l10n.tagsStatusPending,
+    SDGATagStatus.info => l10n.tagsStatusInReview,
+  };
 
-  Widget _buildRoundedProperty() {
-    return SDGASwitchListTile(
-      value: _rounded,
-      title: const Text('Rounded'),
-      onChanged: (value) => setState(() => _rounded = value),
-    );
-  }
-
-  Widget _buildOutlineProperty() {
-    return SDGASwitchListTile(
-      value: _outline,
-      title: const Text('Outline'),
-      onChanged: (value) => setState(() => _outline = value),
-    );
-  }
-
-  Widget _buildLeadingIconProperty() {
-    return SDGASwitchListTile(
-      value: _leadingIcon,
-      title: const Text('Leading Icon'),
-      onChanged: (value) => setState(() => _leadingIcon = value),
-    );
-  }
-
-  Widget _buildTrailingIconProperty() {
-    return SDGASwitchListTile(
-      value: _trailingIcon,
-      title: const Text('Trailing Icon'),
-      onChanged: (value) => setState(() => _trailingIcon = value),
-    );
-  }
+  String _styleLabel(SDGATagStyle style) => switch (style) {
+    SDGATagStyle.inverted => l10n.tagsStyleInverted,
+    SDGATagStyle.subtle => l10n.tagsStyleSubtle,
+    SDGATagStyle.ghost => l10n.tagsStyleGhost,
+  };
 }

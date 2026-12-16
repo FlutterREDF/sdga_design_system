@@ -4,9 +4,9 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Screenshots
 
-![Screenshot Drawer](/screens/screenshot_drawer.png)
+![Screenshot Catalog](/screens/screenshot_home.png)
 ![Screenshot Cards](/screens/screenshot_cards.png)
-![Screenshot Text Field](/screens/screenshot_text_input.png)
+![Screenshot Text Input](/screens/screenshot_text_input.png)
 
 ## Installation
 
@@ -57,23 +57,25 @@ Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist. `SDGAIcon` was rem
 ### Widgets
 The design system provides a vast range of widgets, prefixed with SDGA. These include:
 
--  **Actions**: `SDGAButton`, `SDGALink`, `SDGAAction`.
--  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
+-  **Actions**: `SDGAButton`, `SDGALink`, `SDGAChip`, `SDGAAction`.
+-  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGACarousel`, `SDGACarouselIndicator`, `SDGACarouselArrow`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
 -  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`.
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
 -  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`.
--  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`.
--  **Loading Indicators**: `SDGASpinner`.
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
+-  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
+-  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
 -  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
--  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner`.
+-  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").
 
 ### Utilities
 Helper functions for showing dialogs, modals, and pickers:
 
 -  `showSDGADialog()` - Display SDGA-styled dialogs
 -  `showSDGAModal()` - Display SDGA-styled bottom sheet modals
+-  `showSDGANotificationToast()` - Show an `SDGANotificationToast` over the app: queued one at a time, placed by screen width (at the bottom below 600px, in the bottom-end corner on wider screens), auto-closing with pause on hover/focus and screen-reader support
+-  `showSDGABanner()` - Show an `SDGABanner` over the top of the screen, below the status bar: queued one at a time, auto-closing with a bottom line that counts down, pausing on hover/focus, and screen-reader support
 -  `showSDGADatePicker()` - Display date picker dialog (supports Gregorian and Hijri)
 -  `showSDGADateRangePicker()` - Display date range picker dialog (supports Gregorian and Hijri)
 
@@ -102,6 +104,25 @@ The design system includes comprehensive Hijri (Islamic) calendar support.
 
 All date picker widgets (`SDGACalendarDatePicker`, `SDGAYearPicker`, `showSDGADatePicker`, `showSDGADateRangePicker`) support both Gregorian and Hijri calendars. To enable Hijri mode, pass `HijriDateTime` instances instead of `DateTime` and include a `HijriCalendarDelegate`.
 
+
+### Localizations
+The widgets' default texts (for example the number input's "Increase" / "Decrease" labels, the filter panel's "Apply" / "Clear" buttons and the carousel's "Slide 2 of 5" label) come from `SDGALocalizations`, which ships English and Arabic. It needs no setup: without the delegate, Arabic texts are used when the app's locale is Arabic and English texts otherwise. Texts that Flutter's `MaterialLocalizations` already has (such as the "Delete" tooltip or the pagination's "Next page" label) come from there.
+
+To load the texts through Flutter's localizations like the Material ones, add the delegate:
+
+```dart
+MaterialApp(
+  localizationsDelegates: const [
+    SDGALocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: const [Locale('en'), Locale('ar')],
+)
+```
+
+To change some texts or add a language, extend `SDGALocalizationsEn`, `SDGALocalizationsAr` or `SDGALocalizations` and list your own `LocalizationsDelegate<SDGALocalizations>` before `SDGALocalizations.delegate`. A widget's own parameter (such as `increaseButtonLabel`) still takes precedence.
 
 ## Usage
 After installing and configuring the SDGATheme, you can start using the SDGA UI components in your Flutter app. Below are a few examples demonstrating the usage of different widgets:
