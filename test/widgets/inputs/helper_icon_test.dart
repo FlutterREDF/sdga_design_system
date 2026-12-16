@@ -28,4 +28,12 @@ void main() {
     );
     expect(help, findsOneWidget);
   });
+
+  testWidgets('progress bar helper uses the help icon', (tester) async {
+    await pumpSDGA(
+      tester,
+      const SDGAProgressBar(value: 0.5, helperText: 'Help'),
+    );
+    expect(help, findsOneWidget);
+  });
 }

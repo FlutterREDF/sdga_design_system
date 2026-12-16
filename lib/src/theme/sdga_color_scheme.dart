@@ -34,7 +34,9 @@ class SDGAColorScheme {
     required this.tooltips,
     required this.isDark,
     ChipColorScheme? chips,
-  }) : _chips = chips;
+    ProgressBarColorScheme? progressBars,
+  }) : _chips = chips,
+       _progressBars = progressBars;
 
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
@@ -75,6 +77,22 @@ class SDGAColorScheme {
   /// Color scheme for hyperlinks.
   final LinkColorScheme links;
 
+  final ProgressBarColorScheme? _progressBars;
+
+  /// Color scheme for progress bars ([SDGAProgressBar]).
+  ///
+  /// When the unnamed constructor is called without `progressBars`, this
+  /// falls back to [ProgressBarColorScheme.light] or
+  /// [ProgressBarColorScheme.dark], based on [isDark].
+  ProgressBarColorScheme get progressBars =>
+      _progressBars ??
+      (isDark ? _defaultDarkProgressBars : _defaultLightProgressBars);
+
+  static final ProgressBarColorScheme _defaultLightProgressBars =
+      ProgressBarColorScheme.light();
+  static final ProgressBarColorScheme _defaultDarkProgressBars =
+      ProgressBarColorScheme.dark();
+
   /// Color scheme for stepper components.
   final StepperColorScheme steppers;
 
@@ -110,6 +128,7 @@ class SDGAColorScheme {
       globals = GlobalColorScheme.light(),
       icons = IconColorScheme.light(),
       links = LinkColorScheme.light(),
+      _progressBars = ProgressBarColorScheme.light(),
       steppers = StepperColorScheme.light(),
       tables = TableColorScheme.light(),
       tags = TagColorScheme.light(),
@@ -132,6 +151,7 @@ class SDGAColorScheme {
       globals = GlobalColorScheme.dark(),
       icons = IconColorScheme.dark(),
       links = LinkColorScheme.dark(),
+      _progressBars = ProgressBarColorScheme.dark(),
       steppers = StepperColorScheme.dark(),
       tables = TableColorScheme.dark(),
       tags = TagColorScheme.dark(),
@@ -162,6 +182,7 @@ class SDGAColorScheme {
         globals: globals.lerp(other.globals, t),
         icons: icons.lerp(other.icons, t),
         links: links.lerp(other.links, t),
+        progressBars: progressBars.lerp(other.progressBars, t),
         steppers: steppers.lerp(other.steppers, t),
         tables: tables.lerp(other.tables, t),
         tags: tags.lerp(other.tags, t),
@@ -186,6 +207,7 @@ class SDGAColorScheme {
           other.globals == globals &&
           other.icons == icons &&
           other.links == links &&
+          other.progressBars == progressBars &&
           other.steppers == steppers &&
           other.tables == tables &&
           other.tags == tags &&
@@ -205,6 +227,7 @@ class SDGAColorScheme {
     globals,
     icons,
     links,
+    progressBars,
     steppers,
     tables,
     tags,
@@ -2886,6 +2909,54 @@ class LinkColorScheme {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is LinkColorScheme && listEquals(other._values, _values);
+
+  @override
+  int get hashCode => Object.hashAll(_values);
+}
+
+/// Manages colors for progress bars ([SDGAProgressBar]).
+///
+/// Holds the progress bar colors that have no suitable shared token. The
+/// other colors (the track, the brand, success and error fills, and the
+/// label, percentage and helper text) come from the shared
+/// [BackgroundColorScheme] and [TextColorScheme] tokens.
+@protected
+class ProgressBarColorScheme {
+  /// The fill of the neutral style ([SDGAWidgetStyle.neutral]).
+  ///
+  /// DGA binds it to `Button/button-background-black-selected`, which is
+  /// Neutral 700 in both modes. In dark mode that is almost invisible on the
+  /// Neutral 800 track, so the dark value is Neutral 500 instead.
+  final Color fillNeutral;
+
+  /// Creates a custom ProgressBarColorScheme
+  const ProgressBarColorScheme({required this.fillNeutral});
+
+  /// {@macro sdga.color_scheme.light_constructor}
+  ProgressBarColorScheme.light() : fillNeutral = SDGAColors.neutral.shade700;
+
+  /// {@macro sdga.color_scheme.dark_constructor}
+  ProgressBarColorScheme.dark() : fillNeutral = SDGAColors.neutral.shade500;
+
+  /// {@macro sdga.color_scheme.lerp}
+  ProgressBarColorScheme lerp(ProgressBarColorScheme other, double t) {
+    if (t == 0) {
+      return this;
+    } else if (t == 1) {
+      return other;
+    } else {
+      return ProgressBarColorScheme(
+        fillNeutral: Color.lerp(fillNeutral, other.fillNeutral, t)!,
+      );
+    }
+  }
+
+  List<Color> get _values => [fillNeutral];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProgressBarColorScheme && listEquals(other._values, _values);
 
   @override
   int get hashCode => Object.hashAll(_values);

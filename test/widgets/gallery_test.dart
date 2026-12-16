@@ -317,6 +317,57 @@ List<_Entry> _display() => [
         'SDGASpinner ${style.name} ${size.name}',
         () => SDGASpinner(style: style, size: size, semanticsLabel: 'Loading'),
       ),
+  for (final style in [SDGAWidgetStyle.brand, SDGAWidgetStyle.neutral])
+    for (final size in SDGAWidgetSize.values)
+      (
+        'SDGAProgressBar ${style.name} ${size.name}',
+        () => SDGAProgressBar(
+          value: 0.5,
+          style: style,
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+        ),
+      ),
+  (
+    'SDGAProgressBar large success',
+    () => const SDGAProgressBar(
+      value: 1,
+      size: SDGAWidgetSize.large,
+      success: true,
+      labelText: 'Label',
+      helperText: 'Success',
+    ),
+  ),
+  (
+    'SDGAProgressBar large error',
+    () => const SDGAProgressBar(
+      value: 0,
+      size: SDGAWidgetSize.large,
+      error: true,
+      labelText: 'Label',
+      helperText: 'Something went wrong with a long message that wraps',
+    ),
+  ),
+  (
+    'SDGAProgressBar indeterminate',
+    () => const SDGAProgressBar(labelText: 'Loading'),
+  ),
+  for (final style in SDGACircularProgressBarStyle.values)
+    for (final size in SDGACircularProgressBarSize.values)
+      (
+        'SDGACircularProgressBar ${style.name} ${size.name}',
+        () => SDGACircularProgressBar(
+          value: 0.5,
+          style: style,
+          size: size,
+          caption: size.supportsCaption ? const Text('Active users') : null,
+        ),
+      ),
+  (
+    'SDGACircularProgressBar indeterminate',
+    () => const SDGACircularProgressBar(semanticsLabel: 'Loading'),
+  ),
   for (final t in SDGAAlertType.values)
     (
       'SDGABanner ${t.name} full',
