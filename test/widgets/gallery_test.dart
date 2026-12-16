@@ -855,6 +855,34 @@ List<_Entry> _forms() {
       'SDGARatingBar read-only',
       () => const SDGARatingBar(value: 2, allowFractions: false),
     ),
+    for (final size in [SDGAWidgetSize.small, SDGAWidgetSize.medium]) ...[
+      (
+        'SDGASlider ${size.name}',
+        () => SDGASlider(
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+          min: 0,
+          max: 100,
+          value: 20,
+          onChanged: _noop1,
+        ),
+      ),
+      (
+        'SDGARangeSlider ${size.name}',
+        () => SDGARangeSlider(
+          size: size,
+          labelText: 'Label',
+          helperText: 'Help text',
+          min: 0,
+          max: 100,
+          divisions: 10,
+          labels: const RangeLabels('20', '70'),
+          values: const RangeValues(20, 70),
+          onChanged: _noop1,
+        ),
+      ),
+    ],
     for (final size in SDGAInputSize.values) ...[
       (
         'SDGATextField size ${size.name} with affixes',
@@ -914,6 +942,19 @@ List<_Entry> _forms() {
         ),
       ),
     ],
+    ('SDGASlider bare', () => SDGASlider(value: 0.5, onChanged: _noop1)),
+    (
+      'SDGASlider disabled',
+      () => const SDGASlider(value: 0.5, labelText: 'Off', onChanged: null),
+    ),
+    (
+      'SDGARangeSlider disabled',
+      () => SDGARangeSlider(
+        values: const RangeValues(0.2, 0.7),
+        labelText: 'Off',
+        onChanged: null,
+      ),
+    ),
     for (final style in SDGAToggleableStyle.values)
       for (final size in SDGACheckBoxSize.values)
         for (final v in [true, false, null])

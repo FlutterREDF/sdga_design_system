@@ -29,6 +29,14 @@ void main() {
     expect(help, findsOneWidget);
   });
 
+  testWidgets('slider helper uses the help icon', (tester) async {
+    await pumpSDGA(
+      tester,
+      SDGASlider(value: 0.5, onChanged: (_) {}, helperText: 'Help'),
+    );
+    expect(help, findsOneWidget);
+  });
+
   testWidgets('progress bar helper uses the help icon', (tester) async {
     await pumpSDGA(
       tester,
