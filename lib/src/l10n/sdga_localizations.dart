@@ -108,6 +108,14 @@ abstract class SDGALocalizations {
       ? const SDGALocalizationsAr()
       : const SDGALocalizationsEn();
 
+  /// The accessibility label of [SDGANumberInput]'s increase button, for
+  /// example "Increase".
+  String get increaseButtonLabel;
+
+  /// The accessibility label of [SDGANumberInput]'s decrease button, for
+  /// example "Decrease".
+  String get decreaseButtonLabel;
+
   /// The step count in [SDGARadialStepper]'s ring, for example "2 of 4".
   ///
   /// [step] is one-based.
@@ -137,6 +145,12 @@ class SDGALocalizationsEn extends SDGALocalizations {
   const SDGALocalizationsEn();
 
   @override
+  String get increaseButtonLabel => 'Increase';
+
+  @override
+  String get decreaseButtonLabel => 'Decrease';
+
+  @override
   String stepCount(int step, int stepCount) => '$step of $stepCount';
 
   @override
@@ -154,6 +168,12 @@ class SDGALocalizationsEn extends SDGALocalizations {
 class SDGALocalizationsAr extends SDGALocalizations {
   /// Creates the Arabic texts.
   const SDGALocalizationsAr();
+
+  @override
+  String get increaseButtonLabel => 'زيادة';
+
+  @override
+  String get decreaseButtonLabel => 'إنقاص';
 
   @override
   String stepCount(int step, int stepCount) => '$step من $stepCount';

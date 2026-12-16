@@ -2,6 +2,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/hijri/hijri_date_time.dart';
+import 'package:sdga_design_system/src/shared/digits.dart';
 
 /// A [CalendarDelegate] implementation for the Hijri (Islamic) calendar system.
 ///
@@ -228,19 +229,10 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
     // Accept Eastern Arabic (٠-٩) and Persian (۰-۹) digits as well as ASCII
     // ones, so the field can read its own output when useArabicNumerals is
     // true and accepts input from Arabic keyboards. Bidi marks are dropped.
-    final StringBuffer normalized = StringBuffer();
-    for (final int unit in inputString.trim().codeUnits) {
-      if (unit >= 0x0660 && unit <= 0x0669) {
-        normalized.writeCharCode(unit - 0x0660 + 0x30);
-      } else if (unit >= 0x06F0 && unit <= 0x06F9) {
-        normalized.writeCharCode(unit - 0x06F0 + 0x30);
-      } else if (unit != 0x200E && unit != 0x200F && unit != 0x061C) {
-        normalized.writeCharCode(unit);
-      }
-    }
+    final String normalized = normalizeDigits(inputString.trim());
 
     // Try to parse format: DD/MM/YYYY or DD-MM-YYYY
-    final List<String> parts = normalized.toString().split(RegExp(r'[/-]'));
+    final List<String> parts = normalized.split(RegExp(r'[/-]'));
 
     if (parts.length != 3) {
       return null;

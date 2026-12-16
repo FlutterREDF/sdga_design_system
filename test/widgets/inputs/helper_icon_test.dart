@@ -29,6 +29,16 @@ void main() {
     expect(help, findsOneWidget);
   });
 
+  testWidgets('number input helper uses the help icon', (tester) async {
+    await pumpSDGA(
+      tester,
+      const SDGANumberInput(
+        decoration: SDGAInputDecoration(helperText: 'Between 0 and 10'),
+      ),
+    );
+    expect(help, findsOneWidget);
+  });
+
   testWidgets('slider helper uses the help icon', (tester) async {
     await pumpSDGA(
       tester,

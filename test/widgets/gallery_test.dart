@@ -883,6 +883,46 @@ List<_Entry> _forms() {
         ),
       ),
     ],
+    for (final style in SDGAInputDecorationStyle.values)
+      (
+        'SDGANumberInput ${style.name}',
+        () => SDGANumberInput(
+          value: 3,
+          min: 0,
+          max: 10,
+          decoration: SDGAInputDecoration(
+            style: style,
+            labelText: 'Quantity',
+            helperText: 'Between 0 and 10',
+          ),
+          onChanged: _noop1,
+        ),
+      ),
+    (
+      'SDGANumberInput decimal error',
+      () => const SDGANumberInput(
+        value: 2.5,
+        step: 0.5,
+        decimalPlaces: 1,
+        decoration: SDGAInputDecoration(errorText: 'Too high'),
+      ),
+    ),
+    (
+      'SDGANumberInput disabled',
+      () => const SDGANumberInput(value: 1, enabled: false),
+    ),
+    (
+      'SDGANumberInput readOnly',
+      () => const SDGANumberInput(value: 1, readOnly: true),
+    ),
+    (
+      'SDGANumberFormField',
+      () => SDGANumberFormField(
+        initialValue: 1,
+        min: 1,
+        validator: (value) => value == null ? 'Required' : null,
+      ),
+    ),
     for (final size in SDGAInputSize.values) ...[
       (
         'SDGATextField size ${size.name} with affixes',
@@ -903,6 +943,14 @@ List<_Entry> _forms() {
             ),
             suffixText: 'SAR',
           ),
+        ),
+      ),
+      (
+        'SDGANumberInput size ${size.name}',
+        () => SDGANumberInput(
+          value: 3,
+          decoration: SDGAInputDecoration(size: size, labelText: 'Quantity'),
+          onChanged: _noop1,
         ),
       ),
       (

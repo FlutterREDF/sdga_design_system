@@ -38,11 +38,16 @@ Future<void> _pump(
 
 /// Every widget with a default text from [SDGALocalizations].
 Widget _widgets() => Column(
-  children: [const SDGARadialStepper(currentStepIndex: 1, stepCount: 4)],
+  children: [
+    const SDGANumberInput(value: 1),
+    const SDGARadialStepper(currentStepIndex: 1, stepCount: 4),
+  ],
 );
 
 /// Checks that every default text of [_widgets] comes from [l].
 Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
+  expect(find.bySemanticsLabel(l.increaseButtonLabel), findsOneWidget);
+  expect(find.bySemanticsLabel(l.decreaseButtonLabel), findsOneWidget);
   expect(find.text(l.stepCount(2, 4)), findsOneWidget);
   expect(
     find.bySemanticsLabel(RegExp('^${l.stepSemanticLabel(2, 4)}')),
@@ -52,6 +57,9 @@ Future<void> _expectTexts(WidgetTester tester, SDGALocalizations l) async {
 
 class _CustomLocalizations extends SDGALocalizationsEn {
   const _CustomLocalizations();
+
+  @override
+  String get increaseButtonLabel => 'More';
 }
 
 class _CustomDelegate extends LocalizationsDelegate<SDGALocalizations> {
@@ -72,6 +80,8 @@ void main() {
   group('built-in texts', () {
     test('English', () {
       const l = SDGALocalizationsEn();
+      expect(l.increaseButtonLabel, 'Increase');
+      expect(l.decreaseButtonLabel, 'Decrease');
       expect(l.stepCount(2, 4), '2 of 4');
       expect(l.stepSemanticLabel(2, 4), 'Step 2 of 4');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
@@ -79,6 +89,8 @@ void main() {
 
     test('Arabic, with Western digits', () {
       const l = SDGALocalizationsAr();
+      expect(l.increaseButtonLabel, 'زيادة');
+      expect(l.decreaseButtonLabel, 'إنقاص');
       expect(l.stepCount(2, 4), '2 من 4');
       expect(l.stepSemanticLabel(2, 4), 'الخطوة 2 من 4');
       expect(
@@ -255,6 +267,8 @@ void main() {
         extra: const [_CustomDelegate()],
       );
       await _expectTexts(tester, const _CustomLocalizations());
+      expect(find.bySemanticsLabel('More'), findsOneWidget);
+      expect(find.bySemanticsLabel('Increase'), findsNothing);
       handle.dispose();
     });
 
@@ -266,6 +280,7 @@ void main() {
         tester,
         Column(
           children: [
+            const SDGANumberInput(value: 1, increaseButtonLabel: 'Up'),
             SDGARadialStepper(
               currentStepIndex: 0,
               stepCount: 2,
@@ -278,6 +293,7 @@ void main() {
         delegate: true,
         extra: const [_CustomDelegate()],
       );
+      expect(find.bySemanticsLabel('Up'), findsOneWidget);
       expect(find.text('1/2'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^First')), findsOneWidget);
       handle.dispose();

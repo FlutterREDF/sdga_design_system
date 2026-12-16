@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_icons/sdga_icons.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -23,6 +24,16 @@ Color? _affixFill(WidgetTester tester, Finder of) {
       )
       .first;
   return (tester.widget<DecoratedBox>(box).decoration as BoxDecoration).color;
+}
+
+// The resting fill of the step button around [icon].
+Color? _buttonFill(WidgetTester tester, IconData icon) {
+  final SDGAAction action = tester.widget<SDGAAction>(
+    find
+        .ancestor(of: find.byIcon(icon), matching: find.byType(SDGAAction))
+        .first,
+  );
+  return action.backgroundColor!.resolve(const <WidgetState>{});
 }
 
 void main() {
@@ -86,6 +97,30 @@ void main() {
           brightness: brightness,
         );
         expect(_affixFill(tester, find.text('SAR')), isNull);
+      });
+
+      testWidgets('the text affix and the number buttons share the fill', (
+        tester,
+      ) async {
+        await pumpSDGA(
+          tester,
+          _box(
+            const Column(
+              children: [
+                SDGATextField(
+                  decoration: SDGAInputDecoration(
+                    prefix: SDGAInputTextAffix('SAR'),
+                  ),
+                ),
+                SDGANumberInput(value: 1),
+              ],
+            ),
+          ),
+          brightness: brightness,
+        );
+        final Color? affix = _affixFill(tester, find.text('SAR'));
+        expect(_buttonFill(tester, SDGAIconsStroke.plusSign), affix);
+        expect(_buttonFill(tester, SDGAIconsStroke.minusSign), affix);
       });
     });
   }

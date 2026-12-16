@@ -215,6 +215,55 @@ void main() {
         );
       });
 
+      testWidgets('SDGANumberInput buttons shrink with the field', (
+        tester,
+      ) async {
+        await pumpSDGA(
+          tester,
+          _box(
+            SDGANumberInput(
+              value: 5,
+              decoration: SDGAInputDecoration(size: size),
+            ),
+          ),
+        );
+        expect(
+          tester.getSize(find.byType(SDGANumberInput)).height,
+          spec.height,
+        );
+        final Finder plus = find.byIcon(SDGAIconsStroke.plusSign);
+        final Finder button = find
+            .ancestor(of: plus, matching: find.byType(SDGAAction))
+            .first;
+        // Large: 56x40 with a 24px icon; medium: 44x32 with a 20px icon.
+        expect(
+          tester.getSize(button),
+          Size(spec.affixIcon + spec.affixPadding * 2, spec.height),
+        );
+        expect(tester.getSize(plus), Size.square(spec.affixIcon));
+        expect(
+          tester.getSize(find.byIcon(SDGAIconsStroke.minusSign)),
+          Size.square(spec.affixIcon),
+        );
+        _expectTextStyle(_editableStyle(tester), spec);
+      });
+
+      testWidgets('SDGANumberFormField passes the size on', (tester) async {
+        await pumpSDGA(
+          tester,
+          _box(
+            SDGANumberFormField(
+              initialValue: 1,
+              decoration: SDGAInputDecoration(size: size),
+            ),
+          ),
+        );
+        expect(
+          tester.getSize(find.byType(SDGANumberFormField)).height,
+          spec.height,
+        );
+      });
+
       testWidgets('SDGADropdownInput height and text', (tester) async {
         await pumpSDGA(
           tester,
@@ -311,6 +360,10 @@ void main() {
                     prefix: const SDGAInputTextAffix('SAR'),
                   ),
                 ),
+                SDGANumberInput(
+                  value: 5,
+                  decoration: SDGAInputDecoration(size: size),
+                ),
                 SDGADropdownInput<int>(
                   size: size,
                   value: 1,
@@ -324,6 +377,11 @@ void main() {
               data.copyWith(textScaler: const TextScaler.linear(2)),
         );
         expect(tester.takeException(), isNull);
+        // The field grows with the text instead of clipping it.
+        expect(
+          tester.getSize(find.byType(SDGANumberInput)).height,
+          greaterThan(spec.height),
+        );
       });
 
       testWidgets('works under IntrinsicHeight and SliverFillRemaining', (
@@ -343,6 +401,10 @@ void main() {
                           size: size,
                           suffix: const SDGAInputTextAffix('SAR'),
                         ),
+                      ),
+                      SDGANumberInput(
+                        value: 1,
+                        decoration: SDGAInputDecoration(size: size),
                       ),
                     ],
                   ),
