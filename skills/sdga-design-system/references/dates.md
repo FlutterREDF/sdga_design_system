@@ -122,6 +122,18 @@ if (r != null) {
 }
 ```
 
+#### DGA usage
+
+DGA "Date Picker" (checklist #36). These rules apply to `showSDGADatePicker`, `showSDGADateRangePicker` and `SDGACalendarDatePicker`.
+- Use a date picker for scheduling, booking appointments and entering dates such as birthdates. Open it from a date field or a calendar icon, for example a `readOnly: true` `SDGATextFormField` with `suffixIcon: Icon(SDGAIconsStroke.calendar01)` whose `onTap` calls `showSDGADatePicker` and writes the formatted result into the controller.
+- Let users type the date as well as pick it: keep `initialEntryMode` at `calendar` or `input` (both show the toggle) rather than `calendarOnly`. For a date far from today, such as a birthdate, start in year mode with `initialDatePickerMode: DatePickerMode.year`.
+- Set `firstDate`/`lastDate` to the real valid range and use `selectableDayPredicate` for unavailable days, so invalid dates appear disabled instead of failing after selection.
+- Today is highlighted from `currentDate` and the selected date from `initialDate`; pass `initialDate` when there is a current value so the picker opens on it.
+- Interactive states (Default, Hovered, Pressed, Focused, Disabled) are built in (checklist #36). Don't restyle the calendar's shape, colours or spacing.
+- The actions are the built-in Cancel and Confirm buttons. Override the labels with `cancelText`/`confirmText` (`saveText` in the range picker) only to match your app's terminology; keep the same words everywhere.
+- In Arabic apps, use `HijriCalendarDelegate(locale: 'ar')` when the service works in Hijri dates, and show the same calendar system in the field text as in the picker.
+- The DGA Single-Month view is the dialog's month grid. The Dual-Month view (two months side by side) is not exposed by the package; the range picker shows a vertically scrolling list of months instead.
+
 ## 4. showSDGADateRangePicker / SDGADateRangePickerDialog
 
 ```dart
@@ -207,7 +219,7 @@ factory SDGACalendarDatePicker.hijri({
 })
 ```
 
-- Asserts match §3. Give it a bounded height (the example uses `SizedBox(height: 350)`).
+- Asserts match §3. Give it a bounded height, for example `SizedBox(height: 350)`.
 - In year mode, picking a year keeps the selected day clamped to that month's length and to `[firstDate, lastDate]`. It selects that day only if `selectableDayPredicate` accepts it.
 - `.hijri` uses the app locale for month and weekday names unless `locale` overrides it. With the main constructor and `calendarDelegate: const HijriCalendarDelegate(...)`, the delegate's `locale` (default `'en'`) applies and `onDateChanged` gives a `DateTime` that you must cast.
 - The initial screen-reader announcement formats the date with the calendar delegate, so Hijri dates are read with Hijri month names.
@@ -274,6 +286,7 @@ SDGAInputDatePickerFormField({
   bool acceptEmptyDate = false,             // empty text passes validation
   FocusNode? focusNode,
   CalendarDelegate<DateTime> calendarDelegate = const GregorianCalendarDelegate(),
+  SDGAInputSize size = SDGAInputSize.large,  // DGA's date field only comes in large (forms.md §2)
 })
 ```
 
@@ -289,6 +302,9 @@ Form(key: formKey, child: SDGAInputDatePickerFormField(
 ));
 // later: if (formKey.currentState!.validate()) formKey.currentState!.save();
 ```
+
+#### DGA usage
+- This is the DGA "Date Input" part on its own: use it when typing the date is faster than picking, and pair it with the picker (§3) otherwise. Put the expected format in `fieldHintText` and write `errorFormatText`/`errorInvalidText` in the same wording style as your other field errors (see [forms.md §17](forms.md#17-recipe-a-validated-form)), for example "الرجاء إدخال التاريخ بصيغة يوم/شهر/سنة".
 
 ## 8. Cupertino pickers (Gregorian only)
 
