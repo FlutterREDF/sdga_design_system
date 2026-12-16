@@ -1611,6 +1611,31 @@ List<_Entry> _overlays() => [
     'SDGAInlineAlert minimal',
     () => const SDGAInlineAlert(icon: _icon, title: Text('Title')),
   ),
+  for (final c in [false, true])
+    (
+      'SDGANotificationToast compact=$c',
+      () => SDGANotificationToast(
+        compact: c,
+        icon: _icon,
+        title: const Text('Saved'),
+        helperText: const Text('Helper'),
+        onDismissPressed: _noop,
+        actions: [
+          SDGAButton(
+            style: SDGAButtonStyle.secondary,
+            size: SDGAWidgetSize.medium,
+            onPressed: _noop,
+            child: const Text('Undo'),
+          ),
+          SDGAButton(
+            style: SDGAButtonStyle.secondary,
+            size: SDGAWidgetSize.medium,
+            onPressed: _noop,
+            child: const Text('Redo'),
+          ),
+        ],
+      ),
+    ),
   for (final t in SDGAAlertType.values)
     (
       'SDGANotificationToast ${t.name}',

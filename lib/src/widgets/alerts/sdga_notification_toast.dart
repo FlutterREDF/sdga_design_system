@@ -9,6 +9,19 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// that typically appear at the top or bottom of the screen. It supports various
 /// alert types, custom icons, and optional actions.
 ///
+/// The toast has two layouts, matching the DGA library:
+///
+///  * a desktop layout (the default on screens 600 pixels wide or wider), with
+///    the featured icon, the text and the close button in one row, the
+///    [actions] in a row below the text, and an 8 pixel coloured line along
+///    the start edge;
+///  * a compact (mobile) layout (the default on narrower screens), with the
+///    featured icon and the close button in a row above the text, the
+///    [actions] stacked at full width, and the coloured line along the top
+///    edge.
+///
+/// Use [compact] to pick a layout regardless of the screen width.
+///
 /// {@tool sample}
 /// ```dart
 /// SDGANotificationToast(
@@ -44,6 +57,7 @@ class SDGANotificationToast extends StatelessWidget {
     this.helperText,
     this.onDismissPressed,
     this.actions,
+    this.compact,
   });
 
   /// The type of the notification.
@@ -72,22 +86,31 @@ class SDGANotificationToast extends StatelessWidget {
   /// The callback function to be called when the user taps the close button.
   ///
   /// If this parameter is `null`, the close button will be hidden.
+  ///
+  /// Screen readers also offer it as the toast's dismiss action.
   final VoidCallback? onDismissPressed;
 
   /// The list of widgets to be displayed as actions for the notification.
   ///
-  /// These are typically [SDGAButton] with [SDGAButton.style] set
-  /// to [SDGAButtonStyle.subtle] and [SDGAButton.size] set to
-  /// [SDGAWidgetSize.small]; for example:
+  /// In the desktop layout the actions sit in a row (wrapping onto more rows
+  /// when they don't fit) below the text. The DGA library uses 32 pixel high
+  /// subtle buttons there: [SDGAButton]s with [SDGAButton.style] set to
+  /// [SDGAButtonStyle.subtle] and [SDGAButton.size] set to
+  /// [SDGAWidgetSize.small].
+  ///
+  /// In the [compact] layout the actions are stacked and stretched to the
+  /// toast's width. The DGA library uses 40 pixel high secondary buttons
+  /// there ([SDGAButtonStyle.secondary] at [SDGAWidgetSize.medium]):
   ///
   /// ```dart
+  /// final bool compact = MediaQuery.sizeOf(context).width < 600;
   /// SDGANotificationToast(
   ///   title: Text('Notification'),
-  ///   icon: Icon(Icons.info),
+  ///   icon: Icon(SDGAIconsStroke.informationCircle),
   ///   actions: [
   ///     SDGAButton(
-  ///       style: SDGAButtonStyle.subtle,
-  ///       size: SDGAWidgetSize.small,
+  ///       style: compact ? SDGAButtonStyle.secondary : SDGAButtonStyle.subtle,
+  ///       size: compact ? SDGAWidgetSize.medium : SDGAWidgetSize.small,
   ///       onPressed: () {},
   ///       child: Text('Confirm'),
   ///     ),
@@ -96,105 +119,164 @@ class SDGANotificationToast extends StatelessWidget {
   /// ```
   final List<Widget>? actions;
 
+  /// Whether to use the compact (mobile) layout.
+  ///
+  /// When `null` (the default), the compact layout is used when the screen
+  /// (`MediaQuery.sizeOf(context).width`) is narrower than
+  /// [compactBreakpoint].
+  final bool? compact;
+
+  /// The screen width below which the toast uses its compact layout when
+  /// [compact] is `null`.
+  static const double compactBreakpoint = 600.0;
+
+  // Figma: notification-toast-v-padding.
+  static const double _verticalPadding = SDGANumbers.spacingXL;
+
+  // Figma: notification-toast-desktop-h-padding.
+  static const double _desktopHorizontalPadding = SDGANumbers.spacing3XL;
+
+  // Figma: notification-toast-mobile-h-padding.
+  static const double _compactHorizontalPadding = SDGANumbers.spacingXL;
+
+  // Figma: notification-gap, between the body and the actions.
+  static const double _sectionGap = SDGANumbers.spacingXL;
+
+  // Figma: spacing-lg, between the featured icon and the text.
+  static const double _iconGap = SDGANumbers.spacingLG;
+
+  // Figma: spacing-xs, between the title and the helper text.
+  static const double _textGap = SDGANumbers.spacingXS;
+
+  // Figma: spacing-5xl, the actions row's inset on both sides.
+  static const double _actionsInset = SDGANumbers.spacing5XL;
+
+  // Figma: button-menu-gap.
+  static const double _actionsGap = SDGANumbers.spacingMD;
+
+  // Figma: the coloured line along the start (top on mobile) edge.
+  static const double _lineWidth = 8.0;
+  static const double _lineOpacity = 0.7;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    Widget child = Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: SDGANumbers.spacingXL,
-        horizontal: SDGANumbers.spacing3XL,
-      ),
-      child: Row(
-        crossAxisAlignment: helperText != null
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
-        children: [
-          SDGAFeaturedIcon(
-            circular: true,
-            icon: icon,
-            color: type.color,
-            size: SDGAFeaturedIconSizes.small,
-            style: SDGAFeaturedIconStyle.light,
+    final bool isCompact =
+        compact ?? MediaQuery.sizeOf(context).width < compactBreakpoint;
+    final bool hasActions = actions != null && actions!.isNotEmpty;
+
+    final Widget featuredIcon = SDGAFeaturedIcon(
+      circular: true,
+      icon: icon,
+      color: type.color,
+      size: SDGAFeaturedIconSizes.medium,
+      style: SDGAFeaturedIconStyle.light,
+    );
+    final Widget? closeButton = onDismissPressed == null
+        ? null
+        : SDGAButton.close(
+            size: SDGACloseButtonSize.medium,
+            onPressed: onDismissPressed,
+          );
+    final Widget text = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DefaultTextStyle(
+          style: SDGATextStyles.textMediumSemiBold.copyWith(
+            color: colors.texts.display,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DefaultTextStyle(
-                  style: SDGATextStyles.textMediumSemiBold.copyWith(
-                    color: colors.texts.defaultColor,
-                  ),
-                  child: title,
-                ),
-                if (helperText != null) ...[
-                  const SizedBox(height: 8),
-                  DefaultTextStyle(
-                    style: SDGATextStyles.textSmallRegular.copyWith(
-                      color: colors.texts.secondaryParagraph,
-                    ),
-                    child: helperText!,
-                  ),
-                ],
-              ],
+          child: title,
+        ),
+        if (helperText != null) ...[
+          const SizedBox(height: _textGap),
+          DefaultTextStyle(
+            style: SDGATextStyles.textSmallRegular.copyWith(
+              color: colors.texts.primaryParagraph,
             ),
+            child: helperText!,
           ),
-          if (onDismissPressed != null) ...[
-            const SizedBox(width: 8),
-            SDGAButton.close(
-              size: SDGACloseButtonSize.medium,
-              onPressed: onDismissPressed,
-            ),
+        ],
+      ],
+    );
+
+    final List<Widget> children;
+    if (isCompact) {
+      children = [
+        Row(children: [featuredIcon, const Spacer(), ?closeButton]),
+        const SizedBox(height: _sectionGap),
+        text,
+        if (hasActions) ...[
+          const SizedBox(height: _sectionGap),
+          for (int i = 0; i < actions!.length; i++) ...[
+            if (i > 0) const SizedBox(height: _actionsGap),
+            actions![i],
           ],
         ],
-      ),
-    );
-    if (actions != null && actions!.isNotEmpty) {
-      child = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          child,
-          const SizedBox(height: SDGANumbers.spacingXL),
-          SizedBox(
-            height: 32,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
-              child: ListView.separated(
-                padding: const EdgeInsetsDirectional.only(
-                  start: SDGANumbers.spacing3XL + 32,
-                ),
-                scrollDirection: Axis.horizontal,
-                itemCount: actions!.length,
-                itemBuilder: (context, index) => actions![index],
-                separatorBuilder: (context, index) =>
-                    const SizedBox(width: SDGANumbers.spacingMD),
-              ),
+      ];
+    } else {
+      children = [
+        Row(
+          crossAxisAlignment: helperText != null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            featuredIcon,
+            const SizedBox(width: _iconGap),
+            Expanded(child: text),
+            if (closeButton != null) ...[
+              const SizedBox(width: _iconGap),
+              closeButton,
+            ],
+          ],
+        ),
+        if (hasActions) ...[
+          const SizedBox(height: _sectionGap),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _actionsInset),
+            child: Wrap(
+              spacing: _actionsGap,
+              runSpacing: _actionsGap,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions!,
             ),
           ),
-          const SizedBox(height: SDGANumbers.spacingXL),
         ],
-      );
+      ];
     }
+
+    final BorderSide line = BorderSide(
+      width: _lineWidth,
+      color: _getColor(colors).withValues(alpha: _lineOpacity),
+    );
     return Semantics(
       container: true,
       liveRegion: true,
+      onDismiss: onDismissPressed,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.backgrounds.card,
+          color: colors.backgrounds.notificationWhite,
           boxShadow: SDGAShadows.shadow3XL,
           borderRadius: const BorderRadius.all(
             Radius.circular(SDGANumbers.radiusMedium),
           ),
-          border: BorderDirectional(
-            start: BorderSide(
-              width: 8,
-              color: _getColor(colors).withAlpha(180),
-            ),
+          border: isCompact
+              ? Border(top: line)
+              : BorderDirectional(start: line),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: _verticalPadding,
+            horizontal: isCompact
+                ? _compactHorizontalPadding
+                : _desktopHorizontalPadding,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
-        child: child,
       ),
     );
   }

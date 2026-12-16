@@ -48,10 +48,12 @@ void main() {
           actions: _actions(),
         ),
       );
+      // Figma: notification-gap (16) between the body and the actions; the
+      // toast's own padding is outside, not between them.
       final gap =
           tester.getRect(find.byType(SDGAButton)).top -
           tester.getRect(find.text('Helper')).bottom;
-      expect(gap, moreOrLessEquals(_expectedGap, epsilon: 0.5));
+      expect(gap, moreOrLessEquals(SDGANumbers.spacingXL, epsilon: 0.5));
     },
   );
 
