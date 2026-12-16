@@ -345,6 +345,54 @@ void main() {
       expect(box.color, isNot(SDGAColorScheme.light().backgrounds.info50));
     });
 
+    for (final brightness in Brightness.values) {
+      testWidgets('the action button stands out on every ${brightness.name} '
+          'banner (3:1 fill, 4.5:1 label)', (tester) async {
+        double contrast(Color a, Color b) {
+          final la = a.computeLuminance(), lb = b.computeLuminance();
+          return (([la, lb]..sort()).last + 0.05) /
+              (([la, lb]..sort()).first + 0.05);
+        }
+
+        for (final type in SDGAAlertType.values) {
+          await pumpSDGA(
+            tester,
+            SDGABanner(
+              type: type,
+              content: _message,
+              buttonChild: const Text('Action'),
+              onButtonPressed: () {},
+            ),
+            brightness: brightness,
+          );
+          final colors = colorsOf(tester);
+          final SDGAAction action = tester.widget(
+            find.descendant(
+              of: find.byType(SDGAButton),
+              matching: find.byType(SDGAAction),
+            ),
+          );
+          final Color fill = action.backgroundColor!.resolve({})!;
+          final Color label = action.textColor!.resolve({})!;
+          // The dark banner tints are translucent, over the page colour.
+          final Color banner = Color.alphaBlend(
+            type.color.getLightColor(colors),
+            colors.backgrounds.white,
+          );
+          expect(
+            contrast(fill, banner),
+            greaterThanOrEqualTo(3.0),
+            reason: '${type.name} button fill $fill on banner $banner',
+          );
+          expect(
+            contrast(label, fill),
+            greaterThanOrEqualTo(4.5),
+            reason: '${type.name} button label $label on $fill',
+          );
+        }
+      });
+    }
+
     testWidgets('works under IntrinsicHeight and SliverFillRemaining', (
       tester,
     ) async {

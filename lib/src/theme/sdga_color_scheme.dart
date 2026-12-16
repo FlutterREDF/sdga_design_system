@@ -361,15 +361,15 @@ class AlphaColorScheme {
       white80 = SDGAColors.blackAlpha.alpha80,
       white90 = SDGAColors.blackAlpha.alpha90,
       white100 = SDGAColors.blackAlpha.alpha100,
-      alphaError10 = const Color(0x19B42318),
+      alphaError10 = const Color(0x1AB42318),
       alphaError20 = const Color(0x33B42318),
-      alphaInfo10 = const Color(0x19175CD3),
+      alphaInfo10 = const Color(0x1A175CD3),
       alphaInfo20 = const Color(0x33175CD3),
-      alphaPrimary10 = const Color(0x19166A45),
+      alphaPrimary10 = const Color(0x1A166A45),
       alphaPrimary20 = const Color(0x33166A45),
-      alphaSuccess10 = const Color(0x19067647),
+      alphaSuccess10 = const Color(0x1A067647),
       alphaSuccess20 = const Color(0x33067647),
-      alphaWarning10 = const Color(0x19B54708),
+      alphaWarning10 = const Color(0x1AB54708),
       alphaWarning20 = const Color(0x33B54708);
 
   /// {@macro sdga.color_scheme.lerp}
@@ -603,10 +603,10 @@ class BackgroundColorScheme {
       body = SDGAColors.neutral.shade900,
       card = SDGAColors.neutral.shade800,
       error = SDGAColors.red,
-      error25 = const Color(0x19B42318),
+      error25 = const Color(0x1AB42318),
       error50 = const Color(0x33B42318),
       info = SDGAColors.blue,
-      info25 = const Color(0x19175CD3),
+      info25 = const Color(0x1A175CD3),
       info50 = const Color(0x33175CD3),
       menu = SDGAColors.neutral.shade800,
       navHeader = SDGAColors.primary.shade800,
@@ -630,13 +630,13 @@ class BackgroundColorScheme {
       secondary25 = SDGAColors.neutral.shade900,
       secondary50 = SDGAColors.neutral.shade800,
       success = SDGAColors.green,
-      success25 = const Color(0x19067647),
+      success25 = const Color(0x1A067647),
       success50 = const Color(0x33067647),
       tertiary = SDGAColors.tertiaryLavender,
       tertiary25 = SDGAColors.neutral.shade900,
       tertiary50 = SDGAColors.neutral.shade800,
       warning = SDGAColors.yellow,
-      warning25 = const Color(0x19B54708),
+      warning25 = const Color(0x1AB54708),
       warning50 = const Color(0x33B54708),
       white = SDGAColors.neutral.shade950,
       surfaceOnColor = SDGAColors.white;
@@ -854,7 +854,7 @@ class BorderColorScheme {
       neutralSecondary = SDGAColors.neutral.shade700,
       neutralTertiary = SDGAColors.neutral.shade800,
       onColorTransparent30 = SDGAColors.whiteAlpha.alpha30,
-      primary = SDGAColors.primary,
+      primary = SDGAColors.primary.shade300,
       primaryLight = SDGAColors.primary.shade200,
       secondary = SDGAColors.secondaryGold,
       secondaryLight = SDGAColors.secondaryGold.shade200,
@@ -1075,8 +1075,7 @@ class ButtonColorScheme {
       backgroundDisabledOnColor = SDGAColors.whiteAlpha.alpha20,
       backgroundNeutralDefault = SDGAColors.neutral.shade100,
       backgroundNeutralFocused = SDGAColors.neutral.shade100,
-      // Note: I have changed hovered from 100 to 200
-      // pressed from 200 to 300, for better visibility
+      // Figma has 100 / 200, which makes hovered the same as default.
       backgroundNeutralHovered = SDGAColors.neutral.shade200,
       backgroundNeutralPressed = SDGAColors.neutral.shade300,
       backgroundNeutralSelected = SDGAColors.neutral.shade200,
@@ -1107,10 +1106,17 @@ class ButtonColorScheme {
 
   /// {@macro sdga.color_scheme.dark_constructor}
   ButtonColorScheme.dark()
-    : backgroundBlackDefault = SDGAColors.neutral.shade950,
-      backgroundBlackFocused = SDGAColors.neutral.shade950,
-      backgroundBlackHovered = SDGAColors.neutral.shade800,
-      backgroundBlackPressed = SDGAColors.neutral,
+    // Figma reuses the light ramp (Neutral 950/800/600/700) in dark mode, so
+    // the neutral button's fill is the dark page colour and vanishes on dark
+    // surfaces and banners (about 1.1:1). Like control-neutral-checked
+    // (Neutral 950 -> 600), it is a mid grey instead: Neutral 500 keeps 3:1
+    // against dark surfaces and 4.5:1 for the white label, and the states
+    // step toward the background (hovered, selected, pressed: 600, 700,
+    // 800), as the light ones do (800, 700, 600).
+    : backgroundBlackDefault = SDGAColors.neutral.shade500,
+      backgroundBlackFocused = SDGAColors.neutral.shade500,
+      backgroundBlackHovered = SDGAColors.neutral,
+      backgroundBlackPressed = SDGAColors.neutral.shade800,
       backgroundBlackSelected = SDGAColors.neutral.shade700,
       backgroundDangerPrimaryDefault = SDGAColors.red,
       backgroundDangerPrimaryFocused = SDGAColors.red,
@@ -2005,7 +2011,10 @@ class GlobalColorScheme {
   /// {@macro sdga.color_scheme.dark_constructor}
   GlobalColorScheme.dark()
     : backgroundDisabled = SDGAColors.neutral.shade700,
-      backgroundDisabledPrimary = SDGAColors.primary.shade700,
+      // Figma has Primary 700, one step from the enabled Primary 600, so a
+      // disabled control looked enabled. Like Primary 200 on white in light
+      // mode, the disabled shade fades toward the dark background.
+      backgroundDisabledPrimary = SDGAColors.primary.shade900,
       backgroundInverseDisabled = SDGAColors.neutral.shade700,
       borderDisabled = SDGAColors.neutral.shade400,
       controlDisabled = SDGAColors.whiteAlpha.alpha30,
@@ -2181,11 +2190,11 @@ class IconColorScheme {
 
   /// {@macro sdga.color_scheme.dark_constructor}
   IconColorScheme.dark()
-    : backgroundBrandLight = const Color(0x19166A45),
-      backgroundErrorLight = const Color(0x19B42318),
-      backgroundInfoLight = const Color(0x19175CD3),
-      backgroundSuccessLight = const Color(0x19067647),
-      backgroundWarningLight = const Color(0x19B54708),
+    : backgroundBrandLight = const Color(0x1A166A45),
+      backgroundErrorLight = const Color(0x1AB42318),
+      backgroundInfoLight = const Color(0x1A175CD3),
+      backgroundSuccessLight = const Color(0x1A067647),
+      backgroundWarningLight = const Color(0x1AB54708),
       defaultColor = SDGAColors.white,
       default400 = SDGAColors.neutral.shade500,
       default500 = SDGAColors.neutral.shade200,

@@ -10,9 +10,9 @@ class BasicAlphaColor extends Color {
   /// Creates a new BasicAlphaColor with the given primary color value.
   const BasicAlphaColor(super.primary);
 
-  /// Returns the color with 10% opacity (0x19 alpha).
+  /// Returns the color with 10% opacity (0x1A alpha).
   /// Useful for very subtle overlay effects and backgrounds.
-  Color get alpha10 => withAlpha(0x19);
+  Color get alpha10 => withAlpha(0x1A);
 
   /// Returns the color with 20% opacity (0x33 alpha).
   /// Commonly used for light background variations.
@@ -29,14 +29,14 @@ class AlphaColor extends BasicAlphaColor {
   /// Returns the color with 0% opacity (fully transparent).
   Color get alpha0 => withAlpha(0x00);
 
-  /// Returns the color with 30% opacity (0x4C alpha).
-  Color get alpha30 => withAlpha(0x4C);
+  /// Returns the color with 30% opacity (0x4D alpha).
+  Color get alpha30 => withAlpha(0x4D);
 
   /// Returns the color with 40% opacity (0x66 alpha).
   Color get alpha40 => withAlpha(0x66);
 
-  /// Returns the color with 50% opacity (0x7F alpha).
-  Color get alpha50 => withAlpha(0x7F);
+  /// Returns the color with 50% opacity (0x80 alpha).
+  Color get alpha50 => withAlpha(0x80);
 
   /// Returns the color with 60% opacity (0x99 alpha).
   Color get alpha60 => withAlpha(0x99);
@@ -124,13 +124,13 @@ class SDGAColors {
   static const int _neutralPrimary = 0xFF4D5761;
 
   /// Error red - used for critical states and errors
-  static const int _redPrimary = 0xFFD92C20;
+  static const int _redPrimary = 0xFFD92D20;
 
   /// Information blue - used for informational content
-  static const int _bluePrimary = 0xFF156FEE;
+  static const int _bluePrimary = 0xFF1570EF;
 
   /// Success green - indicates positive outcomes
-  static const int _greenPrimary = 0xFF069454;
+  static const int _greenPrimary = 0xFF079455;
 
   /// Warning yellow - signals caution states
   static const int _yellowPrimary = 0xFFDC6803;
@@ -202,12 +202,12 @@ class SDGAColors {
     200: Color(0xFFE5E7EB),
     300: Color(0xFFD2D6DB),
     400: Color(0xFF9DA4AE),
-    500: Color(0xFF6C727E),
+    500: Color(0xFF6C737F),
     600: Color(_neutralPrimary),
     700: Color(0xFF384250),
     800: Color(0xFF1F2A37),
     900: Color(0xFF111927),
-    950: Color(0xFF0C111B),
+    950: Color(0xFF0D121C),
   });
 
   /// Error color swatch - used for error states and critical information
@@ -217,13 +217,13 @@ class SDGAColors {
     50: Color(0xFFFEF3F2),
     100: Color(0xFFFEE4E2),
     200: Color(0xFFFECDCA),
-    300: Color(0xFFFCA19B),
+    300: Color(0xFFFDA29B),
     400: Color(0xFFF97066),
-    500: Color(0xFFF04437),
+    500: Color(0xFFF04438),
     600: Color(_redPrimary),
     700: Color(0xFFB42318),
     800: Color(0xFF912018),
-    900: Color(0xFF7A2619),
+    900: Color(0xFF7A271A),
     950: Color(0xFF54150C),
   });
 
@@ -235,7 +235,7 @@ class SDGAColors {
     100: Color(0xFFD1E9FF),
     200: Color(0xFFB2DDFF),
     300: Color(0xFF84CAFF),
-    400: Color(0xFF53B0FD),
+    400: Color(0xFF53B1FD),
     500: Color(0xFF2E90FA),
     600: Color(_bluePrimary),
     700: Color(0xFF175CD3),
@@ -251,13 +251,13 @@ class SDGAColors {
     50: Color(0xFFECFDF3),
     100: Color(0xFFDCFAE6),
     200: Color(0xFFABEFC6),
-    300: Color(0xFF75DFA6),
+    300: Color(0xFF75E0A7),
     400: Color(0xFF47CD89),
-    500: Color(0xFF17B169),
+    500: Color(0xFF17B26A),
     600: Color(_greenPrimary),
     700: Color(0xFF067647),
     800: Color(0xFF085D3A),
-    900: Color(0xFF074C30),
+    900: Color(0xFF074D31),
     950: Color(0xFF053321),
   });
 
@@ -272,8 +272,8 @@ class SDGAColors {
     400: Color(0xFFFDB022),
     500: Color(0xFFF79009),
     600: Color(_yellowPrimary),
-    700: Color(0xFFB54707),
-    800: Color(0xFF93370C),
+    700: Color(0xFFB54708),
+    800: Color(0xFF93370D),
     900: Color(0xFF7A2E0E),
     950: Color(0xFF4E1D09),
   });
