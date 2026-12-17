@@ -45,18 +45,63 @@ class __StepState extends State<_Step> {
   bool get _selected =>
       (widget.index == widget.currentIndex && widget.selectedIndex == null) ||
       widget.index == widget.selectedIndex;
-  void _ensureVisible() {
+
+  /// Scrolls the nearest scroll view along the stepper's axis (not the
+  /// ones around it) to show this step.
+  ///
+  /// On first build ([initial]) it only scrolls when this step is out of
+  /// view while the stepper's start is in view, so a stepper further down a
+  /// page doesn't scroll the page when the page opens.
+  void _reveal({bool initial = false}) {
     if (!mounted) return;
-    Scrollable.ensureVisible(context, alignment: widget.scrollAlignment);
+    final ScrollableState? scrollable = Scrollable.maybeOf(
+      context,
+      axis: widget.direction,
+    );
+    final RenderObject? step = context.findRenderObject();
+    if (scrollable == null || step == null || !step.attached) return;
+    final ScrollPosition position = scrollable.position;
+    if (!position.hasContentDimensions || !position.hasViewportDimension) {
+      return;
+    }
+    if (initial) {
+      final RenderAbstractViewport? viewport = RenderAbstractViewport.maybeOf(
+        step,
+      );
+      final RenderObject? stepper = context
+          .findAncestorRenderObjectOfType<_RenderStepper>();
+      if (viewport == null || stepper == null) return;
+      final double pixels = position.pixels;
+      // The scroll offsets that put the step at the viewport's leading and
+      // trailing edges: the step is in full view between the two.
+      final double atLeading = viewport.getOffsetToReveal(step, 0).offset;
+      final double atTrailing = viewport.getOffsetToReveal(step, 1).offset;
+      final bool stepInView =
+          pixels >= math.min(atLeading, atTrailing) - precisionErrorTolerance &&
+          pixels <= math.max(atLeading, atTrailing) + precisionErrorTolerance;
+      final double stepperStart = viewport.getOffsetToReveal(stepper, 0).offset;
+      final bool stepperInView =
+          stepperStart >= pixels - precisionErrorTolerance &&
+          stepperStart <= pixels + position.viewportDimension;
+      if (stepInView || !stepperInView) return;
+      position.ensureVisible(step, alignment: widget.scrollAlignment);
+    } else {
+      position.ensureVisible(
+        step,
+        alignment: widget.scrollAlignment,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
   void initState() {
-    if (widget.index == widget.selectedIndex) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _ensureVisible());
-    } else if (widget.index == widget.currentIndex &&
-        widget.selectedIndex == null) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _ensureVisible());
+    if (widget.index == widget.selectedIndex ||
+        (widget.index == widget.currentIndex && widget.selectedIndex == null)) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _reveal(initial: true),
+      );
     }
 
     super.initState();
@@ -75,12 +120,7 @@ class __StepState extends State<_Step> {
             widget.selectedIndex == null) ||
         (widget.index == widget.selectedIndex &&
             widget.index != oldWidget.selectedIndex)) {
-      Scrollable.ensureVisible(
-        context,
-        alignment: widget.scrollAlignment,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
+      _reveal();
     }
 
     super.didUpdateWidget(oldWidget);

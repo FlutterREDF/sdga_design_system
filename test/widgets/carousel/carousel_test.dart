@@ -731,31 +731,28 @@ void main() {
       final previous = tester.getRect(_previousArrow);
       final next = tester.getRect(_nextArrow);
       expect(next.left, lessThan(previous.left));
-      expect(
-        find.descendant(
-          of: _nextArrow,
-          matching: find.byIcon(SDGAIconsStroke.arrowLeft01),
-        ),
-        findsOneWidget,
+      final Finder nextIcon = find.descendant(
+        of: _nextArrow,
+        matching: find.byIcon(SDGAIconsStroke.arrowRight01),
       );
-      expect(
-        find.descendant(
-          of: _previousArrow,
-          matching: find.byIcon(SDGAIconsStroke.arrowRight01),
-        ),
-        findsOneWidget,
+      final Finder previousIcon = find.descendant(
+        of: _previousArrow,
+        matching: find.byIcon(SDGAIconsStroke.arrowLeft01),
       );
+      expect(nextIcon, findsOneWidget);
+      expect(previousIcon, findsOneWidget);
+      expect(isMirrored(tester, nextIcon), isTrue);
+      expect(isMirrored(tester, previousIcon), isTrue);
     });
 
     testWidgets('LTR arrows point the other way', (tester) async {
       await _pump(tester, _carousel(style: SDGACarouselStyle.arrows));
-      expect(
-        find.descendant(
-          of: _nextArrow,
-          matching: find.byIcon(SDGAIconsStroke.arrowRight01),
-        ),
-        findsOneWidget,
+      final Finder nextIcon = find.descendant(
+        of: _nextArrow,
+        matching: find.byIcon(SDGAIconsStroke.arrowRight01),
       );
+      expect(nextIcon, findsOneWidget);
+      expect(isMirrored(tester, nextIcon), isFalse);
     });
 
     testWidgets('swiping right moves to the next slide', (tester) async {

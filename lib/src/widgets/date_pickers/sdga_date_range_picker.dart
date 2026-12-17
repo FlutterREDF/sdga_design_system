@@ -1934,7 +1934,11 @@ class _DayItemState extends State<_DayItem> {
       isSelected: isSelected,
     );
 
-    final String dayText = localizations.formatDecimal(widget.day.day);
+    final String dayText = formatCalendarDay(
+      widget.calendarDelegate,
+      widget.day,
+      localizations,
+    );
     final String semanticLabelSuffix = widget.isToday
         ? ', ${localizations.currentDateLabel}'
         : '';

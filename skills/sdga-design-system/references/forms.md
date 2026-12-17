@@ -15,9 +15,9 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid 
 4. [SDGATextField](#4-sdgatextfield)
 5. [SDGATextFormField](#5-sdgatextformfield)
 6. [Affixes: SDGAInputAffix, SDGAInputTextAffix, SDGAInputDropdownAffix](#6-affixes)
-7. [SDGADropdownInput and SDGADropdownItem](#7-sdgadropdowninput)
+7. [SDGADropdownInput, SDGADropdownItem and SDGADropdownFormField](#7-sdgadropdowninput)
 8. [SDGAAutocomplete](#8-sdgaautocomplete)
-9. [SDGAFileInput, SDGAFile and SDGAFileState](#9-sdgafileinput)
+9. [SDGAFileInput, SDGAFile, SDGAFileState and SDGAFileInputFormField](#9-sdgafileinput)
 10. [SDGARatingBar](#10-sdgaratingbar)
 11. [SDGACheckbox](#11-sdgacheckbox)
 12. [SDGARadio](#12-sdgaradio)
@@ -28,6 +28,7 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid 
 17. [Recipe: a validated form](#17-recipe-a-validated-form)
 18. [SDGASlider and SDGARangeSlider](#18-sdgaslider-and-sdgarangeslider)
 19. [SDGANumberInput and SDGANumberFormField](#19-sdganumberinput-and-sdganumberformfield)
+20. [SDGAOtpInput and SDGAOtpFormField](#20-sdgaotpinput-and-sdgaotpformfield)
 
 ---
 
@@ -76,7 +77,7 @@ SDGAInputDecoration copyWith({...same params...})
 | `large` (default) | 40px | `textMediumRegular` (16/24) | 16px / 24px |
 | `medium` | 32px | `textSmallRegular` (14/20) | 12px / 20px |
 
-The label, helper and error text and the 20px field icons are the same in both. Affixes (§6) and `SDGANumberInput`'s buttons (§19) follow the decoration's `size`; there is no size on the affix itself. `SDGADropdownInput` (§7) and `SDGAInputDatePickerFormField` take their own `size:`. Use `large` by default (it is the closer one to the 44 px touch target); `medium` is for dense desktop layouts such as filter panels.
+The label, helper and error text and the 20px field icons are the same in both. Affixes (§6) and `SDGANumberInput`'s buttons (§19) follow the decoration's `size`; there is no size on the affix itself. `SDGADropdownInput` (§7) and `SDGAInputDatePickerFormField` take their own `size:`; `SDGADatePickerFormField` (the tap-to-pick date field, [dates.md §7](dates.md#7-date-form-fields-sdgadatepickerformfield-and-sdgainputdatepickerformfield)) follows its decoration's `size`. Use `large` by default (it is the closer one to the 44 px touch target); `medium` is for dense desktop layouts such as filter panels.
 
 `enum SDGAInputDecorationStyle { filledDefault, filledLighter, filledDarker }`:
 - `filledDefault` has a stroke.
@@ -161,7 +162,8 @@ Applies to `SDGATextField`, `SDGATextFormField` and their `SDGAInputDecoration` 
 - Filled styles map to `SDGAInputDecorationStyle`: Default → `filledDefault`, Lighter → `filledLighter`, Darker → `filledDarker`. Pick one per screen and keep it; don't restyle the field's shape, radius, colours or spacing (checklist #34).
 - Errors go in `errorText` (via `validator` in forms) as text that says how to fix the input, not only a red border. The DGA "success feedback" icon is not exposed by the package.
 - Required states (Default, Hovered, Pressed, Focused, Read-only, Disabled) are built in. Don't remove the focus border; keyboard users need it.
-- Set `keyboardType` (`emailAddress`, `phone`, `number`) and `autofillHints` so the right keyboard opens. Fields must be reachable with Tab and Shift+Tab; use `textInputAction: TextInputAction.next` to move through a form.
+- Set `keyboardType` (`emailAddress`, `phone`, `number`) and `autofillHints` so the right keyboard opens.
+- **Digits from an Arabic keyboard:** a number pad set to Arabic types ٠-٩, which `FilteringTextInputFormatter.digitsOnly` (or a `[0-9]` filter) silently drops. Put `const SDGAWesternDigitsFormatter()` first in `inputFormatters`: it converts Eastern Arabic, Persian and full-width digits to 0-9 (and `٫` to `.`) as they are typed or pasted and keeps everything else, e.g. `inputFormatters: [const SDGAWesternDigitsFormatter(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)]` for a national ID. `SDGANumberInput`, `SDGAOtpInput` and `SDGAFilterSection.textRange` already convert digits themselves. Fields must be reachable with Tab and Shift+Tab; use `textInputAction: TextInputAction.next` to move through a form.
 - Keep the touch target and text size; don't shrink the field height (see [design-guidelines.md §4.5](design-guidelines.md#45-touch-targets)).
 
 #### DGA usage: multi-line (textarea)
@@ -235,7 +237,7 @@ SDGATextFormField(
 
 ## 6. Affixes
 
-Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. Their padding, text and icon size follow `SDGAInputDecoration.size` (§2). In the decoration, `prefixText: 'SAR'` creates an `SDGAInputTextAffix` for you.
+Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. Their padding, text and icon size follow `SDGAInputDecoration.size` (§2). In the decoration, `prefixText: 'https://'` creates an `SDGAInputTextAffix` for you. For an amount field, show the Riyal sign as the affix on its left: `SDGAInputAffix(child: Text(SDGARiyal.symbol))` as the `suffix` in Arabic and the `prefix` in English ([actions-and-display.md §28](actions-and-display.md#28-sdgaamount-and-the-riyal-sign)).
 
 ```dart
 enum SDGAInputAffixStyle { solid, subtle }   // solid = neutral background, subtle = transparent
@@ -258,7 +260,7 @@ SDGATextField(decoration: SDGAInputDecoration(
     selectedItem: _code,
     onSelected: (v) => setState(() => _code = v),
   ),
-  suffix: const SDGAInputTextAffix('SAR', style: SDGAInputAffixStyle.subtle),
+  suffix: const SDGAInputTextAffix('ext.', style: SDGAInputAffixStyle.subtle),
 ))
 ```
 
@@ -271,7 +273,7 @@ SDGATextField(decoration: SDGAInputDecoration(
 
 ## 7. SDGADropdownInput
 
-Use it to pick one or more values from a known list, with optional type-to-filter search. It is **not a FormField**; wrap it in `FormField<T>` to use it with `Form` validation (see §17).
+Use it to pick one or more values from a known list, with optional type-to-filter search. It is not a `FormField`; inside a `Form`, use `SDGADropdownFormField<T>` (single selection) or `SDGAMultiselectDropdownFormField<T>` (multiple selection), below and §17.
 
 ```dart
 SDGADropdownInput<T>({ ...common })                // single selection
@@ -334,6 +336,68 @@ SDGADropdownInput<String>(
 - `readOnly: true` keeps the field focusable but never opens the menu (tap or keyboard) and never changes the value; the searchable variant's text field is read-only too.
 - Selecting in multiselect leaves the menu open and keeps values in the same order as `items`.
 - Unlike the text-field decoration, the label, helper and error are **direct parameters** here.
+
+**SDGADropdownFormField** (`lib/src/widgets/inputs/sdga_dropdown_form_field.dart`) wraps a single-selection dropdown in a `FormField<T>`. It takes the same parameters as `SDGADropdownInput<T>()` except `initialSelection`/`error`/`errorText` (its `value` is its own: a value the parent holds, below), plus the form ones:
+
+```dart
+SDGADropdownFormField<T>({Key? key,   // not const; extends FormField<T>
+  T? value,                            // held by a parent; followed when it changes
+  T? initialValue,                     // not with value
+  required List<SDGADropdownItem<T>>? items,
+  ValueChanged<T?>? onSelected,        // user picks only, after the field's value changes
+  /* ...the SDGADropdownInput parameters: label, labelText, helper, helperText, hintText,
+     style, size, readOnly, addClearButton, onFilter, customizeSelectionText, ... */
+  FormFieldSetter<T>? onSaved, FormFieldValidator<T>? validator,
+  FormFieldErrorBuilder? errorBuilder,   // its widget goes to SDGADropdownInput.error
+  String? forceErrorText, bool enabled = true,   // false also disables the dropdown
+  AutovalidateMode? autovalidateMode, String? restorationId})
+```
+
+- The dropdown is driven by the field's value, so `reset()` shows `initialValue` again and clears the field when it is null (no need for the `Key` trick).
+- **Value held by a parent (cubit/bloc):** pass `value: state.city` instead of `initialValue`, and report picks in `onSelected`. The field follows `value` when it changes (`!=` the previous one): it takes it like `FormFieldState.setValue` and shows it, `null` clears it, `onSelected` is not called and it is not user interaction. Don't sync with `didChange` after the frame. If the parent doesn't change `value`, the user's pick stays; `reset()` returns to the current `value`. Unlike Material's deprecated `DropdownButtonFormField.value` (only an initial value), this one follows the parent.
+
+```dart
+BlocBuilder<AddressCubit, AddressState>(
+  builder: (context, state) => SDGADropdownFormField<String>(
+    labelText: 'المدينة',
+    items: cities,
+    value: state.city,
+    onSelected: context.read<AddressCubit>().citySelected,
+  ),
+)
+```
+- The validator's error replaces `helperText` and turns the border red, like `errorText`.
+
+**SDGAMultiselectDropdownFormField** (`lib/src/widgets/inputs/sdga_multiselect_dropdown_form_field.dart`) does the same for `SDGADropdownInput<T>.multiselect`, as a `FormField<List<T>>`. It takes the `.multiselect` parameters except `values`/`initialSelections`/`error`/`errorText` (it has its own `value` list: a value the parent holds, below), plus the form ones:
+
+```dart
+SDGAMultiselectDropdownFormField<T>({Key? key,   // not const; extends FormField<List<T>>
+  List<T>? value,                      // held by a parent; followed when its elements change
+  List<T>? initialValue,               // null is the same as []; not with value
+  required List<SDGADropdownItem<T>>? items,
+  ValueChanged<List<T>>? onMultiSelected,   // after the field's value changes
+  /* ...the SDGADropdownInput.multiselect parameters: label, labelText, helper, helperText, hintText,
+     style, size, readOnly, addClearButton, onFilter, customizeSelectionsText, ... */
+  FormFieldSetter<List<T>>? onSaved, FormFieldValidator<List<T>>? validator,
+  FormFieldErrorBuilder? errorBuilder, String? forceErrorText, bool enabled = true,
+  AutovalidateMode? autovalidateMode, String? restorationId})
+```
+
+```dart
+SDGAMultiselectDropdownFormField<String>(
+  label: const SDGALabel('اللغات', required: true),
+  hintText: 'اختر',
+  items: const [
+    SDGADropdownItem(value: 'ar', label: 'العربية'),
+    SDGADropdownItem(value: 'en', label: 'الإنجليزية'),
+  ],
+  validator: (v) => v == null || v.isEmpty ? 'الرجاء اختيار لغة واحدة على الأقل' : null,
+)
+```
+
+- Its value is never null: an empty (unmodifiable) list when nothing is selected, in the order of `items`. Still write validators as `v == null || v.isEmpty`, since the `FormFieldValidator` type is nullable.
+- `reset()` shows `initialValue` again (or clears the field); the error replaces `helperText` like the single-selection field.
+- `value: state.languages` follows a parent the same way as the single-selection field: a list whose elements differ (`listEquals`) replaces the field's value without calling `onMultiSelected`, `null` or `[]` clears it, and `reset()` returns to the current `value`.
 
 #### DGA usage
 
@@ -399,7 +463,8 @@ const SDGAFileInput<T>.single({Key? key, required Widget label, Widget? helperTe
   void Function(SDGAFile<T>)? onFilePressed, onRemoveFile, onReuploadFile,
   void Function(SDGAFile<T>)? onCancelUpload,   // the X while uploading; falls back to onRemoveFile
   void Function()? onBrowseFile,
-  Widget Function(BuildContext, SDGAFile<T>, WidgetBuilder)? fileWrapperBuilder})
+  Widget Function(BuildContext, SDGAFile<T>, WidgetBuilder)? fileWrapperBuilder,
+  String? errorText, Widget? error})       // an error with the whole input, shown below it
 const SDGAFileInput<T>.multiple({...same, Widget? icon, required List<SDGAFile<T>>? files})
 
 const SDGAFile<T>({required T file, required String filename, String? errorMessage,
@@ -431,6 +496,50 @@ SDGAFileInput<String>.multiple(
 - `uploadProgress` adds an `SDGAProgressBar` under the file name: the value and a percentage while `isUploading`, then a full green bar (or red with `errorMessage`) once the upload ends. Set it back to `null` to drop the bar after the upload. Without it, an uploading file shows only the spinner (the DGA default). Screen readers hear the value labelled with the file name.
 - The remove, cancel-upload and upload-again buttons have tooltips that double as their accessible labels; override them with the `*Tooltip` parameters.
 - `label` and `helperText` are **widgets**, not strings.
+- `errorText` (or a custom `error` widget, not both) is for the input as a whole (a missing required file, too many files). It shows below the input in the `SDGAInputHelper` error style and turns `.multiple`'s dashed border red. A problem with one file goes in that file's `errorMessage`.
+
+**SDGAFileInputFormField** (`lib/src/widgets/inputs/sdga_file_input_form_field.dart`) wraps the input in a `FormField<List<SDGAFile<T>>>` and keeps the files itself:
+
+```dart
+SDGAFileInputFormField<T>.single({Key? key, SDGAFile<T>? initialValue, required Widget label,
+  Widget? helperText, String? browseText,
+  FutureOr<SDGAFile<T>?> Function()? pickFile,          // run your picker; null result = cancelled
+  /* + the shared parameters below */})
+SDGAFileInputFormField<T>.multiple({Key? key, List<SDGAFile<T>>? initialValue, required Widget label,
+  Widget? icon, Widget? helperText, String? browseText,
+  FutureOr<List<SDGAFile<T>>?> Function()? pickFiles,   // picked files are added after the current ones
+  /* + the shared parameters below */})
+
+// shared:
+ValueChanged<List<SDGAFile<T>>>? onChanged,   // after a file is added, replaced (reupload) or removed
+void Function(SDGAFile<T>)? onFilePressed, onRemoveFile, onCancelUpload, onReuploadFile,
+fileWrapperBuilder, removeButtonTooltip, cancelUploadButtonTooltip, reuploadButtonTooltip,
+FormFieldSetter<List<SDGAFile<T>>>? onSaved, FormFieldValidator<List<SDGAFile<T>>>? validator,
+FormFieldErrorBuilder? errorBuilder, String? forceErrorText, bool enabled = true,
+AutovalidateMode? autovalidateMode, String? restorationId
+```
+
+```dart
+SDGAFileInputFormField<Uint8List>.multiple(
+  label: const SDGALabel('Supporting documents', required: true),
+  helperText: const Text('Up to 3 files, 2 MB each: PDF, JPG or PNG'),
+  pickFiles: _pickFiles,                                  // e.g. file_picker, mapped to SDGAFile
+  validator: (files) {
+    if (files == null || files.isEmpty) return 'الرجاء إرفاق مستند';
+    if (files.length > 3) return 'يمكنك إرفاق 3 ملفات كحد أقصى';
+    if (files.any((f) => f.file.lengthInBytes > 2 * 1024 * 1024)) {
+      return 'حجم الملف يتجاوز 2 ميجابايت، الرجاء اختيار ملف أصغر';
+    }
+    return null;
+  },
+  onSaved: (files) => _documents = files ?? const [],
+)
+```
+
+- The remove (and, while uploading, cancel) button removes the file from the field, then calls `onRemoveFile` (or `onCancelUpload`). `.single` replaces its file on each pick.
+- To show upload progress or an upload error on a file, give it `SDGAFile.advanced(getFileState: ...)`, whose state can change without replacing the file. To change the list yourself, call `didChange` through a `GlobalKey<FormFieldState<List<SDGAFile<T>>>>`.
+- `pickFile`/`pickFiles: null` or `enabled: false` disables the input.
+- "Upload again" works out of the box: when `onReuploadFile` is null, the reupload button of a failed file (`errorMessage` set, not uploading, `showReuploadButton: true`) opens `pickFile`/`pickFiles`, and the picked file replaces the failed one at the same position (`.multiple` puts all picked files there), then `onChanged` runs, so start the upload where you start it for the browse button. A cancelled pick keeps the failed file. Pass `onReuploadFile` only to handle it yourself (e.g. retry the same file's upload); then the field opens no picker and changes nothing.
 
 #### DGA usage
 
@@ -452,7 +561,8 @@ const SDGARatingBar({Key? key, SDGAWidgetSize size = SDGAWidgetSize.large,  // 3
   bool useBrandColors = false, bool allowFractions = true,
   ValueChanged<double>? onChanged,          // null => read-only display
   required double value,                    // assert 0..5
-  ValueChanged<bool>? onFocusChange, FocusNode? focusNode, bool autofocus = false})
+  ValueChanged<bool>? onFocusChange, FocusNode? focusNode, bool autofocus = false,
+  SemanticFormatterCallback? semanticFormatterCallback})  // screen-reader value text; default "3.0"
 ```
 
 ```dart
@@ -461,7 +571,8 @@ SDGARatingBar(value: _rating, onChanged: (r) => setState(() => _rating = r))
 
 **Gotchas**
 - It is controlled: rebuild with the new `value`.
-- With `allowFractions`, taps snap to 0.5 steps. The arrow keys and the accessibility increase/decrease actions go no lower than 0.5. Arrow direction follows RTL.
+- With `allowFractions`, taps snap to 0.5 steps. The arrow keys and the accessibility increase/decrease actions go no lower than 0.5 (1 with `allowFractions: false`), and from no rating there is nothing to decrease. Arrow direction follows RTL.
+- Pass `semanticFormatterCallback` so screen readers hear words instead of "3.0", for the value and the increase/decrease previews: `(v) => '${v.round()} من 5 نجوم'` (`showSDGARatingSheet` does this already).
 - It uses tap and horizontal-drag recognisers: tapping or sliding across the stars rates, and a vertical page scroll that starts on the stars does not.
 - Swapping `focusNode` between a node and null at runtime is safe.
 
@@ -506,6 +617,65 @@ SDGACheckbox.layout(
 - Every size works with `alertMessage`; on small/extraSmall the 24px alert icon slightly overhangs the box.
 - Long alert messages wrap. Helper and alert text start where the label does (8px after the control).
 - `readonly: true` shows the value in a muted control style but keeps the normal label colour. It has no tap action; semantics report it as enabled and read-only, not disabled. The same applies to `SDGARadio`.
+
+**SDGACheckboxFormField** (`lib/src/widgets/toggleables/sdga_checkbox_form_field.dart`) is a `FormField<bool>` around `SDGACheckbox.layout`, for a checkbox that must be validated, such as accepting the terms. The validator's error is shown as the checkbox's `alertMessage` (error type).
+
+```dart
+SDGACheckboxFormField({Key? key, bool? initialValue = false,   // null only with tristate
+  ValueChanged<bool?>? onChanged, bool tristate = false, bool readonly = false,
+  FocusNode? focusNode, bool autofocus = false, SDGAToggleableStyle style = SDGAToggleableStyle.brand,
+  SDGACheckBoxSize size = SDGACheckBoxSize.medium, String? semanticLabel,
+  bool disableRipple = false, bool disableFocusBorder = false,
+  Widget? label, String? labelText, String? helperText,   // label or labelText required
+  FormFieldSetter<bool>? onSaved, FormFieldValidator<bool>? validator,
+  FormFieldErrorBuilder? errorBuilder,   // shown below the checkbox instead of the alert row
+  String? forceErrorText, bool enabled = true,   // false also disables the checkbox
+  AutovalidateMode? autovalidateMode, String? restorationId})
+```
+
+```dart
+SDGACheckboxFormField(
+  labelText: 'أوافق على الشروط والأحكام',
+  validator: (v) => v == true ? null : 'الرجاء الموافقة على الشروط والأحكام',
+)
+```
+
+**SDGACheckboxGroupFormField** (`lib/src/widgets/toggleables/sdga_checkbox_group_form_field.dart`) is a `FormField<Set<T>>` for a multiple-choice question ("select all that apply"): it builds one `SDGACheckbox.layout` per option, with one error for the whole group below them (the same alert row as `SDGARadioGroupFormField`, lined up with the labels).
+
+```dart
+SDGACheckboxGroupFormField<T>({Key? key,   // not const; extends FormField<Set<T>>
+  required List<SDGACheckboxGroupOption<T>> options,   // values must be unique
+  Set<T>? initialValue,                  // null is the same as {}
+  ValueChanged<Set<T>>? onChanged,       // after the field's value changes
+  Widget? label, String? labelText,      // the group's label, shown above (only one)
+  String? semanticLabel,                 // the group's announced name; defaults to labelText or SDGALabel.text
+  String? helperText,                    // help for the whole group, below the label, read as its hint
+  bool readonly = false, SDGAToggleableStyle style = SDGAToggleableStyle.brand,
+  SDGACheckBoxSize size = SDGACheckBoxSize.medium, bool disableRipple = false,
+  EdgeInsetsGeometry errorPadding = const EdgeInsets.all(SDGANumbers.spacingXS),
+  FormFieldSetter<Set<T>>? onSaved, FormFieldValidator<Set<T>>? validator,
+  FormFieldErrorBuilder? errorBuilder,   // replaces the alert row
+  String? forceErrorText, bool enabled = true,   // false also disables every checkbox
+  AutovalidateMode? autovalidateMode, String? restorationId})
+
+const SDGACheckboxGroupOption<T>({required T value, Widget? label, String? labelText,
+  String? helperText, bool enabled = true})   // label or labelText required
+```
+
+```dart
+SDGACheckboxGroupFormField<Service>(
+  label: const SDGALabel('الخدمات المطلوبة', required: true),
+  options: [
+    for (final s in Service.values) SDGACheckboxGroupOption(value: s, labelText: s.label),
+  ],
+  validator: (v) => v == null || v.isEmpty ? 'الرجاء اختيار خدمة واحدة على الأقل' : null,
+)
+```
+
+- The value is never null: an unmodifiable set in the order of `options`, empty when nothing is checked.
+- Screen readers announce the group by its label (the visible label is not read twice), then each checkbox with its own label and checked state. Tab moves between the checkboxes and Space toggles them.
+- A disabled option (`enabled: false`) keeps its value in the set.
+- It takes options rather than checkbox children so the group owns every checkbox's `value` and `onChanged`; for a custom layout of checkboxes, wrap them in your own `FormField<Set<T>>`.
 
 #### DGA usage
 
@@ -558,6 +728,53 @@ RadioGroup<Gender>(
 - `groupRegistry` takes the place of a `RadioGroup` ancestor, for custom group logic (a `RadioGroupRegistry<T>`).
 - The group's `onChanged` is not called when the radio is already selected, unless `toggleable: true`; then a second tap calls it with `null`.
 - The radio is a fixed 32px. It has no `semanticLabel` parameter.
+
+**SDGARadioGroupFormField** (`lib/src/widgets/toggleables/sdga_radio_group_form_field.dart`) is a `FormField<T>` that puts `child` in a `RadioGroup<T>` holding the field's value, so the radios join `Form` validation. The validator's error is shown once for the group, below `child`, in the same alert style as `SDGARadio.layout`'s `alertMessage`.
+
+```dart
+SDGARadioGroupFormField<T>({Key? key, required Widget child, T? initialValue,
+  ValueChanged<T?>? onChanged,   // after the field's value changes
+  Widget? label, String? labelText,   // the group's label above the radios; one of the two
+  String? semanticLabel,              // the group's name for screen readers (default: labelText / SDGALabel.text)
+  String? helperText,                 // help for the whole group, below the label, read as the group's hint
+  EdgeInsetsGeometry errorPadding = const EdgeInsets.all(SDGANumbers.spacingXS),
+  FormFieldSetter<T>? onSaved, FormFieldValidator<T>? validator,
+  FormFieldErrorBuilder? errorBuilder, String? forceErrorText,
+  bool enabled = true,   // false disables every SDGARadio/SDGARadioListTile in child + stops autovalidation
+  AutovalidateMode? autovalidateMode, String? restorationId})
+```
+
+```dart
+SDGARadioGroupFormField<Delivery>(
+  label: const SDGALabel('طريقة الاستلام', required: true),
+  helperText: 'يمكنك تغييرها حتى اعتماد الطلب.',
+  validator: (v) => v == null ? 'الرجاء اختيار طريقة الاستلام' : null,
+  onSaved: (v) => _delivery = v,
+  child: Column(children: [
+    for (final d in Delivery.values) SDGARadio<Delivery>.layout(value: d, labelText: d.label),
+  ]),
+)
+```
+
+For a plain list of options, `SDGARadioGroupFormField.options` builds the radios for you: one `SDGARadio<T>.layout` per `SDGARadioGroupOption<T>` (`value`, `label`/`labelText`, `helperText`, `enabled = true`; one of `label`/`labelText` required). It takes the same parameters as the default constructor minus `child`, plus `bool readonly = false`, `SDGAToggleableStyle style = SDGAToggleableStyle.brand` and `bool toggleable = false` for every radio. Option values must be unique (asserted).
+
+```dart
+SDGARadioGroupFormField<Delivery>.options(
+  label: const SDGALabel('طريقة الاستلام', required: true),
+  options: [
+    for (final d in Delivery.values)
+      SDGARadioGroupOption(value: d, labelText: d.label, enabled: d != Delivery.mail),
+  ],
+  validator: (v) => v == null ? 'الرجاء اختيار طريقة الاستلام' : null,
+  onSaved: (v) => _delivery = v,
+)
+```
+
+- Prefer `.options` unless you need `SDGARadioListTile`s or a custom layout in `child`.
+- Don't add your own `RadioGroup` inside `child`; the radios take no `groupValue`/`onChanged`.
+- Give the group its question in `label`/`labelText`, not in an `SDGALabel` above the field: the field's label names the group for screen readers and lines up with the radios. Each radio keeps its own label and helper text (`SDGARadio.layout(labelText:, helperText:)`).
+- `enabled: false` disables every `SDGARadio` and `SDGARadioListTile` in `child` (greyed out, not focusable, announced as disabled), whatever their own `enabled`. To disable only some options, set their own `enabled: false`.
+- The default `errorPadding` lines the message up with `SDGARadio.layout` labels. Under `SDGARadioListTile`s, use `EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD, vertical: SDGANumbers.spacingXS)`.
 
 #### DGA usage
 
@@ -696,13 +913,42 @@ const SDGAInputDecorator({Key? key, required SDGAInputDecoration decoration, Tex
 
 ## 17. Recipe: a validated form
 
-- `SDGATextFormField` is the only form field type in this area.
-- Wrap the dropdown and the checkbox in `FormField<T>` and pass `state.errorText` into their own error slots:
-  - Dropdown: `errorText`.
-  - Checkbox: `alertMessage`.
-- Call `didChange` from their callbacks.
+Every field type has a form field that joins `Form` validation and shows its error in its own DGA style:
+
+| Field | Form field | Value | Error shown as |
+|---|---|---|---|
+| `SDGATextField` | `SDGATextFormField` (§5) | `String` | decoration `errorText` |
+| `SDGANumberInput` | `SDGANumberFormField` (§19) | `num?` | decoration `errorText` |
+| `SDGADropdownInput` (single) | `SDGADropdownFormField<T>` (§7) | `T?` | `errorText` (replaces the helper) |
+| `SDGADropdownInput.multiselect` | `SDGAMultiselectDropdownFormField<T>` (§7) | `List<T>` (empty when none) | `errorText` (replaces the helper) |
+| `SDGARadio` / `SDGARadioListTile` | `SDGARadioGroupFormField<T>` (§12) | `T?` | one alert row under the group |
+| `SDGACheckbox.layout` | `SDGACheckboxFormField` (§11) | `bool?` | the checkbox `alertMessage` |
+| a group of `SDGACheckbox.layout`s (select all that apply) | `SDGACheckboxGroupFormField<T>` (§11) | `Set<T>` (empty when none) | one alert row under the group |
+| `SDGAFileInput` | `SDGAFileInputFormField<T>` (§9) | `List<SDGAFile<T>>` | `errorText` under the input |
+| `SDGAOtpInput` | `SDGAOtpFormField` (§20) | `String` | decoration `errorText` |
+| date (tap to pick, Gregorian or Hijri) | `SDGADatePickerFormField<T>` ([dates.md §7](dates.md#7-date-form-fields-sdgadatepickerformfield-and-sdgainputdatepickerformfield)) | `T` (`DateTime` or `HijriDateTime`) | decoration `errorText` |
+
+All of them extend `FormField` and take `initialValue`, `validator`, `onSaved`, `errorBuilder`, `forceErrorText`, `enabled`, `autovalidateMode` and `restorationId` like Flutter's `FormField`, and `FormState.reset()` puts `initialValue` back on screen. The exception is `SDGADatePickerFormField`: it takes `initialDate` instead of `initialValue` and has no `restorationId`. When the date lives in a cubit or bloc, pass it as `value:` instead of `initialDate` (not both) rather than calling `didChange` after the frame: the field follows `value` when it changes (compared with `==`, null included), without calling `onChanged` or counting as a user interaction, keeps a picked date until `value` changes again, and `reset()` returns to the current `value`. Its value may be outside `firstDate`–`lastDate` (an old record is shown and validated as is; the picker then opens on the closest date it accepts). `readOnly: true` shows the value like a read-only text field: focusable and read by screen readers (not as a button), still validated and saved, never opens the picker. Both `value` and `readOnly` are on `SDGADatePickerFormField.hijri` too, and `SDGADropdownFormField` (`value`) and `SDGAMultiselectDropdownFormField` (`value` list) follow a parent the same way (§7).
+
+**Invalid without a message.** A validator that returns an empty string (`''`) marks the field invalid (`FormState.validate()` is false, the field shows its error state: a red border on inputs and the file input, the helper text hidden) but shows **no message and leaves no space for one**. Use it when the message is shown elsewhere: a file row that already shows its own `errorMessage`, a group of fields with one message under the last, a summary above the form. Don't use `errorBuilder: (_, _) => const SizedBox.shrink()` for this. An `errorBuilder` still gets the empty string, so it decides what to show.
+
+For anything else (a slider, a rating bar, a custom layout of checkboxes), wrap it in `FormField<T>`, pass `state.errorText` into its error slot and call `state.didChange` from its callback.
+
+`SDGAInputDatePickerFormField` (a typed date) follows Flutter's `InputDatePickerFormField` instead: `initialDate`, `onDateSaved`, `errorFormatText`, `errorInvalidText`.
+
+`FormState.validate()` shows every error but doesn't scroll. On a long form, bring the first invalid field into view: `validateGranularly()` validates like `validate()` and returns the failing fields in the order they were first built (top to bottom in a `SingleChildScrollView` column; a lazy `ListView` only knows the fields it has built).
 
 ```dart
+final Set<FormFieldState<Object?>> invalid = _formKey.currentState!.validateGranularly();
+if (invalid.isNotEmpty) {
+  Scrollable.ensureVisible(invalid.first.context, alignment: 0.1, duration: const Duration(milliseconds: 300));
+  return;
+}
+```
+
+```dart
+// Delivery is an enum with a `label` getter; _pickFiles runs your file picker and
+// returns the picked files as List<SDGAFile<String>>? (null when cancelled).
 class SignupForm extends StatefulWidget {
   const SignupForm({super.key});
   @override
@@ -713,7 +959,8 @@ class _SignupFormState extends State<SignupForm> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   String? _city;
-  bool _agree = false;
+  Delivery? _delivery;
+  List<SDGAFile<String>> _documents = const [];
 
   static const _cities = [
     SDGADropdownItem(value: 'RUH', label: 'Riyadh'),
@@ -730,7 +977,7 @@ class _SignupFormState extends State<SignupForm> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      // send _name.text, _city, _agree
+      // send _name.text, _city, _delivery, _documents
     }
   }
 
@@ -753,33 +1000,40 @@ class _SignupFormState extends State<SignupForm> {
             validator: (v) => (v == null || v.trim().length < 3) ? 'Enter your full name' : null,
           ),
           const SizedBox(height: SDGANumbers.spacingXL),
-          FormField<String>(
-            initialValue: _city,
+          SDGADropdownFormField<String>(
+            label: const SDGALabel('City', required: true, size: SDGALabelSize.large),
+            hintText: 'Select',
+            helperText: 'Where you currently live',   // the error replaces it while invalid
+            items: _cities,
             validator: (v) => v == null ? 'Select a city' : null,
             onSaved: (v) => _city = v,
-            builder: (state) => SDGADropdownInput<String>(
-              label: const SDGALabel('City', required: true, size: SDGALabelSize.large),
-              hintText: 'Select',
-              helperText: 'Where you currently live',
-              errorText: state.errorText,          // replaces helperText while invalid
-              items: _cities,
-              initialSelection: state.value,       // uncontrolled; see the gotcha in §7
-              onSelected: state.didChange,
-            ),
           ),
           const SizedBox(height: SDGANumbers.spacingXL),
-          FormField<bool>(
-            initialValue: _agree,
-            validator: (v) => v == true ? null : 'You must accept the terms',
-            onSaved: (v) => _agree = v ?? false,
-            builder: (state) => SDGACheckbox.layout(
-              value: state.value ?? false,
-              labelText: 'I accept the terms and conditions',
-              helperText: 'Read the terms before continuing',
-              alertMessage: state.errorText,       // wraps when long
-              alertType: SDGAAlertType.error,
-              onChanged: (v) => state.didChange(v),
-            ),
+          const SDGALabel('Delivery method', required: true, size: SDGALabelSize.large),
+          const SizedBox(height: SDGANumbers.spacingMD),
+          SDGARadioGroupFormField<Delivery>(
+            validator: (v) => v == null ? 'Choose a delivery method' : null,
+            onSaved: (v) => _delivery = v,
+            child: Column(children: [
+              for (final d in Delivery.values)
+                SDGARadio<Delivery>.layout(value: d, labelText: d.label),
+            ]),
+          ),
+          const SizedBox(height: SDGANumbers.spacingXL),
+          SDGAFileInputFormField<String>.multiple(
+            label: const SDGALabel('Supporting documents', required: true),
+            helperText: const Text('Up to 3 files'),
+            pickFiles: _pickFiles,                 // your picker, returns List<SDGAFile<String>>?
+            validator: (files) => files == null || files.isEmpty
+                ? 'Attach a document'
+                : files.length > 3 ? 'Attach up to 3 files' : null,
+            onSaved: (files) => _documents = files ?? const [],
+          ),
+          const SizedBox(height: SDGANumbers.spacingXL),
+          SDGACheckboxFormField(
+            labelText: 'I accept the terms and conditions',
+            helperText: 'Read the terms before continuing',
+            validator: (v) => v == true ? null : 'You must accept the terms',   // shown as alertMessage
           ),
           const SizedBox(height: SDGANumbers.spacing2XL),
           SDGAButton(onPressed: _submit, child: const Text('Submit')),
@@ -792,12 +1046,12 @@ class _SignupFormState extends State<SignupForm> {
 
 Notes on the recipe:
 - `SDGANumbers` spacing tokens: XS = 4, SM = 6, MD = 8, LG = 12, XL = 16, 2XL = 20, 3XL = 24. Use them for gaps between fields.
-- `FormState.reset()` resets the `FormField` values, but the uncontrolled dropdown (`initialSelection`) keeps its internal selection. To reset it visually, drive it controlled (`value: state.value`; it clears once it has had a non-null value) or give it a new `Key`.
-- For a server-side error on a text field, pass `forceErrorText:` to `SDGATextFormField`. For the dropdown, pass your own `errorText`.
+- `FormState.reset()` resets every field above, on screen too. (If you wrap a bare `SDGADropdownInput` in your own `FormField`, drive it with `value: state.value`, not `initialSelection`, or reset won't clear it.)
+- For a server-side error on any of these fields, pass `forceErrorText:`.
 - To mark a field as required, use `SDGALabel(required: true)`. This only draws the red `*`; you still need a validator.
 
 **DGA error messages** (checklist #43 error handling, #42 terminology):
-- Show every field error the same way and in the same place: in the field's own slot (`validator`/`errorText` for text fields and dropdowns, `alertMessage` for toggleables). Don't report some field errors in a toast or dialog and others under the field.
+- Show every field error the same way and in the same place: in the field's own slot (the form fields above do this; `errorText` for text fields, dropdowns and file inputs, `alertMessage` for toggleables). Don't report some field errors in a toast or dialog and others under the field.
 - Keep the field's error text non-empty. A `maxLength` overflow sets an empty error, so add a validator message for the length too.
 - Write messages clear, short and in one consistent style that says what to do, for example "الرجاء إدخال البريد الإلكتروني" (Please enter your email address).
 - Use one pattern per kind of error across the app: missing text → "الرجاء إدخال …", missing selection → "الرجاء اختيار …", consent → "الرجاء الموافقة على الشروط والأحكام", wrong format → name the format and give an example ("صيغة البريد الإلكتروني غير صحيحة، مثال: name@example.com").
@@ -843,7 +1097,7 @@ SDGARangeSlider({Key? key,                  // not const
 | `labelText` | Field label above the track, drawn with `SDGALabel` (medium for small, large for medium size). Screen readers announce it as the slider's label (for the range slider, as the label of the group of thumbs). |
 | `helperText` | Hint below the track, after DGA's "?" help icon (`SDGAIconsStroke.helpCircle`, 16 px). |
 | `showValue` / `showValues` | The current value after the track (single), or the start value before and the end value after it (range). The text reserves the width of the formatted `min`/`max` so the track doesn't change length while dragging. It is hidden from screen readers because the slider announces its value. |
-| `valueFormatter` | Formats the side value(s). Default: as many decimals as the step needs (up to 2) when `divisions` is set; otherwise 0 for a range of 100 or more, 1 for 10 or more, else 2. Pass one to add units ("٥٠ كم", "SAR 200"). |
+| `valueFormatter` | Formats the side value(s). Default: as many decimals as the step needs (up to 2) when `divisions` is set; otherwise 0 for a range of 100 or more, 1 for 10 or more, else 2. Pass one to add units ("٥٠ كم"); for amounts, `SDGAAmount.formatWithSymbol` ("⃁ 200", the sign on the left in both languages). |
 | `semanticFormatterCallback` | What accessibility tools announce. Defaults to `valueFormatter`'s text, not Flutter's percentage. |
 | `size` | `small`: 4 px track, 12 px thumb. `medium`: 8 px track, 16 px thumb, larger label and helper text. `SDGAWidgetSize.large` fails an assert (renders as medium in release). |
 
@@ -860,8 +1114,11 @@ SDGARangeSlider(
   labelText: 'نطاق السعر',
   min: 0, max: 1000, divisions: 20,
   values: _price,                       // RangeValues(200, 600)
-  labels: RangeLabels('${_price.start.round()}', '${_price.end.round()}'),
-  valueFormatter: (v) => '${v.round()} ر.س',
+  labels: RangeLabels(SDGAAmount.formatWithSymbol(_price.start.round()),
+      SDGAAmount.formatWithSymbol(_price.end.round())),
+  valueFormatter: (v) => SDGAAmount.formatWithSymbol(v.round()),  // "⃁ 200"
+  // Read as "200 ريال سعودي", not the sign.
+  semanticFormatterCallback: (v) => SDGAAmount.semanticsLabelOf(context, v.round()),
   onChanged: (r) => setState(() => _price = r),
 )
 ```
@@ -885,7 +1142,7 @@ DGA "Slider".
 - Anatomy: label → `labelText`; helper text → `helperText`; value label → `showValue`/`showValues` with `valueFormatter`; the bubble while dragging → `label`/`labels` (discrete only). Separate min/max labels at the track ends are not exposed by the package; put the range in `helperText` ("من ٠ إلى ١٠٠") if users need it.
 - Always give a visible `labelText` that names what is adjusted ("مستوى الصوت"), so screen readers announce it with the value. Without one, wrap the slider in `Semantics(label: ...)`.
 - Format values with units in `valueFormatter`; the same text is announced, so it reads naturally (for example "٥٠ كم" rather than a bare number or a percentage).
-- Use `divisions` when only certain values are valid (steps of 50 SAR); it also makes each arrow press one step and enables the value bubble.
+- Use `divisions` when only certain values are valid (steps of 50 riyals); it also makes each arrow press one step and enables the value bubble.
 - States: Default, Hovered, Focused and Dragged are built in; Disabled → `onChanged: null`. There is no error or read-only state.
 - Accessibility: each thumb is focusable with a visible focus ring, and the range slider's thumbs are separate nodes that announce their own values. The 24 px row meets the WCAG 2.2 minimum target size; give the slider room above and below on touch screens (design-guidelines.md §4.5).
 
@@ -987,10 +1244,112 @@ SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
 #### DGA usage
 
 DGA "Number Input".
-- Use it when the user needs an exact number in a small or bounded range and adjusting by a fixed step helps (quantity, number of guests, years of experience). For an approximate value where the position matters (a distance radius, a price range), use `SDGASlider` / `SDGARangeSlider` (§18). For numbers that are really identifiers or codes (national ID, phone, IBAN, OTP), use `SDGATextField` / `SDGATextFormField` with `keyboardType: TextInputType.number`; +/- steps make no sense there. For a large unbounded amount, a plain text field with a currency suffix (§6) is often clearer.
+- Use it when the user needs an exact number in a small or bounded range and adjusting by a fixed step helps (quantity, number of guests, years of experience). For an approximate value where the position matters (a distance radius, a price range), use `SDGASlider` / `SDGARangeSlider` (§18). For numbers that are really identifiers (national ID, phone, IBAN), use `SDGATextField` / `SDGATextFormField` with `keyboardType: TextInputType.number`; +/- steps make no sense there. For a verification code or a PIN, use `SDGAOtpInput` / `SDGAOtpFormField` (§20). For a large unbounded amount, a plain text field with a currency suffix (§6) is often clearer.
 - Anatomy: label → `decoration.label`/`labelText`; input field → the typed text; increment (+) and decrement (-) buttons → built in (`showButtons`); placeholder → `hintText` (an example such as "0", not a label); helper text → `helperText`, used to state the allowed range ("من ١ إلى ٨").
 - Set `step` to the increment DGA describes (+1 by default); use `decimalPlaces` only when fractions are meaningful.
 - States: Default, Hovered, Pressed and Focused are built in; Read-only → `readOnly: true`; Disabled → `enabled: false`. The error state comes from `errorText` or, in a form, `validator`.
 - Validation: tell the user the limits before they make a mistake (helper text), and when the value is out of range, say what is allowed rather than "invalid" (see the wording rules in §17). Clamping on blur fixes the value, but the message should still explain why it changed.
 - Accessibility: always give a visible label; it is announced with the value. DGA's spinbutton role is covered by the increase/decrease semantics actions and the Up/Down keys; `aria-valuemin`/`max` have no Flutter equivalent, so put the range in `helperText`. Keep the focus border (built in).
 - Touch: the default (`SDGAInputSize.large`) 56×40 px buttons meet the WCAG 2.2 minimum target size; keep that size on phones rather than `medium` (44×32) (design-guidelines.md §4.5).
+
+## 20. SDGAOtpInput and SDGAOtpFormField
+
+Use it for a one-time verification code sent by SMS (sign in, confirming a phone number or an action) and for a short numeric PIN. It shows one cell per digit, drawn with the text field's tokens (fill, border, focus line, error, disabled; §2), over a single invisible `EditableText` that holds the whole code. So SMS autofill, paste, the numeric keyboard, backspace and screen readers work as for one text field. `SDGAOtpFormField` wraps it in a `FormField<String>`. There is no DGA component for it; the look follows the DGA text input. Source: `lib/src/widgets/inputs/sdga_otp_input.dart`.
+
+```dart
+const SDGAOtpInput({Key? key,
+  int length = 6,                           // number of digits and cells; assert > 0
+  TextEditingController? controller,        // text = digits entered so far; clear() empties the cells
+  FocusNode? focusNode,
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  bool? enabled,                            // overrides decoration.enabled
+  bool readOnly = false, bool autofocus = false,
+  bool obscureText = false, String obscuringCharacter = '•',   // PIN
+  TextInputAction? textInputAction = TextInputAction.done,
+  Iterable<String>? autofillHints = const [AutofillHints.oneTimeCode],
+  ValueChanged<String>? onChanged,
+  ValueChanged<String>? onCompleted,        // the user filled the last cell
+  ValueChanged<String>? onSubmitted,        // keyboard action button
+  String? semanticLabel,                    // default: labelText, else "Verification code" / "رمز التحقق"
+  TextAlign textAlign = TextAlign.start})   // lines up label, cells and helper/error; center when the screen centers its content
+
+SDGAOtpFormField({Key? key,                 // not const; extends FormField<String>
+  TextEditingController? controller, String? initialValue,   // not both
+  int length = 6, FocusNode? focusNode,
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  bool? enabled, bool readOnly = false, bool autofocus = false,
+  bool obscureText = false, String obscuringCharacter = '•',
+  TextInputAction? textInputAction = TextInputAction.done,
+  Iterable<String>? autofillHints = const [AutofillHints.oneTimeCode],
+  ValueChanged<String>? onChanged, ValueChanged<String>? onCompleted,
+  ValueChanged<String>? onSubmitted, String? semanticLabel,
+  TextAlign textAlign = TextAlign.start,
+  FormFieldSetter<String>? onSaved, FormFieldValidator<String>? validator,
+  FormFieldErrorBuilder? errorBuilder,     // assert: not together with decoration.errorText
+  String? forceErrorText, AutovalidateMode? autovalidateMode,
+  String? restorationId})                  // restores the code, like TextFormField
+
+static String SDGAOtpInput.normalize(String text, int length)  // what the field keeps of a text
+```
+
+| Param | Notes |
+|---|---|
+| `length` | 6 by default (SMS codes); 4 for most PINs. Match what the backend sends. |
+| `decoration` | `labelText`/`label`, `helperText`/`helper`, `errorText`/`error` (+ `*MaxLines`), `size`, `style` and `enabled` apply. `hintText`, prefixes, suffixes and the counter don't (assert). |
+| `onCompleted` | Called once the last cell is filled (typed, pasted or autofilled). Use it to verify the code without a button tap; keep a Verify button too, for users who correct a digit. |
+| `obscureText` | Filled cells show `obscuringCharacter`; screen readers don't read the digits. Pass `autofillHints: const []` for a PIN the user makes up. |
+| `textAlign` | `start` (default) lines the label, cells and helper/error up at the start, like the other fields of a form; `center` centers all three (the icon and text of the helper move together; custom `label`/`helper`/`error` widgets too), for a screen that centers its content. Not `justify`. |
+| `controller` | Text set on it is cleaned up like typed text. Call `clear()` after a wrong code if the user should retype it. |
+
+```dart
+// Verification code step: verify on completion, show the error under the cells.
+SDGAOtpInput(
+  controller: _code,
+  autofocus: true,
+  textAlign: TextAlign.center, // only if the screen centers its content
+  decoration: SDGAInputDecoration(errorText: _codeError, errorMaxLines: 2),
+  onChanged: (_) {
+    if (_codeError != null) setState(() => _codeError = null); // clear on edit
+  },
+  onCompleted: (code) {
+    if (!_verifying) _verify(code); // not sent twice while it is checked
+  },
+)
+SDGAButton(
+  onPressed: _verifying ? null : () {
+    if (_code.text.length < 6) {
+      setState(() => _codeError = 'أدخل الرمز المكوّن من 6 أرقام');
+    } else {
+      _verify(_code.text); // sets _verifying while waiting; _codeError = 'الرمز غير صحيح…' when rejected
+    }
+  },
+  child: const Text('تحقق'),
+)
+
+// A 4-digit PIN in a form.
+SDGAOtpFormField(
+  length: 4,
+  obscureText: true,
+  autofillHints: const [],
+  decoration: const SDGAInputDecoration(label: SDGALabel('الرقم السري', required: true)),
+  validator: (v) => (v?.length ?? 0) < 4 ? 'أدخل الأرقام الأربعة' : null,
+  onSaved: (v) => _pin = v,
+)
+```
+
+**Gotchas**
+- Input: digits only, up to `length`. Eastern Arabic (٠-٩), Persian (۰-۹) and full-width digits become Western digits; everything else is dropped, so pasting "رمزك: ١٢٣٤٥٦" fills `123456`. A paste or autofill that brings a whole code replaces the digits already entered; a shorter one is appended (up to `length`); text with no digit leaves the code as it was.
+- Paste: long-press (or right-click) the cells for a Paste menu (shown only when the clipboard has text), or Ctrl/Cmd+V; both paste the same way. The keyboard's own clipboard and "From Messages" suggestions also work.
+- The caret always stays after the last digit: the next digit goes into the first empty cell, which shows the focus border and focus line. Tapping a cell doesn't move it; backspace clears from the last digit. A keyboard selection (Shift+arrow keys) collapses to the end; only a select-all (Ctrl/Cmd+A) is kept, shown as focus on every filled cell, and the next digit, a paste or a backspace replaces the whole code.
+- While the code is being checked, pass `onPressed: null` to Verify and ignore `onCompleted`, so the code isn't sent twice.
+- Direction: the cells are always laid out left to right (a code is read like a number), also in Arabic. The label and the helper/error text follow the reading direction.
+- Layout: each cell is a square as high as a text field of the same `size` (40 px large, 32 px medium) with 8 px between cells; the cells shrink to fit a narrow width and grow with the text scale. The widget takes the full available width, so an error appearing never moves or resizes it, and the label, helper and error texts get that whole width however short the code is (one line with an ellipsis unless `helperMaxLines`/`errorMaxLines` is set, like every SDGA input). Don't wrap it in `Center` to center the cells: the field already fills the width, so use `textAlign: TextAlign.center`. Only taps on the cells focus the field. In an unbounded width (a horizontal scroll view, a `Row` child without `Expanded`) it is as wide as its cells or its texts, whichever is wider. It answers intrinsic sizes, so it works as an `AlertDialog`'s `content` and inside `IntrinsicWidth`/`IntrinsicHeight`.
+- Semantics: one text field, labelled with `semanticLabel` / `labelText` / "Verification code" and with the hint "6 digits" ("6 أرقام"), from `SDGALocalizations.otpInputLabel` and `otpInputDigitCount`. The cells themselves are hidden from screen readers. An error marks the field invalid and the error text is a live region, as for text fields.
+- `SDGAOtpFormField`: its value is the code the cells show, so an `initialValue` (or controller text) like "١٢٣٤٥" with `length: 4` gives `1234` to the validator and `onSaved`. `reset()` restores that initial value and then calls `onChanged`. With a `restorationId`, the code is restored with the app (in a restoration scope). Changes made through its `controller` (such as `clear()`) update the form value. `errorBuilder` and `forceErrorText` work as in `SDGATextFormField` (§5).
+
+#### Usage
+
+- Say where the code was sent above the field (a heading and the masked destination, see screen-patterns.md §3), and offer a resend action with a countdown below it.
+- Error: say what to do ("الرمز غير صحيح. تحقق منه وحاول مرة أخرى."), clear the error as soon as the user edits the code, and don't clear the digits unless the code expired. After several failures, say how long to wait (DGA wording rules in §17).
+- Don't set a short timeout on the screen without warning, and don't move the focus away when the code is complete; let `onCompleted` submit, and keep the Verify button for corrections.
+- Accessibility: the field is one control with one label, so give it a visible label or a heading right above it. Keep `AutofillHints.oneTimeCode` for SMS codes (WCAG 2.2 accessible authentication: the user doesn't have to transcribe the code).

@@ -39,13 +39,8 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
         onTap: () {},
         subtitle: _showDescription ? Text(l10n.listTileSubtitle) : null,
         leading: _leadingIcon ? const Icon(SDGAIconsStroke.userAccount) : null,
-        // An arrow that points forward in both directions.
         trailing: _trailingIcon
-            ? Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? SDGAIconsStroke.arrowLeft01
-                    : SDGAIconsStroke.arrowRight01,
-              )
+            ? const Icon(SDGAIconsStroke.arrowRight01)
             : null,
       ),
       _ListType.radioTile => _buildRadioTiles(),

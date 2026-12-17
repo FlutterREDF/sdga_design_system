@@ -1,6 +1,6 @@
 name: sdga_design_system
 description: "A comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines."
-version: 1.4.0
+version: 1.5.0
 maintainer: OGhareeb
 homepage: https://design.dga.gov.sa/
 repository: https://github.com/FlutterREDF/sdga_design_system
@@ -19,13 +19,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Used only by lib/testing.dart (SDGATestApp's Material and Cupertino
+  # localizations), which the main library doesn't export.
+  flutter_localizations:
+    sdk: flutter
   intl: ^0.20.2
-  sdga_icons: ^1.0.0
+  sdga_icons: ^1.1.0
 
 dev_dependencies:
   flutter_test:
-    sdk: flutter
-  flutter_localizations:
     sdk: flutter
   flutter_lints: ^6.0.0
 
@@ -46,4 +48,21 @@ flutter:
         - asset: fonts/IBMPlexSansArabic-ExtraLight.ttf
           weight: 200
         - asset: fonts/IBMPlexSansArabic-Thin.ttf
+          weight: 100
+    # The Saudi Riyal sign (U+20C1) from Fasila Sans (SIL OFL 1.1, see
+    # fonts/SDGARiyal-OFL.txt), in IBM Plex Sans Arabic's weights.
+    - family: SDGARiyal
+      fonts:
+        - asset: fonts/SDGARiyal-Bold.ttf
+          weight: 700
+        - asset: fonts/SDGARiyal-SemiBold.ttf
+          weight: 600
+        - asset: fonts/SDGARiyal-Medium.ttf
+          weight: 500
+        - asset: fonts/SDGARiyal-Regular.ttf
+        - asset: fonts/SDGARiyal-Light.ttf
+          weight: 300
+        - asset: fonts/SDGARiyal-ExtraLight.ttf
+          weight: 200
+        - asset: fonts/SDGARiyal-Thin.ttf
           weight: 100

@@ -100,13 +100,15 @@ Future<void> openFromNavigation(WidgetTester tester, CatalogEntry entry) async {
 /// Checks that the app bar shows [entry]'s title and its page is built.
 void expectPageShown(WidgetTester tester, CatalogEntry entry) {
   final l10n = l10nOf(tester);
-  expect(
-    find.descendant(
-      of: find.byType(SDGAAppBar),
-      matching: find.text(entry.title(l10n)),
-    ),
-    findsOneWidget,
+  // The shell's own app bar: a screen pattern's page shows another one, with
+  // its own title, in its preview.
+  final Scaffold shell = tester.widget(
+    find
+        .descendant(of: find.byType(HomePage), matching: find.byType(Scaffold))
+        .first,
   );
+  final title = (shell.appBar! as SDGAAppBar).title! as Text;
+  expect(title.data, entry.title(l10n));
   expect(find.byType(CatalogEntryScope), findsOneWidget);
 }
 

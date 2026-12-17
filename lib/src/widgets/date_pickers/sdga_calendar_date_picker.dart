@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_design_system/src/widgets/date_pickers/calendar_day_format.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 const Duration _monthScrollDuration = Duration(milliseconds: 200);
@@ -1488,6 +1489,11 @@ class _DayState extends State<_Day> {
     final String semanticLabelSuffix = widget.isToday
         ? ', ${localizations.currentDateLabel}'
         : '';
+    final String dayText = formatCalendarDay(
+      widget.calendarDelegate,
+      widget.day,
+      localizations,
+    );
 
     final TextStyle itemStyle = widget.isToday
         ? SDGATextStyles.textMediumBold
@@ -1539,15 +1545,12 @@ class _DayState extends State<_Day> {
                 // for the day of month. To do that we prepend day of month to the
                 // formatted full date.
                 label:
-                    '${localizations.formatDecimal(widget.day.day)}, ${widget.calendarDelegate.formatFullDate(widget.day, localizations)}$semanticLabelSuffix',
+                    '$dayText, ${widget.calendarDelegate.formatFullDate(widget.day, localizations)}$semanticLabelSuffix',
                 // Set button to true to make the date selectable.
                 button: true,
                 selected: widget.isSelectedDay,
                 enabled: !widget.isDisabled,
-                child: Text(
-                  localizations.formatDecimal(widget.day.day),
-                  style: itemStyle,
-                ),
+                child: Text(dayText, style: itemStyle),
               ),
             ),
           ),

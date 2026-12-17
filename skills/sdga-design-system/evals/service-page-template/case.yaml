@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: service-page-template
+expected_outcome: |
+  A complete Dart file with a service page that follows the DGA service page template with SDGA widgets: description, a service details card, the template's sections with their Arabic headings, one primary start action, and a rating and feedback section that confirms sending.

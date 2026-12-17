@@ -1,28 +1,33 @@
 ---
 name: sdga-design-system
-description: Build Flutter UIs with the `sdga_design_system` package (Saudi Digital Government Authority / DGA design system, `SDGA*` widgets). Use this skill whenever the user is writing, reviewing or fixing Flutter code that imports `package:sdga_design_system`, mentions SDGA, DGA, the Saudi government design system or "منصة/تصميم هيئة الحكومة الرقمية", wants a screen, form, dialog, bottom sheet, date picker (Gregorian or Hijri), app shell, filters, chips, toasts, carousels, sliders, number inputs, loading skeletons/progress or another component built "the SDGA way", asks which SDGA widget to use, or asks a design question the DGA foundations answer (which colour/text style/spacing/shadow to use, accessible contrast, touch targets, breakpoints, icon sizes, when to use the Saudi Font), or wants a screen or app checked against the DGA assessment checklist / Platforms Code compliance ("will this pass DGA?", قائمة التحقق), even if they don't name the package explicitly but the project's pubspec depends on it.
+description: Build Flutter UIs with the `sdga_design_system` package (Saudi Digital Government Authority / DGA design system, `SDGA*` widgets). Use it when writing, reviewing or fixing Flutter code that imports `package:sdga_design_system`, mentions SDGA, DGA, the Saudi government design system or "منصة/تصميم هيئة الحكومة الرقمية", wants a screen or flow (home, sign in, service page, multi-step application, request list/details, settings), form, dialog, bottom sheet, date picker (Gregorian or Hijri), app shell, filters, chips, toasts, carousels, sliders, number inputs, skeletons/progress, OTP/verification-code inputs, amounts with the Saudi Riyal sign, empty/error states, widget/golden tests or another component built "the SDGA way", asks which SDGA widget to use, asks a design question the DGA foundations answer (colour, text style, spacing, contrast, touch targets, breakpoints, icon sizes, Saudi Font), or wants a DGA checklist / Platforms Code review ("will this pass DGA?", قائمة التحقق), or the pubspec depends on it.
+metadata:
+  version: "1.5.0"
 ---
 
 # SDGA Design System (Flutter)
 
 `sdga_design_system` is a Flutter widget library implementing the Saudi DGA design system: ~80 `SDGA*` widgets, a light/dark token theme, IBM Plex Sans Arabic typography, RTL support and a full Hijri calendar. This skill helps you write app code that uses it correctly: right widget, right constructor, theme tokens instead of hard-coded values.
 
+This copy of the skill describes the package version in `metadata.version` above. If the app resolves a different version (see its `pubspec.lock`), the APIs may differ: prefer the skill shipped with that version, at `skills/sdga-design-system/` in the package's pub cache folder (`hosted/pub.dev/sdga_design_system-<version>/`).
+
 The single import is:
 
 ```dart
 import 'package:sdga_design_system/sdga_design_system.dart';
-// Icons are a separate package (add `sdga_icons: ^1.0.0` to pubspec):
+// Icons are a separate package (add `sdga_icons: ^1.1.0` to pubspec):
 import 'package:sdga_icons/sdga_icons.dart';
 ```
 
 ## How to use this skill
 
 1. **Make sure the theme is installed** (below). Almost every SDGA widget reads `SDGAColorScheme.of(context)`, so a missing extension is the #1 cause of "Null check operator" crashes.
-2. **Pick the widget** from the component map below, then open the matching reference file and read the section for that widget *before* writing code. The references were extracted from source: constructor names, enum values and required params are exact. Don't guess APIs from Material naming; the SDGA APIs differ (e.g. most `title:`/`label:` params take a `Widget`, not a `String`, and button styles are enums like `SDGAButtonStyle.primaryBrand`).
-3. **Style with tokens**: colours from `SDGAColorScheme.of(context)`, text from `SDGATextStyles`, spacing/radii from `SDGANumbers`, elevation from `SDGAShadows`. Hard-coded colours break dark mode, which the design system treats as first-class. To decide *which* token fits (and whether a pair passes contrast), read `references/design-guidelines.md`, which restates the DGA foundations in token terms.
-4. **Lay out for RTL**: use `EdgeInsetsDirectional`/`AlignmentDirectional`; most users of this package ship Arabic-first apps.
-5. **For DGA compliance reviews**, walk `references/dga-compliance.md` (all 56 checklist criteria mapped to SDGA widgets and tokens) and report pass/fail per criterion with `file:line` evidence.
-6. If the project itself is the package (editing `lib/src/...`), the same references describe the public contract you must keep stable.
+2. **For a whole screen or flow** (app shell and home, sign in, the DGA service page, a multi-step application, a result screen, a list with search and filters, a detail page with a timeline, account settings), start with `references/screen-patterns.md`: which widget fills which region, the layout per breakpoint, the states to design and a code skeleton for each.
+3. **Pick the widget** from the component map below, then open the matching reference file and read the section for that widget *before* writing code. The references were extracted from source: constructor names, enum values and required params are exact. Don't guess APIs from Material naming; the SDGA APIs differ (e.g. most `title:`/`label:` params take a `Widget`, not a `String`, and button styles are enums like `SDGAButtonStyle.primaryBrand`).
+4. **Style with tokens**: colours from `SDGAColorScheme.of(context)`, text from `SDGATextStyles`, spacing/radii from `SDGANumbers`, elevation from `SDGAShadows`. Hard-coded colours break dark mode, which the design system treats as first-class. To decide *which* token fits (and whether a pair passes contrast), read `references/design-guidelines.md`, which restates the DGA foundations in token terms.
+5. **Lay out for RTL**: use `EdgeInsetsDirectional`/`AlignmentDirectional`; most users of this package ship Arabic-first apps.
+6. **For DGA compliance reviews**, walk `references/dga-compliance.md` (all 56 checklist criteria mapped to SDGA widgets and tokens) and report pass/fail per criterion with `file:line` evidence.
+7. If the project itself is the package (editing `lib/src/...`), the same references describe the public contract you must keep stable.
 
 ## Setup (once per app)
 
@@ -44,9 +49,12 @@ MaterialApp(
 
 - `applySDGATheme()` picks light or dark tokens from `ThemeData.brightness`, so always call it on a ThemeData with the right brightness.
 - Minimum SDK: Flutter 3.41.0 / Dart 3.11.0 (`flutter: ">=3.41.0"`, `sdk: ">=3.11.0 <4.0.0"`).
+- **Flutter 3.50+ and `material_ui`:** import Material from `package:flutter/material.dart` (deprecated since 3.50, so add `// ignore: deprecated_member_use`; in `flutter_localizations` the `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations` classes are deprecated too, so every reference to them, `.delegate` and `.delegates` alike (including the `...GlobalMaterialLocalizations.delegates` that `flutter gen-l10n` writes), reports `deprecated_member_use`: add the same ignore above each line, or `// ignore_for_file: deprecated_member_use` in the file; `GlobalWidgetsLocalizations` is not deprecated. Don't follow the hint to switch to `material_ui`'s or `cupertino_ui`'s classes), never `package:material_ui`. New projects from `flutter create` on 3.50+ list `material_ui` in `pubspec.yaml`: remove it. The library is built on `flutter/material`, and `material_ui`'s `MaterialApp`, `Theme`, `ThemeData`, `Material` and `MaterialLocalizations` are *different classes*: `applySDGATheme()` won't compile on a `material_ui` `ThemeData`; a `material_ui` `MaterialApp` makes `SDGAColorScheme.of` fail; a `material_ui` `Scaffold` doesn't count as the `Material` ancestor text fields need. Worst, `material_ui` widgets used beside SDGA ones silently ignore the app theme and render default Material colours. Don't mix the two in one app.
 - `SDGATheme` and `SDGAColorScheme` have value equality, so an inline `applySDGATheme()` doesn't re-animate the theme on rebuild; building `ThemeData` once is still cheaper. `SDGATheme.copyWith({colorScheme})` returns a new `SDGATheme`.
 - The widgets' own default texts (button labels such as "Apply", accessibility labels such as "Slide 2 of 5") come from `SDGALocalizations` in English or Arabic, following the locale, with or without the delegate. Override them per widget with its parameter, or app-wide by subclassing `SDGALocalizationsAr`/`SDGALocalizationsEn` (foundations.md §2.3). Don't hard-code English defaults in an Arabic app.
 - The font is bundled; SDGA widgets use it automatically. To make plain `Text`/Material widgets match, set `fontFamily: 'packages/sdga_design_system/IBMPlexSansArabic'` on ThemeData.
+
+- **Tests:** `import 'package:sdga_design_system/testing.dart';` in test files only, `setUpAll(loadSDGAFonts)` so goldens show real text and icons, and `tester.pumpWidget(SDGATestApp(locale:, brightness:, textScale:, child: widget))`. Rendering SDGA widgets off-screen for share images (receipts, tickets): `foundations.md` §13.
 
 Full details: `references/foundations.md`.
 
@@ -55,19 +63,28 @@ Full details: `references/foundations.md`.
 | Need | Widget(s) | Reference |
 |---|---|---|
 | Theme, colours, text styles, spacing, shadows, shared enums | `SDGATheme`, `SDGAColorScheme`, `SDGAColors`, `SDGATextStyles`, `SDGANumbers`, `SDGAShadows`, `SDGAWidgetSize/Style/Color`, `SDGAAlertType` | `foundations.md` |
+| Whole screens and flows: app shell/home, sign in, DGA service page, multi-step application, result, list with search/filters/states, detail with timeline, account settings | Compositions of the widgets below | `screen-patterns.md` |
 | Design decisions: colour roles, contrast pairs, type hierarchy, spacing/containers/breakpoints, icon sizes, elevation, accessibility checklist | DGA foundations mapped to the tokens above | `design-guidelines.md` |
 | DGA assessment checklist (56 criteria), review procedure, scoring | Compliance mapping | `dga-compliance.md` |
 | Buttons, links, generic tappable | `SDGAButton` (+ `.destructive`, `.icon`, `.fab`, `.close` …), `SDGALink`, `SDGAAction` | `actions-and-display.md` |
 | Tags, chips, badges, avatars, icons | `SDGATag`, `SDGAChip`, `SDGABadge`, `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAFeaturedIcon`, `SDGAFeedbackIcon` | `actions-and-display.md` |
+| Details (label/value rows: request details, profile, receipt) | `SDGADescriptionList`, `SDGADescriptionItem` (LTR values like IBAN, e-mail, "+966 5…" align correctly in RTL) | `actions-and-display.md` §29 |
+| Amounts in Saudi riyals | `SDGAAmount` (+ `.span`, `.formatWithSymbol`), `SDGARiyal.symbol` (U+20C1, always left of the number) | `actions-and-display.md` §28 |
+| Empty, no-results and error states | `SDGAEmptyState` (inline errors: `SDGAInlineAlert`) | `actions-and-display.md` §26, `screen-patterns.md` §7 |
+| Screen body and main heading | `SDGAPageBody` (side padding, content centred at `compactWidth`/`formWidth`/`wideWidth`, a short screen's `actions` at the end), `SDGAPageHeading` | `actions-and-display.md` §30, `screen-patterns.md` §1 |
+| A screen's main actions | `SDGABottomActionBar` (fixed, long screens), `SDGAPageBody(actions: [...])` / `SDGABottomActionBar.inline` (end of a short screen's content) | `actions-and-display.md` §27, `screen-patterns.md` §1 |
+| Satisfaction rating after a transaction ("rate this service") | `showSDGARatingSheet` → `SDGAServiceRating?` (`SDGARatingSheet` for custom presentation); the app confirms with a toast | `overlays-and-feedback.md` §14 |
 | Loading and progress | `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton` (+ `SDGASkeletonBox`/`Circle`/`Line`) | `actions-and-display.md` |
 | Content containers | `SDGACard`, `SDGAAccordionList`, `SDGABanner`, `SDGAContentSwitcher`, `SDGAPagination`, `SDGACarousel`, `SDGADivider`, `SDGAScaffold` | `actions-and-display.md` |
-| Text / form inputs | `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGAFileInput`, `SDGARatingBar`, `SDGASlider`, `SDGARangeSlider`, `SDGANumberInput`, `SDGANumberFormField` | `forms.md` |
+| Text / form inputs | `SDGATextField`, `SDGATextFormField`, `SDGADropdownInput`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGAAutocomplete`, `SDGAFileInput`, `SDGAFileInputFormField`, `SDGARatingBar`, `SDGASlider`, `SDGARangeSlider`, `SDGANumberInput`, `SDGANumberFormField`, `SDGAWesternDigitsFormatter` (put it before `digitsOnly` so Arabic-keypad ٠-٩ are converted, not dropped) | `forms.md` |
+| Verification code / OTP / PIN | `SDGAOtpInput`, `SDGAOtpFormField` | `forms.md` §20 |
 | Filters for lists and search results | `showSDGAFilterPanel`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterButton`, `SDGAFilterBar` | `filtration.md` |
-| Checkbox / radio / switch and list tiles | `SDGACheckbox`, `SDGARadio` (inside Flutter's `RadioGroup<T>`), `SDGASwitch`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile` | `forms.md` |
+| Checkbox / radio / switch and list tiles | `SDGACheckbox`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField<T>` (select all that apply, in a `Form`), `SDGARadio` (inside Flutter's `RadioGroup<T>`, or `SDGARadioGroupFormField<T>` in a `Form`), `SDGASwitch`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile` | `forms.md` |
 | App shell & navigation | `SDGAAppBar`, `SDGADrawer`, `SDGANavigationBar`, `SDGATabBar`, `SDGAStepper`, `SDGARadialStepper` | `navigation.md` |
 | Menus & tooltips | `SDGAMenu`, `SDGATooltip` | `navigation.md` |
 | Dialogs, bottom-sheet modals, alerts, toasts | `showSDGADialog` + `SDGAAlertDialog`/`SDGAContentDialog`/`SDGASimpleDialog`, `showSDGAModal` + `SDGAModal`, `SDGAInlineAlert`, `showSDGANotificationToast` + `SDGANotificationToast`, `showSDGABanner` | `overlays-and-feedback.md` |
-| Dates (Gregorian & Hijri) | `showSDGADatePicker`, `showSDGADateRangePicker`, `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`, `HijriDateTime`, `HijriCalendarDelegate`, `HijriDateFormat` | `dates.md` |
+| Dates (Gregorian & Hijri) | `showSDGADatePicker`, `showSDGADateRangePicker`, `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGADatePickerFormField` (tap to pick, typed Hijri), `SDGAInputDatePickerFormField`, `HijriDateTime`, `HijriCalendarDelegate`, `HijriDateFormat` | `dates.md` |
+| Icons (`sdga_icons`): every name, by category, with keywords | `SDGAIconsStroke.*`, `SDGAIconsSolid.*` | `icons.md` (grep it; don't read it whole) |
 
 All reference files live in `references/` next to this file. Each has a table of contents; read only the sections you need.
 
@@ -77,12 +94,13 @@ Many widget sections end with a **DGA usage** block: when to use the widget, var
 
 - **Prefer an SDGA widget over its Material equivalent** whenever one exists (`SDGAButton` not `ElevatedButton`, `SDGATextFormField` not `TextFormField`, `showSDGADialog` not `showDialog`, `showSDGANotificationToast` not `showSnackBar`, `SDGAChip` not `FilterChip`, `SDGASlider` not `Slider`, `SDGAProgressBar` not `LinearProgressIndicator`). Mixing them gives an inconsistent look and loses the design system's states (focus rings, disabled colours, dark mode).
 - **Widgets, not strings.** `title: const Text('…')`, `child: const Text('…')`. Check the reference when unsure; a few params (e.g. `labelText`, `helperText` on toggleable `.layout` constructors) do take strings.
-- **Text inputs are configured through `decoration: SDGAInputDecoration(...)`** (label via `SDGALabel('…', required: true)`, `hintText`, `helperText`, `errorText`), not top-level params. Only `SDGATextFormField` is a `FormField`; to validate a dropdown or checkbox, wrap it in `FormField<T>` (recipe in `forms.md` §17).
+- **Text inputs are configured through `decoration: SDGAInputDecoration(...)`** (label via `SDGALabel('…', required: true)`, `hintText`, `helperText`, `errorText`), not top-level params. Inside a `Form`, use the form-field versions: `SDGATextFormField`, `SDGANumberFormField`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGARadioGroupFormField`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField`, `SDGAFileInputFormField`, `SDGAOtpFormField` and, for dates, `SDGADatePickerFormField` (table in `forms.md` §17). Don't build a read-only text field that opens `showSDGADatePicker`.
 - **Text fields and toggleables need a `Material` ancestor** (any `Scaffold`/`SDGAScaffold` is enough).
 - **Disabled = null callback.** Like Material, passing `onPressed: null` / `onChanged: null` renders the disabled state. Radios are the exception: disable one with `enabled: false`.
 - **Radios go in a `RadioGroup<T>`.** Wrap `SDGARadio`/`SDGARadioListTile` in Flutter's `RadioGroup<T>(groupValue:, onChanged:, child:)`; it gives arrow-key navigation and radio-group semantics. `groupValue`/`onChanged` on the radio widgets are deprecated since 1.2.0, so never write them in new code (`forms.md` §12).
 - **Stateless controls are controlled.** `SDGAContentSwitcher`, `SDGAPagination`, toggleables etc. don't hold selection; update your state in the callback and pass the new value back.
 - **Bounded width.** A horizontal `SDGATabBar`, `SDGAInlineAlert`, an inline `SDGANotificationToast`, `SDGAContentSwitcher(scrollable: false)`, `SDGAProgressBar`, `SDGASlider`/`SDGARangeSlider` and `SDGANumberInput` need bounded width (wrap in `Expanded` inside a `Row`). `SDGACarousel` needs a bounded height or `height:`. `SDGAPagination` and `SDGAAvatarGroup` cope with unbounded width.
+- **Screen bodies: `SDGAPageBody`.** Don't hand-roll the scroll view, side padding, centring, max width or a `SliverFillRemaining` for the actions: `SDGAPageBody(maxWidth: SDGAPageBody.compactWidth /* sign in, OTP, result */, actions: [...], children: [SDGAPageHeading(...), ...])`. Forms and details keep the default `formWidth`, lists and the home `wideWidth`. A long screen leaves `actions` empty and puts an `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar`; a lazy `ListView.builder` uses `SDGAPageBody.horizontalPadding(context)`. Details: `screen-patterns.md` §1.
 - **Toasts: `showSDGANotificationToast(context:, toast: SDGANotificationToast(...))`.** It queues, places, times and dismisses the toast; don't build an `OverlayEntry`/`Timer` or use `SnackBar`. Actions don't close it: call the returned controller's `close()`.
 - **Modals need the scroll controller.** `showSDGAModal`'s builder receives a `ScrollController`; attach it to a scrollable that wraps the `SDGAModal`, or dragging won't work (exception: `SDGAModal(pinActions: true)` scrolls itself and keeps its actions visible). The sheet handles the keyboard and safe areas itself; don't add `viewInsets` padding.
 - **Colours from tokens.** `SDGAColorScheme.of(context).texts.display`, `.backgrounds.card`, `.borders.neutralPrimary`, etc. `SDGAColors.*` is static and ignores dark mode — use only for fixed brand art.
@@ -93,8 +111,10 @@ Many widget sections end with a **DGA usage** block: when to use the widget, var
 - **Let labels wrap.** `Text` labels of buttons and links, and tag and vertical-stepper labels, wrap and grow taller with long or scaled text; don't force `maxLines: 1` or fixed heights on them. Navigation-bar titles are the exception (one line, unscaled), so keep them to one word.
 - **Don't restyle SDGA components.** The DGA checklist fails any change to a component's shape, radius, colour or spacing; use only the parameters it exposes. On brand or dark surfaces use the widget's on-colour variant.
 - **Text styles carry no colour.** Always `SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.defaultColor)`.
-- **Icons: `Icon(SDGAIconsStroke.x)`.** With `sdga_icons` ^1.0.0 the constants are plain `IconData`; use Flutter's `Icon`. Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist.
+- **Icons: `Icon(SDGAIconsStroke.x)`.** The `sdga_icons` constants are plain `IconData`; use Flutter's `Icon`. Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist, with the same names. **Never guess an icon name:** grep `references/icons.md` for the concept (`grep -i "trash" references/icons.md`) and use a name it lists. Icons marked `[RTL]` mirror themselves in Arabic (sdga_icons 1.1+), so don't flip them: no `Transform.flip`, `matchTextDirection` or RTL ternaries on arrows and chevrons.
 - **Never import `package:sdga_design_system/src/...`** or use hidden internals (`SDGADatePickerStyles`, `SDGAToggleableStateMixin`, …).
+- **Western digits by default.** Use `Locale('ar')`, not a regional locale: intl 0.20 writes 0-9 for `ar`, while `ar_EG` and similar write ٠-٩ in dates and numbers. Hijri formatters and pickers have their own switch (`useArabicNumerals`). Details: `dates.md` §12. For typed numbers (national ID, mobile), put `SDGAWesternDigitsFormatter` before `FilteringTextInputFormatter.digitsOnly`.
+- **Names agents get wrong** (these don't exist): `texts.paragraph` (use `texts.primaryParagraph` / `secondaryParagraph`), `SDGAWidgetSize` on `SDGASpinner` (it takes `SDGASpinnerSizes`), `SDGAIcon(...)` (use Flutter's `Icon`), `SDGAAmount.semanticLabel` (it's `semanticsLabelOf`), `tester.pumpSDGA` (pump `SDGATestApp` with `tester.pumpWidget`). Check a name in the component's reference section before using it.
 - **Hijri** (high-risk; read `dates.md` §2 first): pass `calendarDelegate: const HijriCalendarDelegate()` **and** make every date argument a `HijriDateTime`, built with `HijriDateTime.fromHijri(1446, 9, 1)` or `dateTime.toHijri()`. The plain `HijriDateTime(y, m, d)` constructor takes **Gregorian** components, so it's a trap. Results come back typed as `DateTime` but are `HijriDateTime` at runtime; cast them, and call `.toDateTime()` before storing. Dialog month names come from `HijriCalendarDelegate(locale: 'ar')` (default `'en'`), not the app locale.
 - **Date pickers need `MaterialLocalizations`** (any `MaterialApp`). For Arabic strings add the global delegates. Hijri formatters treat `'ar'`, `'ar_SA'` and `'ar-EG'` as Arabic.
 
@@ -126,12 +146,25 @@ class _ContactPageState extends State<ContactPage> {
       appBar: SDGAAppBar(title: const Text('تواصل معنا')),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsetsDirectional.all(SDGANumbers.spacingXL),
+        child: SDGAPageBody(
+          actions: [
+            SDGAButton(
+              onPressed: () => _formKey.currentState!.validate(),
+              child: const Text('إرسال'),
+            ),
+          ],
           children: [
-            Text('بياناتك',
-                style: SDGATextStyles.textLargeSemiBold
-                    .copyWith(color: colors.texts.display)),
+            SDGAPageHeading(
+              title: const Text('تواصل معنا'),
+              description: const Text('نرد على رسالتك خلال يومي عمل.'),
+            ),
+            const SizedBox(height: SDGANumbers.spacing3XL),
+            Semantics(
+              header: true,
+              child: Text('بياناتك',
+                  style: SDGATextStyles.textLargeSemiBold
+                      .copyWith(color: colors.texts.display)),
+            ),
             const SizedBox(height: SDGANumbers.spacingLG),
             SDGATextFormField(
               decoration: const SDGAInputDecoration(
@@ -145,11 +178,6 @@ class _ContactPageState extends State<ContactPage> {
               value: _agree,
               labelText: 'أوافق على الشروط',
               onChanged: (v) => setState(() => _agree = v ?? false),
-            ),
-            const SizedBox(height: SDGANumbers.spacing3XL),
-            SDGAButton(
-              onPressed: () => _formKey.currentState!.validate(),
-              child: const Text('إرسال'),
             ),
           ],
         ),

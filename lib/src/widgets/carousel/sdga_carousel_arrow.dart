@@ -103,9 +103,6 @@ class SDGACarouselArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = SDGAColorScheme.of(context);
-    final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    final bool pointsLeft =
-        (direction == SDGACarouselArrowDirection.previous) != rtl;
     final String label = semanticLabel ?? _defaultLabel(context);
     final Color transparent = colors.backgrounds.white.withAlpha(0);
     final bool primary = style == SDGACarouselArrowStyle.primary;
@@ -171,7 +168,7 @@ class SDGACarouselArrow extends StatelessWidget {
             dimension: side,
             child: Center(
               child: Icon(
-                pointsLeft
+                direction == SDGACarouselArrowDirection.previous
                     ? SDGAIconsStroke.arrowLeft01
                     : SDGAIconsStroke.arrowRight01,
                 size: iconSize(size),

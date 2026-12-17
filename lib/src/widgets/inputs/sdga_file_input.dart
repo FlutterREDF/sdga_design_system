@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
+import 'sdga_form_field_error_semantics.dart';
+
 enum _SDGAFileInputType { single, multiple }
 
 /// Represents the state of a file in [SDGAFileInput].
@@ -235,7 +237,13 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.removeButtonTooltip,
     this.cancelUploadButtonTooltip,
     this.reuploadButtonTooltip,
-  }) : files = null,
+    this.error,
+    this.errorText,
+  }) : assert(
+         error == null || errorText == null,
+         'Declaring both error and errorText is not supported.',
+       ),
+       files = null,
        icon = null,
        _type = _SDGAFileInputType.single;
 
@@ -260,7 +268,13 @@ class SDGAFileInput<T> extends StatelessWidget {
     this.removeButtonTooltip,
     this.cancelUploadButtonTooltip,
     this.reuploadButtonTooltip,
-  }) : file = null,
+    this.error,
+    this.errorText,
+  }) : assert(
+         error == null || errorText == null,
+         'Declaring both error and errorText is not supported.',
+       ),
+       file = null,
        _type = _SDGAFileInputType.multiple;
 
   /// The selected file.
@@ -373,17 +387,51 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// again", or "إعادة الرفع" in Arabic).
   final String? reuploadButtonTooltip;
 
+  /// Text that appears below the input, for an error with the input as a
+  /// whole (for example a required file that is missing, or too many
+  /// files), rather than with one file (see [SDGAFile.errorMessage]).
+  ///
+  /// It is shown with the error style of [SDGAInputDecoration.errorText],
+  /// and the dashed border of [SDGAFileInput.multiple] turns red.
+  ///
+  /// In a [SDGAFileInputFormField], this is the [FormField.validator]'s
+  /// error.
+  ///
+  /// If a more elaborate error is required, consider using [error] instead.
+  /// Only one of [error] and [errorText] can be specified.
+  final String? errorText;
+
+  /// A widget that appears below the input in place of [errorText].
+  ///
+  /// Preferably a [SDGAInputHelper] with `error: true`.
+  ///
+  /// Only one of [error] and [errorText] can be specified.
+  final Widget? error;
+
+  bool get _hasError => error != null || errorText != null;
+
   final _SDGAFileInputType _type;
 
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    switch (_type) {
-      case _SDGAFileInputType.single:
-        return _buildSingle(context, colors);
-      case _SDGAFileInputType.multiple:
-        return _buildMultiple(context);
-    }
+    final Widget input = switch (_type) {
+      _SDGAFileInputType.single => _buildSingle(context, colors),
+      _SDGAFileInputType.multiple => _buildMultiple(context),
+    };
+    // An empty errorText marks the input invalid without a message.
+    if (!_hasError || (error == null && errorText!.isEmpty)) return input;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        input,
+        const SizedBox(height: SDGANumbers.spacingMD),
+        SDGAFormFieldErrorSemantics(
+          child: error ?? SDGAInputHelper(errorText!, error: true),
+        ),
+      ],
+    );
   }
 
   Widget _buildSingle(BuildContext context, SDGAColorScheme colors) {
@@ -458,6 +506,8 @@ class SDGAFileInput<T> extends StatelessWidget {
             width: 1.0,
             color: onBrowseFile == null
                 ? colors.globals.borderDisabled
+                : _hasError
+                ? colors.borders.error
                 : colors.borders.neutralPrimary,
           ),
         ),

@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+import '../toggleables/sdga_radio_group_enabled.dart';
+
 /// A widget that combines a list tile with a radio button.
 ///
 /// This widget provides a standard list tile layout with a trailing radio button
@@ -216,7 +218,8 @@ class _SDGARadioListTileState<T> extends State<SDGARadioListTile<T>>
   T? get effectiveGroupValue => registry?.groupValue ?? widget.groupValue;
 
   bool get _enabled =>
-      widget.enabled ?? (widget.onChanged != null || registry != null);
+      SDGARadioGroupEnabled.of(context) &&
+      (widget.enabled ?? (widget.onChanged != null || registry != null));
 
   void _handleListTileTap() {
     if (!widget.toggleable && checked) {

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+import 'sdga_radio_group_enabled.dart';
 import 'toggleables.dart';
 
 const double _kRippleRadius = 24.0;
@@ -269,10 +270,11 @@ class _SDGARadioState<T> extends State<SDGARadio<T>> {
       widget.focusNode ?? (_internalFocusNode ??= FocusNode());
 
   bool get _enabled =>
-      widget.enabled ??
-      (widget.onChanged != null ||
-          widget.groupRegistry != null ||
-          RadioGroup.maybeOf<T>(context) != null);
+      SDGARadioGroupEnabled.of(context) &&
+      (widget.enabled ??
+          (widget.onChanged != null ||
+              widget.groupRegistry != null ||
+              RadioGroup.maybeOf<T>(context) != null));
 
   _RadioRegistry<T>? _internalRadioRegistry;
 

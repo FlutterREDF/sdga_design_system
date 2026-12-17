@@ -329,7 +329,13 @@ class _RenderStepper extends RenderBox
           childParentData.offset = Offset(childMainPosition, 0.0);
           break;
         case Axis.vertical:
-          childParentData.offset = Offset(0.0, childMainPosition);
+          // Steps sit at the start edge when the stepper is wider than them.
+          childParentData.offset = Offset(
+            _textDirection == TextDirection.rtl
+                ? size.width - child.size.width
+                : 0.0,
+            childMainPosition,
+          );
           break;
       }
       childMainPosition += _getMainSize(child.size);

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: requests-list-states
+expected_outcome: |
+  An Arabic requests list with a search field and four designed states besides the loaded list: an SDGASkeleton of the list while loading, an empty state (neutral featured icon, title, message and an action), an error state with a retry action (an SDGAEmptyState when nothing loaded; if the screen offers a refresh while data is shown, an error SDGAInlineAlert above the list when that refresh fails), and a distinct no-search-results state with an action that clears the search.

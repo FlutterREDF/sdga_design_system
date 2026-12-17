@@ -216,6 +216,27 @@ List<_Entry> _display() => [
         () => SDGATag.icon(color: c, size: size, icon: _icon),
       ),
     ],
+  for (final layout in SDGADescriptionLayout.values)
+    for (final dividers in [true, false])
+      (
+        'SDGADescriptionList ${layout.name} dividers=$dividers',
+        () => SDGADescriptionList(
+          layout: layout,
+          dividers: dividers,
+          children: [
+            SDGADescriptionItem.text(
+              icon: _icon,
+              label: 'Mobile',
+              value: '+966 55 123 4567',
+            ),
+            SDGADescriptionItem.text(label: _longLabel, value: _longLabel),
+            SDGADescriptionItem(
+              label: const Text('Status'),
+              value: const SDGATag.status(label: Text('Status')),
+            ),
+          ],
+        ),
+      ),
   (
     'SDGATag outline rounded',
     () => const SDGATag(outline: true, rounded: true, label: Text('Tag')),
@@ -700,6 +721,46 @@ List<_Entry> _containers() => [
     () =>
         const SDGAPlaceholder(message: 'MAP', fallbackHeight: 80, dense: true),
   ),
+  (
+    'SDGAEmptyState',
+    () => SDGAEmptyState(
+      icon: _icon,
+      title: const Text(_longLabel),
+      description: const Text(_longLabel),
+      actions: [
+        SDGAButton(onPressed: _noop, child: const Text('Try again')),
+        SDGAButton(
+          style: SDGAButtonStyle.secondaryOutline,
+          onPressed: _noop,
+          child: const Text(_longLabel),
+        ),
+      ],
+    ),
+  ),
+  (
+    'SDGAEmptyState minimal',
+    () => const SDGAEmptyState(icon: _icon, title: Text('Empty')),
+  ),
+  for (final inline in [false, true])
+    for (final count in [1, 2, 3])
+      (
+        'SDGABottomActionBar inline=$inline count=$count',
+        () {
+          final List<Widget> actions = [
+            for (var i = 0; i < count; i++)
+              SDGAButton(
+                style: i == count - 1
+                    ? SDGAButtonStyle.primaryBrand
+                    : SDGAButtonStyle.secondaryOutline,
+                onPressed: _noop,
+                child: Text(i == 0 ? _longLabel : 'Action $i'),
+              ),
+          ];
+          return inline
+              ? SDGABottomActionBar.inline(children: actions)
+              : SDGABottomActionBar(children: actions);
+        },
+      ),
   for (final e in [true, false])
     ('SDGAExpandIcon $e', () => SDGAExpandIcon(isExpanded: e, iconSize: 24)),
   (
@@ -1027,6 +1088,40 @@ List<_Entry> _forms() {
     (
       'SDGANumberInput readOnly',
       () => const SDGANumberInput(value: 1, readOnly: true),
+    ),
+    for (final size in SDGAInputSize.values)
+      for (final style in SDGAInputDecorationStyle.values)
+        (
+          'SDGAOtpInput ${size.name} ${style.name}',
+          () => SDGAOtpInput(
+            decoration: SDGAInputDecoration(
+              size: size,
+              style: style,
+              labelText: 'Verification code',
+              helperText: 'Sent to 05•••0123',
+            ),
+          ),
+        ),
+    (
+      'SDGAOtpInput error obscured',
+      () => const SDGAOtpInput(
+        length: 4,
+        obscureText: true,
+        decoration: SDGAInputDecoration(errorText: _longLabel),
+      ),
+    ),
+    (
+      'SDGAOtpInput disabled',
+      () => const SDGAOtpInput(
+        decoration: SDGAInputDecoration(labelText: _longLabel, enabled: false),
+      ),
+    ),
+    (
+      'SDGAOtpFormField',
+      () => SDGAOtpFormField(
+        length: 8,
+        validator: (value) => value == null ? 'Required' : null,
+      ),
     ),
     (
       'SDGANumberFormField',
@@ -1846,6 +1941,39 @@ List<_Entry> _dates() {
           firstDate: hFirst,
           lastDate: hLast,
           calendarDelegate: const HijriCalendarDelegate(),
+        ),
+      ),
+    ),
+    (
+      'SDGADatePickerFormField',
+      () => Form(
+        child: SDGADatePickerFormField(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          decoration: const SDGAInputDecoration(labelText: 'Date'),
+        ),
+      ),
+    ),
+    (
+      'SDGADatePickerFormField empty disabled',
+      () => Form(
+        child: SDGADatePickerFormField(
+          enabled: false,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+      ),
+    ),
+    (
+      'SDGADatePickerFormField.hijri',
+      () => Form(
+        child: SDGADatePickerFormField.hijri(
+          initialDate: hInit,
+          firstDate: hFirst,
+          lastDate: hLast,
+          useArabicNumerals: true,
+          forceErrorText: 'Error',
         ),
       ),
     ),

@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -419,6 +420,18 @@ abstract class AppLocalizations {
   /// **'A numeric field with step buttons, limits and sizes.'**
   String get pageNumberInputDescription;
 
+  /// No description provided for @pageOtpInputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code input'**
+  String get pageOtpInputTitle;
+
+  /// No description provided for @pageOtpInputDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'One cell per digit for SMS codes and PINs, with autofill, paste and an error state.'**
+  String get pageOtpInputDescription;
+
   /// No description provided for @pageDropdownTitle.
   ///
   /// In en, this message translates to:
@@ -586,6 +599,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expandable sections that show and hide content.'**
   String get pageAccordionsDescription;
+
+  /// No description provided for @pageAmountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get pageAmountTitle;
+
+  /// No description provided for @pageAmountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'An amount in Saudi riyals with the new Riyal sign.'**
+  String get pageAmountDescription;
 
   /// No description provided for @pageAvatarsTitle.
   ///
@@ -1172,7 +1197,7 @@ abstract class AppLocalizations {
   /// No description provided for @amountLabel.
   ///
   /// In en, this message translates to:
-  /// **'Amount (SAR)'**
+  /// **'Amount'**
   String get amountLabel;
 
   /// No description provided for @amountHelper.
@@ -1634,7 +1659,7 @@ abstract class AppLocalizations {
   /// No description provided for @sliderPriceRange.
   ///
   /// In en, this message translates to:
-  /// **'Price range (SAR)'**
+  /// **'Price range'**
   String get sliderPriceRange;
 
   /// No description provided for @sliderPriceHelper.
@@ -2237,6 +2262,36 @@ abstract class AppLocalizations {
   /// **'Range dialog'**
   String get datePickerModeRangeDialog;
 
+  /// No description provided for @datePickerModeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Date field'**
+  String get datePickerModeField;
+
+  /// No description provided for @datePickerFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment date'**
+  String get datePickerFieldLabel;
+
+  /// No description provided for @datePickerFieldHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the field to open the date picker'**
+  String get datePickerFieldHelper;
+
+  /// No description provided for @datePickerFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get datePickerFieldRequired;
+
+  /// No description provided for @datePickerFieldSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get datePickerFieldSubmit;
+
   /// No description provided for @datePickerHijri.
   ///
   /// In en, this message translates to:
@@ -2692,18 +2747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maximum'**
   String get filtrationPriceMax;
-
-  /// No description provided for @filtrationCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'SAR'**
-  String get filtrationCurrency;
-
-  /// No description provided for @filtrationPriceChip.
-  ///
-  /// In en, this message translates to:
-  /// **'{min}–{max} SAR'**
-  String filtrationPriceChip(String min, String max);
 
   /// No description provided for @filtrationDate.
   ///
@@ -4912,6 +4955,2148 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No icon matches this name.'**
   String get iconsNoResults;
+
+  /// No description provided for @groupPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen patterns'**
+  String get groupPatterns;
+
+  /// No description provided for @patternOpenFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen'**
+  String get patternOpenFullScreen;
+
+  /// No description provided for @patternServiceBuildingPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Building permit'**
+  String get patternServiceBuildingPermit;
+
+  /// No description provided for @patternServiceShopLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop licence'**
+  String get patternServiceShopLicence;
+
+  /// No description provided for @patternServiceEventPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Event permit'**
+  String get patternServiceEventPermit;
+
+  /// No description provided for @patternServiceIssueReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get patternServiceIssueReport;
+
+  /// No description provided for @patternServiceBuildingPermitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for a permit to build a new home or extend an existing one.'**
+  String get patternServiceBuildingPermitDescription;
+
+  /// No description provided for @patternServiceShopLicenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue or renew the licence of a shop or commercial activity.'**
+  String get patternServiceShopLicenceDescription;
+
+  /// No description provided for @patternServiceEventPermitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a permit to hold a public or private event.'**
+  String get patternServiceEventPermitDescription;
+
+  /// No description provided for @patternServiceIssueReportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Report damaged roads, lighting or public facilities in your area.'**
+  String get patternServiceIssueReportDescription;
+
+  /// No description provided for @patternFeeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get patternFeeFree;
+
+  /// No description provided for @patternStatusInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get patternStatusInReview;
+
+  /// No description provided for @patternStatusActionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Action required'**
+  String get patternStatusActionRequired;
+
+  /// No description provided for @patternStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get patternStatusCompleted;
+
+  /// No description provided for @patternStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get patternStatusRejected;
+
+  /// No description provided for @patternStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get patternStatusCancelled;
+
+  /// No description provided for @patternCityRiyadh.
+  ///
+  /// In en, this message translates to:
+  /// **'Riyadh'**
+  String get patternCityRiyadh;
+
+  /// No description provided for @patternCityJeddah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeddah'**
+  String get patternCityJeddah;
+
+  /// No description provided for @patternCityMakkah.
+  ///
+  /// In en, this message translates to:
+  /// **'Makkah'**
+  String get patternCityMakkah;
+
+  /// No description provided for @patternCityDammam.
+  ///
+  /// In en, this message translates to:
+  /// **'Dammam'**
+  String get patternCityDammam;
+
+  /// No description provided for @patternSubmittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on {date}'**
+  String patternSubmittedOn(Object date);
+
+  /// No description provided for @patternOpensOutsideApp.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, opens outside the app'**
+  String patternOpensOutsideApp(Object label);
+
+  /// No description provided for @patternPropState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get patternPropState;
+
+  /// No description provided for @patternSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get patternSignInTitle;
+
+  /// No description provided for @patternSignInHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account'**
+  String get patternSignInHeading;
+
+  /// No description provided for @patternSignInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your national ID number and password.'**
+  String get patternSignInIntro;
+
+  /// No description provided for @patternSignInErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect national ID number or password'**
+  String get patternSignInErrorTitle;
+
+  /// No description provided for @patternSignInErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check them and try again. After 5 failed attempts the account is locked for 15 minutes.'**
+  String get patternSignInErrorMessage;
+
+  /// No description provided for @patternNationalIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID number'**
+  String get patternNationalIdLabel;
+
+  /// No description provided for @patternNationalIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'10 digits, starting with 1 or 2'**
+  String get patternNationalIdHint;
+
+  /// No description provided for @patternNationalIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your national ID number'**
+  String get patternNationalIdRequired;
+
+  /// No description provided for @patternNationalIdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The national ID number must be 10 digits starting with 1 or 2'**
+  String get patternNationalIdInvalid;
+
+  /// No description provided for @patternPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get patternPasswordLabel;
+
+  /// No description provided for @patternPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get patternPasswordShow;
+
+  /// No description provided for @patternPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get patternPasswordHide;
+
+  /// No description provided for @patternPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password'**
+  String get patternPasswordRequired;
+
+  /// No description provided for @patternRememberMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get patternRememberMe;
+
+  /// No description provided for @patternForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get patternForgotPassword;
+
+  /// No description provided for @patternSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get patternSignInButton;
+
+  /// No description provided for @patternCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get patternCreateAccount;
+
+  /// No description provided for @patternPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get patternPrivacyPolicy;
+
+  /// No description provided for @patternCodeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the verification code'**
+  String get patternCodeHeading;
+
+  /// No description provided for @patternCodeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to the mobile number ending in {digits}.'**
+  String patternCodeIntro(Object digits);
+
+  /// No description provided for @patternCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get patternCodeLabel;
+
+  /// No description provided for @patternCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6 digits'**
+  String get patternCodeHint;
+
+  /// No description provided for @patternCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 6-digit verification code'**
+  String get patternCodeRequired;
+
+  /// No description provided for @patternCodeResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can resend the code in {seconds} s'**
+  String patternCodeResendIn(int seconds);
+
+  /// No description provided for @patternCodeResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend the code'**
+  String get patternCodeResend;
+
+  /// No description provided for @patternCodeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code was sent'**
+  String get patternCodeResent;
+
+  /// No description provided for @patternCodeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get patternCodeVerify;
+
+  /// No description provided for @patternCodeChangeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get patternCodeChangeAccount;
+
+  /// No description provided for @patternPropStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get patternPropStep;
+
+  /// No description provided for @patternPropServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error'**
+  String get patternPropServerError;
+
+  /// No description provided for @patternPropServerErrorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first sign-in attempt fails'**
+  String get patternPropServerErrorHint;
+
+  /// No description provided for @patternStepCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials'**
+  String get patternStepCredentials;
+
+  /// No description provided for @patternStepVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get patternStepVerification;
+
+  /// No description provided for @patternTabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get patternTabHome;
+
+  /// No description provided for @patternTabRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get patternTabRequests;
+
+  /// No description provided for @patternTabAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get patternTabAccount;
+
+  /// No description provided for @patternNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get patternNotifications;
+
+  /// No description provided for @patternNotificationsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, {count} new'**
+  String patternNotificationsNew(int count);
+
+  /// No description provided for @patternNotification1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your building permit request needs an updated document'**
+  String get patternNotification1Title;
+
+  /// No description provided for @patternNotification1Time.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days ago'**
+  String get patternNotification1Time;
+
+  /// No description provided for @patternNotification2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop licence was issued'**
+  String get patternNotification2Title;
+
+  /// No description provided for @patternNotification2Time.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month ago'**
+  String get patternNotification2Time;
+
+  /// No description provided for @patternWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String patternWelcome(Object name);
+
+  /// No description provided for @patternUserFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mohammed'**
+  String get patternUserFirstName;
+
+  /// No description provided for @patternUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mohammed Alharbi'**
+  String get patternUserName;
+
+  /// No description provided for @patternHomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do today?'**
+  String get patternHomeIntro;
+
+  /// No description provided for @patternRenewalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop licence expires in 14 days'**
+  String get patternRenewalTitle;
+
+  /// No description provided for @patternRenewalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew it now to avoid a late fee.'**
+  String get patternRenewalMessage;
+
+  /// No description provided for @patternRenewNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew now'**
+  String get patternRenewNow;
+
+  /// No description provided for @patternSearchServicesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search services'**
+  String get patternSearchServicesLabel;
+
+  /// No description provided for @patternSearchServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Service name'**
+  String get patternSearchServicesHint;
+
+  /// No description provided for @patternClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get patternClearSearch;
+
+  /// No description provided for @patternServicesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get patternServicesSection;
+
+  /// No description provided for @patternNoServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services match “{query}”.'**
+  String patternNoServices(Object query);
+
+  /// No description provided for @patternRecentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent requests'**
+  String get patternRecentRequests;
+
+  /// No description provided for @patternViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get patternViewAll;
+
+  /// No description provided for @patternPropDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get patternPropDestination;
+
+  /// No description provided for @patternShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get patternShare;
+
+  /// No description provided for @patternLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get patternLinkCopied;
+
+  /// No description provided for @patternDigitalService.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital service'**
+  String get patternDigitalService;
+
+  /// No description provided for @patternServiceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Service details'**
+  String get patternServiceDetails;
+
+  /// No description provided for @patternProcessingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing time'**
+  String get patternProcessingTime;
+
+  /// No description provided for @patternWorkingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 working day} other{{days} working days}}'**
+  String patternWorkingDays(int days);
+
+  /// No description provided for @patternFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get patternFee;
+
+  /// No description provided for @patternChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get patternChannels;
+
+  /// No description provided for @patternChannelsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'App and website'**
+  String get patternChannelsValue;
+
+  /// No description provided for @patternBeneficiaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Beneficiaries'**
+  String get patternBeneficiaries;
+
+  /// No description provided for @patternBeneficiariesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Citizens and residents'**
+  String get patternBeneficiariesValue;
+
+  /// No description provided for @patternSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get patternSteps;
+
+  /// No description provided for @patternStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your national ID.'**
+  String get patternStep1;
+
+  /// No description provided for @patternStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the application details.'**
+  String get patternStep2;
+
+  /// No description provided for @patternStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the required documents.'**
+  String get patternStep3;
+
+  /// No description provided for @patternStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the application and submit it.'**
+  String get patternStep4;
+
+  /// No description provided for @patternStep5.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your request from the Requests page.'**
+  String get patternStep5;
+
+  /// No description provided for @patternRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get patternRequirements;
+
+  /// No description provided for @patternRequirement1.
+  ///
+  /// In en, this message translates to:
+  /// **'You are 18 years old or older.'**
+  String get patternRequirement1;
+
+  /// No description provided for @patternRequirement2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your national address is registered.'**
+  String get patternRequirement2;
+
+  /// No description provided for @patternRequirement3.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no unpaid municipal fines.'**
+  String get patternRequirement3;
+
+  /// No description provided for @patternRequiredDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Required documents'**
+  String get patternRequiredDocuments;
+
+  /// No description provided for @patternDocument1.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of your national ID or residence permit.'**
+  String get patternDocument1;
+
+  /// No description provided for @patternDocument2.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents that support the request, as PDF or images.'**
+  String get patternDocument2;
+
+  /// No description provided for @patternDocument3.
+  ///
+  /// In en, this message translates to:
+  /// **'The location on the map.'**
+  String get patternDocument3;
+
+  /// No description provided for @patternStartService.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the service'**
+  String get patternStartService;
+
+  /// No description provided for @patternRatingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How satisfied are you with this service page?'**
+  String get patternRatingQuestion;
+
+  /// No description provided for @patternFeedbackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get patternFeedbackLabel;
+
+  /// No description provided for @patternFeedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get patternFeedbackSend;
+
+  /// No description provided for @patternFeedbackSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you, your feedback was sent'**
+  String get patternFeedbackSent;
+
+  /// No description provided for @patternFeedbackSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It helps us improve our services.'**
+  String get patternFeedbackSentMessage;
+
+  /// No description provided for @patternPropService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get patternPropService;
+
+  /// No description provided for @patternNewApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'New application'**
+  String get patternNewApplication;
+
+  /// No description provided for @patternStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get patternStepDetails;
+
+  /// No description provided for @patternStepDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get patternStepDocuments;
+
+  /// No description provided for @patternStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get patternStepReview;
+
+  /// No description provided for @patternStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {count}: {title}'**
+  String patternStepOf(int step, int count, Object title);
+
+  /// No description provided for @patternNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String patternNextStep(Object title);
+
+  /// No description provided for @patternApplicantDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicant details'**
+  String get patternApplicantDetails;
+
+  /// No description provided for @patternFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get patternFullName;
+
+  /// No description provided for @patternFullNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'From your national ID record'**
+  String get patternFullNameHelper;
+
+  /// No description provided for @patternMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get patternMobileLabel;
+
+  /// No description provided for @patternMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'5XXXXXXXX'**
+  String get patternMobileHint;
+
+  /// No description provided for @patternMobileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your mobile number'**
+  String get patternMobileRequired;
+
+  /// No description provided for @patternMobileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The mobile number must be 9 digits starting with 5, for example 512345678'**
+  String get patternMobileInvalid;
+
+  /// No description provided for @patternCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get patternCityLabel;
+
+  /// No description provided for @patternCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a city'**
+  String get patternCityHint;
+
+  /// No description provided for @patternCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a city'**
+  String get patternCityRequired;
+
+  /// No description provided for @patternDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get patternDetailsLabel;
+
+  /// No description provided for @patternDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what you need'**
+  String get patternDetailsHint;
+
+  /// No description provided for @patternDetailsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the request details'**
+  String get patternDetailsRequired;
+
+  /// No description provided for @patternDetailsSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a second floor to my house in Al Nakheel district.'**
+  String get patternDetailsSample;
+
+  /// No description provided for @patternDocumentsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a copy of your ID and the documents that support your request.'**
+  String get patternDocumentsIntro;
+
+  /// No description provided for @patternAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get patternAttachments;
+
+  /// No description provided for @patternAttachmentsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPG or PNG, up to 5 MB each'**
+  String get patternAttachmentsHelper;
+
+  /// No description provided for @patternAttachmentsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please attach at least one document'**
+  String get patternAttachmentsRequired;
+
+  /// No description provided for @patternAttachmentsUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait until the files finish uploading'**
+  String get patternAttachmentsUploading;
+
+  /// No description provided for @patternReviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your application'**
+  String get patternReviewHeading;
+
+  /// No description provided for @patternReviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details before you submit. You can\'t edit the application after that.'**
+  String get patternReviewIntro;
+
+  /// No description provided for @patternEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get patternEdit;
+
+  /// No description provided for @patternConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that the information I entered is correct'**
+  String get patternConsent;
+
+  /// No description provided for @patternConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm that the information is correct'**
+  String get patternConsentRequired;
+
+  /// No description provided for @patternBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get patternBack;
+
+  /// No description provided for @patternNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get patternNext;
+
+  /// No description provided for @patternSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get patternSubmit;
+
+  /// No description provided for @patternDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the application?'**
+  String get patternDiscardTitle;
+
+  /// No description provided for @patternDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The information you entered will not be saved.'**
+  String get patternDiscardMessage;
+
+  /// No description provided for @patternDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get patternDiscard;
+
+  /// No description provided for @patternKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get patternKeepEditing;
+
+  /// No description provided for @patternResultSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application was submitted'**
+  String get patternResultSuccessTitle;
+
+  /// No description provided for @patternResultSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll review it within {days} and notify you of the decision.'**
+  String patternResultSuccessMessage(Object days);
+
+  /// No description provided for @patternResultFailureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t submit your application'**
+  String get patternResultFailureTitle;
+
+  /// No description provided for @patternResultFailureMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers are saved. Try again in a few minutes, or contact us if the problem continues.'**
+  String get patternResultFailureMessage;
+
+  /// No description provided for @patternRequestNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number'**
+  String get patternRequestNumber;
+
+  /// No description provided for @patternService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get patternService;
+
+  /// No description provided for @patternSubmittedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on'**
+  String get patternSubmittedDate;
+
+  /// No description provided for @patternExpectedDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected decision'**
+  String get patternExpectedDecision;
+
+  /// No description provided for @patternWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {days}'**
+  String patternWithin(Object days);
+
+  /// No description provided for @patternCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the request number'**
+  String get patternCopyNumber;
+
+  /// No description provided for @patternNumberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number copied'**
+  String get patternNumberCopied;
+
+  /// No description provided for @patternBackToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get patternBackToHome;
+
+  /// No description provided for @patternViewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'View the request'**
+  String get patternViewRequest;
+
+  /// No description provided for @patternTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get patternTryAgain;
+
+  /// No description provided for @patternErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code'**
+  String get patternErrorCode;
+
+  /// No description provided for @patternPropOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get patternPropOutcome;
+
+  /// No description provided for @patternOutcomeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get patternOutcomeSuccess;
+
+  /// No description provided for @patternOutcomeFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failure'**
+  String get patternOutcomeFailure;
+
+  /// No description provided for @patternSearchRequestsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search requests'**
+  String get patternSearchRequestsLabel;
+
+  /// No description provided for @patternSearchRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number or service'**
+  String get patternSearchRequestsHint;
+
+  /// No description provided for @patternScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get patternScopeAll;
+
+  /// No description provided for @patternScopeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get patternScopeOpen;
+
+  /// No description provided for @patternScopeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get patternScopeClosed;
+
+  /// No description provided for @patternFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter requests'**
+  String get patternFilterTitle;
+
+  /// No description provided for @patternPeriod30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get patternPeriod30Days;
+
+  /// No description provided for @patternPeriod6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 months'**
+  String get patternPeriod6Months;
+
+  /// No description provided for @patternPeriod12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get patternPeriod12Months;
+
+  /// No description provided for @patternFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results ({count})'**
+  String patternFilterApply(int count);
+
+  /// No description provided for @patternFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get patternFilterClear;
+
+  /// No description provided for @patternRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {label}'**
+  String patternRemoveFilter(Object label);
+
+  /// No description provided for @patternRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No requests} =1{1 request} other{{count} requests}}'**
+  String patternRequestCount(int count);
+
+  /// No description provided for @patternLoadingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your requests'**
+  String get patternLoadingRequests;
+
+  /// No description provided for @patternLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your requests'**
+  String get patternLoadErrorTitle;
+
+  /// No description provided for @patternLoadErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get patternLoadErrorMessage;
+
+  /// No description provided for @patternNoRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no requests yet'**
+  String get patternNoRequestsTitle;
+
+  /// No description provided for @patternNoRequestsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The requests you submit appear here, with their status.'**
+  String get patternNoRequestsMessage;
+
+  /// No description provided for @patternBrowseServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse services'**
+  String get patternBrowseServices;
+
+  /// No description provided for @patternNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match'**
+  String get patternNoMatchTitle;
+
+  /// No description provided for @patternNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search, or remove some filters.'**
+  String get patternNoMatchMessage;
+
+  /// No description provided for @patternClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get patternClearAll;
+
+  /// No description provided for @patternStateLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get patternStateLoaded;
+
+  /// No description provided for @patternStateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get patternStateLoading;
+
+  /// No description provided for @patternStateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get patternStateEmpty;
+
+  /// No description provided for @patternStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get patternStateError;
+
+  /// No description provided for @patternRequestDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get patternRequestDetailsTitle;
+
+  /// No description provided for @patternActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload an updated site plan'**
+  String get patternActionTitle;
+
+  /// No description provided for @patternActionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan you attached is unclear. Upload a new copy by 24 December to keep your request open.'**
+  String get patternActionMessage;
+
+  /// No description provided for @patternUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get patternUpload;
+
+  /// No description provided for @patternUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Document uploaded'**
+  String get patternUploaded;
+
+  /// No description provided for @patternUploadedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll continue reviewing your request.'**
+  String get patternUploadedMessage;
+
+  /// No description provided for @patternRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was rejected'**
+  String get patternRejectedTitle;
+
+  /// No description provided for @patternRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The documents don\'t match the location on the map. You can apply again with the correct documents.'**
+  String get patternRejectedMessage;
+
+  /// No description provided for @patternApplyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply again'**
+  String get patternApplyAgain;
+
+  /// No description provided for @patternCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is complete'**
+  String get patternCompletedTitle;
+
+  /// No description provided for @patternCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the document, or show it from the app when asked.'**
+  String get patternCompletedMessage;
+
+  /// No description provided for @patternDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get patternDownload;
+
+  /// No description provided for @patternDownloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started'**
+  String get patternDownloadStarted;
+
+  /// No description provided for @patternDownloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {name}'**
+  String patternDownloadFile(Object name);
+
+  /// No description provided for @patternCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this request'**
+  String get patternCancelledTitle;
+
+  /// No description provided for @patternCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can submit a new request at any time.'**
+  String get patternCancelledMessage;
+
+  /// No description provided for @patternProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Request progress'**
+  String get patternProgress;
+
+  /// No description provided for @patternTimelineSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get patternTimelineSubmitted;
+
+  /// No description provided for @patternTimelineDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get patternTimelineDecision;
+
+  /// No description provided for @patternTimelineWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your action'**
+  String get patternTimelineWaiting;
+
+  /// No description provided for @patternCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the request'**
+  String get patternCancelRequest;
+
+  /// No description provided for @patternCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get patternCancelTitle;
+
+  /// No description provided for @patternCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t undo this. To continue later, you\'ll need to submit a new request.'**
+  String get patternCancelMessage;
+
+  /// No description provided for @patternKeepRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the request'**
+  String get patternKeepRequest;
+
+  /// No description provided for @patternRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get patternRequestCancelled;
+
+  /// No description provided for @patternPropStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get patternPropStatus;
+
+  /// No description provided for @patternUserInitials.
+  ///
+  /// In en, this message translates to:
+  /// **'MA'**
+  String get patternUserInitials;
+
+  /// No description provided for @patternEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get patternEditProfile;
+
+  /// No description provided for @patternPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get patternPreferences;
+
+  /// No description provided for @patternNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request updates and reminders'**
+  String get patternNotificationsSubtitle;
+
+  /// No description provided for @patternLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get patternLanguage;
+
+  /// No description provided for @patternDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get patternDarkMode;
+
+  /// No description provided for @patternSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get patternSecurity;
+
+  /// No description provided for @patternChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get patternChangePassword;
+
+  /// No description provided for @patternBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with fingerprint'**
+  String get patternBiometrics;
+
+  /// No description provided for @patternHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get patternHelp;
+
+  /// No description provided for @patternHelpCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center'**
+  String get patternHelpCenter;
+
+  /// No description provided for @patternContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get patternContactUs;
+
+  /// No description provided for @patternSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get patternSignOut;
+
+  /// No description provided for @patternSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of your account?'**
+  String get patternSignOutTitle;
+
+  /// No description provided for @patternSignOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need your national ID number and password to sign in again.'**
+  String get patternSignOutMessage;
+
+  /// No description provided for @patternCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get patternCancel;
+
+  /// No description provided for @patternDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get patternDeleteAccount;
+
+  /// No description provided for @patternDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get patternDeleteTitle;
+
+  /// No description provided for @patternDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account and your request history. You can\'t undo it.'**
+  String get patternDeleteMessage;
+
+  /// No description provided for @patternAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get patternAccountDeleted;
+
+  /// No description provided for @pagePatternSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get pagePatternSignInTitle;
+
+  /// No description provided for @pagePatternSignInDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID and password, then a verification code, with field validation and a server error.'**
+  String get pagePatternSignInDescription;
+
+  /// No description provided for @pagePatternServicesHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services home'**
+  String get pagePatternServicesHomeTitle;
+
+  /// No description provided for @pagePatternServicesHomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The app shell: services, recent requests and navigation that adapts to the width.'**
+  String get pagePatternServicesHomeDescription;
+
+  /// No description provided for @pagePatternServicePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service page'**
+  String get pagePatternServicePageTitle;
+
+  /// No description provided for @pagePatternServicePageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The DGA service template: details, steps, requirements, documents and rating.'**
+  String get pagePatternServicePageDescription;
+
+  /// No description provided for @pagePatternApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application form'**
+  String get pagePatternApplicationTitle;
+
+  /// No description provided for @pagePatternApplicationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A multi-step form with a stepper, validation, uploads and a review step.'**
+  String get pagePatternApplicationDescription;
+
+  /// No description provided for @pagePatternResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get pagePatternResultTitle;
+
+  /// No description provided for @pagePatternResultDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms a submission or explains a failure, and offers the next step.'**
+  String get pagePatternResultDescription;
+
+  /// No description provided for @pagePatternRequestListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request list'**
+  String get pagePatternRequestListTitle;
+
+  /// No description provided for @pagePatternRequestListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, filters, and the loading, empty and error states of a list.'**
+  String get pagePatternRequestListDescription;
+
+  /// No description provided for @pagePatternRequestDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get pagePatternRequestDetailsTitle;
+
+  /// No description provided for @pagePatternRequestDetailsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Status, the action required, a progress timeline and a confirmed cancellation.'**
+  String get pagePatternRequestDetailsDescription;
+
+  /// No description provided for @pagePatternSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and settings'**
+  String get pagePatternSettingsTitle;
+
+  /// No description provided for @pagePatternSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile, grouped settings, sign out and account deletion.'**
+  String get pagePatternSettingsDescription;
+
+  /// No description provided for @otpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpLabel;
+
+  /// No description provided for @otpHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code we sent you by SMS'**
+  String get otpHelper;
+
+  /// No description provided for @otpWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is incorrect. Check it and try again.'**
+  String get otpWrong;
+
+  /// No description provided for @otpDemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {code}: any other complete code shows the error. Long-press the cells to paste a code.'**
+  String otpDemoHint(String code);
+
+  /// No description provided for @otpVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Code verified'**
+  String get otpVerified;
+
+  /// No description provided for @otpLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of digits'**
+  String get otpLength;
+
+  /// No description provided for @otpObscure.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the digits (PIN)'**
+  String get otpObscure;
+
+  /// No description provided for @otpFormSection.
+  ///
+  /// In en, this message translates to:
+  /// **'In a form'**
+  String get otpFormSection;
+
+  /// No description provided for @otpPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get otpPinLabel;
+
+  /// No description provided for @otpPinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter all 4 digits'**
+  String get otpPinRequired;
+
+  /// No description provided for @otpSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get otpSave;
+
+  /// No description provided for @otpPinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN saved'**
+  String get otpPinSaved;
+
+  /// No description provided for @pageFormValidationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Form validation'**
+  String get pageFormValidationTitle;
+
+  /// No description provided for @pageFormValidationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Form fields that validate, save and reset together: dropdown, multiselect dropdown, radio group, checkbox group, file upload and checkbox.'**
+  String get pageFormValidationDescription;
+
+  /// No description provided for @formCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get formCityLabel;
+
+  /// No description provided for @formCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a city'**
+  String get formCityHint;
+
+  /// No description provided for @formCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a city'**
+  String get formCityRequired;
+
+  /// No description provided for @formDeliveryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery method'**
+  String get formDeliveryLabel;
+
+  /// No description provided for @formDeliveryHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home delivery'**
+  String get formDeliveryHome;
+
+  /// No description provided for @formDeliveryPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from a branch'**
+  String get formDeliveryPickup;
+
+  /// No description provided for @formDeliveryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a delivery method'**
+  String get formDeliveryRequired;
+
+  /// No description provided for @formLanguagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages you speak'**
+  String get formLanguagesLabel;
+
+  /// No description provided for @formLanguagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select languages'**
+  String get formLanguagesHint;
+
+  /// No description provided for @formLanguagesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one language'**
+  String get formLanguagesRequired;
+
+  /// No description provided for @formLanguageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get formLanguageArabic;
+
+  /// No description provided for @formLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get formLanguageEnglish;
+
+  /// No description provided for @formLanguageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get formLanguageFrench;
+
+  /// No description provided for @formServicesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Services to connect'**
+  String get formServicesLabel;
+
+  /// No description provided for @formServicesWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get formServicesWater;
+
+  /// No description provided for @formServicesElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get formServicesElectricity;
+
+  /// No description provided for @formServicesElectricityHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly'**
+  String get formServicesElectricityHelper;
+
+  /// No description provided for @formServicesGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get formServicesGas;
+
+  /// No description provided for @formServicesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose at least one service'**
+  String get formServicesRequired;
+
+  /// No description provided for @formAttachmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting documents'**
+  String get formAttachmentsLabel;
+
+  /// No description provided for @formAttachmentsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 files'**
+  String get formAttachmentsHelper;
+
+  /// No description provided for @formAttachmentsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please attach a document'**
+  String get formAttachmentsRequired;
+
+  /// No description provided for @formAttachmentsTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach up to 3 files'**
+  String get formAttachmentsTooMany;
+
+  /// No description provided for @formTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the terms and conditions'**
+  String get formTerms;
+
+  /// No description provided for @formTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the terms and conditions'**
+  String get formTermsRequired;
+
+  /// No description provided for @formSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get formSubmit;
+
+  /// No description provided for @formSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details were saved successfully'**
+  String get formSaved;
+
+  /// No description provided for @pageEmptyStateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty state'**
+  String get pageEmptyStateTitle;
+
+  /// No description provided for @pageEmptyStateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A message for a screen or list with nothing to show, and what to do next.'**
+  String get pageEmptyStateDescription;
+
+  /// No description provided for @pageBottomActionBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom action bar'**
+  String get pageBottomActionBarTitle;
+
+  /// No description provided for @pageBottomActionBarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A screen\'s main actions: fixed to the bottom of long screens, or at the end of short ones.'**
+  String get pageBottomActionBarDescription;
+
+  /// No description provided for @emptyStateKindEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyStateKindEmpty;
+
+  /// No description provided for @emptyStateKindNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get emptyStateKindNoResults;
+
+  /// No description provided for @emptyStateKindError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get emptyStateKindError;
+
+  /// No description provided for @bottomBarStyleFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get bottomBarStyleFixed;
+
+  /// No description provided for @bottomBarStyleInline.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the content'**
+  String get bottomBarStyleInline;
+
+  /// No description provided for @bottomBarLongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A long screen'**
+  String get bottomBarLongTitle;
+
+  /// No description provided for @bottomBarLongBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The bar stays at the bottom while this content scrolls, so the main action is always in reach.'**
+  String get bottomBarLongBody;
+
+  /// No description provided for @bottomBarShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A short screen'**
+  String get bottomBarShortTitle;
+
+  /// No description provided for @bottomBarShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone the actions sit at the bottom, in thumb reach and above the keyboard. From 600 wide they sit right under the content.'**
+  String get bottomBarShortBody;
+
+  /// No description provided for @amountDecimalsAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get amountDecimalsAuto;
+
+  /// No description provided for @amountMonthlyInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly installment'**
+  String get amountMonthlyInstallment;
+
+  /// No description provided for @amountRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get amountRemaining;
+
+  /// No description provided for @amountRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get amountRefund;
+
+  /// No description provided for @amountSentenceBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly support of up to '**
+  String get amountSentenceBefore;
+
+  /// No description provided for @amountFeeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The request fee is {amount}, paid once.'**
+  String amountFeeMessage(String amount);
+
+  /// No description provided for @amountSignNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign stays on the left of the number in Arabic and English, with a space, as the SAMA guidelines ask.'**
+  String get amountSignNote;
+
+  /// No description provided for @propDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimals'**
+  String get propDecimals;
+
+  /// No description provided for @pageDescriptionListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Description list'**
+  String get pageDescriptionListTitle;
+
+  /// No description provided for @pageDescriptionListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels and their values, as in request details, a profile or a receipt.'**
+  String get pageDescriptionListDescription;
+
+  /// No description provided for @propLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get propLayout;
+
+  /// No description provided for @propDividers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividers'**
+  String get propDividers;
+
+  /// No description provided for @optAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get optAuto;
+
+  /// No description provided for @descListInCard.
+  ///
+  /// In en, this message translates to:
+  /// **'In a card'**
+  String get descListInCard;
+
+  /// No description provided for @descListCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details'**
+  String get descListCardTitle;
+
+  /// No description provided for @descListRequestNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number'**
+  String get descListRequestNumber;
+
+  /// No description provided for @descListStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get descListStatus;
+
+  /// No description provided for @descListStatusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get descListStatusValue;
+
+  /// No description provided for @descListMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get descListMobile;
+
+  /// No description provided for @descListEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get descListEmail;
+
+  /// No description provided for @descListIban.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get descListIban;
+
+  /// No description provided for @descListAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get descListAmount;
+
+  /// No description provided for @descListAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'National address'**
+  String get descListAddress;
+
+  /// No description provided for @descListAddressValue.
+  ///
+  /// In en, this message translates to:
+  /// **'2929 King Fahd Road, Al Olaya, Riyadh 12211'**
+  String get descListAddressValue;
+
+  /// No description provided for @descListReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get descListReceipt;
+
+  /// No description provided for @descListReceiptLink.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get descListReceiptLink;
+
+  /// No description provided for @pageRatingSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating sheet'**
+  String get pageRatingSheetTitle;
+
+  /// No description provided for @pageRatingSheetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for a satisfaction rating after a transaction.'**
+  String get pageRatingSheetDescription;
+
+  /// No description provided for @ratingSheetOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the service'**
+  String get ratingSheetOpen;
+
+  /// No description provided for @ratingSheetNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No rating yet.'**
+  String get ratingSheetNoResult;
+
+  /// No description provided for @ratingSheetSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet was closed without a rating.'**
+  String get ratingSheetSkipped;
+
+  /// No description provided for @ratingSheetResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} out of 5'**
+  String ratingSheetResult(int stars);
+
+  /// No description provided for @ratingSheetResultComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment: {comment}'**
+  String ratingSheetResultComment(Object comment);
+
+  /// No description provided for @ratingSheetThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating'**
+  String get ratingSheetThanks;
+
+  /// No description provided for @ratingSheetThanksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback helps us improve the service.'**
+  String get ratingSheetThanksMessage;
+
+  /// No description provided for @ratingSheetPropComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment field'**
+  String get ratingSheetPropComment;
+
+  /// No description provided for @ratingSheetPropMaxLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit the comment to 200 characters'**
+  String get ratingSheetPropMaxLength;
+
+  /// No description provided for @ratingSheetPropSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip button'**
+  String get ratingSheetPropSkip;
+
+  /// No description provided for @ratingSheetPropCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom title and question'**
+  String get ratingSheetPropCustomTitle;
+
+  /// No description provided for @ratingSheetCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your appointment'**
+  String get ratingSheetCustomTitle;
+
+  /// No description provided for @ratingSheetCustomDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your visit to the service center?'**
+  String get ratingSheetCustomDescription;
+
+  /// No description provided for @patternRatePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your experience with this service?'**
+  String get patternRatePrompt;
+
+  /// No description provided for @patternRateService.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the service'**
+  String get patternRateService;
+
+  /// No description provided for @patternRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for rating the service'**
+  String get patternRated;
+
+  /// No description provided for @filtrationPriceUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String filtrationPriceUpTo(String amount);
+
+  /// No description provided for @patternFileSizeKB.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String patternFileSizeKB(String size);
+
+  /// No description provided for @patternFileSizeMB.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String patternFileSizeMB(String size);
+
+  /// No description provided for @patternNationalIdEndingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID ending in {digits}'**
+  String patternNationalIdEndingIn(String digits);
 }
 
 class _AppLocalizationsDelegate

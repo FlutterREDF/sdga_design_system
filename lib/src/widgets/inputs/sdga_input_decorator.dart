@@ -1316,6 +1316,9 @@ class _HelperErrorState extends State<_HelperError>
     assert(widget.error != null || widget.errorText != null);
     final Widget? capturedError = widget.error;
     final String? capturedErrorText = widget.errorText;
+    // An empty errorText marks the field invalid without a message: no
+    // text and no space below the field.
+    if (capturedError == null && capturedErrorText!.isEmpty) return empty;
     return SDGAInputDecoratorWrapper(
       error: true,
       disabled: widget.disabled,

@@ -95,7 +95,7 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage>
         : SDGAAppBar(
             leading: _showLeading
                 ? SDGAAppBarAction.icon(
-                    icon: const _BackIcon(),
+                    icon: const Icon(SDGAIconsStroke.arrowLeft01),
                     tooltip: l10n.demoBack,
                     onPressed: () {},
                   )
@@ -200,19 +200,6 @@ class _AppBarPageState extends BaseComponentsPageState<AppBarPage>
           onChanged: (v) => setState(() => _implyActions = v),
         ),
     ];
-  }
-}
-
-/// An arrow that points back in both directions.
-class _BackIcon extends StatelessWidget {
-  const _BackIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    return Icon(
-      rtl ? SDGAIconsStroke.arrowRight01 : SDGAIconsStroke.arrowLeft01,
-    );
   }
 }
 

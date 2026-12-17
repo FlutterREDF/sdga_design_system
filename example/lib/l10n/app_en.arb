@@ -73,6 +73,8 @@
   "pageTextInputDescription": "Single and multi-line text fields with label, helper, error and affixes.",
   "pageNumberInputTitle": "Number input",
   "pageNumberInputDescription": "A numeric field with step buttons, limits and sizes.",
+  "pageOtpInputTitle": "Verification code input",
+  "pageOtpInputDescription": "One cell per digit for SMS codes and PINs, with autofill, paste and an error state.",
   "pageDropdownTitle": "Dropdown",
   "pageDropdownDescription": "Choose one or more options from a list, with optional search.",
   "pageDatePickerTitle": "Date picker",
@@ -101,6 +103,8 @@
   "pageRadialStepperDescription": "A compact circular step counter for multi-step flows.",
   "pageAccordionsTitle": "Accordions",
   "pageAccordionsDescription": "Expandable sections that show and hide content.",
+  "pageAmountTitle": "Amount",
+  "pageAmountDescription": "An amount in Saudi riyals with the new Riyal sign.",
   "pageAvatarsTitle": "Avatars",
   "pageAvatarsDescription": "A person or entity as a picture, initials or icon, alone or in groups.",
   "pageBadgeTitle": "Badge",
@@ -198,7 +202,7 @@
   "arabicNameHelper": "The keyboard opens in Arabic where supported",
   "emailLabel": "Email address",
   "emailHelper": "The keyboard opens in English where supported",
-  "amountLabel": "Amount (SAR)",
+  "amountLabel": "Amount",
   "amountHelper": "Focusing the field selects the whole amount",
   "nationalIdLabel": "National ID",
   "nationalIdHint": "10 digits",
@@ -289,7 +293,7 @@
   "switchOff": "Off",
   "sliderVolume": "Volume",
   "sliderVolumeHelper": "Applies to all your devices",
-  "sliderPriceRange": "Price range (SAR)",
+  "sliderPriceRange": "Price range",
   "sliderPriceHelper": "Drag either handle",
   "sliderRange": "Range (two handles)",
   "sliderDiscrete": "Steps of 10",
@@ -425,6 +429,11 @@
   "datePickerModeTimer": "Timer",
   "datePickerModeDialog": "Date dialog",
   "datePickerModeRangeDialog": "Range dialog",
+  "datePickerModeField": "Date field",
+  "datePickerFieldLabel": "Appointment date",
+  "datePickerFieldHelper": "Tap the field to open the date picker",
+  "datePickerFieldRequired": "Select a date",
+  "datePickerFieldSubmit": "Submit",
   "datePickerHijri": "Hijri calendar",
   "datePickerWheelMode": "Wheel mode",
   "datePickerWheelTime": "Time",
@@ -570,18 +579,6 @@
   "filtrationPrice": "Fee",
   "filtrationPriceMin": "Minimum",
   "filtrationPriceMax": "Maximum",
-  "filtrationCurrency": "SAR",
-  "filtrationPriceChip": "{min}–{max} SAR",
-  "@filtrationPriceChip": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
   "filtrationDate": "Date",
   "filtrationRating": "Rating",
   "filtrationRatingHighest": "Highest rated",
@@ -1052,5 +1049,512 @@
       }
     }
   },
-  "iconsNoResults": "No icon matches this name."
+  "iconsNoResults": "No icon matches this name.",
+  "groupPatterns": "Screen patterns",
+  "patternOpenFullScreen": "Open full screen",
+  "patternServiceBuildingPermit": "Building permit",
+  "patternServiceShopLicence": "Shop licence",
+  "patternServiceEventPermit": "Event permit",
+  "patternServiceIssueReport": "Report an issue",
+  "patternServiceBuildingPermitDescription": "Apply for a permit to build a new home or extend an existing one.",
+  "patternServiceShopLicenceDescription": "Issue or renew the licence of a shop or commercial activity.",
+  "patternServiceEventPermitDescription": "Get a permit to hold a public or private event.",
+  "patternServiceIssueReportDescription": "Report damaged roads, lighting or public facilities in your area.",
+  "patternFeeFree": "Free",
+  "patternStatusInReview": "In review",
+  "patternStatusActionRequired": "Action required",
+  "patternStatusCompleted": "Completed",
+  "patternStatusRejected": "Rejected",
+  "patternStatusCancelled": "Cancelled",
+  "patternCityRiyadh": "Riyadh",
+  "patternCityJeddah": "Jeddah",
+  "patternCityMakkah": "Makkah",
+  "patternCityDammam": "Dammam",
+  "patternSubmittedOn": "Submitted on {date}",
+  "@patternSubmittedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "patternOpensOutsideApp": "{label}, opens outside the app",
+  "@patternOpensOutsideApp": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "patternPropState": "State",
+  "patternSignInTitle": "Sign in",
+  "patternSignInHeading": "Sign in to your account",
+  "patternSignInIntro": "Use your national ID number and password.",
+  "patternSignInErrorTitle": "Incorrect national ID number or password",
+  "patternSignInErrorMessage": "Check them and try again. After 5 failed attempts the account is locked for 15 minutes.",
+  "patternNationalIdLabel": "National ID number",
+  "patternNationalIdHint": "10 digits, starting with 1 or 2",
+  "patternNationalIdRequired": "Please enter your national ID number",
+  "patternNationalIdInvalid": "The national ID number must be 10 digits starting with 1 or 2",
+  "patternPasswordLabel": "Password",
+  "patternPasswordShow": "Show password",
+  "patternPasswordHide": "Hide password",
+  "patternPasswordRequired": "Please enter your password",
+  "patternRememberMe": "Remember me",
+  "patternForgotPassword": "Forgot your password?",
+  "patternSignInButton": "Sign in",
+  "patternCreateAccount": "Create an account",
+  "patternPrivacyPolicy": "Privacy policy",
+  "patternCodeHeading": "Enter the verification code",
+  "patternCodeIntro": "We sent a 6-digit code to the mobile number ending in {digits}.",
+  "@patternCodeIntro": {
+    "placeholders": {
+      "digits": {}
+    }
+  },
+  "patternCodeLabel": "Verification code",
+  "patternCodeHint": "6 digits",
+  "patternCodeRequired": "Please enter the 6-digit verification code",
+  "patternCodeResendIn": "You can resend the code in {seconds} s",
+  "@patternCodeResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "patternCodeResend": "Resend the code",
+  "patternCodeResent": "A new code was sent",
+  "patternCodeVerify": "Verify",
+  "patternCodeChangeAccount": "Use another account",
+  "patternPropStep": "Step",
+  "patternPropServerError": "Server error",
+  "patternPropServerErrorHint": "The first sign-in attempt fails",
+  "patternStepCredentials": "Credentials",
+  "patternStepVerification": "Verification code",
+  "patternTabHome": "Home",
+  "patternTabRequests": "Requests",
+  "patternTabAccount": "Account",
+  "patternNotifications": "Notifications",
+  "patternNotificationsNew": "Notifications, {count} new",
+  "@patternNotificationsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternNotification1Title": "Your building permit request needs an updated document",
+  "patternNotification1Time": "3 days ago",
+  "patternNotification2Title": "Your shop licence was issued",
+  "patternNotification2Time": "1 month ago",
+  "patternWelcome": "Welcome, {name}",
+  "@patternWelcome": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "patternUserFirstName": "Mohammed",
+  "patternUserName": "Mohammed Alharbi",
+  "patternHomeIntro": "What would you like to do today?",
+  "patternRenewalTitle": "Your shop licence expires in 14 days",
+  "patternRenewalMessage": "Renew it now to avoid a late fee.",
+  "patternRenewNow": "Renew now",
+  "patternSearchServicesLabel": "Search services",
+  "patternSearchServicesHint": "Service name",
+  "patternClearSearch": "Clear search",
+  "patternServicesSection": "Services",
+  "patternNoServices": "No services match “{query}”.",
+  "@patternNoServices": {
+    "placeholders": {
+      "query": {}
+    }
+  },
+  "patternRecentRequests": "Recent requests",
+  "patternViewAll": "View all",
+  "patternPropDestination": "Destination",
+  "patternShare": "Share",
+  "patternLinkCopied": "Link copied",
+  "patternDigitalService": "Digital service",
+  "patternServiceDetails": "Service details",
+  "patternProcessingTime": "Processing time",
+  "patternWorkingDays": "{days, plural, =1{1 working day} other{{days} working days}}",
+  "@patternWorkingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "patternFee": "Fee",
+  "patternChannels": "Channels",
+  "patternChannelsValue": "App and website",
+  "patternBeneficiaries": "Beneficiaries",
+  "patternBeneficiariesValue": "Citizens and residents",
+  "patternSteps": "Steps",
+  "patternStep1": "Sign in with your national ID.",
+  "patternStep2": "Fill in the application details.",
+  "patternStep3": "Attach the required documents.",
+  "patternStep4": "Review the application and submit it.",
+  "patternStep5": "Track your request from the Requests page.",
+  "patternRequirements": "Requirements",
+  "patternRequirement1": "You are 18 years old or older.",
+  "patternRequirement2": "Your national address is registered.",
+  "patternRequirement3": "You have no unpaid municipal fines.",
+  "patternRequiredDocuments": "Required documents",
+  "patternDocument1": "A copy of your national ID or residence permit.",
+  "patternDocument2": "Documents that support the request, as PDF or images.",
+  "patternDocument3": "The location on the map.",
+  "patternStartService": "Start the service",
+  "patternRatingQuestion": "How satisfied are you with this service page?",
+  "patternFeedbackLabel": "Tell us more (optional)",
+  "patternFeedbackSend": "Send feedback",
+  "patternFeedbackSent": "Thank you, your feedback was sent",
+  "patternFeedbackSentMessage": "It helps us improve our services.",
+  "patternPropService": "Service",
+  "patternNewApplication": "New application",
+  "patternStepDetails": "Details",
+  "patternStepDocuments": "Documents",
+  "patternStepReview": "Review",
+  "patternStepOf": "Step {step} of {count}: {title}",
+  "@patternStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "title": {}
+    }
+  },
+  "patternNextStep": "Next: {title}",
+  "@patternNextStep": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "patternApplicantDetails": "Applicant details",
+  "patternFullName": "Full name",
+  "patternFullNameHelper": "From your national ID record",
+  "patternMobileLabel": "Mobile number",
+  "patternMobileHint": "5XXXXXXXX",
+  "patternMobileRequired": "Please enter your mobile number",
+  "patternMobileInvalid": "The mobile number must be 9 digits starting with 5, for example 512345678",
+  "patternCityLabel": "City",
+  "patternCityHint": "Select a city",
+  "patternCityRequired": "Please select a city",
+  "patternDetailsLabel": "Request details",
+  "patternDetailsHint": "Describe what you need",
+  "patternDetailsRequired": "Please enter the request details",
+  "patternDetailsSample": "Adding a second floor to my house in Al Nakheel district.",
+  "patternDocumentsIntro": "Attach a copy of your ID and the documents that support your request.",
+  "patternAttachments": "Attachments",
+  "patternAttachmentsHelper": "PDF, JPG or PNG, up to 5 MB each",
+  "patternAttachmentsRequired": "Please attach at least one document",
+  "patternAttachmentsUploading": "Please wait until the files finish uploading",
+  "patternReviewHeading": "Review your application",
+  "patternReviewIntro": "Check the details before you submit. You can't edit the application after that.",
+  "patternEdit": "Edit",
+  "patternConsent": "I confirm that the information I entered is correct",
+  "patternConsentRequired": "Please confirm that the information is correct",
+  "patternBack": "Back",
+  "patternNext": "Next",
+  "patternSubmit": "Submit",
+  "patternDiscardTitle": "Discard the application?",
+  "patternDiscardMessage": "The information you entered will not be saved.",
+  "patternDiscard": "Discard",
+  "patternKeepEditing": "Keep editing",
+  "patternResultSuccessTitle": "Your application was submitted",
+  "patternResultSuccessMessage": "We'll review it within {days} and notify you of the decision.",
+  "@patternResultSuccessMessage": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "patternResultFailureTitle": "We couldn't submit your application",
+  "patternResultFailureMessage": "Your answers are saved. Try again in a few minutes, or contact us if the problem continues.",
+  "patternRequestNumber": "Request number",
+  "patternService": "Service",
+  "patternSubmittedDate": "Submitted on",
+  "patternExpectedDecision": "Expected decision",
+  "patternWithin": "Within {days}",
+  "@patternWithin": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "patternCopyNumber": "Copy the request number",
+  "patternNumberCopied": "Request number copied",
+  "patternBackToHome": "Back to home",
+  "patternViewRequest": "View the request",
+  "patternTryAgain": "Try again",
+  "patternErrorCode": "Error code",
+  "patternPropOutcome": "Outcome",
+  "patternOutcomeSuccess": "Success",
+  "patternOutcomeFailure": "Failure",
+  "patternSearchRequestsLabel": "Search requests",
+  "patternSearchRequestsHint": "Request number or service",
+  "patternScopeAll": "All",
+  "patternScopeOpen": "Open",
+  "patternScopeClosed": "Closed",
+  "patternFilterTitle": "Filter requests",
+  "patternPeriod30Days": "Last 30 days",
+  "patternPeriod6Months": "Last 6 months",
+  "patternPeriod12Months": "Last 12 months",
+  "patternFilterApply": "Show results ({count})",
+  "@patternFilterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternFilterClear": "Clear filters",
+  "patternRemoveFilter": "Remove {label}",
+  "@patternRemoveFilter": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "patternRequestCount": "{count, plural, =0{No requests} =1{1 request} other{{count} requests}}",
+  "@patternRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternLoadingRequests": "Loading your requests",
+  "patternLoadErrorTitle": "We couldn't load your requests",
+  "patternLoadErrorMessage": "Check your internet connection and try again.",
+  "patternNoRequestsTitle": "You have no requests yet",
+  "patternNoRequestsMessage": "The requests you submit appear here, with their status.",
+  "patternBrowseServices": "Browse services",
+  "patternNoMatchTitle": "No requests match",
+  "patternNoMatchMessage": "Try another search, or remove some filters.",
+  "patternClearAll": "Clear search and filters",
+  "patternStateLoaded": "Loaded",
+  "patternStateLoading": "Loading",
+  "patternStateEmpty": "Empty",
+  "patternStateError": "Error",
+  "patternRequestDetailsTitle": "Request details",
+  "patternActionTitle": "Upload an updated site plan",
+  "patternActionMessage": "The plan you attached is unclear. Upload a new copy by 24 December to keep your request open.",
+  "patternUpload": "Upload",
+  "patternUploaded": "Document uploaded",
+  "patternUploadedMessage": "We'll continue reviewing your request.",
+  "patternRejectedTitle": "Your request was rejected",
+  "patternRejectedMessage": "The documents don't match the location on the map. You can apply again with the correct documents.",
+  "patternApplyAgain": "Apply again",
+  "patternCompletedTitle": "Your request is complete",
+  "patternCompletedMessage": "Download the document, or show it from the app when asked.",
+  "patternDownload": "Download",
+  "patternDownloadStarted": "Download started",
+  "patternDownloadFile": "Download {name}",
+  "@patternDownloadFile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "patternCancelledTitle": "You cancelled this request",
+  "patternCancelledMessage": "You can submit a new request at any time.",
+  "patternProgress": "Request progress",
+  "patternTimelineSubmitted": "Submitted",
+  "patternTimelineDecision": "Decision",
+  "patternTimelineWaiting": "Waiting for your action",
+  "patternCancelRequest": "Cancel the request",
+  "patternCancelTitle": "Cancel this request?",
+  "patternCancelMessage": "You can't undo this. To continue later, you'll need to submit a new request.",
+  "patternKeepRequest": "Keep the request",
+  "patternRequestCancelled": "Request cancelled",
+  "patternPropStatus": "Status",
+  "patternUserInitials": "MA",
+  "patternEditProfile": "Edit profile",
+  "patternPreferences": "Preferences",
+  "patternNotificationsSubtitle": "Request updates and reminders",
+  "patternLanguage": "Language",
+  "patternDarkMode": "Dark mode",
+  "patternSecurity": "Security",
+  "patternChangePassword": "Change password",
+  "patternBiometrics": "Sign in with fingerprint",
+  "patternHelp": "Help and support",
+  "patternHelpCenter": "Help center",
+  "patternContactUs": "Contact us",
+  "patternSignOut": "Sign out",
+  "patternSignOutTitle": "Sign out of your account?",
+  "patternSignOutMessage": "You'll need your national ID number and password to sign in again.",
+  "patternCancel": "Cancel",
+  "patternDeleteAccount": "Delete account",
+  "patternDeleteTitle": "Delete your account?",
+  "patternDeleteMessage": "This deletes your account and your request history. You can't undo it.",
+  "patternAccountDeleted": "Your account was deleted",
+  "pagePatternSignInTitle": "Sign in",
+  "pagePatternSignInDescription": "National ID and password, then a verification code, with field validation and a server error.",
+  "pagePatternServicesHomeTitle": "Services home",
+  "pagePatternServicesHomeDescription": "The app shell: services, recent requests and navigation that adapts to the width.",
+  "pagePatternServicePageTitle": "Service page",
+  "pagePatternServicePageDescription": "The DGA service template: details, steps, requirements, documents and rating.",
+  "pagePatternApplicationTitle": "Application form",
+  "pagePatternApplicationDescription": "A multi-step form with a stepper, validation, uploads and a review step.",
+  "pagePatternResultTitle": "Result",
+  "pagePatternResultDescription": "Confirms a submission or explains a failure, and offers the next step.",
+  "pagePatternRequestListTitle": "Request list",
+  "pagePatternRequestListDescription": "Search, filters, and the loading, empty and error states of a list.",
+  "pagePatternRequestDetailsTitle": "Request details",
+  "pagePatternRequestDetailsDescription": "Status, the action required, a progress timeline and a confirmed cancellation.",
+  "pagePatternSettingsTitle": "Account and settings",
+  "pagePatternSettingsDescription": "Profile, grouped settings, sign out and account deletion.",
+  "otpLabel": "Verification code",
+  "otpHelper": "Enter the code we sent you by SMS",
+  "otpWrong": "The code is incorrect. Check it and try again.",
+  "otpDemoHint": "Try {code}: any other complete code shows the error. Long-press the cells to paste a code.",
+  "@otpDemoHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "otpVerified": "Code verified",
+  "otpLength": "Number of digits",
+  "otpObscure": "Hide the digits (PIN)",
+  "otpFormSection": "In a form",
+  "otpPinLabel": "PIN",
+  "otpPinRequired": "Please enter all 4 digits",
+  "otpSave": "Save",
+  "otpPinSaved": "PIN saved",
+  "pageFormValidationTitle": "Form validation",
+  "pageFormValidationDescription": "Form fields that validate, save and reset together: dropdown, multiselect dropdown, radio group, checkbox group, file upload and checkbox.",
+  "formCityLabel": "City",
+  "formCityHint": "Select a city",
+  "formCityRequired": "Please select a city",
+  "formDeliveryLabel": "Delivery method",
+  "formDeliveryHome": "Home delivery",
+  "formDeliveryPickup": "Pick up from a branch",
+  "formDeliveryRequired": "Please choose a delivery method",
+  "formLanguagesLabel": "Languages you speak",
+  "formLanguagesHint": "Select languages",
+  "formLanguagesRequired": "Please select at least one language",
+  "formLanguageArabic": "Arabic",
+  "formLanguageEnglish": "English",
+  "formLanguageFrench": "French",
+  "formServicesLabel": "Services to connect",
+  "formServicesWater": "Water",
+  "formServicesElectricity": "Electricity",
+  "formServicesElectricityHelper": "Billed monthly",
+  "formServicesGas": "Gas",
+  "formServicesRequired": "Please choose at least one service",
+  "formAttachmentsLabel": "Supporting documents",
+  "formAttachmentsHelper": "Up to 3 files",
+  "formAttachmentsRequired": "Please attach a document",
+  "formAttachmentsTooMany": "Attach up to 3 files",
+  "formTerms": "I accept the terms and conditions",
+  "formTermsRequired": "Please accept the terms and conditions",
+  "formSubmit": "Submit",
+  "formSaved": "Your details were saved successfully",
+  "pageEmptyStateTitle": "Empty state",
+  "pageEmptyStateDescription": "A message for a screen or list with nothing to show, and what to do next.",
+  "pageBottomActionBarTitle": "Bottom action bar",
+  "pageBottomActionBarDescription": "A screen's main actions: fixed to the bottom of long screens, or at the end of short ones.",
+  "emptyStateKindEmpty": "Empty",
+  "emptyStateKindNoResults": "No results",
+  "emptyStateKindError": "Error",
+  "bottomBarStyleFixed": "Fixed",
+  "bottomBarStyleInline": "At the end of the content",
+  "bottomBarLongTitle": "A long screen",
+  "bottomBarLongBody": "The bar stays at the bottom while this content scrolls, so the main action is always in reach.",
+  "bottomBarShortTitle": "A short screen",
+  "bottomBarShortBody": "On a phone the actions sit at the bottom, in thumb reach and above the keyboard. From 600 wide they sit right under the content.",
+  "amountDecimalsAuto": "Auto",
+  "amountMonthlyInstallment": "Monthly installment",
+  "amountRemaining": "Remaining",
+  "amountRefund": "Refund",
+  "amountSentenceBefore": "Monthly support of up to ",
+  "amountFeeMessage": "The request fee is {amount}, paid once.",
+  "amountSignNote": "The sign stays on the left of the number in Arabic and English, with a space, as the SAMA guidelines ask.",
+  "propDecimals": "Decimals",
+  "@amountFeeMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pageDescriptionListTitle": "Description list",
+  "pageDescriptionListDescription": "Labels and their values, as in request details, a profile or a receipt.",
+  "propLayout": "Layout",
+  "propDividers": "Dividers",
+  "optAuto": "Auto",
+  "descListInCard": "In a card",
+  "descListCardTitle": "Payment details",
+  "descListRequestNumber": "Request number",
+  "descListStatus": "Status",
+  "descListStatusValue": "Paid",
+  "descListMobile": "Mobile number",
+  "descListEmail": "Email",
+  "descListIban": "IBAN",
+  "descListAmount": "Amount",
+  "descListAddress": "National address",
+  "descListAddressValue": "2929 King Fahd Road, Al Olaya, Riyadh 12211",
+  "descListReceipt": "Receipt",
+  "descListReceiptLink": "View receipt",
+  "pageRatingSheetTitle": "Rating sheet",
+  "pageRatingSheetDescription": "Asks for a satisfaction rating after a transaction.",
+  "ratingSheetOpen": "Rate the service",
+  "ratingSheetNoResult": "No rating yet.",
+  "ratingSheetSkipped": "The sheet was closed without a rating.",
+  "ratingSheetResult": "{stars} out of 5",
+  "@ratingSheetResult": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingSheetResultComment": "Comment: {comment}",
+  "@ratingSheetResultComment": {
+    "placeholders": {
+      "comment": {}
+    }
+  },
+  "ratingSheetThanks": "Thank you for your rating",
+  "ratingSheetThanksMessage": "Your feedback helps us improve the service.",
+  "ratingSheetPropComment": "Comment field",
+  "ratingSheetPropMaxLength": "Limit the comment to 200 characters",
+  "ratingSheetPropSkip": "Skip button",
+  "ratingSheetPropCustomTitle": "Custom title and question",
+  "ratingSheetCustomTitle": "Rate your appointment",
+  "ratingSheetCustomDescription": "How was your visit to the service center?",
+  "patternRatePrompt": "How was your experience with this service?",
+  "patternRateService": "Rate the service",
+  "patternRated": "Thank you for rating the service",
+  "filtrationPriceUpTo": "Up to {amount}",
+  "@filtrationPriceUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "patternFileSizeKB": "{size} KB",
+  "@patternFileSizeKB": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "patternFileSizeMB": "{size} MB",
+  "@patternFileSizeMB": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "patternNationalIdEndingIn": "National ID ending in {digits}",
+  "@patternNationalIdEndingIn": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  }
 }

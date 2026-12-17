@@ -37,8 +37,12 @@ return MaterialApp(
 );
 ```
 
+#### Flutter 3.50 and `material_ui`
+
+Flutter 3.50 moved Material into the separate `material_ui` package and deprecated `package:flutter/material.dart`. This package still supports Flutter 3.41, so it is built on `flutter/material.dart`, and `material_ui`'s `MaterialApp`, `Theme`, `ThemeData` and `Material` are different classes that it can't see. Until a future major version moves to `material_ui`, import Material from `package:flutter/material.dart` in your app (add `// ignore: deprecated_member_use`) and don't import `material_ui`. If you mix them, `applySDGATheme()` won't compile, SDGA widgets throw a theme error, and `material_ui` widgets silently ignore your app's theme.
+
 ### Icons
-The DGA icons live in the separate [sdga_icons](https://pub.dev/packages/sdga_icons) package, which this package uses for its own default icons. To use them in your app, add `sdga_icons: ^1.0.0` to your dependencies. The constants are plain `IconData`, so use them with Flutter's `Icon` widget:
+The DGA icons live in the separate [sdga_icons](https://pub.dev/packages/sdga_icons) package, which this package uses for its own default icons. To use them in your app, add `sdga_icons: ^1.1.0` to your dependencies. The constants are plain `IconData`, so use them with Flutter's `Icon` widget:
 
 ```dart
 import 'package:sdga_icons/sdga_icons.dart';
@@ -49,7 +53,7 @@ SDGAButton.icon(
 )
 ```
 
-Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist. `SDGAIcon` was removed in sdga_icons 1.0.0; see its [migration guide](https://pub.dev/packages/sdga_icons#migrating-from-0x).
+Only the `SDGAIconsStroke` and `SDGAIconsSolid` styles exist. Directional icons (arrows, chevrons, undo/redo, send, …) mirror in right-to-left text on their own since sdga_icons 1.1.0, so use `arrowLeft01` for back in both languages and don't flip it yourself. `SDGAIcon` was removed in sdga_icons 1.0.0; see its [migration guide](https://pub.dev/packages/sdga_icons#migrating-from-0x).
 
 
 ## Key Features
@@ -59,14 +63,14 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 
 -  **Actions**: `SDGAButton`, `SDGALink`, `SDGAChip`, `SDGAAction`.
 -  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGACarousel`, `SDGACarouselIndicator`, `SDGACarouselArrow`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
--  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`.
--  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGAInputDatePickerFormField`.
+-  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`, `SDGADescriptionList`, `SDGADescriptionItem`, `SDGAAmount` (with the Saudi Riyal sign).
+-  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGADatePickerFormField`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
--  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`.
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGADropdownInput`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
+-  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`, `SDGAEmptyState`, `SDGARatingSheet` (with `showSDGARatingSheet()`).
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGAOtpInput`, `SDGAOtpFormField`, `SDGADropdownInput`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField`, `SDGARadioGroupFormField`, `SDGAFileInputFormField`, `SDGAWesternDigitsFormatter`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
 -  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
--  **Layout**: `SDGAScaffold`, `SDGAPlaceholder`.
+-  **Layout**: `SDGAScaffold`, `SDGAPageBody`, `SDGAPageHeading`, `SDGABottomActionBar`, `SDGAPlaceholder`.
 -  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").
 
 ### Utilities
@@ -284,6 +288,38 @@ The date picker widgets support both Gregorian and Hijri calendars. The `HijriDa
 
 By incorporating these widgets, your app will adhere to the SDGA design principles, ensuring a consistent and standardized user interface.
 
+## Testing
+
+`package:sdga_design_system/testing.dart` helps you test screens built with this package. Import it in test files only:
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sdga_design_system/testing.dart';
+
+void main() {
+  // Real IBM Plex Sans Arabic text and sdga_icons glyphs in goldens, not boxes.
+  setUpAll(loadSDGAFonts);
+
+  testWidgets('request card', (tester) async {
+    // A phone-sized screen, reset after the test.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // An SDGA-themed, localized app around the widget.
+    await tester.pumpWidget(
+      const SDGATestApp(
+        locale: Locale('ar'),
+        brightness: Brightness.dark,
+        child: RequestCard(),
+      ),
+    );
+    await expectLater(find.byType(RequestCard), matchesGoldenFile('goldens/request_card.png'));
+  });
+}
+```
+
+`testing.dart` doesn't depend on `flutter_test`. It uses `flutter_localizations` (for `SDGATestApp`'s Arabic Material texts), which is why that SDK package is a regular dependency of this package; the main library doesn't import it.
+
 ## Migrating from Material
 All widgets in this library begin with `SDGA`, facilitating a smooth transition from the Material Design system. Most components share similar properties to their Material Design counterparts, with exceptions for properties that are inapplicable or would impact the unique SDGA style.
 
@@ -293,7 +329,7 @@ All widgets in this library begin with `SDGA`, facilitating a smooth transition 
 
 ## AI coding assistant skill
 
-This repo ships an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) in [`skills/sdga-design-system/`](skills/sdga-design-system/). It teaches Claude, and other assistants that support skills, how to use this package: theme setup, the right widget and constructor for each job, tokens instead of hard-coded values, RTL, Hijri dates and the known pitfalls. Its reference files were written from the source, so they won't invent APIs.
+This repo ships an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) in [`skills/sdga-design-system/`](skills/sdga-design-system/). It teaches Claude, and other assistants that support skills, how to use this package: theme setup, the right widget and constructor for each job, how to compose whole screens (the same patterns as the example app), tokens instead of hard-coded values, RTL, Hijri dates and the known pitfalls. Its reference files were written from the source, so they won't invent APIs.
 
 Install it in Claude Code:
 
@@ -304,7 +340,7 @@ mkdir -p .claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-s
 mkdir -p ~/.claude/skills && cp -r path/to/sdga_design_system/skills/sdga-design-system ~/.claude/skills/
 ```
 
-After `flutter pub get`, the package source (including `skills/`) is in your pub cache under `hosted/pub.dev/sdga_design_system-<version>/`. On claude.ai, upload the zipped `sdga-design-system` folder in **Settings → Capabilities → Skills**.
+After `flutter pub get`, the package source (including `skills/`) is in your pub cache under `hosted/pub.dev/sdga_design_system-<version>/`. The skill's `metadata.version` (in `SKILL.md`) is the package version it was written for. If it differs from the version in your `pubspec.lock`, copy the skill again from the pub cache. On claude.ai, upload the zipped `sdga-design-system` folder in **Settings → Capabilities → Skills**.
 
 ### Migration scanner agent
 
@@ -324,10 +360,14 @@ To install it, copy the file into `.claude/agents/` in your project, or into `~/
 mkdir -p .claude/agents && cp path/to/sdga_design_system/agents/sdga-migration-scanner.md .claude/agents/
 ```
 
+Use it when you are moving an existing app to this package step by step. For a rewrite or a new app, you don't need it: install the skill and build on SDGA widgets from the start.
+
 Then ask Claude Code to *"use the sdga-migration-scanner agent to scan this project"*. It never edits files. Install the skill above as well, so that it suggests the exact replacement APIs.
 
 ## Example App
 Explore the full range of widgets and their variations in our interactive example app. This serves as a live storybook where you can edit properties and instantly see the results.
+
+Its **Screen patterns** group shows whole screens built from the widgets, for a fictional services app: the app shell and home, sign in with a verification code, a service page following the DGA template, a multi-step application, the result screen, a request list with search, filters and its loading, empty and error states, request details with a timeline, and account settings. Each runs in a phone frame next to its options and opens full screen, and their source in [`example/lib/patterns/`](example/lib/patterns/) is meant to be copied from.
 
 **To get started:**
 1. **Clone the repository:**

@@ -84,9 +84,7 @@ class _HomePageState extends State<HomePage> {
               ? (current == null
                     ? null
                     : SDGAAppBarAction.icon(
-                        icon: const _DirectionalIcon(
-                          SDGAIconsStroke.arrowLeft01,
-                        ),
+                        icon: const Icon(SDGAIconsStroke.arrowLeft01),
                         tooltip: l10n.navHome,
                         onPressed: () => _open(null),
                       ))
@@ -136,17 +134,4 @@ List<Widget> buildSettingsActions(BuildContext context) {
       onPressed: settings.toggleTheme,
     ),
   ];
-}
-
-/// An arrow that points the other way in right-to-left layouts.
-class _DirectionalIcon extends StatelessWidget {
-  const _DirectionalIcon(this.icon);
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    return Transform.flip(flipX: rtl, child: Icon(icon));
-  }
 }

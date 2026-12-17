@@ -172,6 +172,17 @@ class HijriCalendarDelegate extends CalendarDelegate<HijriDateTime> {
     return date.formatHijri('yyyy', locale, useArabicNumerals);
   }
 
+  /// Formats the day of the month of [date] (e.g., "8", or "٨" when
+  /// [useArabicNumerals] is true).
+  ///
+  /// The SDGA date pickers draw the day numbers of their calendar grid with
+  /// this, so the grid uses the same digits as the rest of this delegate's
+  /// output whatever the app's locale. A Gregorian picker uses
+  /// [MaterialLocalizations.formatDecimal] instead, like Material's pickers.
+  String formatDay(HijriDateTime date, MaterialLocalizations localizations) {
+    return date.formatHijri('d', locale, useArabicNumerals);
+  }
+
   @override
   String formatMediumDate(
     HijriDateTime date,

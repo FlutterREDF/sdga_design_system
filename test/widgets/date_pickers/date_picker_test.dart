@@ -346,6 +346,117 @@ void main() {
     );
   });
 
+  group('day grid digits follow the calendar delegate', () {
+    const arEG = Locale('ar', 'EG');
+
+    // sdgaApp's supportedLocales would resolve ar_EG to plain ar.
+    Future<void> pumpLocale(
+      WidgetTester tester,
+      Locale locale,
+      Widget child,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: sdgaTheme(),
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar'), arEG],
+          localizationsDelegates: kTestLocalizationsDelegates,
+          home: Scaffold(body: child),
+        ),
+      );
+      await tester.pump();
+    }
+
+    for (final locale in [const Locale('ar'), arEG]) {
+      for (final eastern in [false, true]) {
+        final delegate = HijriCalendarDelegate(
+          locale: 'ar',
+          useArabicNumerals: eastern,
+        );
+        final day = eastern ? '٢٠' : '20';
+        final otherDay = eastern ? '20' : '٢٠';
+        final header = eastern ? 'رمضان ١٤٤٦' : 'رمضان 1446';
+
+        testWidgets('calendar, Hijri, $locale, useArabicNumerals: $eastern', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          await pumpLocale(
+            tester,
+            locale,
+            SDGACalendarDatePicker(
+              initialDate: HijriDateTime.fromHijri(1446, 9, 1),
+              firstDate: _hFirst,
+              lastDate: _hLast,
+              currentDate: HijriDateTime.fromHijri(1446, 9, 1),
+              onDateChanged: (_) {},
+              calendarDelegate: delegate,
+            ),
+          );
+          expect(find.text(header), findsOneWidget);
+          expect(find.text(day), findsOneWidget);
+          expect(find.text(otherDay), findsNothing);
+          expect(find.bySemanticsLabel(RegExp('^$day, ')), findsOneWidget);
+          handle.dispose();
+        });
+
+        testWidgets(
+          'range dialog, Hijri, $locale, useArabicNumerals: $eastern',
+          (tester) async {
+            final handle = tester.ensureSemantics();
+            await pumpLocale(
+              tester,
+              locale,
+              SDGADateRangePickerDialog(
+                firstDate: HijriDateTime.fromHijri(1446, 9, 1),
+                lastDate: HijriDateTime.fromHijri(1446, 9, 29),
+                currentDate: HijriDateTime.fromHijri(1446, 9, 1),
+                calendarDelegate: delegate,
+              ),
+            );
+            expect(find.text(header), findsOneWidget);
+            expect(find.text(day), findsOneWidget);
+            expect(find.text(otherDay), findsNothing);
+            expect(find.bySemanticsLabel(RegExp('^$day, ')), findsOneWidget);
+            handle.dispose();
+          },
+        );
+      }
+
+      // Gregorian keeps MaterialLocalizations.formatDecimal: Western under
+      // ar, Eastern under ar_EG, as in Material's own pickers.
+      final gregorianDay = locale == arEG ? '٢٠' : '20';
+
+      testWidgets('calendar, Gregorian, $locale', (tester) async {
+        await pumpLocale(
+          tester,
+          locale,
+          SDGACalendarDatePicker(
+            initialDate: DateTime(2025, 1, 15),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            currentDate: DateTime(2025, 1, 15),
+            onDateChanged: (_) {},
+          ),
+        );
+        expect(find.text(gregorianDay), findsOneWidget);
+      });
+
+      testWidgets('range dialog, Gregorian, $locale', (tester) async {
+        await pumpLocale(
+          tester,
+          locale,
+          SDGADateRangePickerDialog(
+            firstDate: DateTime(2025, 1, 1),
+            lastDate: DateTime(2025, 1, 31),
+            currentDate: DateTime(2025, 1, 1),
+          ),
+        );
+        expect(find.text(gregorianDay), findsOneWidget);
+      });
+    }
+  });
+
   group('other pickers', () {
     testWidgets(
       'SDGAYearPicker (Hijri) reports a month start in the tapped year',

@@ -114,7 +114,7 @@ A sensible mobile hierarchy:
 
 | Role | Style |
 |---|---|
-| Screen title in content (not the app bar) | `displayExtraSmallBold` or `displaySmallBold` |
+| Screen title in content (not the app bar) | `displayExtraSmallBold` or `displaySmallBold` (`SDGAPageHeading` uses `displayExtraSmallSemiBold`) |
 | Section heading | `textExtraLargeSemiBold` or `textLargeSemiBold` |
 | Body | `textMediumRegular` (16/24) |
 | Secondary / helper text | `textSmallRegular` (14/20) with `texts.secondaryParagraph` |
@@ -127,7 +127,7 @@ IBM Plex Sans Arabic in four weights: Regular 400, Medium 500, SemiBold 600, Bol
 ### 3.3 Readability rules
 - Body text no smaller than 14 px. Keep 16 px (`textMedium*`) as the default for reading. Avoid `textExtraExtraSmall` (10 px) for anything users must read.
 - Line height ≥ 1.5× font size for body text (WCAG). `textMedium` 24/16 = 1.5 and `textSmall` 20/14 ≈ 1.43 are fine. Don't override `height` downwards.
-- **Line length:** cap paragraphs at about **720 px** (the DGA paragraph max width). On tablets and desktop, wrap long text in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 720))`.
+- **Line length:** cap paragraphs at about **720 px** (the DGA paragraph max width). A screen body in `SDGAPageBody` gets this by default (`maxWidth: SDGAPageBody.formWidth`); elsewhere, on tablets and desktop, wrap long text in `ConstrainedBox(constraints: BoxConstraints(maxWidth: 720))`.
 - Spacing between text blocks should be consistent and come from `SDGANumbers` (see §4).
 - Respect the user's text scale. Don't clamp `MediaQuery.textScaler` to 1.0; test layouts at 200%.
 
@@ -155,6 +155,8 @@ Group related items with proximity and dividers (`SDGADivider`) or cards, not wi
 | container-padding-desktop | 32 | `SDGANumbers.spacing4XL` |
 | container-max-width-desktop | 1280 | `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1280))`, centred |
 | paragraph-max-width | 720 | max width for running text |
+
+`SDGAPageBody` applies both: the side padding by breakpoint (`SDGAPageBody.horizontalPadding(context)`) and the content centred at `compactWidth` 480, `formWidth` 720 or `wideWidth` 1280 ([actions-and-display.md §30](actions-and-display.md#30-sdgapagebody-and-sdgapageheading)).
 
 The DGA width scale for panels, dialogs and sheets (px): xxs 320, xs 384, sm 480, md 560, lg 640, xl 768, 2xl 1024, 3xl 1280, 4xl 1440, 5xl 1600, 6xl 1920. Useful as `maxWidth` for dialogs on tablets (e.g. 480 or 560) so they don't stretch edge to edge.
 

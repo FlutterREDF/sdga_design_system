@@ -8,6 +8,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// home page.
 enum CatalogGroup {
   foundations(SDGAIconsStroke.paintBoard),
+  patterns(SDGAIconsStroke.smartPhone01),
   actions(SDGAIconsStroke.mouse13),
   forms(SDGAIconsStroke.typeCursor),
   navigation(SDGAIconsStroke.navigation03),
@@ -21,6 +22,7 @@ enum CatalogGroup {
 
   String title(AppLocalizations l10n) => switch (this) {
     CatalogGroup.foundations => l10n.groupFoundations,
+    CatalogGroup.patterns => l10n.groupPatterns,
     CatalogGroup.actions => l10n.groupActions,
     CatalogGroup.forms => l10n.groupForms,
     CatalogGroup.navigation => l10n.groupNavigation,
@@ -92,6 +94,71 @@ final List<CatalogEntry> catalog = [
     description: (l) => l.pageIconsDescription,
     builder: (_) => const IconsPage(),
   ),
+  // Screen patterns: whole screens built from the components.
+  CatalogEntry(
+    id: 'patternSignIn',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.userCircle,
+    title: (l) => l.pagePatternSignInTitle,
+    description: (l) => l.pagePatternSignInDescription,
+    builder: (_) => const SignInPatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternServicesHome',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.home01,
+    title: (l) => l.pagePatternServicesHomeTitle,
+    description: (l) => l.pagePatternServicesHomeDescription,
+    builder: (_) => const ServicesHomePatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternServicePage',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.informationCircle,
+    title: (l) => l.pagePatternServicePageTitle,
+    description: (l) => l.pagePatternServicePageDescription,
+    builder: (_) => const ServicePagePatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternApplication',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.noteEdit,
+    title: (l) => l.pagePatternApplicationTitle,
+    description: (l) => l.pagePatternApplicationDescription,
+    builder: (_) => const ApplicationPatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternResult',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.checkmarkCircle02,
+    title: (l) => l.pagePatternResultTitle,
+    description: (l) => l.pagePatternResultDescription,
+    builder: (_) => const ResultPatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternRequestList',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.files01,
+    title: (l) => l.pagePatternRequestListTitle,
+    description: (l) => l.pagePatternRequestListDescription,
+    builder: (_) => const RequestListPatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternRequestDetails',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.fileValidation,
+    title: (l) => l.pagePatternRequestDetailsTitle,
+    description: (l) => l.pagePatternRequestDetailsDescription,
+    builder: (_) => const RequestDetailsPatternPage(),
+  ),
+  CatalogEntry(
+    id: 'patternSettings',
+    group: CatalogGroup.patterns,
+    icon: SDGAIconsStroke.settings02,
+    title: (l) => l.pagePatternSettingsTitle,
+    description: (l) => l.pagePatternSettingsDescription,
+    builder: (_) => const SettingsPatternPage(),
+  ),
   // Actions
   CatalogEntry(
     id: 'buttons',
@@ -100,6 +167,14 @@ final List<CatalogEntry> catalog = [
     title: (l) => l.pageButtonsTitle,
     description: (l) => l.pageButtonsDescription,
     builder: (_) => const ButtonsPage(),
+  ),
+  CatalogEntry(
+    id: 'bottomActionBar',
+    group: CatalogGroup.actions,
+    icon: SDGAIconsStroke.layoutBottom,
+    title: (l) => l.pageBottomActionBarTitle,
+    description: (l) => l.pageBottomActionBarDescription,
+    builder: (_) => const BottomActionBarPage(),
   ),
   CatalogEntry(
     id: 'chips',
@@ -167,6 +242,14 @@ final List<CatalogEntry> catalog = [
     builder: (_) => const NumberInputPage(),
   ),
   CatalogEntry(
+    id: 'otpInput',
+    group: CatalogGroup.forms,
+    icon: SDGAIconsStroke.passwordValidation,
+    title: (l) => l.pageOtpInputTitle,
+    description: (l) => l.pageOtpInputDescription,
+    builder: (_) => const OtpInputPage(),
+  ),
+  CatalogEntry(
     id: 'dropdown',
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.arrowDown01,
@@ -189,6 +272,14 @@ final List<CatalogEntry> catalog = [
     title: (l) => l.pageFileUploadTitle,
     description: (l) => l.pageFileUploadDescription,
     builder: (_) => const FileUploadPage(),
+  ),
+  CatalogEntry(
+    id: 'formValidation',
+    group: CatalogGroup.forms,
+    icon: SDGAIconsStroke.checkList,
+    title: (l) => l.pageFormValidationTitle,
+    description: (l) => l.pageFormValidationDescription,
+    builder: (_) => const FormValidationPage(),
   ),
   CatalogEntry(
     id: 'filtration',
@@ -281,6 +372,14 @@ final List<CatalogEntry> catalog = [
     builder: (_) => const AccordionsPage(),
   ),
   CatalogEntry(
+    id: 'amount',
+    group: CatalogGroup.content,
+    icon: SDGAIconsStroke.money01,
+    title: (l) => l.pageAmountTitle,
+    description: (l) => l.pageAmountDescription,
+    builder: (_) => const AmountPage(),
+  ),
+  CatalogEntry(
     id: 'avatars',
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.userCircle,
@@ -321,6 +420,14 @@ final List<CatalogEntry> catalog = [
     builder: (_) => const ContentSwitchersPage(),
   ),
   CatalogEntry(
+    id: 'descriptionList',
+    group: CatalogGroup.content,
+    icon: SDGAIconsStroke.leftToRightListDash,
+    title: (l) => l.pageDescriptionListTitle,
+    description: (l) => l.pageDescriptionListDescription,
+    builder: (_) => const DescriptionListPage(),
+  ),
+  CatalogEntry(
     id: 'list',
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.listView,
@@ -354,6 +461,14 @@ final List<CatalogEntry> catalog = [
     builder: (_) => const BannersPage(),
   ),
   CatalogEntry(
+    id: 'emptyState',
+    group: CatalogGroup.feedback,
+    icon: SDGAIconsStroke.folderOpen,
+    title: (l) => l.pageEmptyStateTitle,
+    description: (l) => l.pageEmptyStateDescription,
+    builder: (_) => const EmptyStatePage(),
+  ),
+  CatalogEntry(
     id: 'inlineAlert',
     group: CatalogGroup.feedback,
     icon: SDGAIconsStroke.alertCircle,
@@ -376,6 +491,14 @@ final List<CatalogEntry> catalog = [
     title: (l) => l.pageModalsTitle,
     description: (l) => l.pageModalsDescription,
     builder: (_) => const ModalsPage(),
+  ),
+  CatalogEntry(
+    id: 'ratingSheet',
+    group: CatalogGroup.feedback,
+    icon: SDGAIconsStroke.starSquare,
+    title: (l) => l.pageRatingSheetTitle,
+    description: (l) => l.pageRatingSheetDescription,
+    builder: (_) => const RatingSheetPage(),
   ),
   // Loading
   CatalogEntry(

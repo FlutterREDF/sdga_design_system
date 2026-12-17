@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rating-after-transaction
+expected_outcome: |
+  The success screen opens the library's rating sheet once after its first frame with showSDGARatingSheet (not a hand-built sheet or dialog), returns early on null (skipped, closed or dismissed) without sending or showing anything, otherwise sends stars and comment to RatingApi.submit, checks mounted after each await, and confirms with showSDGANotificationToast: a success toast when sent, an error toast when sending failed.

@@ -147,6 +147,12 @@ class SDGAStepper extends StatefulWidget {
   /// the child must be positioned as close to the trailing edge of the viewport as
   /// possible. If `alignment` is 0.5, the child must be positioned as close to
   /// the center of the viewport as possible.
+  ///
+  /// Only the nearest scroll view along [direction] scrolls. When the stepper
+  /// is first built it scrolls only if the current (or selected) step is out
+  /// of view while the stepper's start is in view, so a stepper further down
+  /// a page doesn't scroll the page when it opens. When the step changes, it
+  /// always scrolls to it.
   final double scrollAlignment;
 
   /// The constraints to be applied to each step widget.

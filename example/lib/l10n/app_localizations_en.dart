@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -195,6 +197,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'A numeric field with step buttons, limits and sizes.';
 
   @override
+  String get pageOtpInputTitle => 'Verification code input';
+
+  @override
+  String get pageOtpInputDescription =>
+      'One cell per digit for SMS codes and PINs, with autofill, paste and an error state.';
+
+  @override
   String get pageDropdownTitle => 'Dropdown';
 
   @override
@@ -289,6 +298,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pageAccordionsDescription =>
       'Expandable sections that show and hide content.';
+
+  @override
+  String get pageAmountTitle => 'Amount';
+
+  @override
+  String get pageAmountDescription =>
+      'An amount in Saudi riyals with the new Riyal sign.';
 
   @override
   String get pageAvatarsTitle => 'Avatars';
@@ -597,7 +613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailHelper => 'The keyboard opens in English where supported';
 
   @override
-  String get amountLabel => 'Amount (SAR)';
+  String get amountLabel => 'Amount';
 
   @override
   String get amountHelper => 'Focusing the field selects the whole amount';
@@ -841,7 +857,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sliderVolumeHelper => 'Applies to all your devices';
 
   @override
-  String get sliderPriceRange => 'Price range (SAR)';
+  String get sliderPriceRange => 'Price range';
 
   @override
   String get sliderPriceHelper => 'Drag either handle';
@@ -1158,6 +1174,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datePickerModeRangeDialog => 'Range dialog';
 
   @override
+  String get datePickerModeField => 'Date field';
+
+  @override
+  String get datePickerFieldLabel => 'Appointment date';
+
+  @override
+  String get datePickerFieldHelper => 'Tap the field to open the date picker';
+
+  @override
+  String get datePickerFieldRequired => 'Select a date';
+
+  @override
+  String get datePickerFieldSubmit => 'Submit';
+
+  @override
   String get datePickerHijri => 'Hijri calendar';
 
   @override
@@ -1412,14 +1443,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filtrationPriceMax => 'Maximum';
-
-  @override
-  String get filtrationCurrency => 'SAR';
-
-  @override
-  String filtrationPriceChip(String min, String max) {
-    return '$min–$max SAR';
-  }
 
   @override
   String get filtrationDate => 'Date';
@@ -2592,4 +2615,1190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iconsNoResults => 'No icon matches this name.';
+
+  @override
+  String get groupPatterns => 'Screen patterns';
+
+  @override
+  String get patternOpenFullScreen => 'Open full screen';
+
+  @override
+  String get patternServiceBuildingPermit => 'Building permit';
+
+  @override
+  String get patternServiceShopLicence => 'Shop licence';
+
+  @override
+  String get patternServiceEventPermit => 'Event permit';
+
+  @override
+  String get patternServiceIssueReport => 'Report an issue';
+
+  @override
+  String get patternServiceBuildingPermitDescription =>
+      'Apply for a permit to build a new home or extend an existing one.';
+
+  @override
+  String get patternServiceShopLicenceDescription =>
+      'Issue or renew the licence of a shop or commercial activity.';
+
+  @override
+  String get patternServiceEventPermitDescription =>
+      'Get a permit to hold a public or private event.';
+
+  @override
+  String get patternServiceIssueReportDescription =>
+      'Report damaged roads, lighting or public facilities in your area.';
+
+  @override
+  String get patternFeeFree => 'Free';
+
+  @override
+  String get patternStatusInReview => 'In review';
+
+  @override
+  String get patternStatusActionRequired => 'Action required';
+
+  @override
+  String get patternStatusCompleted => 'Completed';
+
+  @override
+  String get patternStatusRejected => 'Rejected';
+
+  @override
+  String get patternStatusCancelled => 'Cancelled';
+
+  @override
+  String get patternCityRiyadh => 'Riyadh';
+
+  @override
+  String get patternCityJeddah => 'Jeddah';
+
+  @override
+  String get patternCityMakkah => 'Makkah';
+
+  @override
+  String get patternCityDammam => 'Dammam';
+
+  @override
+  String patternSubmittedOn(Object date) {
+    return 'Submitted on $date';
+  }
+
+  @override
+  String patternOpensOutsideApp(Object label) {
+    return '$label, opens outside the app';
+  }
+
+  @override
+  String get patternPropState => 'State';
+
+  @override
+  String get patternSignInTitle => 'Sign in';
+
+  @override
+  String get patternSignInHeading => 'Sign in to your account';
+
+  @override
+  String get patternSignInIntro => 'Use your national ID number and password.';
+
+  @override
+  String get patternSignInErrorTitle =>
+      'Incorrect national ID number or password';
+
+  @override
+  String get patternSignInErrorMessage =>
+      'Check them and try again. After 5 failed attempts the account is locked for 15 minutes.';
+
+  @override
+  String get patternNationalIdLabel => 'National ID number';
+
+  @override
+  String get patternNationalIdHint => '10 digits, starting with 1 or 2';
+
+  @override
+  String get patternNationalIdRequired =>
+      'Please enter your national ID number';
+
+  @override
+  String get patternNationalIdInvalid =>
+      'The national ID number must be 10 digits starting with 1 or 2';
+
+  @override
+  String get patternPasswordLabel => 'Password';
+
+  @override
+  String get patternPasswordShow => 'Show password';
+
+  @override
+  String get patternPasswordHide => 'Hide password';
+
+  @override
+  String get patternPasswordRequired => 'Please enter your password';
+
+  @override
+  String get patternRememberMe => 'Remember me';
+
+  @override
+  String get patternForgotPassword => 'Forgot your password?';
+
+  @override
+  String get patternSignInButton => 'Sign in';
+
+  @override
+  String get patternCreateAccount => 'Create an account';
+
+  @override
+  String get patternPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get patternCodeHeading => 'Enter the verification code';
+
+  @override
+  String patternCodeIntro(Object digits) {
+    return 'We sent a 6-digit code to the mobile number ending in $digits.';
+  }
+
+  @override
+  String get patternCodeLabel => 'Verification code';
+
+  @override
+  String get patternCodeHint => '6 digits';
+
+  @override
+  String get patternCodeRequired =>
+      'Please enter the 6-digit verification code';
+
+  @override
+  String patternCodeResendIn(int seconds) {
+    return 'You can resend the code in $seconds s';
+  }
+
+  @override
+  String get patternCodeResend => 'Resend the code';
+
+  @override
+  String get patternCodeResent => 'A new code was sent';
+
+  @override
+  String get patternCodeVerify => 'Verify';
+
+  @override
+  String get patternCodeChangeAccount => 'Use another account';
+
+  @override
+  String get patternPropStep => 'Step';
+
+  @override
+  String get patternPropServerError => 'Server error';
+
+  @override
+  String get patternPropServerErrorHint => 'The first sign-in attempt fails';
+
+  @override
+  String get patternStepCredentials => 'Credentials';
+
+  @override
+  String get patternStepVerification => 'Verification code';
+
+  @override
+  String get patternTabHome => 'Home';
+
+  @override
+  String get patternTabRequests => 'Requests';
+
+  @override
+  String get patternTabAccount => 'Account';
+
+  @override
+  String get patternNotifications => 'Notifications';
+
+  @override
+  String patternNotificationsNew(int count) {
+    return 'Notifications, $count new';
+  }
+
+  @override
+  String get patternNotification1Title =>
+      'Your building permit request needs an updated document';
+
+  @override
+  String get patternNotification1Time => '3 days ago';
+
+  @override
+  String get patternNotification2Title => 'Your shop licence was issued';
+
+  @override
+  String get patternNotification2Time => '1 month ago';
+
+  @override
+  String patternWelcome(Object name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get patternUserFirstName => 'Mohammed';
+
+  @override
+  String get patternUserName => 'Mohammed Alharbi';
+
+  @override
+  String get patternHomeIntro => 'What would you like to do today?';
+
+  @override
+  String get patternRenewalTitle => 'Your shop licence expires in 14 days';
+
+  @override
+  String get patternRenewalMessage => 'Renew it now to avoid a late fee.';
+
+  @override
+  String get patternRenewNow => 'Renew now';
+
+  @override
+  String get patternSearchServicesLabel => 'Search services';
+
+  @override
+  String get patternSearchServicesHint => 'Service name';
+
+  @override
+  String get patternClearSearch => 'Clear search';
+
+  @override
+  String get patternServicesSection => 'Services';
+
+  @override
+  String patternNoServices(Object query) {
+    return 'No services match “$query”.';
+  }
+
+  @override
+  String get patternRecentRequests => 'Recent requests';
+
+  @override
+  String get patternViewAll => 'View all';
+
+  @override
+  String get patternPropDestination => 'Destination';
+
+  @override
+  String get patternShare => 'Share';
+
+  @override
+  String get patternLinkCopied => 'Link copied';
+
+  @override
+  String get patternDigitalService => 'Digital service';
+
+  @override
+  String get patternServiceDetails => 'Service details';
+
+  @override
+  String get patternProcessingTime => 'Processing time';
+
+  @override
+  String patternWorkingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days working days',
+      one: '1 working day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternFee => 'Fee';
+
+  @override
+  String get patternChannels => 'Channels';
+
+  @override
+  String get patternChannelsValue => 'App and website';
+
+  @override
+  String get patternBeneficiaries => 'Beneficiaries';
+
+  @override
+  String get patternBeneficiariesValue => 'Citizens and residents';
+
+  @override
+  String get patternSteps => 'Steps';
+
+  @override
+  String get patternStep1 => 'Sign in with your national ID.';
+
+  @override
+  String get patternStep2 => 'Fill in the application details.';
+
+  @override
+  String get patternStep3 => 'Attach the required documents.';
+
+  @override
+  String get patternStep4 => 'Review the application and submit it.';
+
+  @override
+  String get patternStep5 => 'Track your request from the Requests page.';
+
+  @override
+  String get patternRequirements => 'Requirements';
+
+  @override
+  String get patternRequirement1 => 'You are 18 years old or older.';
+
+  @override
+  String get patternRequirement2 => 'Your national address is registered.';
+
+  @override
+  String get patternRequirement3 => 'You have no unpaid municipal fines.';
+
+  @override
+  String get patternRequiredDocuments => 'Required documents';
+
+  @override
+  String get patternDocument1 =>
+      'A copy of your national ID or residence permit.';
+
+  @override
+  String get patternDocument2 =>
+      'Documents that support the request, as PDF or images.';
+
+  @override
+  String get patternDocument3 => 'The location on the map.';
+
+  @override
+  String get patternStartService => 'Start the service';
+
+  @override
+  String get patternRatingQuestion =>
+      'How satisfied are you with this service page?';
+
+  @override
+  String get patternFeedbackLabel => 'Tell us more (optional)';
+
+  @override
+  String get patternFeedbackSend => 'Send feedback';
+
+  @override
+  String get patternFeedbackSent => 'Thank you, your feedback was sent';
+
+  @override
+  String get patternFeedbackSentMessage => 'It helps us improve our services.';
+
+  @override
+  String get patternPropService => 'Service';
+
+  @override
+  String get patternNewApplication => 'New application';
+
+  @override
+  String get patternStepDetails => 'Details';
+
+  @override
+  String get patternStepDocuments => 'Documents';
+
+  @override
+  String get patternStepReview => 'Review';
+
+  @override
+  String patternStepOf(int step, int count, Object title) {
+    return 'Step $step of $count: $title';
+  }
+
+  @override
+  String patternNextStep(Object title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get patternApplicantDetails => 'Applicant details';
+
+  @override
+  String get patternFullName => 'Full name';
+
+  @override
+  String get patternFullNameHelper => 'From your national ID record';
+
+  @override
+  String get patternMobileLabel => 'Mobile number';
+
+  @override
+  String get patternMobileHint => '5XXXXXXXX';
+
+  @override
+  String get patternMobileRequired => 'Please enter your mobile number';
+
+  @override
+  String get patternMobileInvalid =>
+      'The mobile number must be 9 digits starting with 5, for example 512345678';
+
+  @override
+  String get patternCityLabel => 'City';
+
+  @override
+  String get patternCityHint => 'Select a city';
+
+  @override
+  String get patternCityRequired => 'Please select a city';
+
+  @override
+  String get patternDetailsLabel => 'Request details';
+
+  @override
+  String get patternDetailsHint => 'Describe what you need';
+
+  @override
+  String get patternDetailsRequired => 'Please enter the request details';
+
+  @override
+  String get patternDetailsSample =>
+      'Adding a second floor to my house in Al Nakheel district.';
+
+  @override
+  String get patternDocumentsIntro =>
+      'Attach a copy of your ID and the documents that support your request.';
+
+  @override
+  String get patternAttachments => 'Attachments';
+
+  @override
+  String get patternAttachmentsHelper => 'PDF, JPG or PNG, up to 5 MB each';
+
+  @override
+  String get patternAttachmentsRequired =>
+      'Please attach at least one document';
+
+  @override
+  String get patternAttachmentsUploading =>
+      'Please wait until the files finish uploading';
+
+  @override
+  String get patternReviewHeading => 'Review your application';
+
+  @override
+  String get patternReviewIntro =>
+      'Check the details before you submit. You can\'t edit the application after that.';
+
+  @override
+  String get patternEdit => 'Edit';
+
+  @override
+  String get patternConsent =>
+      'I confirm that the information I entered is correct';
+
+  @override
+  String get patternConsentRequired =>
+      'Please confirm that the information is correct';
+
+  @override
+  String get patternBack => 'Back';
+
+  @override
+  String get patternNext => 'Next';
+
+  @override
+  String get patternSubmit => 'Submit';
+
+  @override
+  String get patternDiscardTitle => 'Discard the application?';
+
+  @override
+  String get patternDiscardMessage =>
+      'The information you entered will not be saved.';
+
+  @override
+  String get patternDiscard => 'Discard';
+
+  @override
+  String get patternKeepEditing => 'Keep editing';
+
+  @override
+  String get patternResultSuccessTitle => 'Your application was submitted';
+
+  @override
+  String patternResultSuccessMessage(Object days) {
+    return 'We\'ll review it within $days and notify you of the decision.';
+  }
+
+  @override
+  String get patternResultFailureTitle =>
+      'We couldn\'t submit your application';
+
+  @override
+  String get patternResultFailureMessage =>
+      'Your answers are saved. Try again in a few minutes, or contact us if the problem continues.';
+
+  @override
+  String get patternRequestNumber => 'Request number';
+
+  @override
+  String get patternService => 'Service';
+
+  @override
+  String get patternSubmittedDate => 'Submitted on';
+
+  @override
+  String get patternExpectedDecision => 'Expected decision';
+
+  @override
+  String patternWithin(Object days) {
+    return 'Within $days';
+  }
+
+  @override
+  String get patternCopyNumber => 'Copy the request number';
+
+  @override
+  String get patternNumberCopied => 'Request number copied';
+
+  @override
+  String get patternBackToHome => 'Back to home';
+
+  @override
+  String get patternViewRequest => 'View the request';
+
+  @override
+  String get patternTryAgain => 'Try again';
+
+  @override
+  String get patternErrorCode => 'Error code';
+
+  @override
+  String get patternPropOutcome => 'Outcome';
+
+  @override
+  String get patternOutcomeSuccess => 'Success';
+
+  @override
+  String get patternOutcomeFailure => 'Failure';
+
+  @override
+  String get patternSearchRequestsLabel => 'Search requests';
+
+  @override
+  String get patternSearchRequestsHint => 'Request number or service';
+
+  @override
+  String get patternScopeAll => 'All';
+
+  @override
+  String get patternScopeOpen => 'Open';
+
+  @override
+  String get patternScopeClosed => 'Closed';
+
+  @override
+  String get patternFilterTitle => 'Filter requests';
+
+  @override
+  String get patternPeriod30Days => 'Last 30 days';
+
+  @override
+  String get patternPeriod6Months => 'Last 6 months';
+
+  @override
+  String get patternPeriod12Months => 'Last 12 months';
+
+  @override
+  String patternFilterApply(int count) {
+    return 'Show results ($count)';
+  }
+
+  @override
+  String get patternFilterClear => 'Clear filters';
+
+  @override
+  String patternRemoveFilter(Object label) {
+    return 'Remove $label';
+  }
+
+  @override
+  String patternRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+      zero: 'No requests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternLoadingRequests => 'Loading your requests';
+
+  @override
+  String get patternLoadErrorTitle => 'We couldn\'t load your requests';
+
+  @override
+  String get patternLoadErrorMessage =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get patternNoRequestsTitle => 'You have no requests yet';
+
+  @override
+  String get patternNoRequestsMessage =>
+      'The requests you submit appear here, with their status.';
+
+  @override
+  String get patternBrowseServices => 'Browse services';
+
+  @override
+  String get patternNoMatchTitle => 'No requests match';
+
+  @override
+  String get patternNoMatchMessage =>
+      'Try another search, or remove some filters.';
+
+  @override
+  String get patternClearAll => 'Clear search and filters';
+
+  @override
+  String get patternStateLoaded => 'Loaded';
+
+  @override
+  String get patternStateLoading => 'Loading';
+
+  @override
+  String get patternStateEmpty => 'Empty';
+
+  @override
+  String get patternStateError => 'Error';
+
+  @override
+  String get patternRequestDetailsTitle => 'Request details';
+
+  @override
+  String get patternActionTitle => 'Upload an updated site plan';
+
+  @override
+  String get patternActionMessage =>
+      'The plan you attached is unclear. Upload a new copy by 24 December to keep your request open.';
+
+  @override
+  String get patternUpload => 'Upload';
+
+  @override
+  String get patternUploaded => 'Document uploaded';
+
+  @override
+  String get patternUploadedMessage =>
+      'We\'ll continue reviewing your request.';
+
+  @override
+  String get patternRejectedTitle => 'Your request was rejected';
+
+  @override
+  String get patternRejectedMessage =>
+      'The documents don\'t match the location on the map. You can apply again with the correct documents.';
+
+  @override
+  String get patternApplyAgain => 'Apply again';
+
+  @override
+  String get patternCompletedTitle => 'Your request is complete';
+
+  @override
+  String get patternCompletedMessage =>
+      'Download the document, or show it from the app when asked.';
+
+  @override
+  String get patternDownload => 'Download';
+
+  @override
+  String get patternDownloadStarted => 'Download started';
+
+  @override
+  String patternDownloadFile(Object name) {
+    return 'Download $name';
+  }
+
+  @override
+  String get patternCancelledTitle => 'You cancelled this request';
+
+  @override
+  String get patternCancelledMessage =>
+      'You can submit a new request at any time.';
+
+  @override
+  String get patternProgress => 'Request progress';
+
+  @override
+  String get patternTimelineSubmitted => 'Submitted';
+
+  @override
+  String get patternTimelineDecision => 'Decision';
+
+  @override
+  String get patternTimelineWaiting => 'Waiting for your action';
+
+  @override
+  String get patternCancelRequest => 'Cancel the request';
+
+  @override
+  String get patternCancelTitle => 'Cancel this request?';
+
+  @override
+  String get patternCancelMessage =>
+      'You can\'t undo this. To continue later, you\'ll need to submit a new request.';
+
+  @override
+  String get patternKeepRequest => 'Keep the request';
+
+  @override
+  String get patternRequestCancelled => 'Request cancelled';
+
+  @override
+  String get patternPropStatus => 'Status';
+
+  @override
+  String get patternUserInitials => 'MA';
+
+  @override
+  String get patternEditProfile => 'Edit profile';
+
+  @override
+  String get patternPreferences => 'Preferences';
+
+  @override
+  String get patternNotificationsSubtitle => 'Request updates and reminders';
+
+  @override
+  String get patternLanguage => 'Language';
+
+  @override
+  String get patternDarkMode => 'Dark mode';
+
+  @override
+  String get patternSecurity => 'Security';
+
+  @override
+  String get patternChangePassword => 'Change password';
+
+  @override
+  String get patternBiometrics => 'Sign in with fingerprint';
+
+  @override
+  String get patternHelp => 'Help and support';
+
+  @override
+  String get patternHelpCenter => 'Help center';
+
+  @override
+  String get patternContactUs => 'Contact us';
+
+  @override
+  String get patternSignOut => 'Sign out';
+
+  @override
+  String get patternSignOutTitle => 'Sign out of your account?';
+
+  @override
+  String get patternSignOutMessage =>
+      'You\'ll need your national ID number and password to sign in again.';
+
+  @override
+  String get patternCancel => 'Cancel';
+
+  @override
+  String get patternDeleteAccount => 'Delete account';
+
+  @override
+  String get patternDeleteTitle => 'Delete your account?';
+
+  @override
+  String get patternDeleteMessage =>
+      'This deletes your account and your request history. You can\'t undo it.';
+
+  @override
+  String get patternAccountDeleted => 'Your account was deleted';
+
+  @override
+  String get pagePatternSignInTitle => 'Sign in';
+
+  @override
+  String get pagePatternSignInDescription =>
+      'National ID and password, then a verification code, with field validation and a server error.';
+
+  @override
+  String get pagePatternServicesHomeTitle => 'Services home';
+
+  @override
+  String get pagePatternServicesHomeDescription =>
+      'The app shell: services, recent requests and navigation that adapts to the width.';
+
+  @override
+  String get pagePatternServicePageTitle => 'Service page';
+
+  @override
+  String get pagePatternServicePageDescription =>
+      'The DGA service template: details, steps, requirements, documents and rating.';
+
+  @override
+  String get pagePatternApplicationTitle => 'Application form';
+
+  @override
+  String get pagePatternApplicationDescription =>
+      'A multi-step form with a stepper, validation, uploads and a review step.';
+
+  @override
+  String get pagePatternResultTitle => 'Result';
+
+  @override
+  String get pagePatternResultDescription =>
+      'Confirms a submission or explains a failure, and offers the next step.';
+
+  @override
+  String get pagePatternRequestListTitle => 'Request list';
+
+  @override
+  String get pagePatternRequestListDescription =>
+      'Search, filters, and the loading, empty and error states of a list.';
+
+  @override
+  String get pagePatternRequestDetailsTitle => 'Request details';
+
+  @override
+  String get pagePatternRequestDetailsDescription =>
+      'Status, the action required, a progress timeline and a confirmed cancellation.';
+
+  @override
+  String get pagePatternSettingsTitle => 'Account and settings';
+
+  @override
+  String get pagePatternSettingsDescription =>
+      'Profile, grouped settings, sign out and account deletion.';
+
+  @override
+  String get otpLabel => 'Verification code';
+
+  @override
+  String get otpHelper => 'Enter the code we sent you by SMS';
+
+  @override
+  String get otpWrong => 'The code is incorrect. Check it and try again.';
+
+  @override
+  String otpDemoHint(String code) {
+    return 'Try $code: any other complete code shows the error. Long-press the cells to paste a code.';
+  }
+
+  @override
+  String get otpVerified => 'Code verified';
+
+  @override
+  String get otpLength => 'Number of digits';
+
+  @override
+  String get otpObscure => 'Hide the digits (PIN)';
+
+  @override
+  String get otpFormSection => 'In a form';
+
+  @override
+  String get otpPinLabel => 'PIN';
+
+  @override
+  String get otpPinRequired => 'Please enter all 4 digits';
+
+  @override
+  String get otpSave => 'Save';
+
+  @override
+  String get otpPinSaved => 'PIN saved';
+
+  @override
+  String get pageFormValidationTitle => 'Form validation';
+
+  @override
+  String get pageFormValidationDescription =>
+      'Form fields that validate, save and reset together: dropdown, multiselect dropdown, radio group, checkbox group, file upload and checkbox.';
+
+  @override
+  String get formCityLabel => 'City';
+
+  @override
+  String get formCityHint => 'Select a city';
+
+  @override
+  String get formCityRequired => 'Please select a city';
+
+  @override
+  String get formDeliveryLabel => 'Delivery method';
+
+  @override
+  String get formDeliveryHome => 'Home delivery';
+
+  @override
+  String get formDeliveryPickup => 'Pick up from a branch';
+
+  @override
+  String get formDeliveryRequired => 'Please choose a delivery method';
+
+  @override
+  String get formLanguagesLabel => 'Languages you speak';
+
+  @override
+  String get formLanguagesHint => 'Select languages';
+
+  @override
+  String get formLanguagesRequired => 'Please select at least one language';
+
+  @override
+  String get formLanguageArabic => 'Arabic';
+
+  @override
+  String get formLanguageEnglish => 'English';
+
+  @override
+  String get formLanguageFrench => 'French';
+
+  @override
+  String get formServicesLabel => 'Services to connect';
+
+  @override
+  String get formServicesWater => 'Water';
+
+  @override
+  String get formServicesElectricity => 'Electricity';
+
+  @override
+  String get formServicesElectricityHelper => 'Billed monthly';
+
+  @override
+  String get formServicesGas => 'Gas';
+
+  @override
+  String get formServicesRequired => 'Please choose at least one service';
+
+  @override
+  String get formAttachmentsLabel => 'Supporting documents';
+
+  @override
+  String get formAttachmentsHelper => 'Up to 3 files';
+
+  @override
+  String get formAttachmentsRequired => 'Please attach a document';
+
+  @override
+  String get formAttachmentsTooMany => 'Attach up to 3 files';
+
+  @override
+  String get formTerms => 'I accept the terms and conditions';
+
+  @override
+  String get formTermsRequired => 'Please accept the terms and conditions';
+
+  @override
+  String get formSubmit => 'Submit';
+
+  @override
+  String get formSaved => 'Your details were saved successfully';
+
+  @override
+  String get pageEmptyStateTitle => 'Empty state';
+
+  @override
+  String get pageEmptyStateDescription =>
+      'A message for a screen or list with nothing to show, and what to do next.';
+
+  @override
+  String get pageBottomActionBarTitle => 'Bottom action bar';
+
+  @override
+  String get pageBottomActionBarDescription =>
+      'A screen\'s main actions: fixed to the bottom of long screens, or at the end of short ones.';
+
+  @override
+  String get emptyStateKindEmpty => 'Empty';
+
+  @override
+  String get emptyStateKindNoResults => 'No results';
+
+  @override
+  String get emptyStateKindError => 'Error';
+
+  @override
+  String get bottomBarStyleFixed => 'Fixed';
+
+  @override
+  String get bottomBarStyleInline => 'At the end of the content';
+
+  @override
+  String get bottomBarLongTitle => 'A long screen';
+
+  @override
+  String get bottomBarLongBody =>
+      'The bar stays at the bottom while this content scrolls, so the main action is always in reach.';
+
+  @override
+  String get bottomBarShortTitle => 'A short screen';
+
+  @override
+  String get bottomBarShortBody =>
+      'On a phone the actions sit at the bottom, in thumb reach and above the keyboard. From 600 wide they sit right under the content.';
+
+  @override
+  String get amountDecimalsAuto => 'Auto';
+
+  @override
+  String get amountMonthlyInstallment => 'Monthly installment';
+
+  @override
+  String get amountRemaining => 'Remaining';
+
+  @override
+  String get amountRefund => 'Refund';
+
+  @override
+  String get amountSentenceBefore => 'Monthly support of up to ';
+
+  @override
+  String amountFeeMessage(String amount) {
+    return 'The request fee is $amount, paid once.';
+  }
+
+  @override
+  String get amountSignNote =>
+      'The sign stays on the left of the number in Arabic and English, with a space, as the SAMA guidelines ask.';
+
+  @override
+  String get propDecimals => 'Decimals';
+
+  @override
+  String get pageDescriptionListTitle => 'Description list';
+
+  @override
+  String get pageDescriptionListDescription =>
+      'Labels and their values, as in request details, a profile or a receipt.';
+
+  @override
+  String get propLayout => 'Layout';
+
+  @override
+  String get propDividers => 'Dividers';
+
+  @override
+  String get optAuto => 'Auto';
+
+  @override
+  String get descListInCard => 'In a card';
+
+  @override
+  String get descListCardTitle => 'Payment details';
+
+  @override
+  String get descListRequestNumber => 'Request number';
+
+  @override
+  String get descListStatus => 'Status';
+
+  @override
+  String get descListStatusValue => 'Paid';
+
+  @override
+  String get descListMobile => 'Mobile number';
+
+  @override
+  String get descListEmail => 'Email';
+
+  @override
+  String get descListIban => 'IBAN';
+
+  @override
+  String get descListAmount => 'Amount';
+
+  @override
+  String get descListAddress => 'National address';
+
+  @override
+  String get descListAddressValue =>
+      '2929 King Fahd Road, Al Olaya, Riyadh 12211';
+
+  @override
+  String get descListReceipt => 'Receipt';
+
+  @override
+  String get descListReceiptLink => 'View receipt';
+
+  @override
+  String get pageRatingSheetTitle => 'Rating sheet';
+
+  @override
+  String get pageRatingSheetDescription =>
+      'Asks for a satisfaction rating after a transaction.';
+
+  @override
+  String get ratingSheetOpen => 'Rate the service';
+
+  @override
+  String get ratingSheetNoResult => 'No rating yet.';
+
+  @override
+  String get ratingSheetSkipped => 'The sheet was closed without a rating.';
+
+  @override
+  String ratingSheetResult(int stars) {
+    return '$stars out of 5';
+  }
+
+  @override
+  String ratingSheetResultComment(Object comment) {
+    return 'Comment: $comment';
+  }
+
+  @override
+  String get ratingSheetThanks => 'Thank you for your rating';
+
+  @override
+  String get ratingSheetThanksMessage =>
+      'Your feedback helps us improve the service.';
+
+  @override
+  String get ratingSheetPropComment => 'Comment field';
+
+  @override
+  String get ratingSheetPropMaxLength => 'Limit the comment to 200 characters';
+
+  @override
+  String get ratingSheetPropSkip => 'Skip button';
+
+  @override
+  String get ratingSheetPropCustomTitle => 'Custom title and question';
+
+  @override
+  String get ratingSheetCustomTitle => 'Rate your appointment';
+
+  @override
+  String get ratingSheetCustomDescription =>
+      'How was your visit to the service center?';
+
+  @override
+  String get patternRatePrompt => 'How was your experience with this service?';
+
+  @override
+  String get patternRateService => 'Rate the service';
+
+  @override
+  String get patternRated => 'Thank you for rating the service';
+
+  @override
+  String filtrationPriceUpTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String patternFileSizeKB(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String patternFileSizeMB(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String patternNationalIdEndingIn(String digits) {
+    return 'National ID ending in $digits';
+  }
 }

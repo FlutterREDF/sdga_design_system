@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: otp-verification-step
+expected_outcome: |
+  An Arabic verification-code screen with a 6-digit code field that autofills from SMS, accepts Eastern Arabic digits, and stays LTR; a resend countdown driven by a Timer cancelled in dispose with an SDGALink to resend; Verify (primary) and "use another account" (secondary) placed at the end of the content and pushed to the bottom with SliverFillRemaining(hasScrollBody: false) (directly or through SDGAPageBody(actions:)) on phones, directly under the content in a centred ~480 column on wide windows; and pushReplacement to the home screen on success.

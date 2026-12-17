@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: receipt-share-image
+expected_outcome: |
+  A receipt widget built from SDGA widgets and tokens, rendered off-screen to a PNG for sharing: wrapped in the SDGA theme, Directionality and MediaQuery (and localizations) because it is built outside the app tree; raster and SVG images and fonts loaded before RenderRepaintBoundary.toImage; RTL-correct in Arabic with LTR references; the amount with the Riyal symbol to the left of the number; and the PNG shared with share_plus.

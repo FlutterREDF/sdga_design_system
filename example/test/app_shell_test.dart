@@ -2,6 +2,7 @@ import 'package:example/example.dart';
 // Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -46,6 +47,18 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('catalog cards in a row are equally high', (tester) async {
+    setViewport(tester, kViewports['desktop']!);
+    await pumpApp(tester);
+    final Map<double, Set<double>> heightsByRow = {};
+    for (final Element card in find.byType(SDGACard).evaluate()) {
+      final Rect rect = tester.getRect(find.byWidget(card.widget));
+      heightsByRow.putIfAbsent(rect.top, () => {}).add(rect.height);
+    }
+    expect(heightsByRow.values.where((h) => h.length > 1), isEmpty);
+    expect(heightsByRow.length, greaterThan(1));
   });
 
   testWidgets('search also matches English names in Arabic', (tester) async {
@@ -215,4 +228,47 @@ void main() {
       });
     }
   }
+
+  group('the home page scrolls with', () {
+    ScrollPosition homePosition(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CatalogView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+
+    testWidgets('the mouse wheel', (tester) async {
+      setViewport(tester, kViewports['desktop']!);
+      await pumpApp(tester);
+      final Offset center = tester.getCenter(find.byType(CatalogView));
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(pointer.hover(center));
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 300)));
+      await pumpFrames(tester);
+      expect(homePosition(tester).pixels, greaterThan(0));
+    });
+
+    // macOS trackpads and the Magic Mouse send pan-zoom gestures, which only
+    // scroll when the scroll behaviour's drag devices include the trackpad.
+    testWidgets('a trackpad', (tester) async {
+      setViewport(tester, kViewports['desktop']!);
+      await pumpApp(tester);
+      final Offset center = tester.getCenter(find.byType(CatalogView));
+      final pointer = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(pointer.panZoomStart(center));
+      for (var i = 1; i <= 10; i++) {
+        await tester.sendEventToBinding(
+          pointer.panZoomUpdate(center, pan: Offset(0, -30.0 * i)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.sendEventToBinding(pointer.panZoomEnd());
+      await pumpFrames(tester);
+      expect(homePosition(tester).pixels, greaterThan(0));
+    });
+  });
 }

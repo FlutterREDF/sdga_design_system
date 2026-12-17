@@ -1,16 +1,25 @@
 import 'package:flutter/widgets.dart';
 
+import 'sdga_riyal.dart';
+
 /// A default text style that inherits from Flutter's TextStyle while enforcing
 /// the SDGA design system's typography guidelines.
 ///
 /// This class ensures consistent use of the IBM Plex Sans Arabic font family
 /// across the application while allowing customization of various text properties.
+///
+/// The bundled Saudi Riyal font ([SDGARiyal.fontFamily]) is the default
+/// [fontFamilyFallback], so the Riyal sign ([SDGARiyal.symbol], U+20C1)
+/// renders in any of these texts. Passing another [fontFamilyFallback]
+/// replaces it: include [SDGARiyal.fontFamily] in the list to keep the sign.
 class SDGATextStyle extends TextStyle {
   /// Creates a new SDGATextStyle instance.
   ///
   /// All parameters are optional and follow Flutter's standard TextStyle properties.
   /// The font family is automatically set to 'IBMPlexSansArabic' to maintain
-  /// design system consistency.
+  /// design system consistency, with the bundled Riyal sign font as the
+  /// default [fontFamilyFallback] (family names in it are resolved in this
+  /// package, like the font family).
   const SDGATextStyle({
     super.inherit,
     super.color,
@@ -34,7 +43,7 @@ class SDGATextStyle extends TextStyle {
     super.decorationStyle,
     super.decorationThickness,
     super.debugLabel,
-    super.fontFamilyFallback,
+    super.fontFamilyFallback = const [SDGARiyal.fontFamily],
     super.overflow,
   }) : super(fontFamily: 'IBMPlexSansArabic', package: 'sdga_design_system');
 }
