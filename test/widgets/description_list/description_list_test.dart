@@ -628,9 +628,7 @@ void main() {
       expect(row.bottom - tester.getRect(find.text('Riyadh')).bottom, 12);
     });
 
-    testWidgets('a row in a list has none; the list spaces it', (
-      tester,
-    ) async {
+    testWidgets('a row in a list has none; the list spaces it', (tester) async {
       await pumpSDGA(
         tester,
         _box(

@@ -44,9 +44,7 @@ Rect _button(WidgetTester tester, String label) => tester.getRect(
 
 void main() {
   group('SDGAPageBody', () {
-    testWidgets('has 16 side padding and 24 on top on a phone', (
-      tester,
-    ) async {
+    testWidgets('has 16 side padding and 24 on top on a phone', (tester) async {
       await pumpSDGA(tester, _screen(), scaffold: false, surfaceSize: _phone);
       final Rect content = tester.getRect(find.byKey(_content));
       final double bodyTop = tester.getTopLeft(find.byType(SDGAPageBody)).dy;

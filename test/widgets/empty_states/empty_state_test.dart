@@ -89,9 +89,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('reads the description apart from the heading', (
-      tester,
-    ) async {
+    testWidgets('reads the description apart from the heading', (tester) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpSDGA(tester, _state());
       expect(
