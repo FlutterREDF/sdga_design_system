@@ -117,6 +117,7 @@ class SDGAToggleableLayout extends StatelessWidget {
     if (helperText != null || alertMessage != null) {
       child = Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           child,
           if (helperText != null) ...[

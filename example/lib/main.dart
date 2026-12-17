@@ -57,9 +57,13 @@ class _MainAppState extends State<MainApp> {
         onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
         locale: _locale,
         debugShowCheckedModeBanner: false,
+        // Mouse drag scrolls too, for the showcase on desktop and web. Keep
+        // the trackpad: macOS trackpads and the Magic Mouse scroll through
+        // it, so leaving it out stops two-finger scrolling.
         scrollBehavior: const MaterialScrollBehavior().copyWith(
           dragDevices: {
             PointerDeviceKind.mouse,
+            PointerDeviceKind.trackpad,
             PointerDeviceKind.touch,
             PointerDeviceKind.stylus,
             PointerDeviceKind.unknown,
