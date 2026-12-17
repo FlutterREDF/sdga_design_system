@@ -526,6 +526,40 @@ void main() {
       expect(tester.widget<EditableText>(minText).controller.text, isEmpty);
     });
 
+    testWidgets('the text range shows a prefix at the start of both fields', (
+      tester,
+    ) async {
+      await pumpSDGA(
+        tester,
+        SingleChildScrollView(
+          child: SDGAFilterSection.textRange(
+            title: 'Fee',
+            start: '',
+            end: '',
+            startLabel: 'Min',
+            endLabel: 'Max',
+            prefixText: '#',
+            onStartChanged: (_) {},
+            onEndChanged: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('#'), findsNWidgets(2));
+      final Finder min = find.ancestor(
+        of: find.text('Min'),
+        matching: find.byType(SDGATextField),
+      );
+      final Finder prefix = find.descendant(of: min, matching: find.text('#'));
+      final Finder input = find.descendant(
+        of: min,
+        matching: find.byType(EditableText),
+      );
+      expect(
+        tester.getCenter(prefix).dx,
+        lessThan(tester.getTopLeft(input).dx),
+      );
+    });
+
     testWidgets('the date field opens the date picker', (tester) async {
       await _pumpPanel(tester);
       final Finder dateSection = find.byType(SDGAFilterSection<dynamic>).at(2);

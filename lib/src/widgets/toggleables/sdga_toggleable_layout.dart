@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+import 'sdga_toggleable_alert.dart';
+
 /// A widget that provides a standardized layout for toggleable inputs with supporting content.
 ///
 /// This widget manages the layout and presentation of a toggleable input (like a checkbox or switch)
@@ -114,7 +116,9 @@ class SDGAToggleableLayout extends StatelessWidget {
         ],
       ],
     );
-    if (helperText != null || alertMessage != null) {
+    // An empty alertMessage (an empty error) shows no alert row.
+    final bool hasAlert = alertMessage != null && alertMessage!.isNotEmpty;
+    if (helperText != null || hasAlert) {
       child = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,39 +140,13 @@ class SDGAToggleableLayout extends StatelessWidget {
               ),
             ),
           ],
-          if (alertMessage != null) ...[
+          if (hasAlert) ...[
             const SizedBox(height: SDGAConstants.spacing1),
-            Row(
-              children: [
-                if (trailToggleable)
-                  _buildIcon()
-                else
-                  // Centre the 24px icon in a box as wide as the toggleable,
-                  // so the message starts where the label does. On toggleables
-                  // narrower than the icon (small and extra-small checkboxes)
-                  // the icon overhangs the box slightly instead of getting
-                  // negative padding.
-                  SizedBox(
-                    width: toggleableWidth,
-                    height: 32,
-                    child: OverflowBox(
-                      minWidth: 0,
-                      maxWidth: 24,
-                      minHeight: 0,
-                      maxHeight: 24,
-                      child: _buildIcon(),
-                    ),
-                  ),
-                const SizedBox(width: SDGANumbers.spacingMD),
-                Flexible(
-                  child: Text(
-                    alertMessage!,
-                    style: SDGATextStyles.textSmallMedium.copyWith(
-                      color: alertType.color.getTextColor(colors),
-                    ),
-                  ),
-                ),
-              ],
+            SDGAToggleableAlert(
+              message: alertMessage!,
+              alertType: alertType,
+              toggleableWidth: toggleableWidth,
+              trailToggleable: trailToggleable,
             ),
           ],
         ],
@@ -184,34 +162,6 @@ class SDGAToggleableLayout extends StatelessWidget {
             )
           : const BoxDecoration(),
       child: Padding(padding: const EdgeInsets.all(4.0), child: child),
-    );
-  }
-
-  Widget _buildIcon() {
-    SDGAFeedbackIconType iconType;
-    switch (alertType) {
-      case SDGAAlertType.neutral:
-        iconType = SDGAFeedbackIconType.info;
-        break;
-      case SDGAAlertType.info:
-        iconType = SDGAFeedbackIconType.info;
-        break;
-      case SDGAAlertType.success:
-        iconType = SDGAFeedbackIconType.success;
-        break;
-      case SDGAAlertType.warning:
-        iconType = SDGAFeedbackIconType.warning;
-        break;
-      case SDGAAlertType.error:
-        iconType = SDGAFeedbackIconType.warning;
-        break;
-    }
-    return SDGAFeedbackIcon(
-      type: iconType,
-      color: alertType.color,
-      outlineBorder: true,
-      size: SDGAWidgetSize.large,
-      useTriangle: alertType == SDGAAlertType.warning,
     );
   }
 }

@@ -109,6 +109,48 @@ class _CustomLocalizations extends SDGALocalizationsEn {
   String carouselSlideLabel(int slide, int count) => 'Picture $slide/$count';
 }
 
+/// A translation written against 1.4.0: it implements only the members
+/// that 1.4.0 had, so every newer member falls back to its English default.
+class _Pre15Localizations extends SDGALocalizations {
+  const _Pre15Localizations();
+
+  @override
+  String get increaseButtonLabel => 'Plus';
+  @override
+  String get decreaseButtonLabel => 'Moins';
+  @override
+  String stepCount(int step, int stepCount) => '$step sur $stepCount';
+  @override
+  String stepSemanticLabel(int step, int stepCount) =>
+      'Étape $step sur $stepCount';
+  @override
+  String carouselSlideLabel(int slide, int count) => 'Diapo $slide/$count';
+  @override
+  String carouselPageLabel(int page, int count) => 'Page $page/$count';
+  @override
+  String get carouselPreviousButtonLabel => 'Précédent';
+  @override
+  String get carouselNextButtonLabel => 'Suivant';
+  @override
+  String dateRangeSemanticLabel(String start, String end) => '$start – $end';
+  @override
+  String get filterPanelLabel => 'Filtres';
+  @override
+  String get filterButtonLabel => 'Filtrer';
+  @override
+  String get filterApplyButtonLabel => 'Appliquer';
+  @override
+  String get filterClearButtonLabel => 'Effacer';
+  @override
+  String filterShowMoreLabel(int hiddenCount) => '$hiddenCount de plus';
+  @override
+  String get filterShowLessLabel => 'Moins';
+  @override
+  String get fileInputBrowseButtonLabel => 'Parcourir';
+  @override
+  String get fileInputReuploadButtonLabel => 'Renvoyer';
+}
+
 class _CustomDelegate extends LocalizationsDelegate<SDGALocalizations> {
   const _CustomDelegate();
 
@@ -140,6 +182,9 @@ void main() {
       expect(l.filterShowLessLabel, 'Show less');
       expect(l.fileInputBrowseButtonLabel, 'Browse Files');
       expect(l.fileInputReuploadButtonLabel, 'Upload again');
+      expect(l.otpInputLabel, 'Verification code');
+      expect(l.otpInputDigitCount(6), '6 digits');
+      expect(l.otpInputDigitCount(1), '1 digit');
       expect(l.carouselPreviousButtonLabel, 'Previous page');
       expect(l.carouselNextButtonLabel, 'Next page');
       expect(l.dateRangeSemanticLabel('Jan 1', 'Jan 5'), 'Jan 1 to Jan 5');
@@ -161,6 +206,10 @@ void main() {
       expect(l.filterShowLessLabel, 'عرض أقل');
       expect(l.fileInputBrowseButtonLabel, 'تصفح الملفات');
       expect(l.fileInputReuploadButtonLabel, 'إعادة الرفع');
+      expect(l.otpInputLabel, 'رمز التحقق');
+      expect(l.otpInputDigitCount(6), '6 أرقام');
+      expect(l.otpInputDigitCount(2), 'رقمان');
+      expect(l.otpInputDigitCount(12), '12 رقمًا');
       expect(l.carouselPreviousButtonLabel, 'الصفحة السابقة');
       expect(l.carouselNextButtonLabel, 'الصفحة التالية');
       expect(
@@ -168,6 +217,98 @@ void main() {
         'من 1 يناير إلى 5 يناير',
       );
       expect(l.filterPanelLabel, 'عوامل التصفية');
+    });
+
+    test('English amounts, singular by absolute value', () {
+      const l = SDGALocalizationsEn();
+      expect(l.amountSemanticLabel('1', 1), '1 Saudi riyal');
+      expect(l.amountSemanticLabel('-1', -1), '-1 Saudi riyal');
+      expect(l.amountSemanticLabel('0', 0), '0 Saudi riyals');
+      expect(l.amountSemanticLabel('2', 2), '2 Saudi riyals');
+      expect(l.amountSemanticLabel('1.50', 1.5), '1.50 Saudi riyals');
+      expect(l.amountSemanticLabel('3,000', 3000), '3,000 Saudi riyals');
+    });
+
+    test('Arabic amounts use the plural forms', () {
+      const l = SDGALocalizationsAr();
+      String label(num amount) =>
+          l.amountSemanticLabel(SDGAAmount.format(amount), amount);
+      expect(label(0), '0 ريال سعودي');
+      expect(label(1), 'ريال سعودي واحد');
+      expect(label(2), 'ريالان سعوديان');
+      expect(label(3), '3 ريالات سعودية');
+      expect(label(10), '10 ريالات سعودية');
+      expect(label(11), '11 ريالًا سعوديًا');
+      expect(label(99), '99 ريالًا سعوديًا');
+      expect(label(100), '100 ريال سعودي');
+      expect(label(101), '101 ريال سعودي');
+      expect(label(103), '103 ريالات سعودية');
+      expect(label(250), '250 ريالًا سعوديًا');
+      expect(label(3000), '3,000 ريال سعودي');
+      expect(label(1250.5), '1,250.50 ريال سعودي');
+      expect(label(5.0), '5 ريالات سعودية');
+      // By the absolute value; the one and two forms have no number to
+      // carry the minus.
+      expect(label(-5), '-5 ريالات سعودية');
+      expect(label(-1), '-1 ريال سعودي');
+      expect(label(-2), '-2 ريال سعودي');
+    });
+
+    test('Arabic digit counts use the plural forms', () {
+      const l = SDGALocalizationsAr();
+      expect(l.otpInputDigitCount(1), 'رقم واحد');
+      expect(l.otpInputDigitCount(2), 'رقمان');
+      expect(l.otpInputDigitCount(4), '4 أرقام');
+      expect(l.otpInputDigitCount(10), '10 أرقام');
+      expect(l.otpInputDigitCount(11), '11 رقمًا');
+      expect(l.otpInputDigitCount(100), '100 رقم');
+    });
+
+    test('rating sheet texts', () {
+      const en = SDGALocalizationsEn();
+      expect(en.ratingSheetTitle, 'Rate the service');
+      expect(
+        en.ratingSheetDescription,
+        'How satisfied are you with this service?',
+      );
+      expect(en.ratingSheetRatingLabel, 'Rating');
+      expect(en.ratingSheetRatingValue(0), 'Not rated');
+      expect(en.ratingSheetRatingValue(1), '1 of 5 stars');
+      expect(en.ratingSheetRatingValue(4), '4 of 5 stars');
+      expect(en.ratingSheetCommentLabel, 'Comments (optional)');
+      expect(en.ratingSheetSubmitLabel, 'Submit rating');
+      expect(en.ratingSheetSkipLabel, 'Not now');
+
+      const ar = SDGALocalizationsAr();
+      expect(ar.ratingSheetTitle, 'قيّم الخدمة');
+      expect(ar.ratingSheetDescription, 'ما مدى رضاك عن هذه الخدمة؟');
+      expect(ar.ratingSheetRatingLabel, 'التقييم');
+      expect(ar.ratingSheetRatingValue(0), 'بدون تقييم');
+      expect(ar.ratingSheetRatingValue(1), 'نجمة واحدة من 5');
+      expect(ar.ratingSheetRatingValue(2), 'نجمتان من 5');
+      expect(ar.ratingSheetRatingValue(4), '4 نجوم من 5');
+      expect(ar.ratingSheetCommentLabel, 'ملاحظات (اختياري)');
+      expect(ar.ratingSheetSubmitLabel, 'إرسال التقييم');
+      expect(ar.ratingSheetSkipLabel, 'ليس الآن');
+    });
+
+    test('a translation written for 1.4.0 gets English for newer texts', () {
+      const SDGALocalizations l = _Pre15Localizations();
+      expect(l.increaseButtonLabel, 'Plus');
+      expect(l.otpInputLabel, 'Verification code');
+      expect(l.otpInputDigitCount(6), '6 digits');
+      expect(l.amountSemanticLabel('1', 1), '1 Saudi riyal');
+      expect(l.amountSemanticLabel('3,000', 3000), '3,000 Saudi riyals');
+      expect(l.ratingSheetTitle, 'Rate the service');
+      expect(
+        l.ratingSheetDescription,
+        'How satisfied are you with this service?',
+      );
+      expect(l.ratingSheetRatingLabel, 'Rating');
+      expect(l.ratingSheetRatingValue(3), '3 of 5 stars');
+      expect(l.ratingSheetCommentLabel, 'Comments (optional)');
+      expect(l.ratingSheetSubmitLabel, 'Submit rating');
+      expect(l.ratingSheetSkipLabel, 'Not now');
     });
 
     test('forLocale picks Arabic for Arabic only', () {

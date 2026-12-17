@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_design_system/src/widgets/date_pickers/calendar_day_format.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 part 'sdga_date_range_picker.dart';

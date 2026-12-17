@@ -182,6 +182,69 @@ abstract class SDGALocalizations {
   /// of [SDGAFileInput] again, for example after a failed upload: "Upload
   /// again".
   String get fileInputReuploadButtonLabel;
+
+  /// What screen readers call [SDGAOtpInput] when its decoration has no
+  /// label text, for example "Verification code".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String get otpInputLabel => 'Verification code';
+
+  /// What screen readers hear after [SDGAOtpInput]'s label: how many digits
+  /// the code has, for example "6 digits".
+  ///
+  /// Has an English default, like [otpInputLabel].
+  String otpInputDigitCount(int length) =>
+      length == 1 ? '1 digit' : '$length digits';
+
+  /// What screen readers hear for an [SDGAAmount]: [formattedAmount] is the
+  /// number as shown, without the Riyal sign ("1,250.50"), and [amount] its
+  /// value, for choosing the plural form. For example "100 Saudi riyals".
+  ///
+  /// The plural form goes by the absolute value, so -1 reads
+  /// "-1 Saudi riyal".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String amountSemanticLabel(String formattedAmount, num amount) =>
+      amount.abs() == 1
+      ? '$formattedAmount Saudi riyal'
+      : '$formattedAmount Saudi riyals';
+
+  /// The default title of [SDGARatingSheet], for example "Rate the service".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it. The
+  /// other `ratingSheet` texts have English defaults too.
+  String get ratingSheetTitle => 'Rate the service';
+
+  /// The default question above [SDGARatingSheet]'s stars, for example
+  /// "How satisfied are you with this service?".
+  String get ratingSheetDescription =>
+      'How satisfied are you with this service?';
+
+  /// What screen readers call [SDGARatingSheet]'s stars, for example
+  /// "Rating".
+  String get ratingSheetRatingLabel => 'Rating';
+
+  /// What screen readers hear as the value of [SDGARatingSheet]'s stars:
+  /// [stars] out of 5, for example "3 of 5 stars", or "Not rated" for 0.
+  String ratingSheetRatingValue(int stars) => switch (stars) {
+    0 => 'Not rated',
+    1 => '1 of 5 stars',
+    _ => '$stars of 5 stars',
+  };
+
+  /// The label of [SDGARatingSheet]'s optional comment field, for example
+  /// "Comments (optional)".
+  String get ratingSheetCommentLabel => 'Comments (optional)';
+
+  /// The label of [SDGARatingSheet]'s submit button, for example
+  /// "Submit rating".
+  String get ratingSheetSubmitLabel => 'Submit rating';
+
+  /// The label of [SDGARatingSheet]'s skip button, for example "Not now".
+  String get ratingSheetSkipLabel => 'Not now';
 }
 
 /// The English [SDGALocalizations].
@@ -242,6 +305,39 @@ class SDGALocalizationsEn extends SDGALocalizations {
 
   @override
   String get fileInputReuploadButtonLabel => 'Upload again';
+
+  @override
+  String get otpInputLabel => 'Verification code';
+
+  @override
+  String otpInputDigitCount(int length) =>
+      length == 1 ? '1 digit' : '$length digits';
+
+  @override
+  String get ratingSheetTitle => 'Rate the service';
+
+  @override
+  String get ratingSheetDescription =>
+      'How satisfied are you with this service?';
+
+  @override
+  String get ratingSheetRatingLabel => 'Rating';
+
+  @override
+  String ratingSheetRatingValue(int stars) => switch (stars) {
+    0 => 'Not rated',
+    1 => '1 of 5 stars',
+    _ => '$stars of 5 stars',
+  };
+
+  @override
+  String get ratingSheetCommentLabel => 'Comments (optional)';
+
+  @override
+  String get ratingSheetSubmitLabel => 'Submit rating';
+
+  @override
+  String get ratingSheetSkipLabel => 'Not now';
 }
 
 /// The Arabic [SDGALocalizations].
@@ -304,6 +400,82 @@ class SDGALocalizationsAr extends SDGALocalizations {
 
   @override
   String get fileInputReuploadButtonLabel => 'إعادة الرفع';
+
+  @override
+  String get otpInputLabel => 'رمز التحقق';
+
+  @override
+  String otpInputDigitCount(int length) => switch (_arabicPlural(length)) {
+    _ArabicPlural.one => 'رقم واحد',
+    _ArabicPlural.two => 'رقمان',
+    _ArabicPlural.few => '$length أرقام',
+    _ArabicPlural.many => '$length رقمًا',
+    _ArabicPlural.other => '$length رقم',
+  };
+
+  @override
+  String amountSemanticLabel(String formattedAmount, num amount) {
+    final _ArabicPlural form = _arabicPlural(amount);
+    // "ريال سعودي واحد" and "ريالان سعوديان" have no number to carry a minus.
+    if (amount < 0 &&
+        (form == _ArabicPlural.one || form == _ArabicPlural.two)) {
+      return '$formattedAmount ريال سعودي';
+    }
+    return switch (form) {
+      _ArabicPlural.one => 'ريال سعودي واحد',
+      _ArabicPlural.two => 'ريالان سعوديان',
+      _ArabicPlural.few => '$formattedAmount ريالات سعودية',
+      _ArabicPlural.many => '$formattedAmount ريالًا سعوديًا',
+      _ArabicPlural.other => '$formattedAmount ريال سعودي',
+    };
+  }
+
+  @override
+  String get ratingSheetTitle => 'قيّم الخدمة';
+
+  @override
+  String get ratingSheetDescription => 'ما مدى رضاك عن هذه الخدمة؟';
+
+  @override
+  String get ratingSheetRatingLabel => 'التقييم';
+
+  @override
+  String ratingSheetRatingValue(int stars) => switch (stars) {
+    0 => 'بدون تقييم',
+    1 => 'نجمة واحدة من 5',
+    2 => 'نجمتان من 5',
+    _ => '$stars نجوم من 5',
+  };
+
+  @override
+  String get ratingSheetCommentLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String get ratingSheetSubmitLabel => 'إرسال التقييم';
+
+  @override
+  String get ratingSheetSkipLabel => 'ليس الآن';
+}
+
+/// The Arabic (CLDR) plural categories, without "zero", which reads like
+/// [other] ("0 ريال").
+enum _ArabicPlural { one, two, few, many, other }
+
+/// The Arabic plural category of [n]'s absolute value: 1 one, 2 two,
+/// 3–10 few, 11–99 many, and 0, 100–102 and fractions other; above 100 it
+/// goes by the last two digits (103 few, 111 many, 200 other).
+_ArabicPlural _arabicPlural(num n) {
+  final num value = n.abs();
+  if (!value.isFinite || value != value.truncateToDouble()) {
+    return _ArabicPlural.other;
+  }
+  final int whole = value.toInt();
+  if (whole == 1) return _ArabicPlural.one;
+  if (whole == 2) return _ArabicPlural.two;
+  final int rest = whole % 100;
+  if (rest >= 3 && rest <= 10) return _ArabicPlural.few;
+  if (rest >= 11) return _ArabicPlural.many;
+  return _ArabicPlural.other;
 }
 
 class _SDGALocalizationsDelegate

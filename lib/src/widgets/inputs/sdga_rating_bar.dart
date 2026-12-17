@@ -51,6 +51,7 @@ class SDGARatingBar extends StatefulWidget {
     this.onFocusChange,
     this.focusNode,
     this.autofocus = false,
+    this.semanticFormatterCallback,
   }) : assert(value >= 0 && value <= 5, 'The [value] must be between 0 and 5.');
 
   /// Defines the size of this rating bar.
@@ -100,6 +101,23 @@ class SDGARatingBar extends StatefulWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
+  /// The callback used to create a semantic value from the rating.
+  ///
+  /// Screen readers announce the rating, and the ratings an increase or a
+  /// decrease would give, with the text this returns. Defaults to the
+  /// rating as a number, such as "3.0" or "3.5".
+  ///
+  /// ```dart
+  /// SDGARatingBar(
+  ///   value: rating,
+  ///   allowFractions: false,
+  ///   onChanged: (value) => setState(() => rating = value),
+  ///   semanticFormatterCallback: (double value) =>
+  ///       '${value.round()} of 5 stars',
+  /// )
+  /// ```
+  final SemanticFormatterCallback? semanticFormatterCallback;
+
   @override
   State<SDGARatingBar> createState() => _SDGARatingBarState();
 }
@@ -125,14 +143,17 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
   FocusNode get focusNode => widget.focusNode ?? _focusNode!;
   double get _increasedValue =>
       (widget.allowFractions ? widget.value + 0.5 : widget.value + 1).clamp(
-        0.5,
+        _minValue,
         5,
       );
   double get _decreasedValue =>
       (widget.allowFractions ? widget.value - 0.5 : widget.value - 1).clamp(
-        0.5,
+        _minValue,
         5,
       );
+
+  // The lowest rating a step can reach: half a star, or one whole star.
+  double get _minValue => widget.allowFractions ? 0.5 : 1;
 
   void _increase() {
     final double newValue = _increasedValue;
@@ -143,7 +164,7 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
 
   void _decrease() {
     final double newValue = _decreasedValue;
-    if (newValue != widget.value) {
+    if (newValue < widget.value) {
       widget.onChanged?.call(newValue);
     }
   }
@@ -233,15 +254,19 @@ class _SDGARatingBarState extends State<SDGARatingBar> {
     final double increasedValue = _increasedValue;
     final double decreasedValue = _decreasedValue;
     final bool canIncrease = increasedValue != widget.value;
-    final bool canDecrease = decreasedValue != widget.value;
+    // From no rating, decreasing would raise the value to the minimum.
+    final bool canDecrease = decreasedValue < widget.value;
+
+    final SemanticFormatterCallback format =
+        widget.semanticFormatterCallback ?? (double value) => value.toString();
 
     return MergeSemantics(
       child: Semantics(
         slider: true,
         textDirection: Directionality.maybeOf(context),
-        value: widget.value.toString(),
-        increasedValue: canIncrease ? increasedValue.toString() : null,
-        decreasedValue: canDecrease ? decreasedValue.toString() : null,
+        value: format(widget.value),
+        increasedValue: canIncrease ? format(increasedValue) : null,
+        decreasedValue: canDecrease ? format(decreasedValue) : null,
         onIncrease: canIncrease
             ? () => widget.onChanged?.call(increasedValue)
             : null,

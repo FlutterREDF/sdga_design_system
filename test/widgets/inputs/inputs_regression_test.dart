@@ -1,5 +1,7 @@
 // Regression tests for "Forms" issues in lib/src/widgets/inputs.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -276,6 +278,120 @@ void main() {
       expect(changes, isEmpty);
     },
   );
+
+  testWidgets('a whole-star rating bar steps from no rating to one star', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final changes = <double>[];
+    await pumpSDGA(
+      tester,
+      Center(
+        child: SDGARatingBar(
+          value: 0,
+          allowFractions: false,
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    final SemanticsData data = tester
+        .getSemantics(find.byType(SDGARatingBar))
+        .getSemanticsData();
+    expect(data.increasedValue, '1.0');
+    expect(data.hasAction(SemanticsAction.decrease), isFalse);
+    tester.semantics.performAction(
+      find.semantics.byValue('0.0'),
+      SemanticsAction.increase,
+    );
+    await tester.pump();
+    expect(changes, [1]);
+    handle.dispose();
+  });
+
+  testWidgets('a fractional rating bar steps from no rating to half a star', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final changes = <double>[];
+    await pumpSDGA(
+      tester,
+      Center(child: SDGARatingBar(value: 0, onChanged: changes.add)),
+    );
+    final SemanticsData data = tester
+        .getSemantics(find.byType(SDGARatingBar))
+        .getSemanticsData();
+    expect(data.increasedValue, '0.5');
+    expect(data.decreasedValue, isEmpty);
+    expect(data.hasAction(SemanticsAction.decrease), isFalse);
+    tester.semantics.performAction(
+      find.semantics.byValue('0.0'),
+      SemanticsAction.increase,
+    );
+    await tester.pump();
+    expect(changes, [0.5]);
+    handle.dispose();
+  });
+
+  for (final TextDirection direction in TextDirection.values) {
+    for (final bool allowFractions in <bool>[false, true]) {
+      final String mode = allowFractions ? 'fractional' : 'whole-star';
+      testWidgets('keyboard from no rating, $mode, ${direction.name}', (
+        tester,
+      ) async {
+        final changes = <double>[];
+        await pumpSDGA(
+          tester,
+          Center(
+            child: SDGARatingBar(
+              value: 0,
+              allowFractions: allowFractions,
+              autofocus: true,
+              onChanged: changes.add,
+            ),
+          ),
+          textDirection: direction,
+        );
+        await tester.pump();
+        final bool rtl = direction == TextDirection.rtl;
+        // The decrease key does nothing at no rating.
+        await tester.sendKeyEvent(
+          rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft,
+        );
+        await tester.pump();
+        expect(changes, isEmpty);
+        // The increase key picks the lowest rating.
+        await tester.sendKeyEvent(
+          rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight,
+        );
+        await tester.pump();
+        expect(changes, [if (allowFractions) 0.5 else 1.0]);
+      });
+    }
+  }
+
+  testWidgets('semanticFormatterCallback formats the announced ratings', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpSDGA(
+      tester,
+      Center(
+        child: SDGARatingBar(
+          value: 3,
+          allowFractions: false,
+          onChanged: (_) {},
+          semanticFormatterCallback: (value) => '${value.round()} stars',
+        ),
+      ),
+    );
+    final SemanticsData data = tester
+        .getSemantics(find.byType(SDGARatingBar))
+        .getSemanticsData();
+    expect(data.value, '3 stars');
+    expect(data.increasedValue, '4 stars');
+    expect(data.decreasedValue, '2 stars');
+    handle.dispose();
+  });
 
   reviewTestWidgets(
     'Forms M7: tapping and sliding across the stars still rate',

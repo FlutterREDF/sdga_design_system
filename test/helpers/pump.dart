@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/testing.dart';
 
 /// The locales every test app supports.
 const kTestLocales = [Locale('en'), Locale('ar')];
@@ -51,38 +52,27 @@ Widget sdgaApp(
   bool scaffold = true,
   TargetPlatform? platform,
   MediaQueryData Function(MediaQueryData)? mediaQuery,
-}) {
-  final effectiveLocale =
-      locale ??
-      (textDirection == TextDirection.rtl
-          ? const Locale('ar')
-          : const Locale('en'));
-  var theme = sdgaTheme(brightness);
-  if (platform != null) theme = theme.copyWith(platform: platform);
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: theme,
-    locale: effectiveLocale,
-    supportedLocales: kTestLocales,
-    localizationsDelegates: kTestLocalizationsDelegates,
-    builder: (context, app) {
-      Widget result = app!;
-      if (mediaQuery != null) {
-        result = MediaQuery(
-          data: mediaQuery(MediaQuery.of(context)),
-          child: result,
-        );
-      }
-      if (textDirection != null) {
-        result = Directionality(textDirection: textDirection, child: result);
-      }
-      return result;
-    },
-    home: scaffold ? Scaffold(body: child) : child,
-  );
-}
+}) => SDGATestApp(
+  brightness: brightness,
+  textDirection: textDirection,
+  locale: locale,
+  scaffold: scaffold,
+  platform: platform,
+  builder: _mediaQueryBuilder(mediaQuery),
+  child: child,
+);
+
+TransitionBuilder? _mediaQueryBuilder(
+  MediaQueryData Function(MediaQueryData)? mediaQuery,
+) => mediaQuery == null
+    ? null
+    : (context, child) =>
+          MediaQuery(data: mediaQuery(MediaQuery.of(context)), child: child!);
 
 /// Pumps [child] inside an SDGA-themed `MaterialApp` and a `Scaffold`.
+///
+/// Pumps an `SDGATestApp` from `package:sdga_design_system/testing.dart`,
+/// adding [mediaQuery], [surfaceSize] and [settle].
 ///
 /// - [brightness] picks `SDGATheme.light()` or `.dark()` via `applySDGATheme`.
 /// - [textDirection] forces a `Directionality`; when [locale] is null it also
@@ -105,14 +95,14 @@ Future<void> pumpSDGA(
 }) async {
   if (surfaceSize != null) setSurfaceSize(tester, surfaceSize);
   await tester.pumpWidget(
-    sdgaApp(
-      child,
+    SDGATestApp(
       brightness: brightness,
       textDirection: textDirection,
       locale: locale,
       scaffold: scaffold,
       platform: platform,
-      mediaQuery: mediaQuery,
+      builder: _mediaQueryBuilder(mediaQuery),
+      child: child,
     ),
   );
   if (settle) {

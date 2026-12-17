@@ -2,7 +2,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sdga_design_system/src/shared/digits.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -254,10 +253,16 @@ class SDGAFilterSection<T> extends StatelessWidget {
   ///
   /// The fields show [start] and [end] and report every edit through
   /// [onStartChanged] and [onEndChanged]. An empty string means "no limit".
-  /// [suffixText] (for example a currency) is shown at the end of both
-  /// fields. Arabic (٠-٩), Persian (۰-۹) and full-width digits, and the Arabic
-  /// decimal separator `٫`, are converted to Western digits and `.` as they're
-  /// typed, so the reported strings can be parsed with [num.tryParse].
+  /// [prefixText] and [suffixText] (for example a unit) are shown at the
+  /// start and the end of both fields. For the Riyal sign, which stays on the
+  /// left of the number, pass [SDGARiyal.symbol] as [prefixText] in
+  /// left-to-right layouts and as [suffixText] in right-to-left ones.
+  ///
+  /// Arabic (٠-٩), Persian (۰-۹) and full-width digits, and the Arabic
+  /// decimal separator `٫`, are converted to Western digits and `.` as
+  /// they're typed (with [SDGAWesternDigitsFormatter], before
+  /// [inputFormatters]), so the reported strings can be parsed with
+  /// [num.tryParse].
   SDGAFilterSection.textRange({
     super.key,
     required this.title,
@@ -270,6 +275,7 @@ class SDGAFilterSection<T> extends StatelessWidget {
     String? endLabel,
     String? startHintText,
     String? endHintText,
+    String? prefixText,
     String? suffixText,
     TextInputType keyboardType = const TextInputType.numberWithOptions(
       decimal: true,
@@ -285,6 +291,7 @@ class SDGAFilterSection<T> extends StatelessWidget {
          endLabel: endLabel,
          startHintText: startHintText,
          endHintText: endHintText,
+         prefixText: prefixText,
          suffixText: suffixText,
          keyboardType: keyboardType,
          inputFormatters: inputFormatters,
@@ -364,6 +371,7 @@ class SDGAFilterSection<T> extends StatelessWidget {
           // Same text styles as a semi-bold SDGALabel, with the summary in
           // the secondary color.
           Semantics(
+            container: true,
             header: true,
             child: Text.rich(
               TextSpan(
@@ -718,6 +726,7 @@ class _TextRange extends StatefulWidget {
     required this.endLabel,
     required this.startHintText,
     required this.endHintText,
+    required this.prefixText,
     required this.suffixText,
     required this.keyboardType,
     required this.inputFormatters,
@@ -731,6 +740,7 @@ class _TextRange extends StatefulWidget {
   final String? endLabel;
   final String? startHintText;
   final String? endHintText;
+  final String? prefixText;
   final String? suffixText;
   final TextInputType keyboardType;
   final List<TextInputFormatter>? inputFormatters;
@@ -770,6 +780,7 @@ class _TextRangeState extends State<_TextRange> {
     String? hint,
     ValueChanged<String>? onChanged,
   ) {
+    final String? prefixText = widget.prefixText;
     final String? suffixText = widget.suffixText;
     return SDGATextField(
       controller: controller,
@@ -777,7 +788,7 @@ class _TextRangeState extends State<_TextRange> {
       onChanged: onChanged,
       keyboardType: widget.keyboardType,
       inputFormatters: [
-        const _WesternDigitsFormatter(),
+        const SDGAWesternDigitsFormatter(),
         ...?widget.inputFormatters,
       ],
       decoration: SDGAInputDecoration(
@@ -785,6 +796,7 @@ class _TextRangeState extends State<_TextRange> {
         size: SDGAInputSize.medium,
         label: label == null ? null : SDGALabel(label),
         hintText: hint,
+        prefix: prefixText == null ? null : SDGAInputTextAffix(prefixText),
         suffix: suffixText == null ? null : SDGAInputTextAffix(suffixText),
       ),
     );
@@ -952,22 +964,3 @@ class _DateFieldState extends State<_DateField> {
 // digits, and the Arabic decimal separator `٫` to `.`, so the min/max strings
 // can be parsed with num.tryParse. Each character maps to one character, so
 // the selection doesn't move.
-class _WesternDigitsFormatter extends TextInputFormatter {
-  const _WesternDigitsFormatter();
-
-  static int _convert(int unit) {
-    if (unit == 0x066B) return 0x2E; // ARABIC DECIMAL SEPARATOR
-    return asciiDigitOf(unit, fullwidth: true) ?? unit;
-  }
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final String text = String.fromCharCodes(
-      newValue.text.codeUnits.map(_convert),
-    );
-    return text == newValue.text ? newValue : newValue.copyWith(text: text);
-  }
-}

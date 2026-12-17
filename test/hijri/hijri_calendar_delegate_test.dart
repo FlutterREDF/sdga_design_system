@@ -146,6 +146,8 @@ void main() {
     test('English', () {
       expect(_en.formatMonthYear(h, _loc), 'Ramadan 1446');
       expect(_en.formatYear(1446, _loc), '1446');
+      expect(_en.formatDay(h, _loc), '15');
+      expect(_en.formatDay(HijriDateTime.fromHijri(1446, 9, 5), _loc), '5');
       expect(_en.formatMediumDate(h, _loc), 'Sat, Ramadan 15');
       expect(_en.formatShortMonthDay(h, _loc), 'Ramadan 15');
       expect(_en.formatShortDate(h, _loc), 'Ramadan 15, 1446');
@@ -158,6 +160,8 @@ void main() {
       expect(_ar.formatMonthYear(h, _loc), 'رمضان 1446');
       expect(_ar.formatFullDate(h, _loc), 'السبت, رمضان 15, 1446');
       expect(_ar.formatCompactDate(h, _loc), '15/09/1446');
+      expect(_ar.formatDay(h, _loc), '15');
+      expect(_arDigits.formatDay(h, _loc), '١٥');
       expect(_arDigits.formatMonthYear(h, _loc), 'رمضان ١٤٤٦');
       expect(_arDigits.formatYear(1446, _loc), '١٤٤٦');
       expect(_arDigits.formatCompactDate(h, _loc), '١٥/٠٩/١٤٤٦');

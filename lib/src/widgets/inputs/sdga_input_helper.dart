@@ -18,7 +18,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// ```
 class SDGAInputHelper extends StatelessWidget {
   /// Creates a [SDGAInputHelper] widget.
-  const SDGAInputHelper(this.text, {super.key, this.error});
+  const SDGAInputHelper(this.text, {super.key, this.error, this.textAlign});
 
   /// The text content of the helper.
   final String text;
@@ -29,6 +29,14 @@ class SDGAInputHelper extends StatelessWidget {
   /// from the nearest [SDGAInputDecorator] in the tree.
   final bool? error;
 
+  /// How the icon and the text line up across the width.
+  ///
+  /// If null (the default), the text fills the width after the icon and
+  /// follows the ambient [DefaultTextStyle.textAlign]. [TextAlign.start] and
+  /// [TextAlign.justify] also fill the width. Otherwise the icon and the text
+  /// are placed together, for example centered under a centered field.
+  final TextAlign? textAlign;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -38,20 +46,42 @@ class SDGAInputHelper extends StatelessWidget {
     final Color color = effectiveError
         ? colors.texts.error
         : colors.texts.primaryParagraph;
+    final TextAlign? textAlign = this.textAlign;
+    final bool fill =
+        textAlign == null ||
+        textAlign == TextAlign.start ||
+        textAlign == TextAlign.justify;
+    final TextDirection direction = Directionality.of(context);
+    final MainAxisAlignment alignment = switch (textAlign) {
+      TextAlign.center => MainAxisAlignment.center,
+      TextAlign.end => MainAxisAlignment.end,
+      TextAlign.left =>
+        direction == TextDirection.ltr
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
+      TextAlign.right =>
+        direction == TextDirection.ltr
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
+      TextAlign.start || TextAlign.justify || null => MainAxisAlignment.start,
+    };
+    final Widget label = Text(
+      text,
+      overflow: TextOverflow.ellipsis,
+      maxLines: decoratorWrapper?.maxLines,
+      textAlign: textAlign,
+      // Hug the text, so the row can line the icon and the text up together.
+      textWidthBasis: fill ? TextWidthBasis.parent : TextWidthBasis.longestLine,
+      style: SDGATextStyles.textSmallRegular.copyWith(color: color),
+    );
     return Row(
+      mainAxisAlignment: alignment,
       children: [
         // DGA's helper text uses the "?" (help) icon, also in the error
         // state.
         Icon(SDGAIconsStroke.helpCircle, size: 20, color: color),
         const SizedBox(width: SDGANumbers.spacingMD),
-        Expanded(
-          child: Text(
-            text,
-            overflow: TextOverflow.ellipsis,
-            maxLines: decoratorWrapper?.maxLines,
-            style: SDGATextStyles.textSmallRegular.copyWith(color: color),
-          ),
-        ),
+        if (fill) Expanded(child: label) else Flexible(child: label),
       ],
     );
   }
