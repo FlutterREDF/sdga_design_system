@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: request-details-mixed-direction
+expected_outcome: |
+  A request details screen in Arabic (RTL) with a status tag and label/value rows where left-to-right values (IBAN, email, +966 mobile, national ID) keep their character order and line up on the same edge as the Arabic values, amounts shown with the Saudi Riyal symbol to the left of the number in both languages, theme tokens only, and each row read as one label-plus-value to screen readers.

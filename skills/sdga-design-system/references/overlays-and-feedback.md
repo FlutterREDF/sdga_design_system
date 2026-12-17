@@ -1,6 +1,6 @@
 # Overlays and feedback: dialogs, modals, inline alerts, toasts
 
-Covers `showSDGADialog`, `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGASimpleDialogOption`, `SDGAContentDialog`, `showSDGAModal`, `SDGADraggableScrollable`, `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast` with `showSDGANotificationToast`, `showSDGABanner`, and `SDGAAlertType`.
+Covers `showSDGADialog`, `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog` and `SDGASimpleDialogOption`, `SDGAContentDialog`, `showSDGAModal`, `SDGADraggableScrollable`, `SDGAModal`, `SDGAInlineAlert`, `SDGANotificationToast` with `showSDGANotificationToast`, `showSDGABanner`, `SDGAAlertType`, and the ready-made rating sheet (`showSDGARatingSheet`, `SDGARatingSheet`, `SDGAServiceRating`).
 Everything is exported from `package:sdga_design_system/sdga_design_system.dart`. Icons (`SDGAIconsStroke`, `SDGAIconsSolid`, used with Flutter's `Icon`) come from the separate `package:sdga_icons/sdga_icons.dart`.
 
 ## Contents
@@ -17,6 +17,7 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 11. [SDGANotificationToast and showSDGANotificationToast](#11-sdganotificationtoast-and-showsdganotificationtoast) (and `showSDGABanner`)
 12. [SDGAAlertType](#12-sdgaalerttype)
 13. [Cross-cutting gotchas](#13-cross-cutting-gotchas)
+14. [showSDGARatingSheet and SDGARatingSheet](#14-showsdgaratingsheet-and-sdgaratingsheet) ("rate this service")
 
 ---
 
@@ -29,6 +30,7 @@ Everything is exported from `package:sdga_design_system/sdga_design_system.dart`
 | Pick one option from a short list | `showSDGADialog` + `SDGASimpleDialog` with `SDGASimpleDialogOption` children |
 | Fully custom dialog content | `showSDGADialog` + `SDGADialog` |
 | Bottom sheet with a title, header actions, body and stacked or side-by-side buttons; can be dragged and snapped | `showSDGAModal` + `SDGAModal` |
+| Satisfaction rating after a completed transaction (stars + optional comment) | `showSDGARatingSheet` (see §14) |
 | Non-blocking status message that stays in the layout (form errors, page-level info) | `SDGAInlineAlert` |
 | Transient notification card (success after save, and so on) | `showSDGANotificationToast(context:, toast: SDGANotificationToast(...))`, which queues, places and times it (see §11) |
 | Transient full-width notice over the top of the screen (DGA "Notification" banner) | `showSDGABanner(context:, banner: SDGABanner(...))` (see §11, "Banners over the screen") |
@@ -573,3 +575,78 @@ Related enums: `SDGACloseButtonSize { xSmall(20), small(24), medium(32), large(4
 - Barrier colour is fixed (`blackAlpha.alpha30`) in both helpers.
 - Don't nest `SDGAAlertDialog` actions in a `Row`, because they are already stacked. Use `SDGAContentDialog` for side-by-side buttons.
 - Dark mode needs nothing from you. Every surface reads `SDGAColorScheme` (`backgrounds.card`, `backgrounds.menu`, `backgrounds.white`, and the `*25` tints). Avoid hard-coding `Colors.white` inside these containers.
+
+---
+
+## 14. showSDGARatingSheet and SDGARatingSheet
+
+A ready-made "rate this service" bottom sheet: a question, a 1 to 5 star `SDGARatingBar`, an optional multi-line comment and a submit button. Use it for the satisfaction rating the DGA asks a service to collect after a transaction (DGA checklist #32 Rating, #40 feedback mechanism), instead of assembling the sheet yourself.
+
+```dart
+Future<SDGAServiceRating?> showSDGARatingSheet({
+  required BuildContext context,
+  Widget? title,               // default: SDGALocalizations.ratingSheetTitle, "قيّم الخدمة" / "Rate the service"
+  Widget? description,         // default: "ما مدى رضاك عن هذه الخدمة؟" / "How satisfied are you with this service?"
+  bool commentEnabled = true,  // the optional comment field
+  int? maxCommentLength,       // counter + hard limit; null = no limit
+  bool showSkipButton = true,  // "ليس الآن" / "Not now" under the submit button
+  bool useRootNavigator = false,
+  bool isDismissible = true,   // barrier tap and drag-to-close (also passed as shouldCloseOnMinExtent)
+})
+
+@immutable
+class SDGAServiceRating {
+  const SDGAServiceRating({required int stars, String? comment});
+  final int stars;      // 1..5
+  final String? comment; // trimmed; null when empty or the field is off
+}
+```
+- Returns the rating on submit, and `null` when the user skips, taps the close button or the barrier, drags the sheet down, or goes back. With `isDismissible: false` neither the barrier nor dragging down closes it; the close button, "Not now" and back still do (and return `null`).
+- The submit button ("إرسال التقييم" / "Submit rating") is disabled until a star is picked. Whole stars only (`allowFractions: false`).
+- It is an `SDGAModal(pinActions: true)` in `showSDGAModal`: the buttons stay visible above the on-screen keyboard while the user writes, and the content scrolls under them at large text sizes. On wide screens it is the same bottom sheet as `showSDGAModal` (Material caps its width).
+- Accessibility: the stars are announced as "التقييم" / "Rating" with a value such as "3 نجوم من 5" / "3 of 5 stars" ("بدون تقييم" / "Not rated" before a pick; the increase/decrease previews use the same wording, through `SDGARatingBar.semanticFormatterCallback`) and can be changed with the screen reader's increase/decrease actions; the title is a heading; the close button has the Material "Close" tooltip, which screen readers announce.
+- Every default text comes from `SDGALocalizations` (`ratingSheetTitle`, `ratingSheetDescription`, `ratingSheetRatingLabel`, `ratingSheetRatingValue(stars)`, `ratingSheetCommentLabel`, `ratingSheetSubmitLabel`, `ratingSheetSkipLabel`), in Arabic and English. Override them in your `SDGALocalizations` subclass to change the wording app-wide, or pass `title`/`description` per call.
+
+**Confirming is the app's job.** The sheet only collects the rating; it is received once your backend accepts it. So after the sheet returns, send the rating, then confirm with a success toast, or show an error toast if sending failed (DGA #40, and §1 "Confirm submissions"):
+
+```dart
+Future<void> _rate() async {
+  final SDGAServiceRating? rating = await showSDGARatingSheet(
+    context: context,
+    maxCommentLength: 500,
+  );
+  if (rating == null || !context.mounted) return;
+  final bool sent = await api.rateService(requestId, rating.stars, rating.comment);
+  if (!context.mounted) return;
+  showSDGANotificationToast(
+    context: context,
+    toast: SDGANotificationToast(
+      type: sent ? SDGAAlertType.success : SDGAAlertType.error,
+      icon: Icon(sent ? SDGAIconsStroke.checkmarkCircle02 : SDGAIconsStroke.alertCircle),
+      title: Text(sent ? 'شكرًا لتقييمك' : 'تعذّر إرسال التقييم'),
+    ),
+  );
+}
+```
+
+`SDGARatingSheet` is the sheet's content, for presenting it another way (your own `showModalBottomSheet` + `SDGADraggableScrollable`, a side panel):
+```dart
+const SDGARatingSheet({
+  Key? key,
+  Widget? title,
+  Widget? description,
+  bool commentEnabled = true,
+  int? maxCommentLength,
+  bool showSkipButton = true,
+  bool showCloseButton = true,              // false when not in its own route: the button pops the route
+  ValueChanged<SDGAServiceRating>? onSubmit, // default: Navigator.pop(context, rating)
+  VoidCallback? onSkip,                      // default: Navigator.pop(context)
+})
+```
+It is an `SDGAModal(pinActions: true)`, so return it directly from a sheet builder (no `SingleChildScrollView`); in an unbounded parent it takes its content height.
+
+#### DGA usage
+- Offer it once, after the transaction is complete (the result screen, or a finished request or appointment), not in the middle of a flow. A button such as "قيّم الخدمة" on the result screen is less intrusive than opening the sheet automatically ([screen-patterns.md §6](screen-patterns.md#6-result-success-or-failure)).
+- Keep the skip button, so rating stays optional.
+- Ask about the service, not the app: keep the default question or reword it for the transaction ("كيف كانت زيارتك لمركز الخدمة؟").
+- For the service page's inline rating section (DGA #8), keep the inline `SDGARatingBar` form ([screen-patterns.md §4](screen-patterns.md#4-service-page-dga-template)); the sheet is for after a transaction.

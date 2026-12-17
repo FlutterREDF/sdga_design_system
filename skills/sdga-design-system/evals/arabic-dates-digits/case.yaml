@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: arabic-dates-digits
+expected_outcome: |
+  An Arabic appointment screen with a Gregorian date and its Hijri equivalent side by side and a Hijri date picker, all in one consistent digit set, with the explanation that Locale('ar') gives Western digits from intl and from the Hijri formatters by default (no global digit replacement needed), and that Eastern digits everywhere means ar_EG for Gregorian plus useArabicNumerals/useNativeDigits for Hijri.

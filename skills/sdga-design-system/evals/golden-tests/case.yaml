@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: golden-tests
+expected_outcome: |
+  A test file that imports package:sdga_design_system/testing.dart, loads the SDGA fonts once with setUpAll(loadSDGAFonts) (or flutter_test_config.dart), and pumps the card in an SDGATestApp (tester.pumpWidget) for Arabic and English, light and dark (locale: and brightness:), a phone-sized tester.view and a larger textScale, comparing each with matchesGoldenFile under a distinct file name; it explains the two failures (missing SDGA theme extension, Ahem fonts in tests) and how to generate the goldens with --update-goldens.

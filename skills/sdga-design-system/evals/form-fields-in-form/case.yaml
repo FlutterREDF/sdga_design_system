@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: form-fields-in-form
+expected_outcome: |
+  An Arabic form in a Form with a GlobalKey<FormState>: SDGADatePickerFormField.hijri (HijriDateTime bounds, a selectableDayPredicate excluding Fridays), SDGARadioGroupFormField around SDGARadio.layout options, SDGACheckboxGroupFormField with four options, and a searchable SDGAMultiselectDropdownFormField of cities, each with an Arabic validator; no errors until submit (autovalidate off), validate() on submit, the Hijri date converted with toDateTime(), a success toast, and the submit button in an SDGABottomActionBar in SDGAScaffold.bottomNavigationBar.

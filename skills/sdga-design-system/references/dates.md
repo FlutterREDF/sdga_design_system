@@ -1,6 +1,6 @@
 # Dates: pickers, dialogs and the Hijri calendar
 
-Reference for `showSDGADatePicker`, `showSDGADateRangePicker`, `SDGADatePickerDialog`, `SDGADateRangePickerDialog`, `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGAInputDatePickerFormField`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGACupertinoPicker`, `HijriDateTime`, `HijriCalendarDelegate`, `HijriDateFormat` and the `toHijri()` extension. All signatures come from `lib/src/widgets/date_pickers/**`, `lib/src/widgets/inputs/sdga_input_date_picker_form_field.dart` and `lib/src/hijri/**`.
+Reference for `showSDGADatePicker`, `showSDGADateRangePicker`, `SDGADatePickerDialog`, `SDGADateRangePickerDialog`, `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGADatePickerFormField`, `SDGAInputDatePickerFormField`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGACupertinoPicker`, `HijriDateTime`, `HijriCalendarDelegate`, `HijriDateFormat` and the `toHijri()` extension. All signatures come from `lib/src/widgets/date_pickers/**`, `lib/src/widgets/inputs/sdga_date_picker_form_field.dart`, `lib/src/widgets/inputs/sdga_input_date_picker_form_field.dart` and `lib/src/hijri/**`.
 
 ## Contents
 
@@ -10,12 +10,13 @@ Reference for `showSDGADatePicker`, `showSDGADateRangePicker`, `SDGADatePickerDi
 4. [showSDGADateRangePicker / SDGADateRangePickerDialog](#4-showsdgadaterangepicker--sdgadaterangepickerdialog)
 5. [SDGACalendarDatePicker](#5-sdgacalendardatepicker)
 6. [SDGAYearPicker](#6-sdgayearpicker)
-7. [SDGAInputDatePickerFormField](#7-sdgainputdatepickerformfield)
+7. [Date form fields: SDGADatePickerFormField and SDGAInputDatePickerFormField](#7-date-form-fields-sdgadatepickerformfield-and-sdgainputdatepickerformfield)
 8. [Cupertino pickers (Gregorian only)](#8-cupertino-pickers-gregorian-only)
 9. [HijriDateTime](#9-hijridatetime)
 10. [HijriCalendarDelegate](#10-hijricalendardelegate)
 11. [Formatting: formatHijri and HijriDateFormat](#11-formatting-formathijri-and-hijridateformat)
-12. [Gotchas](#12-gotchas)
+12. [Western vs Eastern Arabic digits](#12-western-vs-eastern-arabic-digits)
+13. [Gotchas](#13-gotchas)
 
 ---
 
@@ -125,7 +126,7 @@ if (r != null) {
 #### DGA usage
 
 DGA "Date Picker" (checklist #36). These rules apply to `showSDGADatePicker`, `showSDGADateRangePicker` and `SDGACalendarDatePicker`.
-- Use a date picker for scheduling, booking appointments and entering dates such as birthdates. Open it from a date field or a calendar icon, for example a `readOnly: true` `SDGATextFormField` with `suffixIcon: Icon(SDGAIconsStroke.calendar01)` whose `onTap` calls `showSDGADatePicker` and writes the formatted result into the controller.
+- Use a date picker for scheduling, booking appointments and entering dates such as birthdates. Open it from a date field or a calendar icon. In a form, use `SDGADatePickerFormField` (§7), which is exactly that field (calendar icon, opens this picker, formats the result, `validator`/`onSaved`), for Gregorian and Hijri; don't hand-build a `readOnly` `SDGATextFormField` for it.
 - Let users type the date as well as pick it: keep `initialEntryMode` at `calendar` or `input` (both show the toggle) rather than `calendarOnly`. For a date far from today, such as a birthdate, start in year mode with `initialDatePickerMode: DatePickerMode.year`.
 - Set `firstDate`/`lastDate` to the real valid range and use `selectableDayPredicate` for unavailable days, so invalid dates appear disabled instead of failing after selection.
 - Today is highlighted from `currentDate` and the selected date from `initialDate`; pass `initialDate` when there is a current value so the picker opens on it.
@@ -264,7 +265,104 @@ SizedBox(height: 300, child: SDGAYearPicker(
 ))
 ```
 
-## 7. SDGAInputDatePickerFormField
+## 7. Date form fields: SDGADatePickerFormField and SDGAInputDatePickerFormField
+
+Two `Form` fields hold a date:
+
+| | `SDGADatePickerFormField<T>` | `SDGAInputDatePickerFormField` |
+|---|---|---|
+| Input | tap (or Enter/Space, or screen-reader activate) opens `showSDGADatePicker` | the user types the date |
+| Use for | most mobile forms: birth date, appointment, expiry date | power users, dates faster to type than to pick |
+| Hijri | `SDGADatePickerFormField.hijri(...)` or `calendarDelegate: HijriCalendarDelegate(...)`; all values and callbacks typed `HijriDateTime` | `calendarDelegate: HijriCalendarDelegate()` + `HijriDateTime` values; callbacks typed `DateTime` (cast) |
+| Value / validation | `FormField<T>`: `validator`, `onSaved`, `onChanged` get `T` | own parsing; `errorFormatText`/`errorInvalidText`, `onDateSaved` |
+
+### SDGADatePickerFormField
+
+```dart
+SDGADatePickerFormField<T extends DateTime>({
+  Key? key,
+  T? initialDate,                          // the field's initial value
+  T? value,                                // a value the parent holds (a cubit): the field follows it when it changes; not with initialDate
+  required T firstDate,
+  required T lastDate,
+  T? currentDate,                          // "today" in the picker; default delegate.now()
+  CalendarDelegate<T>? calendarDelegate,   // null -> GregorianCalendarDelegate (only for T = DateTime)
+  ValueChanged<T>? onChanged,              // after a pick; not on cancel
+  FormFieldSetter<T>? onSaved,
+  FormFieldValidator<T>? validator,        // e.g. required: (d) => d == null ? '...' : null
+  FormFieldErrorBuilder? errorBuilder,
+  String? forceErrorText,
+  AutovalidateMode? autovalidateMode,      // null -> disabled
+  bool? enabled,                           // null -> decoration.enabled
+  bool Function(T day)? selectableDayPredicate,
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  String Function(T date)? formatDate,     // default calendarDelegate.formatCompactDate
+  DatePickerEntryMode initialEntryMode = DatePickerEntryMode.calendar,
+  DatePickerMode initialDatePickerMode = DatePickerMode.day,
+  String? cancelText, String? confirmText,
+  FocusNode? focusNode, bool autofocus = false,
+  bool readOnly = false,                   // shows the value, focusable, never opens the picker; still validates and saves
+})
+
+factory SDGADatePickerFormField.hijri({
+  // same arguments, with HijriDateTime for every date and callback, plus:
+  String? locale,                          // null: app language ('ar…' gives Arabic month names)
+  bool useArabicNumerals = false,          // ٠-٩ in the field text and the picker
+  // (no calendarDelegate)
+})
+```
+
+- `T` is inferred from the dates or the delegate. With `calendarDelegate: HijriCalendarDelegate(...)` or `.hijri`, `firstDate: DateTime(2020)` is a **compile** error rather than the runtime `TypeError` of §2, and `validator`/`onSaved`/`onChanged`/`selectableDayPredicate` receive `HijriDateTime` with no cast. Use `HijriDateTime.fromHijri(y, m, d)` or `d.toHijri()` for the bounds, never `HijriDateTime(y, m, d)` (§9).
+- The dates are passed through `calendarDelegate.dateOnly`. The value may be **outside** `[firstDate, lastDate]` (an old record's date): it is shown and validated as it is, and the picker opens on the nearest date it accepts (in range and passing `selectableDayPredicate`). Check the range in your `validator` when an old date must be changed.
+- As with any `FormField`, changing `initialDate` later does not change the value. For a date the parent holds (a cubit), pass `value:` instead: when a rebuild passes a different `value`, the field takes it (no `onChanged`, not counted as user interaction) and `reset()` returns to it. A pick still calls `onChanged`; if the parent doesn't pass it back, the field keeps the pick.
+  ```dart
+  BlocBuilder<AppointmentCubit, AppointmentState>(
+    builder: (context, state) => SDGADatePickerFormField(
+      value: state.date,
+      firstDate: state.firstDate,
+      lastDate: state.lastDate,
+      onChanged: context.read<AppointmentCubit>().dateChanged,
+      decoration: const SDGAInputDecoration(labelText: 'تاريخ الموعد'),
+    ),
+  )
+  ```
+- Field text: `formatDate(value)`, else `calendarDelegate.formatCompactDate`, which is the locale's numeric date for Gregorian (`1/15/2025` in en_US) and zero-padded `dd/mm/yyyy` for Hijri (`15/08/1446`, or `١٥/٠٨/١٤٤٦` with `useArabicNumerals`). For month names pass e.g. `formatDate: (d) => delegate.formatShortDate(d, MaterialLocalizations.of(context))`.
+- Decoration: `hintText` defaults to `MaterialLocalizations.datePickerHelpText` ("Select date" / "اختيار التاريخ"), `suffixIcon` to a calendar icon. Size, label, helper and error come from `decoration` like any SDGA input ([forms.md §2](forms.md#2-sdgainputdecoration)). A validator error replaces `decoration.errorText`.
+- `enabled: false` greys the field and it does not open. `readOnly: true` shows the date like a read-only text field (not greyed), stays focusable and readable, still validates and saves, and never opens the picker; screen readers hear a read-only field, not a button.
+- Semantics: one button node whose label is the label, the date (or hint) and the helper; activating it opens the picker.
+- Pick results are `T` at runtime too: `HijriDateTime` for a Hijri delegate. Call `.toDateTime()` to store a Gregorian `DateTime`.
+
+```dart
+// Gregorian
+SDGADatePickerFormField(
+  firstDate: DateTime(1900),
+  lastDate: DateTime.now(),
+  initialDatePickerMode: DatePickerMode.year,      // birth date: start on years
+  decoration: const SDGAInputDecoration(labelText: 'Date of birth'),
+  validator: (DateTime? d) => d == null ? 'Select a date' : null,
+  onSaved: (DateTime? d) => _dob = d,
+)
+
+// Hijri, typed, Arabic month names when the app is in Arabic
+SDGADatePickerFormField.hijri(
+  firstDate: HijriDateTime.fromHijri(1440, 1, 1),
+  lastDate: HijriDateTime.fromHijri(1450, 12, 1),
+  initialDate: _expiry,                             // HijriDateTime?
+  decoration: const SDGAInputDecoration(labelText: 'تاريخ انتهاء الهوية'),
+  validator: (HijriDateTime? d) => d == null ? 'الرجاء اختيار التاريخ' : null,
+  onSaved: (HijriDateTime? d) => _expiry = d,      // d!.toDateTime() for the API
+)
+
+// Hijri with a fixed delegate: same typing
+SDGADatePickerFormField(
+  firstDate: HijriDateTime.fromHijri(1440),
+  lastDate: HijriDateTime.fromHijri(1450),
+  calendarDelegate: const HijriCalendarDelegate(locale: 'ar'),
+  onChanged: (HijriDateTime d) => print('${d.hDay}/${d.hMonth}/${d.hYear}'),
+)
+```
+
+### SDGAInputDatePickerFormField
 
 A text field that parses dates through `calendarDelegate.parseCompactDate`. It must be inside a `Form`.
 
@@ -304,7 +402,8 @@ Form(key: formKey, child: SDGAInputDatePickerFormField(
 ```
 
 #### DGA usage
-- This is the DGA "Date Input" part on its own: use it when typing the date is faster than picking, and pair it with the picker (§3) otherwise. Put the expected format in `fieldHintText` and write `errorFormatText`/`errorInvalidText` in the same wording style as your other field errors (see [forms.md §17](forms.md#17-recipe-a-validated-form)), for example "الرجاء إدخال التاريخ بصيغة يوم/شهر/سنة".
+- Prefer `SDGADatePickerFormField` in mobile forms: it is the DGA date field (input + calendar icon + picker). Label it, add a required `validator` when the date is mandatory, and set `initialDatePickerMode: DatePickerMode.year` for dates far from today.
+- `SDGAInputDatePickerFormField` is the DGA "Date Input" part on its own: use it when typing the date is faster than picking, and pair it with the picker (§3) otherwise. Put the expected format in `fieldHintText` and write `errorFormatText`/`errorInvalidText` in the same wording style as your other field errors (see [forms.md §17](forms.md#17-recipe-a-validated-form)), for example "الرجاء إدخال التاريخ بصيغة يوم/شهر/سنة".
 
 ## 8. Cupertino pickers (Gregorian only)
 
@@ -478,7 +577,43 @@ Arabic long month names: محرم، صفر، رجب، شعبان، رمضان، 
 
 English is "Sha'aban". Months 3–6, 11 and 12 differ only in capitalization: `formatHijri` gives "Rabi' Al-Awwal" and "Dhu Al-Qi'dah", `HijriDateFormat` gives "Rabi' al-awwal" and "Dhu al-Qi'dah". If you need the exact text to match, use one formatter everywhere.
 
-## 12. Gotchas
+## 12. Western vs Eastern Arabic digits
+
+Every Hijri formatter in the library writes Western digits (0-9) by default: `HijriDateFormat.useNativeDigits` and `HijriCalendarDelegate(useArabicNumerals:)` are both `false`. Gregorian text comes from `package:intl`, through `DateFormat`/`NumberFormat` directly or through `GlobalMaterialLocalizations`/`GlobalCupertinoLocalizations`. Which digits intl uses depends on the locale (verified on intl 0.20):
+
+| App locale | intl output | Matches Hijri default? |
+|---|---|---|
+| `Locale('ar')`, and `ar_SA`, which falls back to `ar` | `17 ديسمبر 2026`, `1,234.5` | Yes |
+| `Locale('ar', 'EG')` | `١٧ ديسمبر ٢٠٢٦`, `١٬٢٣٤٫٥` | No |
+
+This changes the SDGA pickers, not only your own `DateFormat` calls. With `ar_EG`, the Gregorian dialog header, calendar grid and `SDGAInputDatePickerFormField` text, and the `SDGACupertinoDatePicker` wheels, use Eastern digits. A Hijri picker is not affected: its header, grid, year list and input all take their digits from `HijriCalendarDelegate(useArabicNumerals:)`, whatever the locale.
+
+**Recommended: use `Locale('ar')`.** It shows Western digits everywhere with no setup. If you must use a regional locale that defaults to Eastern digits, turn native digits off for `DateFormat` before `runApp`. GlobalMaterialLocalizations caches its formatters when it first loads, so a later call is ignored until restart:
+
+```dart
+// `show DateFormat`: intl also exports a TextDirection that would shadow Flutter's.
+import 'package:intl/intl.dart' show DateFormat;
+
+void main() {
+  // The key must be the exact intl locale name ('ar_EG'); 'ar' does not cover it.
+  DateFormat.useNativeDigitsByDefaultFor('ar_EG', false);
+  runApp(const MyApp());
+}
+```
+
+This covers `DateFormat`, the Material picker headers, input fields and year list, and the Cupertino date picker. It does **not** cover `NumberFormat`: intl has no such switch for numbers. So `MaterialLocalizations.formatDecimal`, which draws the day numbers in the calendar grid of a Gregorian picker (as in Material's own pickers), stays Eastern under `ar_EG`. No app-level setting fixes that Gregorian grid; a Hijri grid follows its delegate instead. That is one more reason to use `Locale('ar')`.
+
+**Eastern digits everywhere:** set the app locale to `Locale('ar', 'EG')`, so intl and the Gregorian picker grids use ٠-٩. Then opt the Hijri side in with `useArabicNumerals: true` on `HijriCalendarDelegate` and `SDGACalendarDatePicker.hijri`, `formatHijri(..., true)`, and `useNativeDigits = true` on each `HijriDateFormat`. Under plain `Locale('ar')`, `DateFormat.useNativeDigits = true` changes nothing (intl's `ar` symbols have no native zero), so Gregorian grids stay Western; Hijri pickers with `useArabicNumerals: true` are Eastern in any locale.
+
+```dart
+import 'package:intl/intl.dart' show DateFormat;
+
+final hijri = HijriDateFormat('d MMMM y', 'ar')..useNativeDigits = true; // ٨ رجب ١٤٤٨
+final greg = DateFormat.yMMMd('ar_EG');                                  // ١٧ ديسمبر ٢٠٢٦
+const delegate = HijriCalendarDelegate(locale: 'ar', useArabicNumerals: true);
+```
+
+## 13. Gotchas
 
 1. **`HijriDateTime(1446, 9, 1)` is Gregorian year 1446.** Use `HijriDateTime.fromHijri(1446, 9, 1)`. Passing it as a Hijri bound fails the `initialDate <= lastDate` assert.
 2. **Mixing types throws.** In Hijri mode every date passed in must be a `HijriDateTime` (a plain `DateTime` gives a `TypeError`). Ranges passed to `showSDGADateRangePicker` only need `HijriDateTime` ends (§4).

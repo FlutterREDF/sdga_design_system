@@ -76,7 +76,7 @@ SDGAAppBar.main({
 
 **Implied leading** (default constructor, `leading == null`, `automaticallyImplyLeading: true`):
 - If the scaffold has a `drawer`, you get a `menu01` icon that calls `Scaffold.of(context).openDrawer()`.
-- Otherwise, if the route can pop, you get `arrowLeft01`, or `cancel01` for a `fullscreenDialog`, which calls `Navigator.maybePop`.
+- Otherwise, if the route can pop, you get `arrowLeft01` (which sdga_icons mirrors to point right in RTL), or `cancel01` for a `fullscreenDialog`, which calls `Navigator.maybePop`.
 
 If `actions` is null or empty and the scaffold has an `endDrawer`, a menu button that opens the end drawer is added (both constructors). Pass `automaticallyImplyActions: false` to keep the actions empty, e.g. when the end drawer opens from elsewhere.
 
@@ -381,6 +381,8 @@ SingleChildScrollView(           // horizontal steppers overflow; let them scrol
 - There are no generics, no per-step state and no `SDGAStepperState`: just `SDGAStep(title:, description:)` and `currentStepIndex:`.
 - `currentStepIndex` is clamped visually: a negative value shows every step as upcoming, and `steps.length` shows every step as completed. Keep it in `0..steps.length` yourself.
 - The current or selected step scrolls itself into view inside the nearest `Scrollable`, both on first build and on change.
+- Only the nearest scroll view along the stepper's `direction` scrolls. On first build it scrolls only when the step is out of view while the stepper's start is in view, so a stepper further down a page doesn't scroll the page when it opens (since 1.5.0; before, every enclosing scroll view scrolled, and a timeline lower on a page opened the page scrolled down).
+- A vertical stepper wider than its steps keeps them at the start edge, right in RTL (since 1.5.0; before, they stayed at the left edge).
 - A horizontal stepper in a width-constrained parent shows the debug overflow stripes. Wrap it in a horizontal `SingleChildScrollView`.
 - In a vertical stepper, long titles and descriptions wrap onto more lines instead of overflowing.
 - `SDGAStepperStyle.dot` draws the completed tick centred in the 16px dot (also in RTL).

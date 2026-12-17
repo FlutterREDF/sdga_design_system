@@ -105,7 +105,8 @@ SDGAFilterSection.textRange({Key? key, required String title, String? summary,
   required ValueChanged<String>? onEndChanged,             // null => that field is disabled
   String? startLabel, String? endLabel,
   String? startHintText, String? endHintText,
-  String? suffixText,                                      // e.g. 'ر.س', shown in both fields
+  String? prefixText,                                      // shown at the start of both fields
+  String? suffixText,                                      // e.g. 'كم', shown at the end of both fields
   TextInputType keyboardType = const TextInputType.numberWithOptions(decimal: true),
   List<TextInputFormatter>? inputFormatters})
 
@@ -156,7 +157,7 @@ SDGAFilterSection.rangeSlider(
   title: 'السعر',
   values: draft.price,
   min: 0, max: 1000, divisions: 20,
-  valueFormatter: (v) => '${v.round()} ر.س',
+  valueFormatter: (v) => SDGAAmount.formatWithSymbol(v.round()),   // "⃁ 200"
   onChanged: (v) => update(() => draft.price = v),
 )
 
@@ -176,7 +177,17 @@ SDGAFilterSection(
 - `.checkboxes`, `.radio`, `.singleSelect` and `.chips` use `ValueKey(option.value)` per option, so option values must be unique (duplicate keys throw).
 - `.textRange` does no parsing or validation. It converts Arabic (٠-٩), Persian (۰-۹) and full-width digits and the Arabic decimal separator `٫` to Western digits and `.` as they're typed, so `num.tryParse` works on the reported strings; anything else (letters, a second separator) reaches the parent as typed, so still parse defensively. Your own `inputFormatters` run after the digit conversion. Pass `startLabel`/`endLabel` ("من" / "إلى") so each field has an accessible name.
 - `.date`/`.dateRange` have no clear button of their own. Clear them with the panel's Clear button or the applied-filter chip.
-- The range slider gets no label of its own; screen readers hear the formatted values. Make `valueFormatter` (or `semanticFormatterCallback`) produce self-explanatory text such as "٢٠٠ ر.س".
+- The range slider gets no label of its own; screen readers hear the formatted values. Make `valueFormatter` (or `semanticFormatterCallback`) produce self-explanatory text such as "٢٠٠ كم". For amounts, pass `semanticFormatterCallback: (v) => SDGAAmount.semanticsLabelOf(context, v.round())` so it reads "200 ريال سعودي" rather than the sign.
+- Amounts in `.textRange`: the Riyal sign stays on the left of the number in both languages ([actions-and-display.md §28](actions-and-display.md#28-sdgaamount-and-the-riyal-sign)). The start of a field is the left in English and the end is the left in Arabic, so pass it by direction:
+  ```dart
+  final bool rtl = Directionality.of(context) == TextDirection.rtl;
+  SDGAFilterSection.textRange(
+    title: 'الرسوم', start: f.min, end: f.max, /* … */
+    prefixText: rtl ? null : SDGARiyal.symbol,
+    suffixText: rtl ? SDGARiyal.symbol : null,
+  )
+  ```
+  The applied-filter chip for the range is `SDGAAmount.formatRangeWithSymbol(min, max)` ("⃁ 100–500").
 - The checkbox search field has only a hint, no label. Keep `searchHintText` descriptive ("ابحث عن مدينة").
 - Sections can be any widget in `SDGAFilterPanel.sections`; the default constructor is the way to keep the DGA title style and spacing for custom content.
 
@@ -383,7 +394,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       title: 'الرسوم',
       values: f.fee,
       min: 0, max: 500, divisions: 10,
-      valueFormatter: (v) => '${v.round()} ر.س',
+      valueFormatter: (v) => SDGAAmount.formatWithSymbol(v.round()),
       onChanged: (v) => update(() => f.fee = v),
     ),
   ];
@@ -426,7 +437,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
             '${loc.formatCompactDate(f.period!.start)} – ${loc.formatCompactDate(f.period!.end)}',
             () => f.period = null),
       if (f.fee != RequestFilters.fullFee)
-        chip('fee', '${f.fee.start.round()}–${f.fee.end.round()} ر.س',
+        // "⃁ 100–300": the sign left of the range, in one LTR isolate so RTL
+        // text doesn't reorder the sign and the two numbers.
+        chip('fee', SDGAAmount.formatRangeWithSymbol(f.fee.start.round(), f.fee.end.round()),
             () => f.fee = RequestFilters.fullFee),
     ];
   }
@@ -457,7 +470,19 @@ class _RequestsScreenState extends State<RequestsScreen> {
           ),
           const SizedBox(height: SDGANumbers.spacingMD),
           if (results.isEmpty)
-            const Text('لا توجد نتائج مطابقة. جرّب إزالة بعض الفلاتر.')
+            // The count above is already the live region that announces it.
+            SDGAEmptyState(
+              icon: const Icon(SDGAIconsStroke.fileSearch),
+              title: const Text('لا توجد نتائج مطابقة'),
+              description: const Text('جرّب إزالة بعض الفلاتر.'),
+              actions: [
+                SDGAButton(
+                  style: SDGAButtonStyle.secondary,
+                  onPressed: () => setState(() => _applied = RequestFilters()),
+                  child: const Text('مسح الفلاتر'),
+                ),
+              ],
+            )
           else
             for (final r in results) RequestTile(request: r),
         ],
