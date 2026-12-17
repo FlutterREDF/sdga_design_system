@@ -2,6 +2,7 @@ import 'package:example/example.dart';
 // Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 List<SDGAFilterOption<String>> _cities(AppLocalizations l10n) => [
@@ -56,6 +57,30 @@ String _labelOf(List<SDGAFilterOption<String>> options, String value) =>
 
 const RangeValues _fullRange = RangeValues(0, 100);
 
+/// The applied price filter's label, or null when neither limit is a number.
+///
+/// "⃁ 100–500" (the limits swapped when typed the wrong way round),
+/// "⃁ 100+" with only a minimum, and "Up to ⃁ 500" with only a maximum. The
+/// Riyal sign stays on the left of the numbers in both languages: each amount
+/// is one left-to-right isolate (U+2066 … U+2069), so an Arabic chip doesn't
+/// reorder the sign and the numbers.
+String? priceRangeLabel(AppLocalizations l10n, String min, String max) {
+  num? minValue = num.tryParse(min);
+  num? maxValue = num.tryParse(max);
+  if (minValue != null && maxValue != null) {
+    if (minValue > maxValue) (minValue, maxValue) = (maxValue, minValue);
+    return SDGAAmount.formatRangeWithSymbol(minValue, maxValue);
+  }
+  if (minValue != null) {
+    return '\u2066${SDGARiyal.symbol}\u00A0${SDGAAmount.format(minValue)}+'
+        '\u2069';
+  }
+  if (maxValue != null) {
+    return l10n.filtrationPriceUpTo(SDGAAmount.formatWithSymbol(maxValue));
+  }
+  return null;
+}
+
 /// The filter values. The page keeps the applied ones, and the panel edits a
 /// copy (the draft) until "Apply" is pressed.
 class _Filters {
@@ -87,7 +112,9 @@ class _Filters {
       tags.length +
       [sort, status, date, rating].whereType<Object>().length +
       (score != _fullRange ? 1 : 0) +
-      (minPrice.isNotEmpty || maxPrice.isNotEmpty ? 1 : 0) +
+      (num.tryParse(minPrice) != null || num.tryParse(maxPrice) != null
+          ? 1
+          : 0) +
       (stars > 0 ? 1 : 0);
 }
 
@@ -101,7 +128,10 @@ class FiltrationPage extends BaseComponentsPage {
 }
 
 class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
-  _Filters _applied = _Filters()..cities = {'riyadh', 'jeddah'};
+  _Filters _applied = _Filters()
+    ..cities = {'riyadh', 'jeddah'}
+    ..minPrice = '100'
+    ..maxPrice = '500';
   SDGAFilterPlacement _placement = SDGAFilterPlacement.start;
   _Presentation _presentation = _Presentation.automatic;
   bool _inlinePanel = false;
@@ -142,6 +172,7 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
     required VoidCallback onApply,
     required VoidCallback onClear,
   }) {
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
     return SDGAFilterPanel(
       title: Text(l10n.filtrationTitle),
       applyLabel: Text(l10n.filtrationApply(filters.count)),
@@ -195,9 +226,16 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           endLabel: l10n.filtrationPriceMax,
           startHintText: '0',
           endHintText: '10000',
-          suffixText: l10n.filtrationCurrency,
+          // Digits and a decimal point only (Arabic digits are converted
+          // before this runs).
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
           onStartChanged: (value) => update((f) => f.minPrice = value),
           onEndChanged: (value) => update((f) => f.maxPrice = value),
+          // The Riyal sign stays left of the number in both languages.
+          prefixText: rtl ? null : SDGARiyal.symbol,
+          suffixText: rtl ? SDGARiyal.symbol : null,
         ),
         SDGAFilterSection.date(
           title: l10n.filtrationDate,
@@ -254,8 +292,8 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           l10n.filtrationScoreChip(f.score.start.round(), f.score.end.round()),
           () => f.score = _fullRange,
         ),
-      if (f.minPrice.isNotEmpty || f.maxPrice.isNotEmpty)
-        chip(l10n.filtrationPriceChip(f.minPrice, f.maxPrice), () {
+      if (priceRangeLabel(l10n, f.minPrice, f.maxPrice) case final price?)
+        chip(price, () {
           f.minPrice = '';
           f.maxPrice = '';
         }),

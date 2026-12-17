@@ -197,6 +197,8 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
   /// Arabic name is always typed RTL, an email LTR), which the note above
   /// them says; their labels follow the app's language.
   Widget _buildKeyboardAndSelection() {
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    const Widget riyal = SDGAInputAffix(child: Text(SDGARiyal.symbol));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -242,6 +244,10 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
             size: _size,
             label: SDGALabel(l10n.amountLabel),
             helperText: l10n.amountHelper,
+            // The Riyal sign stays on the left of the number: the suffix in
+            // Arabic, the prefix in English.
+            prefix: rtl ? null : riyal,
+            suffix: rtl ? riyal : null,
           ),
         ),
       ],

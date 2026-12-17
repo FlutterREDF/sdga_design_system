@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -199,6 +201,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'حقل رقمي بأزرار زيادة ونقصان وحدود دنيا وعليا وأحجام مختلفة.';
 
   @override
+  String get pageOtpInputTitle => 'حقل رمز التحقق';
+
+  @override
+  String get pageOtpInputDescription =>
+      'خانة لكل رقم لرموز التحقق والأرقام السرية، مع التعبئة التلقائية واللصق وحالة الخطأ.';
+
+  @override
   String get pageDropdownTitle => 'القائمة المنسدلة';
 
   @override
@@ -290,6 +299,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pageAccordionsDescription =>
       'أقسام تتوسّع لإظهار المحتوى وإخفائه.';
+
+  @override
+  String get pageAmountTitle => 'المبلغ';
+
+  @override
+  String get pageAmountDescription =>
+      'مبلغ بالريال السعودي مع رمز الريال الجديد.';
 
   @override
   String get pageAvatarsTitle => 'الصور الرمزية';
@@ -595,7 +611,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailHelper => 'تُفتح لوحة المفاتيح بالإنجليزية عند توفرها';
 
   @override
-  String get amountLabel => 'المبلغ (ريال سعودي)';
+  String get amountLabel => 'المبلغ';
 
   @override
   String get amountHelper => 'يُحدَّد المبلغ بالكامل عند التركيز على الحقل';
@@ -837,7 +853,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sliderVolumeHelper => 'يُطبَّق على جميع أجهزتك';
 
   @override
-  String get sliderPriceRange => 'نطاق السعر (ريال)';
+  String get sliderPriceRange => 'نطاق السعر';
 
   @override
   String get sliderPriceHelper => 'اسحب أيًّا من المقبضين';
@@ -1154,6 +1170,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get datePickerModeRangeDialog => 'نافذة الفترة';
 
   @override
+  String get datePickerModeField => 'حقل التاريخ';
+
+  @override
+  String get datePickerFieldLabel => 'تاريخ الموعد';
+
+  @override
+  String get datePickerFieldHelper => 'اضغط على الحقل لفتح منتقي التاريخ';
+
+  @override
+  String get datePickerFieldRequired => 'الرجاء اختيار التاريخ';
+
+  @override
+  String get datePickerFieldSubmit => 'إرسال';
+
+  @override
   String get datePickerHijri => 'التقويم الهجري';
 
   @override
@@ -1411,14 +1442,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filtrationPriceMax => 'الحد الأعلى';
-
-  @override
-  String get filtrationCurrency => 'ر.س';
-
-  @override
-  String filtrationPriceChip(String min, String max) {
-    return '$min–$max ر.س';
-  }
 
   @override
   String get filtrationDate => 'التاريخ';
@@ -2589,4 +2612,1182 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get iconsNoResults => 'لا توجد أيقونة بهذا الاسم.';
+
+  @override
+  String get groupPatterns => 'أنماط الشاشات';
+
+  @override
+  String get patternOpenFullScreen => 'فتح بملء الشاشة';
+
+  @override
+  String get patternServiceBuildingPermit => 'رخصة بناء';
+
+  @override
+  String get patternServiceShopLicence => 'رخصة محل تجاري';
+
+  @override
+  String get patternServiceEventPermit => 'تصريح فعالية';
+
+  @override
+  String get patternServiceIssueReport => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get patternServiceBuildingPermitDescription =>
+      'قدّم طلب ترخيص لبناء منزل جديد أو توسعة منزل قائم.';
+
+  @override
+  String get patternServiceShopLicenceDescription =>
+      'أصدر أو جدّد ترخيص محل أو نشاط تجاري.';
+
+  @override
+  String get patternServiceEventPermitDescription =>
+      'احصل على تصريح لإقامة فعالية عامة أو خاصة.';
+
+  @override
+  String get patternServiceIssueReportDescription =>
+      'أبلغ عن تلف الطرق أو الإنارة أو المرافق العامة في حيّك.';
+
+  @override
+  String get patternFeeFree => 'مجانية';
+
+  @override
+  String get patternStatusInReview => 'قيد المراجعة';
+
+  @override
+  String get patternStatusActionRequired => 'مطلوب إجراء';
+
+  @override
+  String get patternStatusCompleted => 'مكتمل';
+
+  @override
+  String get patternStatusRejected => 'مرفوض';
+
+  @override
+  String get patternStatusCancelled => 'ملغى';
+
+  @override
+  String get patternCityRiyadh => 'الرياض';
+
+  @override
+  String get patternCityJeddah => 'جدة';
+
+  @override
+  String get patternCityMakkah => 'مكة المكرمة';
+
+  @override
+  String get patternCityDammam => 'الدمام';
+
+  @override
+  String patternSubmittedOn(Object date) {
+    return 'تاريخ التقديم: $date';
+  }
+
+  @override
+  String patternOpensOutsideApp(Object label) {
+    return '$label، يفتح خارج التطبيق';
+  }
+
+  @override
+  String get patternPropState => 'الحالة';
+
+  @override
+  String get patternSignInTitle => 'تسجيل الدخول';
+
+  @override
+  String get patternSignInHeading => 'تسجيل الدخول إلى حسابك';
+
+  @override
+  String get patternSignInIntro => 'استخدم رقم الهوية الوطنية وكلمة المرور.';
+
+  @override
+  String get patternSignInErrorTitle =>
+      'رقم الهوية الوطنية أو كلمة المرور غير صحيحة';
+
+  @override
+  String get patternSignInErrorMessage =>
+      'تحقق منهما وحاول مرة أخرى. بعد 5 محاولات خاطئة يُقفل الحساب لمدة 15 دقيقة.';
+
+  @override
+  String get patternNationalIdLabel => 'رقم الهوية الوطنية';
+
+  @override
+  String get patternNationalIdHint => '10 أرقام تبدأ بـ 1 أو 2';
+
+  @override
+  String get patternNationalIdRequired => 'الرجاء إدخال رقم الهوية الوطنية';
+
+  @override
+  String get patternNationalIdInvalid =>
+      'يجب أن يتكون رقم الهوية الوطنية من 10 أرقام تبدأ بـ 1 أو 2';
+
+  @override
+  String get patternPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get patternPasswordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get patternPasswordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get patternPasswordRequired => 'الرجاء إدخال كلمة المرور';
+
+  @override
+  String get patternRememberMe => 'تذكرني';
+
+  @override
+  String get patternForgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get patternSignInButton => 'تسجيل الدخول';
+
+  @override
+  String get patternCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get patternPrivacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get patternCodeHeading => 'أدخل رمز التحقق';
+
+  @override
+  String patternCodeIntro(Object digits) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى رقم الجوال المنتهي بـ $digits.';
+  }
+
+  @override
+  String get patternCodeLabel => 'رمز التحقق';
+
+  @override
+  String get patternCodeHint => '6 أرقام';
+
+  @override
+  String get patternCodeRequired =>
+      'الرجاء إدخال رمز التحقق المكوّن من 6 أرقام';
+
+  @override
+  String patternCodeResendIn(int seconds) {
+    return 'يمكنك إعادة إرسال الرمز بعد $seconds ث';
+  }
+
+  @override
+  String get patternCodeResend => 'إعادة إرسال الرمز';
+
+  @override
+  String get patternCodeResent => 'تم إرسال رمز جديد';
+
+  @override
+  String get patternCodeVerify => 'تحقق';
+
+  @override
+  String get patternCodeChangeAccount => 'استخدام حساب آخر';
+
+  @override
+  String get patternPropStep => 'الخطوة';
+
+  @override
+  String get patternPropServerError => 'خطأ من الخادم';
+
+  @override
+  String get patternPropServerErrorHint => 'تفشل أول محاولة لتسجيل الدخول';
+
+  @override
+  String get patternStepCredentials => 'بيانات الدخول';
+
+  @override
+  String get patternStepVerification => 'رمز التحقق';
+
+  @override
+  String get patternTabHome => 'الرئيسية';
+
+  @override
+  String get patternTabRequests => 'طلباتي';
+
+  @override
+  String get patternTabAccount => 'حسابي';
+
+  @override
+  String get patternNotifications => 'الإشعارات';
+
+  @override
+  String patternNotificationsNew(int count) {
+    return 'الإشعارات، $count جديدة';
+  }
+
+  @override
+  String get patternNotification1Title =>
+      'طلب رخصة البناء بحاجة إلى مستند محدَّث';
+
+  @override
+  String get patternNotification1Time => 'قبل 3 أيام';
+
+  @override
+  String get patternNotification2Title => 'تم إصدار رخصة المحل التجاري';
+
+  @override
+  String get patternNotification2Time => 'قبل شهر';
+
+  @override
+  String patternWelcome(Object name) {
+    return 'مرحبًا، $name';
+  }
+
+  @override
+  String get patternUserFirstName => 'محمد';
+
+  @override
+  String get patternUserName => 'محمد الحربي';
+
+  @override
+  String get patternHomeIntro => 'ماذا تريد أن تنجز اليوم؟';
+
+  @override
+  String get patternRenewalTitle => 'تنتهي رخصة محلك التجاري خلال 14 يومًا';
+
+  @override
+  String get patternRenewalMessage => 'جدّدها الآن لتجنب غرامة التأخير.';
+
+  @override
+  String get patternRenewNow => 'التجديد الآن';
+
+  @override
+  String get patternSearchServicesLabel => 'ابحث في الخدمات';
+
+  @override
+  String get patternSearchServicesHint => 'اسم الخدمة';
+
+  @override
+  String get patternClearSearch => 'مسح البحث';
+
+  @override
+  String get patternServicesSection => 'الخدمات';
+
+  @override
+  String patternNoServices(Object query) {
+    return 'لا توجد خدمات تطابق «$query».';
+  }
+
+  @override
+  String get patternRecentRequests => 'أحدث الطلبات';
+
+  @override
+  String get patternViewAll => 'عرض الكل';
+
+  @override
+  String get patternPropDestination => 'الوجهة';
+
+  @override
+  String get patternShare => 'مشاركة';
+
+  @override
+  String get patternLinkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get patternDigitalService => 'خدمة إلكترونية';
+
+  @override
+  String get patternServiceDetails => 'تفاصيل الخدمة';
+
+  @override
+  String get patternProcessingTime => 'مدة الإنجاز';
+
+  @override
+  String patternWorkingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم عمل',
+      many: '$days يوم عمل',
+      few: '$days أيام عمل',
+      two: 'يوما عمل',
+      one: 'يوم عمل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternFee => 'الرسوم';
+
+  @override
+  String get patternChannels => 'قنوات تقديم الخدمة';
+
+  @override
+  String get patternChannelsValue => 'التطبيق والموقع الإلكتروني';
+
+  @override
+  String get patternBeneficiaries => 'المستفيدون';
+
+  @override
+  String get patternBeneficiariesValue => 'المواطنون والمقيمون';
+
+  @override
+  String get patternSteps => 'الخطوات';
+
+  @override
+  String get patternStep1 => 'سجّل الدخول برقم الهوية الوطنية.';
+
+  @override
+  String get patternStep2 => 'عبّئ بيانات الطلب.';
+
+  @override
+  String get patternStep3 => 'أرفق المستندات المطلوبة.';
+
+  @override
+  String get patternStep4 => 'راجع الطلب وأرسله.';
+
+  @override
+  String get patternStep5 => 'تابع طلبك من صفحة طلباتي.';
+
+  @override
+  String get patternRequirements => 'الشروط';
+
+  @override
+  String get patternRequirement1 => 'أن يكون عمرك 18 سنة فأكثر.';
+
+  @override
+  String get patternRequirement2 => 'أن يكون عنوانك الوطني مسجلًا.';
+
+  @override
+  String get patternRequirement3 => 'ألا تكون عليك مخالفات بلدية غير مسددة.';
+
+  @override
+  String get patternRequiredDocuments => 'المستندات المطلوبة';
+
+  @override
+  String get patternDocument1 => 'صورة من الهوية الوطنية أو الإقامة.';
+
+  @override
+  String get patternDocument2 => 'المستندات الداعمة للطلب بصيغة PDF أو صور.';
+
+  @override
+  String get patternDocument3 => 'الموقع على الخريطة.';
+
+  @override
+  String get patternStartService => 'ابدأ الخدمة';
+
+  @override
+  String get patternRatingQuestion => 'ما مدى رضاك عن صفحة الخدمة؟';
+
+  @override
+  String get patternFeedbackLabel => 'أخبرنا بالمزيد (اختياري)';
+
+  @override
+  String get patternFeedbackSend => 'إرسال التقييم';
+
+  @override
+  String get patternFeedbackSent => 'شكرًا لك، تم إرسال تقييمك';
+
+  @override
+  String get patternFeedbackSentMessage => 'يساعدنا تقييمك على تحسين خدماتنا.';
+
+  @override
+  String get patternPropService => 'الخدمة';
+
+  @override
+  String get patternNewApplication => 'طلب جديد';
+
+  @override
+  String get patternStepDetails => 'البيانات';
+
+  @override
+  String get patternStepDocuments => 'المستندات';
+
+  @override
+  String get patternStepReview => 'المراجعة';
+
+  @override
+  String patternStepOf(int step, int count, Object title) {
+    return 'الخطوة $step من $count: $title';
+  }
+
+  @override
+  String patternNextStep(Object title) {
+    return 'التالي: $title';
+  }
+
+  @override
+  String get patternApplicantDetails => 'بيانات مقدم الطلب';
+
+  @override
+  String get patternFullName => 'الاسم الكامل';
+
+  @override
+  String get patternFullNameHelper => 'من سجل الهوية الوطنية';
+
+  @override
+  String get patternMobileLabel => 'رقم الجوال';
+
+  @override
+  String get patternMobileHint => '5XXXXXXXX';
+
+  @override
+  String get patternMobileRequired => 'الرجاء إدخال رقم الجوال';
+
+  @override
+  String get patternMobileInvalid =>
+      'يجب أن يتكون رقم الجوال من 9 أرقام تبدأ بـ 5، مثال: 512345678';
+
+  @override
+  String get patternCityLabel => 'المدينة';
+
+  @override
+  String get patternCityHint => 'اختر المدينة';
+
+  @override
+  String get patternCityRequired => 'الرجاء اختيار المدينة';
+
+  @override
+  String get patternDetailsLabel => 'تفاصيل الطلب';
+
+  @override
+  String get patternDetailsHint => 'صف ما تحتاجه';
+
+  @override
+  String get patternDetailsRequired => 'الرجاء إدخال تفاصيل الطلب';
+
+  @override
+  String get patternDetailsSample => 'إضافة دور ثانٍ لمنزلي في حي النخيل.';
+
+  @override
+  String get patternDocumentsIntro =>
+      'أرفق صورة من هويتك والمستندات الداعمة لطلبك.';
+
+  @override
+  String get patternAttachments => 'المرفقات';
+
+  @override
+  String get patternAttachmentsHelper =>
+      'PDF أو JPG أو PNG، بحد أقصى 5 ميجابايت لكل ملف';
+
+  @override
+  String get patternAttachmentsRequired => 'الرجاء إرفاق مستند واحد على الأقل';
+
+  @override
+  String get patternAttachmentsUploading =>
+      'الرجاء الانتظار حتى يكتمل رفع الملفات';
+
+  @override
+  String get patternReviewHeading => 'راجع طلبك';
+
+  @override
+  String get patternReviewIntro =>
+      'تحقق من البيانات قبل الإرسال، إذ لا يمكن تعديل الطلب بعده.';
+
+  @override
+  String get patternEdit => 'تعديل';
+
+  @override
+  String get patternConsent => 'أقر بصحة البيانات التي أدخلتها';
+
+  @override
+  String get patternConsentRequired => 'الرجاء الإقرار بصحة البيانات';
+
+  @override
+  String get patternBack => 'السابق';
+
+  @override
+  String get patternNext => 'التالي';
+
+  @override
+  String get patternSubmit => 'إرسال الطلب';
+
+  @override
+  String get patternDiscardTitle => 'هل تريد تجاهل الطلب؟';
+
+  @override
+  String get patternDiscardMessage => 'لن يتم حفظ البيانات التي أدخلتها.';
+
+  @override
+  String get patternDiscard => 'تجاهل';
+
+  @override
+  String get patternKeepEditing => 'متابعة التعبئة';
+
+  @override
+  String get patternResultSuccessTitle => 'تم إرسال الطلب بنجاح';
+
+  @override
+  String patternResultSuccessMessage(Object days) {
+    return 'سنراجع طلبك خلال $days ونبلغك بالقرار.';
+  }
+
+  @override
+  String get patternResultFailureTitle => 'تعذّر إرسال الطلب';
+
+  @override
+  String get patternResultFailureMessage =>
+      'تم حفظ بياناتك. حاول مرة أخرى بعد دقائق، أو تواصل معنا إذا استمرت المشكلة.';
+
+  @override
+  String get patternRequestNumber => 'رقم الطلب';
+
+  @override
+  String get patternService => 'الخدمة';
+
+  @override
+  String get patternSubmittedDate => 'تاريخ التقديم';
+
+  @override
+  String get patternExpectedDecision => 'موعد القرار المتوقع';
+
+  @override
+  String patternWithin(Object days) {
+    return 'خلال $days';
+  }
+
+  @override
+  String get patternCopyNumber => 'نسخ رقم الطلب';
+
+  @override
+  String get patternNumberCopied => 'تم نسخ رقم الطلب';
+
+  @override
+  String get patternBackToHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get patternViewRequest => 'عرض الطلب';
+
+  @override
+  String get patternTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get patternErrorCode => 'رمز الخطأ';
+
+  @override
+  String get patternPropOutcome => 'النتيجة';
+
+  @override
+  String get patternOutcomeSuccess => 'نجاح';
+
+  @override
+  String get patternOutcomeFailure => 'فشل';
+
+  @override
+  String get patternSearchRequestsLabel => 'ابحث في الطلبات';
+
+  @override
+  String get patternSearchRequestsHint => 'رقم الطلب أو اسم الخدمة';
+
+  @override
+  String get patternScopeAll => 'الكل';
+
+  @override
+  String get patternScopeOpen => 'الجارية';
+
+  @override
+  String get patternScopeClosed => 'المنتهية';
+
+  @override
+  String get patternFilterTitle => 'تصفية الطلبات';
+
+  @override
+  String get patternPeriod30Days => 'آخر 30 يومًا';
+
+  @override
+  String get patternPeriod6Months => 'آخر 6 أشهر';
+
+  @override
+  String get patternPeriod12Months => 'آخر 12 شهرًا';
+
+  @override
+  String patternFilterApply(int count) {
+    return 'عرض النتائج ($count)';
+  }
+
+  @override
+  String get patternFilterClear => 'مسح الفلاتر';
+
+  @override
+  String patternRemoveFilter(Object label) {
+    return 'إزالة $label';
+  }
+
+  @override
+  String patternRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا توجد طلبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get patternLoadingRequests => 'جارٍ تحميل طلباتك';
+
+  @override
+  String get patternLoadErrorTitle => 'تعذّر تحميل طلباتك';
+
+  @override
+  String get patternLoadErrorMessage =>
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get patternNoRequestsTitle => 'لا توجد لديك طلبات بعد';
+
+  @override
+  String get patternNoRequestsMessage =>
+      'تظهر هنا الطلبات التي تقدمها مع حالتها.';
+
+  @override
+  String get patternBrowseServices => 'تصفح الخدمات';
+
+  @override
+  String get patternNoMatchTitle => 'لا توجد طلبات مطابقة';
+
+  @override
+  String get patternNoMatchMessage => 'جرّب بحثًا آخر، أو أزل بعض الفلاتر.';
+
+  @override
+  String get patternClearAll => 'مسح البحث والفلاتر';
+
+  @override
+  String get patternStateLoaded => 'محمّلة';
+
+  @override
+  String get patternStateLoading => 'قيد التحميل';
+
+  @override
+  String get patternStateEmpty => 'فارغة';
+
+  @override
+  String get patternStateError => 'خطأ';
+
+  @override
+  String get patternRequestDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get patternActionTitle => 'ارفع مخططًا محدَّثًا للموقع';
+
+  @override
+  String get patternActionMessage =>
+      'المخطط المرفق غير واضح. ارفع نسخة جديدة قبل 24 ديسمبر ليبقى طلبك قائمًا.';
+
+  @override
+  String get patternUpload => 'رفع';
+
+  @override
+  String get patternUploaded => 'تم رفع المستند';
+
+  @override
+  String get patternUploadedMessage => 'سنتابع مراجعة طلبك.';
+
+  @override
+  String get patternRejectedTitle => 'تم رفض طلبك';
+
+  @override
+  String get patternRejectedMessage =>
+      'المستندات لا تطابق الموقع على الخريطة. يمكنك التقديم مجددًا بالمستندات الصحيحة.';
+
+  @override
+  String get patternApplyAgain => 'التقديم مجددًا';
+
+  @override
+  String get patternCompletedTitle => 'تم إنجاز طلبك';
+
+  @override
+  String get patternCompletedMessage =>
+      'نزّل المستند، أو اعرضه من التطبيق عند الطلب.';
+
+  @override
+  String get patternDownload => 'تنزيل';
+
+  @override
+  String get patternDownloadStarted => 'بدأ التنزيل';
+
+  @override
+  String patternDownloadFile(Object name) {
+    return 'تنزيل $name';
+  }
+
+  @override
+  String get patternCancelledTitle => 'ألغيت هذا الطلب';
+
+  @override
+  String get patternCancelledMessage => 'يمكنك تقديم طلب جديد في أي وقت.';
+
+  @override
+  String get patternProgress => 'مراحل الطلب';
+
+  @override
+  String get patternTimelineSubmitted => 'تم التقديم';
+
+  @override
+  String get patternTimelineDecision => 'القرار';
+
+  @override
+  String get patternTimelineWaiting => 'بانتظار إجراء منك';
+
+  @override
+  String get patternCancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get patternCancelTitle => 'هل تريد إلغاء الطلب؟';
+
+  @override
+  String get patternCancelMessage =>
+      'لا يمكن التراجع عن هذا الإجراء، وستحتاج إلى تقديم طلب جديد لاحقًا.';
+
+  @override
+  String get patternKeepRequest => 'الإبقاء على الطلب';
+
+  @override
+  String get patternRequestCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get patternPropStatus => 'حالة الطلب';
+
+  @override
+  String get patternUserInitials => 'مح';
+
+  @override
+  String get patternEditProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get patternPreferences => 'التفضيلات';
+
+  @override
+  String get patternNotificationsSubtitle => 'تحديثات الطلبات والتذكيرات';
+
+  @override
+  String get patternLanguage => 'اللغة';
+
+  @override
+  String get patternDarkMode => 'الوضع الداكن';
+
+  @override
+  String get patternSecurity => 'الأمان';
+
+  @override
+  String get patternChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get patternBiometrics => 'تسجيل الدخول بالبصمة';
+
+  @override
+  String get patternHelp => 'المساعدة والدعم';
+
+  @override
+  String get patternHelpCenter => 'مركز المساعدة';
+
+  @override
+  String get patternContactUs => 'تواصل معنا';
+
+  @override
+  String get patternSignOut => 'تسجيل الخروج';
+
+  @override
+  String get patternSignOutTitle => 'هل تريد تسجيل الخروج؟';
+
+  @override
+  String get patternSignOutMessage =>
+      'ستحتاج إلى رقم الهوية الوطنية وكلمة المرور لتسجيل الدخول مجددًا.';
+
+  @override
+  String get patternCancel => 'إلغاء';
+
+  @override
+  String get patternDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get patternDeleteTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get patternDeleteMessage =>
+      'سيؤدي هذا إلى حذف حسابك وسجل طلباتك، ولا يمكن التراجع عنه.';
+
+  @override
+  String get patternAccountDeleted => 'تم حذف حسابك';
+
+  @override
+  String get pagePatternSignInTitle => 'تسجيل الدخول';
+
+  @override
+  String get pagePatternSignInDescription =>
+      'رقم الهوية الوطنية وكلمة المرور ثم رمز التحقق، مع التحقق من الحقول وخطأ من الخادم.';
+
+  @override
+  String get pagePatternServicesHomeTitle => 'الصفحة الرئيسية للخدمات';
+
+  @override
+  String get pagePatternServicesHomeDescription =>
+      'هيكل التطبيق: الخدمات وأحدث الطلبات وتنقّل يتكيف مع عرض الشاشة.';
+
+  @override
+  String get pagePatternServicePageTitle => 'صفحة الخدمة';
+
+  @override
+  String get pagePatternServicePageDescription =>
+      'قالب صفحة الخدمة: التفاصيل والخطوات والشروط والمستندات والتقييم.';
+
+  @override
+  String get pagePatternApplicationTitle => 'نموذج الطلب';
+
+  @override
+  String get pagePatternApplicationDescription =>
+      'نموذج متعدد الخطوات مع مؤشر للخطوات والتحقق من الحقول ورفع الملفات وخطوة للمراجعة.';
+
+  @override
+  String get pagePatternResultTitle => 'شاشة النتيجة';
+
+  @override
+  String get pagePatternResultDescription =>
+      'تؤكد إرسال الطلب أو توضح سبب تعذّره، وتعرض الخطوة التالية.';
+
+  @override
+  String get pagePatternRequestListTitle => 'قائمة الطلبات';
+
+  @override
+  String get pagePatternRequestListDescription =>
+      'البحث والتصفية وحالات التحميل والقائمة الفارغة والخطأ.';
+
+  @override
+  String get pagePatternRequestDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get pagePatternRequestDetailsDescription =>
+      'الحالة والإجراء المطلوب ومراحل الطلب وإلغاء بعد التأكيد.';
+
+  @override
+  String get pagePatternSettingsTitle => 'الحساب والإعدادات';
+
+  @override
+  String get pagePatternSettingsDescription =>
+      'الملف الشخصي والإعدادات المجمّعة وتسجيل الخروج وحذف الحساب.';
+
+  @override
+  String get otpLabel => 'رمز التحقق';
+
+  @override
+  String get otpHelper => 'أدخل الرمز الذي أرسلناه إليك في رسالة نصية';
+
+  @override
+  String get otpWrong => 'الرمز غير صحيح. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String otpDemoHint(String code) {
+    return 'جرّب $code: أي رمز مكتمل آخر يُظهر الخطأ. اضغط مطولًا على الخانات للصق رمز.';
+  }
+
+  @override
+  String get otpVerified => 'تم التحقق من الرمز';
+
+  @override
+  String get otpLength => 'عدد الأرقام';
+
+  @override
+  String get otpObscure => 'إخفاء الأرقام (رقم سري)';
+
+  @override
+  String get otpFormSection => 'داخل نموذج';
+
+  @override
+  String get otpPinLabel => 'الرقم السري';
+
+  @override
+  String get otpPinRequired => 'الرجاء إدخال الأرقام الأربعة';
+
+  @override
+  String get otpSave => 'حفظ';
+
+  @override
+  String get otpPinSaved => 'تم حفظ الرقم السري';
+
+  @override
+  String get pageFormValidationTitle => 'التحقق من النماذج';
+
+  @override
+  String get pageFormValidationDescription =>
+      'حقول نموذج يُتحقق منها وتُحفظ ويُعاد تعيينها معًا: القائمة المنسدلة والقائمة المنسدلة متعددة الاختيار ومجموعة أزرار الاختيار ومجموعة مربعات الاختيار ورفع الملفات ومربع الاختيار.';
+
+  @override
+  String get formCityLabel => 'المدينة';
+
+  @override
+  String get formCityHint => 'اختر المدينة';
+
+  @override
+  String get formCityRequired => 'الرجاء اختيار المدينة';
+
+  @override
+  String get formDeliveryLabel => 'طريقة الاستلام';
+
+  @override
+  String get formDeliveryHome => 'التوصيل إلى المنزل';
+
+  @override
+  String get formDeliveryPickup => 'الاستلام من الفرع';
+
+  @override
+  String get formDeliveryRequired => 'الرجاء اختيار طريقة الاستلام';
+
+  @override
+  String get formLanguagesLabel => 'اللغات التي تتحدثها';
+
+  @override
+  String get formLanguagesHint => 'اختر اللغات';
+
+  @override
+  String get formLanguagesRequired => 'الرجاء اختيار لغة واحدة على الأقل';
+
+  @override
+  String get formLanguageArabic => 'العربية';
+
+  @override
+  String get formLanguageEnglish => 'الإنجليزية';
+
+  @override
+  String get formLanguageFrench => 'الفرنسية';
+
+  @override
+  String get formServicesLabel => 'الخدمات المطلوب توصيلها';
+
+  @override
+  String get formServicesWater => 'المياه';
+
+  @override
+  String get formServicesElectricity => 'الكهرباء';
+
+  @override
+  String get formServicesElectricityHelper => 'تصدر فاتورتها شهريًا';
+
+  @override
+  String get formServicesGas => 'الغاز';
+
+  @override
+  String get formServicesRequired => 'الرجاء اختيار خدمة واحدة على الأقل';
+
+  @override
+  String get formAttachmentsLabel => 'المستندات الداعمة';
+
+  @override
+  String get formAttachmentsHelper => 'حتى 3 ملفات';
+
+  @override
+  String get formAttachmentsRequired => 'الرجاء إرفاق مستند';
+
+  @override
+  String get formAttachmentsTooMany => 'يمكنك إرفاق 3 ملفات كحد أقصى';
+
+  @override
+  String get formTerms => 'أوافق على الشروط والأحكام';
+
+  @override
+  String get formTermsRequired => 'الرجاء الموافقة على الشروط والأحكام';
+
+  @override
+  String get formSubmit => 'إرسال';
+
+  @override
+  String get formSaved => 'تم حفظ البيانات بنجاح';
+
+  @override
+  String get pageEmptyStateTitle => 'الحالة الفارغة';
+
+  @override
+  String get pageEmptyStateDescription =>
+      'رسالة لشاشة أو قائمة لا يوجد فيها ما يُعرض، مع الإجراء التالي.';
+
+  @override
+  String get pageBottomActionBarTitle => 'شريط الإجراءات السفلي';
+
+  @override
+  String get pageBottomActionBarDescription =>
+      'الإجراءات الرئيسية للشاشة: مثبتة في أسفل الشاشات الطويلة، أو في نهاية الشاشات القصيرة.';
+
+  @override
+  String get emptyStateKindEmpty => 'فارغة';
+
+  @override
+  String get emptyStateKindNoResults => 'لا توجد نتائج';
+
+  @override
+  String get emptyStateKindError => 'خطأ';
+
+  @override
+  String get bottomBarStyleFixed => 'مثبّت';
+
+  @override
+  String get bottomBarStyleInline => 'في نهاية المحتوى';
+
+  @override
+  String get bottomBarLongTitle => 'شاشة طويلة';
+
+  @override
+  String get bottomBarLongBody =>
+      'يبقى الشريط في أسفل الشاشة أثناء تمرير هذا المحتوى، فيبقى الإجراء الرئيسي في متناول اليد دائمًا.';
+
+  @override
+  String get bottomBarShortTitle => 'شاشة قصيرة';
+
+  @override
+  String get bottomBarShortBody =>
+      'على الجوال تكون الإجراءات في أسفل الشاشة، في متناول الإبهام وفوق لوحة المفاتيح. ومن عرض 600 تكون أسفل المحتوى مباشرة.';
+
+  @override
+  String get amountDecimalsAuto => 'تلقائي';
+
+  @override
+  String get amountMonthlyInstallment => 'القسط الشهري';
+
+  @override
+  String get amountRemaining => 'المتبقي';
+
+  @override
+  String get amountRefund => 'المبلغ المسترد';
+
+  @override
+  String get amountSentenceBefore => 'دعم شهري يصل إلى ';
+
+  @override
+  String amountFeeMessage(String amount) {
+    return 'رسوم الطلب $amount تُدفع مرة واحدة.';
+  }
+
+  @override
+  String get amountSignNote =>
+      'يبقى الرمز على يسار الرقم في العربية والإنجليزية مع مسافة بينهما، وفق إرشادات البنك المركزي السعودي.';
+
+  @override
+  String get propDecimals => 'الخانات العشرية';
+
+  @override
+  String get pageDescriptionListTitle => 'قائمة التفاصيل';
+
+  @override
+  String get pageDescriptionListDescription =>
+      'عناوين وقيمها، كما في تفاصيل الطلب أو الملف الشخصي أو الإيصال.';
+
+  @override
+  String get propLayout => 'التخطيط';
+
+  @override
+  String get propDividers => 'الفواصل';
+
+  @override
+  String get optAuto => 'تلقائي';
+
+  @override
+  String get descListInCard => 'داخل بطاقة';
+
+  @override
+  String get descListCardTitle => 'تفاصيل الدفع';
+
+  @override
+  String get descListRequestNumber => 'رقم الطلب';
+
+  @override
+  String get descListStatus => 'الحالة';
+
+  @override
+  String get descListStatusValue => 'مدفوع';
+
+  @override
+  String get descListMobile => 'رقم الجوال';
+
+  @override
+  String get descListEmail => 'البريد الإلكتروني';
+
+  @override
+  String get descListIban => 'رقم الآيبان';
+
+  @override
+  String get descListAmount => 'المبلغ';
+
+  @override
+  String get descListAddress => 'العنوان الوطني';
+
+  @override
+  String get descListAddressValue =>
+      '2929 طريق الملك فهد، حي العليا، الرياض 12211';
+
+  @override
+  String get descListReceipt => 'الإيصال';
+
+  @override
+  String get descListReceiptLink => 'عرض الإيصال';
+
+  @override
+  String get pageRatingSheetTitle => 'نافذة التقييم';
+
+  @override
+  String get pageRatingSheetDescription =>
+      'تطلب تقييم الرضا بعد إتمام المعاملة.';
+
+  @override
+  String get ratingSheetOpen => 'قيّم الخدمة';
+
+  @override
+  String get ratingSheetNoResult => 'لا يوجد تقييم بعد.';
+
+  @override
+  String get ratingSheetSkipped => 'أُغلقت النافذة دون تقييم.';
+
+  @override
+  String ratingSheetResult(int stars) {
+    return '$stars من 5';
+  }
+
+  @override
+  String ratingSheetResultComment(Object comment) {
+    return 'الملاحظات: $comment';
+  }
+
+  @override
+  String get ratingSheetThanks => 'شكرًا لتقييمك';
+
+  @override
+  String get ratingSheetThanksMessage => 'تساعدنا ملاحظاتك على تحسين الخدمة.';
+
+  @override
+  String get ratingSheetPropComment => 'حقل الملاحظات';
+
+  @override
+  String get ratingSheetPropMaxLength => 'تحديد الملاحظات بـ 200 حرف';
+
+  @override
+  String get ratingSheetPropSkip => 'زر التخطي';
+
+  @override
+  String get ratingSheetPropCustomTitle => 'عنوان وسؤال مخصصان';
+
+  @override
+  String get ratingSheetCustomTitle => 'قيّم موعدك';
+
+  @override
+  String get ratingSheetCustomDescription => 'كيف كانت زيارتك لمركز الخدمة؟';
+
+  @override
+  String get patternRatePrompt => 'كيف كانت تجربتك مع هذه الخدمة؟';
+
+  @override
+  String get patternRateService => 'قيّم الخدمة';
+
+  @override
+  String get patternRated => 'شكرًا لتقييمك الخدمة';
+
+  @override
+  String filtrationPriceUpTo(String amount) {
+    return 'حتى $amount';
+  }
+
+  @override
+  String patternFileSizeKB(String size) {
+    return '$size كيلوبايت';
+  }
+
+  @override
+  String patternFileSizeMB(String size) {
+    return '$size ميجابايت';
+  }
+
+  @override
+  String patternNationalIdEndingIn(String digits) {
+    return 'رقم الهوية المنتهي بـ $digits';
+  }
 }

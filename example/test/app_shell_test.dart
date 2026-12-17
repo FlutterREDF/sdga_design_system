@@ -49,6 +49,18 @@ void main() {
     }
   });
 
+  testWidgets('catalog cards in a row are equally high', (tester) async {
+    setViewport(tester, kViewports['desktop']!);
+    await pumpApp(tester);
+    final Map<double, Set<double>> heightsByRow = {};
+    for (final Element card in find.byType(SDGACard).evaluate()) {
+      final Rect rect = tester.getRect(find.byWidget(card.widget));
+      heightsByRow.putIfAbsent(rect.top, () => {}).add(rect.height);
+    }
+    expect(heightsByRow.values.where((h) => h.length > 1), isEmpty);
+    expect(heightsByRow.length, greaterThan(1));
+  });
+
   testWidgets('search also matches English names in Arabic', (tester) async {
     setViewport(tester, kViewports['phone']!);
     await pumpApp(tester, arabic: true);

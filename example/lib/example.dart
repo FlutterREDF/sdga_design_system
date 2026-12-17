@@ -7,3 +7,4 @@ export 'app/labels.dart';
 export 'components/components.dart';
 export 'foundations/foundations.dart';
 export 'l10n/app_localizations.dart';
+export 'patterns/patterns.dart';

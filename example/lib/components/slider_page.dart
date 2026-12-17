@@ -24,6 +24,9 @@ class _SliderPageState extends BaseComponentsPageState<SliderPage> {
 
   String _percent(double value) => l10n.sliderPercent('${value.round()}');
 
+  /// "⃁ 200": the Riyal sign on the left of the number in both languages.
+  String _price(double value) => SDGAAmount.formatWithSymbol(value.round());
+
   @override
   Widget buildContent() {
     return Padding(
@@ -39,10 +42,10 @@ class _SliderPageState extends BaseComponentsPageState<SliderPage> {
                 min: 0,
                 max: 1000,
                 divisions: _discrete ? 10 : null,
-                labels: RangeLabels(
-                  '${_range.start.round()}',
-                  '${_range.end.round()}',
-                ),
+                labels: RangeLabels(_price(_range.start), _price(_range.end)),
+                valueFormatter: _price,
+                semanticFormatterCallback: (value) =>
+                    SDGAAmount.semanticsLabelOf(context, value.round()),
                 values: _range,
                 onChanged: _disabled
                     ? null

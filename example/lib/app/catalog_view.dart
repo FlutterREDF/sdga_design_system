@@ -223,29 +223,13 @@ class _GroupSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: SDGANumbers.spacingXL),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final int columns =
-                ((constraints.maxWidth + _gap) / (_minCardWidth + _gap))
-                    .floor()
-                    .clamp(1, 4);
-            final double width =
-                (constraints.maxWidth - _gap * (columns - 1)) / columns;
-            return Wrap(
-              spacing: _gap,
-              runSpacing: _gap,
-              children: [
-                for (final entry in entries)
-                  SizedBox(
-                    width: width,
-                    child: _EntryCard(
-                      entry: entry,
-                      onTap: () => onSelected(entry),
-                    ),
-                  ),
-              ],
-            );
-          },
+        EqualHeightGrid(
+          minChildWidth: _minCardWidth,
+          gap: _gap,
+          children: [
+            for (final entry in entries)
+              _EntryCard(entry: entry, onTap: () => onSelected(entry)),
+          ],
         ),
       ],
     );

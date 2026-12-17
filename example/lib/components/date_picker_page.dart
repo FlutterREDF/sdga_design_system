@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-enum _Mode { calendar, year, wheel, timer, dialog, rangeDialog }
+enum _Mode { calendar, year, wheel, timer, dialog, rangeDialog, field }
 
 class DatePickerPage extends BaseComponentsPage {
   const DatePickerPage({super.key});
@@ -34,6 +34,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   DatePickerEntryMode _entryMode = DatePickerEntryMode.calendar;
   bool _useHijri = false;
   DateTimeRange? _selectedRange;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   Key? get contentKey => ValueKey(_mode);
@@ -68,6 +69,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
     _Mode.timer => l10n.datePickerModeTimer,
     _Mode.dialog => l10n.datePickerModeDialog,
     _Mode.rangeDialog => l10n.datePickerModeRangeDialog,
+    _Mode.field => l10n.datePickerModeField,
   };
 
   String _wheelModeLabel(CupertinoDatePickerMode mode) => switch (mode) {
@@ -169,6 +171,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
       ),
       _Mode.dialog => _buildDialogDemo(),
       _Mode.rangeDialog => _buildRangeDialogDemo(),
+      _Mode.field => _buildFieldDemo(),
     };
 
     return Padding(
@@ -242,6 +245,66 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
           },
         ),
       ],
+    );
+  }
+
+  /// A form with a tap-to-pick date field. Submitting validates the form and
+  /// saves the picked date as the selected date.
+  Widget _buildFieldDemo() {
+    final decoration = SDGAInputDecoration(
+      labelText: l10n.datePickerFieldLabel,
+      helperText: l10n.datePickerFieldHelper,
+    );
+    final Widget field = _useHijri
+        // Every date and callback of .hijri is a HijriDateTime, and its
+        // month names follow the app's language.
+        ? SDGADatePickerFormField.hijri(
+            key: const ValueKey('hijri_field'),
+            focusNode: focusNode,
+            firstDate: HijriDateTime.fromDatetime(_firstDate),
+            lastDate: HijriDateTime.fromDatetime(_lastDate),
+            initialEntryMode: _entryMode,
+            decoration: decoration,
+            validator: (HijriDateTime? date) =>
+                date == null ? l10n.datePickerFieldRequired : null,
+            onSaved: (HijriDateTime? date) {
+              if (date != null) _onDateChanged(date);
+            },
+          )
+        : SDGADatePickerFormField(
+            key: const ValueKey('gregorian_field'),
+            focusNode: focusNode,
+            firstDate: _firstDate,
+            lastDate: _lastDate,
+            initialEntryMode: _entryMode,
+            decoration: decoration,
+            validator: (DateTime? date) =>
+                date == null ? l10n.datePickerFieldRequired : null,
+            onSaved: (DateTime? date) {
+              if (date != null) _onDateChanged(date);
+            },
+          );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 400),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SDGANumbers.spacingXL,
+          children: [
+            field,
+            SDGAButton(
+              onPressed: () {
+                final FormState form = _formKey.currentState!;
+                if (form.validate()) form.save();
+              },
+              child: Text(l10n.datePickerFieldSubmit),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -337,7 +400,9 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
           getText: _timerModeLabel,
           onSelected: (item) => setState(() => _timerMode = item),
         ),
-      if (_mode == _Mode.dialog || _mode == _Mode.rangeDialog) ...[
+      if (_mode == _Mode.dialog ||
+          _mode == _Mode.rangeDialog ||
+          _mode == _Mode.field) ...[
         buildFocusProperty(),
         buildSelectionProperty(
           title: l10n.datePickerEntryMode,
@@ -347,7 +412,9 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
           onSelected: (item) => setState(() => _entryMode = item),
         ),
       ],
-      if (_mode == _Mode.calendar || _mode == _Mode.year)
+      if (_mode == _Mode.calendar ||
+          _mode == _Mode.year ||
+          _mode == _Mode.field)
         buildSwitchProperty(
           title: l10n.datePickerHijri,
           value: _useHijri,
