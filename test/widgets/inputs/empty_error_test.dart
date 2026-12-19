@@ -2,7 +2,7 @@
 // message or leaving space for one, for a field whose message is shown
 // elsewhere (a file row with its own error, a summary above the form).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/src.dart' show SDGAInputDecoratorWrapper;

@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -378,7 +375,7 @@ class _SDGARangeSliderState extends State<SDGARangeSlider>
     with _FocusHighlightTracker {
   // An ancestor of the two focus nodes RangeSlider creates for its thumbs
   // (start first, then end). It never takes focus itself; it tells which
-  // thumb is focused and handles the arrow keys, which RangeSlider doesn't.
+  // thumb is focused. RangeSlider handles the arrow keys itself.
   final FocusNode _groupNode = FocusNode(
     debugLabel: 'SDGARangeSlider',
     canRequestFocus: false,
@@ -393,8 +390,16 @@ class _SDGARangeSliderState extends State<SDGARangeSlider>
 
   Thumb? get _focusedThumb {
     final FocusNode? primary = FocusManager.instance.primaryFocus;
-    if (primary == null || primary.parent != _groupNode) return null;
-    final int index = _groupNode.children.toList().indexOf(primary);
+    if (primary == null || !primary.ancestors.contains(_groupNode)) {
+      return null;
+    }
+    // The thumb nodes may sit under other nodes (material_ui's RangeSlider
+    // wraps them in Shortcuts, which adds a node of its own), so look at
+    // every focusable descendant, in order.
+    final int index = _groupNode.descendants
+        .where((FocusNode node) => !node.skipTraversal)
+        .toList()
+        .indexOf(primary);
     return switch (index) {
       0 => Thumb.start,
       1 => Thumb.end,
@@ -407,71 +412,33 @@ class _SDGARangeSliderState extends State<SDGARangeSlider>
 
   bool get _enabled => widget.onChanged != null && widget.max > widget.min;
 
-  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final Thumb? thumb = _focusedThumb;
-    if (thumb == null || !_enabled) return KeyEventResult.ignored;
-    final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    final LogicalKeyboardKey key = event.logicalKey;
-    final bool increase;
-    if (key == LogicalKeyboardKey.arrowUp) {
-      increase = true;
-    } else if (key == LogicalKeyboardKey.arrowDown) {
-      increase = false;
-    } else if (key == LogicalKeyboardKey.arrowRight) {
-      increase = !rtl;
-    } else if (key == LogicalKeyboardKey.arrowLeft) {
-      increase = rtl;
-    } else {
-      return KeyEventResult.ignored;
-    }
+  // Whether a drag is under way, between RangeSlider's onChangeStart and
+  // onChangeEnd.
+  bool _dragging = false;
 
-    final RangeValues values = widget.values;
-    final double next = _step(
-      thumb == Thumb.start ? values.start : values.end,
-      increase,
-    );
-    // The thumbs can meet but not cross.
-    final RangeValues updated = thumb == Thumb.start
-        ? RangeValues(math.min(next, values.end), values.end)
-        : RangeValues(values.start, math.max(next, values.start));
-    if (updated != values) {
-      widget.onChangeStart?.call(values);
-      widget.onChanged!(updated);
-      widget.onChangeEnd?.call(updated);
-    }
-    return KeyEventResult.handled;
+  void _handleChangeStart(RangeValues values) {
+    _dragging = true;
+    widget.onChangeStart?.call(values);
   }
 
-  // Moves [value] by one step, as Slider does for the arrow keys: one
-  // division, or 5% of the range (10% on Apple platforms) if continuous.
-  double _step(double value, bool increase) {
-    final double min = widget.min;
-    final double range = widget.max - min;
-    final int? divisions = widget.divisions;
-    final double unit;
-    if (divisions != null) {
-      unit = 1.0 / divisions;
-    } else {
-      switch (Theme.of(context).platform) {
-        case TargetPlatform.iOS:
-        case TargetPlatform.macOS:
-          unit = 0.1;
-        case TargetPlatform.android:
-        case TargetPlatform.fuchsia:
-        case TargetPlatform.linux:
-        case TargetPlatform.windows:
-          unit = 0.05;
-      }
+  void _handleChangeEnd(RangeValues values) {
+    _dragging = false;
+    widget.onChangeEnd?.call(values);
+  }
+
+  // material_ui's RangeSlider handles the arrow keys (and, under
+  // NavigationMode.directional, only after Enter) and screen-reader
+  // increase/decrease, but then calls only onChanged. Wrap such a change in
+  // onChangeStart and onChangeEnd, as a drag and SDGASlider's keys do, so an
+  // app that commits in onChangeEnd sees keyboard edits too.
+  void _handleChanged(RangeValues values) {
+    if (_dragging) {
+      widget.onChanged!(values);
+      return;
     }
-    double t = ((value - min) / range + (increase ? unit : -unit)).clamp(
-      0.0,
-      1.0,
-    );
-    if (divisions != null) t = (t * divisions).round() / divisions;
-    return min + t * range;
+    widget.onChangeStart?.call(widget.values);
+    widget.onChanged!(values);
+    widget.onChangeEnd?.call(values);
   }
 
   @override
@@ -489,7 +456,6 @@ class _SDGARangeSliderState extends State<SDGARangeSlider>
       // RangeSlider keeps its thumbs focusable even without onChanged, so a
       // disabled one would leave two invisible Tab stops.
       descendantsAreFocusable: enabled,
-      onKeyEvent: _handleKeyEvent,
       child: SliderTheme(
         data: _sliderTheme(
           colors,
@@ -500,9 +466,9 @@ class _SDGARangeSliderState extends State<SDGARangeSlider>
           values: widget.values,
           // A slider with nothing to choose (max == min) is disabled, so its
           // thumbs can't be focused or dragged either.
-          onChanged: enabled ? widget.onChanged : null,
-          onChangeStart: enabled ? widget.onChangeStart : null,
-          onChangeEnd: enabled ? widget.onChangeEnd : null,
+          onChanged: enabled ? _handleChanged : null,
+          onChangeStart: enabled ? _handleChangeStart : null,
+          onChangeEnd: enabled ? _handleChangeEnd : null,
           min: widget.min,
           max: widget.max,
           divisions: widget.divisions,

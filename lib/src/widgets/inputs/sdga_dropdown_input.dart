@@ -1,11 +1,9 @@
-// Derived from Flutter 3.50.3: `DropdownMenu`
-// (packages/flutter/lib/src/material/dropdown_menu.dart).
+// Derived from material_ui 1.14.0: `DropdownMenu`
+// (lib/src/dropdown_menu.dart).
 
 import 'dart:ui' show SemanticsRole;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -728,10 +726,14 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
     return null;
   }
 
+  String? get _menuSemanticLabel => switch (widget.label) {
+    final SDGALabel label => label.text,
+    _ => widget.labelText,
+  };
+
   @override
   void initState() {
     super.initState();
-    _effectiveFocusNode.canRequestFocus = widget.canRequestFocus && _isEnabled;
     _effectiveFocusNode.addListener(_handleFocusChanged);
     _buttonItemKeys = List<GlobalKey>.generate(
       widget.items?.length ?? 0,
@@ -899,6 +901,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                   maxHeight: 254.0,
                 ),
                 alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
+                // The open list is named after the field for screen readers.
+                semanticLabel: _menuSemanticLabel,
                 childFocusNode: _effectiveFocusNode,
                 onOpen: () {
                   _handleOpen(true);
@@ -931,6 +935,8 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                   maxHeight: 254.0,
                 ),
                 alignmentOffset: const Offset(0, SDGANumbers.spacingMD),
+                // The open list is named after the field for screen readers.
+                semanticLabel: _menuSemanticLabel,
                 childFocusNode: _effectiveFocusNode,
                 onOpen: () {
                   _handleOpen(true);
@@ -994,6 +1000,7 @@ class _SDGADropdownInputState<T> extends State<SDGADropdownInput<T>> {
                 icon: const Icon(SDGAIconsStroke.cancel01),
                 size: SDGAWidgetSize.small,
                 style: SDGAButtonStyle.subtle,
+                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                 onPressed: _clear,
               ),
               const SizedBox(width: SDGANumbers.spacingXS),
@@ -1210,10 +1217,7 @@ class _EnterIntent extends Intent {
 // [isEnabled] returns true. Otherwise the key goes on to the enclosing
 // shortcuts, for example Enter to the field's own activation.
 class _DropdownKeyAction<I extends Intent> extends Action<I> {
-  _DropdownKeyAction({
-    required bool Function() isEnabled,
-    required this.onInvoke,
-  }) : _isEnabled = isEnabled;
+  _DropdownKeyAction({required this._isEnabled, required this.onInvoke});
 
   final bool Function() _isEnabled;
   final VoidCallback onInvoke;

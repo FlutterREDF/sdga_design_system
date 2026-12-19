@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,8 +19,12 @@ Future<void> _openPicker(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The field text of [date]: the locale's compact date with Western digits.
 String _fmt(WidgetTester tester, DateTime date) =>
-    MaterialLocalizations.of(tester.element(_field)).formatCompactDate(date);
+    const SDGAGregorianCalendarDelegate().formatCompactDate(
+      date,
+      MaterialLocalizations.of(tester.element(_field)),
+    );
 
 Future<void> _confirm(WidgetTester tester) async {
   final String ok = MaterialLocalizations.of(
@@ -54,7 +58,7 @@ void main() {
       await _confirm(tester);
 
       expect(changed, DateTime(2025, 1, 20));
-      expect(find.text('1/20/2025'), findsOneWidget);
+      expect(find.text('20/01/2025'), findsOneWidget);
     });
 
     testWidgets('cancel keeps the value and does not call onChanged', (
@@ -70,12 +74,12 @@ void main() {
           onChanged: (_) => calls++,
         ),
       );
-      expect(find.text('3/4/2025'), findsOneWidget);
+      expect(find.text('04/03/2025'), findsOneWidget);
       await _openPicker(tester);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(calls, 0);
-      expect(find.text('3/4/2025'), findsOneWidget);
+      expect(find.text('04/03/2025'), findsOneWidget);
     });
 
     testWidgets('validates, saves and resets through a Form', (tester) async {
@@ -186,7 +190,7 @@ void main() {
       final SemanticsData data = node.getSemanticsData();
       expect(data.flagsCollection.isButton, isTrue);
       expect(data.label, contains('Birth date'));
-      expect(data.label, contains('1/15/2025'));
+      expect(data.label, contains('15/01/2025'));
       expect(data.hasAction(SemanticsAction.tap), isTrue);
       tester.semantics.tap(find.semantics.byLabel(RegExp('Birth date')));
       await tester.pumpAndSettle();
@@ -287,9 +291,8 @@ void main() {
         ),
         textDirection: TextDirection.rtl,
       );
-      final String hint = MaterialLocalizations.of(
-        tester.element(_field),
-      ).datePickerHelpText;
+      final String hint = MaterialLocalizations.of(tester.element(_field))
+          .datePickerHelpText;
       expect(find.text(hint), findsOneWidget);
       await _openPicker(tester);
       expect(find.text('Ramadan 1446'), findsOneWidget);
@@ -394,12 +397,12 @@ void main() {
       // The parent rebuilds without taking the pick: the field keeps it.
       setOuter(() {});
       await tester.pump();
-      expect(find.text('1/20/2025'), findsOneWidget);
+      expect(find.text('20/01/2025'), findsOneWidget);
 
       // Reset returns to the parent's value.
       formKey.currentState!.reset();
       await tester.pump();
-      expect(find.text('1/15/2025'), findsOneWidget);
+      expect(find.text('15/01/2025'), findsOneWidget);
     });
 
     testWidgets('reset returns to the current value, not the first one', (
@@ -418,10 +421,10 @@ void main() {
           .state<FormFieldState<DateTime>>(_field)
           .didChange(DateTime(2027, 3, 3));
       await tester.pump();
-      expect(find.text('3/3/2027'), findsOneWidget);
+      expect(find.text('03/03/2027'), findsOneWidget);
       formKey.currentState!.reset();
       await tester.pump();
-      expect(find.text('2/2/2026'), findsOneWidget);
+      expect(find.text('02/02/2026'), findsOneWidget);
     });
 
     testWidgets('a parent update is not a user interaction', (tester) async {
@@ -434,7 +437,7 @@ void main() {
       );
       setOuter(() => parent = DateTime(2026, 1, 1));
       await tester.pump();
-      expect(find.text('1/1/2026'), findsOneWidget);
+      expect(find.text('01/01/2026'), findsOneWidget);
       expect(find.text('Too late'), findsNothing);
     });
 
@@ -493,7 +496,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('5/6/2010'), findsOneWidget);
+      expect(find.text('06/05/2010'), findsOneWidget);
       expect(formKey.currentState!.validate(), isFalse);
       await tester.pump();
       expect(find.text('Too old'), findsOneWidget);
@@ -503,7 +506,7 @@ void main() {
       expect(find.byType(SDGADatePickerDialog), findsOneWidget);
       expect(find.text('January 2020'), findsOneWidget);
       await _confirm(tester);
-      expect(find.text('1/1/2020'), findsOneWidget);
+      expect(find.text('01/01/2020'), findsOneWidget);
       expect(formKey.currentState!.validate(), isTrue);
     });
 
@@ -669,7 +672,7 @@ void main() {
       expect(data.flagsCollection.isButton, isFalse);
       expect(data.flagsCollection.isReadOnly, isTrue);
       expect(data.label, contains('Birth date'));
-      expect(data.label, contains('1/15/2025'));
+      expect(data.label, contains('15/01/2025'));
       expect(data.hasAction(SemanticsAction.tap), isFalse);
       expect(data.hasAction(SemanticsAction.focus), isTrue);
       handle.dispose();
@@ -727,5 +730,45 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  group('SDGADatePickerFormField day builders', () {
+    testWidgets('passes dayBuilder and weekdayBuilder to the picker', (
+      tester,
+    ) async {
+      await pumpSDGA(
+        tester,
+        SDGADatePickerFormField(
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          currentDate: DateTime(2025, 1, 15),
+          dayBuilder: (context, d) =>
+              d.day.day == 20 ? const Text('x') : d.child,
+          weekdayBuilder: (context, d) => Text('w${d.weekday}'),
+        ),
+      );
+      await _openPicker(tester);
+      expect(find.text('x'), findsOneWidget);
+      expect(find.text('w1'), findsOneWidget);
+    });
+
+    testWidgets('a Hijri field passes HijriDateTime days', (tester) async {
+      final days = <DateTime>[];
+      await pumpSDGA(
+        tester,
+        SDGADatePickerFormField.hijri(
+          firstDate: _hFirst,
+          lastDate: _hLast,
+          currentDate: HijriDateTime.fromHijri(1446, 7, 15),
+          dayBuilder: (context, d) {
+            days.add(d.day);
+            return d.child;
+          },
+        ),
+      );
+      await _openPicker(tester);
+      expect(days, isNotEmpty);
+      expect(days, everyElement(isA<HijriDateTime>()));
+    });
   });
 }

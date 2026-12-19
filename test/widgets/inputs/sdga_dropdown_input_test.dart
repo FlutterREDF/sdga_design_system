@@ -3,12 +3,13 @@
 // PopupMenuItem/MenuItemButton semantics (upstream 681e341, 7015afc).
 import 'dart:ui' show CheckedState, SemanticsRole, Tristate;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/src.dart' show RenderDropdownItem;
+import 'package:sdga_icons/sdga_icons.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -429,6 +430,32 @@ void main() {
       expect(_isOpen(tester), isFalse);
       expect(tester.takeException(), isNull);
     });
+
+    // material_ui 1.14.0 DropdownMenu restores the focus node's
+    // canRequestFocus when the menu is enabled again.
+    for (final bool searchable in <bool>[false, true]) {
+      testWidgets('takes the focus again after it is re-enabled '
+          '(searchable: $searchable)', (tester) async {
+        Widget dropdown(bool enabled) => SDGADropdownInput<int>(
+          focusNode: focusNode,
+          items: _groupedItems,
+          enabled: enabled,
+          onFilter: searchable ? (_) => _groupedItems : null,
+        );
+        await pumpSDGA(tester, dropdown(false));
+        focusNode.requestFocus();
+        await tester.pumpAndSettle();
+        expect(focusNode.hasFocus, isFalse);
+
+        await pumpSDGA(tester, dropdown(true));
+        await pumpSDGA(tester, dropdown(false));
+        await pumpSDGA(tester, dropdown(true));
+        expect(focusNode.canRequestFocus, isTrue);
+        focusNode.requestFocus();
+        await tester.pumpAndSettle();
+        expect(focusNode.hasFocus, isTrue);
+      });
+    }
   });
 
   group('SDGADropdownInput item semantics', () {
@@ -472,9 +499,8 @@ void main() {
 
       // Group titles are plain text, inside the menu.
       expect(dataOf(tester, 'Group A').role, SemanticsRole.none);
-      final menu = allSemanticsNodes(
-        tester,
-      ).where((n) => n.getSemanticsData().role == SemanticsRole.menu);
+      final menu = allSemanticsNodes(tester)
+          .where((n) => n.getSemanticsData().role == SemanticsRole.menu);
       expect(menu, hasLength(1));
       handle.dispose();
     });
@@ -533,5 +559,57 @@ void main() {
       expect(data.flagsCollection.isEnabled, Tristate.isTrue);
       handle.dispose();
     });
+  });
+
+  for (final (TextDirection direction, String clear) in [
+    (TextDirection.ltr, 'Clear text'),
+    (TextDirection.rtl, 'محو النص'),
+  ]) {
+    testWidgets('the clear button is announced as "$clear" '
+        '(${direction.name})', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGADropdownInput<int>(
+          items: _groupedItems,
+          value: 1,
+          addClearButton: true,
+          onSelected: (_) {},
+        ),
+        textDirection: direction,
+      );
+      expect(
+        tester.getSemantics(
+          find.widgetWithIcon(SDGAButton, SDGAIconsStroke.cancel01),
+        ),
+        containsSemantics(isButton: true, tooltip: clear, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+  }
+
+  testWidgets('the open menu is named after the field label', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpSDGA(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 300,
+          child: SDGADropdownInput<int>(
+            labelText: 'City',
+            items: _groupedItems,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(SDGADropdownInput<int>));
+    await tester.pumpAndSettle();
+    final SemanticsNode menu = tester.getSemantics(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.role == SemanticsRole.menu,
+      ),
+    );
+    expect(menu.label, 'City');
+    handle.dispose();
   });
 }

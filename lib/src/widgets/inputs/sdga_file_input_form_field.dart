@@ -1,9 +1,10 @@
 import 'dart:async';
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/widgets/inputs/sdga_file_input.dart'
+    show SDGAFileInputReuploadScope;
 
 /// A [FormField] that contains a [SDGAFileInput].
 ///
@@ -21,7 +22,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///   files after the ones it has.
 /// * the reupload ("Upload again") button of a file that failed (see
 ///   [SDGAFile.showReuploadButton]) opens the same picker, and the picked
-///   files replace that file in place. See [onReuploadFile].
+///   files replace that file in place, or calls [onReuploadFile] to upload
+///   the same file again. Each file can choose with [SDGAFile.reupload].
+///   See [onReuploadFile].
 /// * the remove button (and the cancel button of an uploading file) removes
 ///   the file, then calls [onRemoveFile] (or [onCancelUpload]).
 ///
@@ -66,9 +69,48 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// buttons are not shown or do nothing) and the form field is not
 /// autovalidated (see [FormField.enabled]).
 ///
+/// ## Following a value held by a parent
+///
+/// When the files live in a parent, for example in a cubit that restores
+/// the attachments of a draft, pass them as `value` instead of
+/// `initialValue`: a [SDGAFile] for [SDGAFileInputFormField.single], a list
+/// for [SDGAFileInputFormField.multiple]. The field follows `value` when it
+/// changes: whenever a rebuild passes a `value` that is different from the
+/// previous one (compared with `==`, and with [listEquals] for a list), the
+/// field takes it, as with [FormFieldState.setValue], and the input shows
+/// it. A change to null clears the field. This doesn't call [onChanged] and
+/// doesn't count as user interaction, so
+/// [AutovalidateMode.onUserInteraction] doesn't validate because of it.
+///
+/// A file the user picks, replaces or removes still calls [onChanged].
+/// Report it to the parent, which then passes the new `value`; if the parent
+/// doesn't change `value`, the field keeps the user's files.
+/// [FormFieldState.reset] puts the current `value` back in the field.
+///
+/// [SDGAFile] has no `==` of its own: two files are equal only when they are
+/// the same object. Keep the same [SDGAFile] objects in the parent's state
+/// rather than creating them in `build`, or every rebuild passes a new
+/// `value` and replaces the user's files.
+///
+/// ```dart
+/// BlocBuilder<ApplicationCubit, ApplicationState>(
+///   builder: (BuildContext context, ApplicationState state) =>
+///       SDGAFileInputFormField<Uint8List>.multiple(
+///         label: const Text('Attachments'),
+///         value: state.attachments, // followed when the cubit emits new files
+///         pickFiles: _pickFiles,
+///         onChanged: context.read<ApplicationCubit>().attachmentsChanged,
+///       ),
+/// )
+/// ```
+///
 /// While the app's picker is open, the browse and reupload buttons do not
 /// open it again. Files picked after the form field was disabled, reset or removed
-/// are ignored.
+/// are ignored. Files picked after the parent changed `value` are not: they
+/// are added to (or, for a single field or a reupload, replace a file of)
+/// the new `value`, as if the user had picked them after the change, and
+/// [onChanged] is called. A reupload whose failed file is no longer in the
+/// new `value` is ignored.
 ///
 /// For a documentation about the various parameters, see [SDGAFileInput].
 class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
@@ -76,12 +118,23 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   ///
   /// The browse button calls [pickFile], and the picked file replaces the
   /// current one. The input is disabled when [pickFile] is null.
+  ///
+  /// [value] is a file held by a parent, which the field follows when it
+  /// changes. When non-null at creation, it is the field's initial value
+  /// (do not also give [initialValue]). Whenever a later build passes a
+  /// [value] that is different (`!=`) from the previous one, the field
+  /// takes it, as with [FormFieldState.setValue]: the input shows it, a
+  /// null [value] clears it, and [onChanged] is not called.
+  /// [FormFieldState.reset] returns to the current [value]. The field keeps
+  /// a user's change until [value] changes, so report it to the parent in
+  /// [onChanged].
   SDGAFileInputFormField.single({
     super.key,
+    SDGAFile<T>? value,
     SDGAFile<T>? initialValue,
-    required Widget label,
-    Widget? helperText,
-    String? browseText,
+    required this._label,
+    this._helperText,
+    this._browseText,
     FutureOr<SDGAFile<T>?> Function()? pickFile,
     this.onChanged,
     this.onFilePressed,
@@ -99,11 +152,15 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
     super.enabled,
     AutovalidateMode? autovalidateMode,
     super.restorationId,
-  }) : _multiple = false,
-       _label = label,
+  }) : assert(
+         value == null || initialValue == null,
+         'Give either value or initialValue, not both.',
+       ),
+       _value = value == null
+           ? null
+           : List<SDGAFile<T>>.unmodifiable(<SDGAFile<T>>[value]),
+       _multiple = false,
        _icon = null,
-       _helperText = helperText,
-       _browseText = browseText,
        _pick = pickFile == null
            ? null
            : (() async {
@@ -112,7 +169,7 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
              }),
        super(
          initialValue: List<SDGAFile<T>>.unmodifiable(<SDGAFile<T>>[
-           ?initialValue,
+           ?(value ?? initialValue),
          ]),
          autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
          builder: (FormFieldState<List<SDGAFile<T>>> field) =>
@@ -123,13 +180,25 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   ///
   /// The browse button calls [pickFiles], and the picked files are added
   /// after the current ones. The input is disabled when [pickFiles] is null.
+  ///
+  /// [value] is a list of files held by a parent, which the field follows
+  /// when it changes. When non-null at creation, it is the field's initial
+  /// value (do not also give [initialValue]). Whenever a later build passes
+  /// a [value] that is different from the previous one (compared with
+  /// [listEquals], so the same files in a new list are not a change), the
+  /// field takes it, as with [FormFieldState.setValue]: the input shows it,
+  /// a null [value] clears it, and [onChanged] is not called.
+  /// [FormFieldState.reset] returns to the current [value]. The field keeps
+  /// a user's change until [value] changes, so report it to the parent in
+  /// [onChanged].
   SDGAFileInputFormField.multiple({
     super.key,
+    List<SDGAFile<T>>? value,
     List<SDGAFile<T>>? initialValue,
-    required Widget label,
-    Widget? icon,
-    Widget? helperText,
-    String? browseText,
+    required this._label,
+    this._icon,
+    this._helperText,
+    this._browseText,
     FutureOr<List<SDGAFile<T>>?> Function()? pickFiles,
     this.onChanged,
     this.onFilePressed,
@@ -147,15 +216,18 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
     super.enabled,
     AutovalidateMode? autovalidateMode,
     super.restorationId,
-  }) : _multiple = true,
-       _label = label,
-       _icon = icon,
-       _helperText = helperText,
-       _browseText = browseText,
+  }) : assert(
+         value == null || initialValue == null,
+         'Give either value or initialValue, not both.',
+       ),
+       // A copy, so a list changed in place by the parent and passed again
+       // is still seen as a change.
+       _value = value == null ? null : List<SDGAFile<T>>.unmodifiable(value),
+       _multiple = true,
        _pick = pickFiles,
        super(
          initialValue: List<SDGAFile<T>>.unmodifiable(
-           initialValue ?? <SDGAFile<T>>[],
+           value ?? initialValue ?? <SDGAFile<T>>[],
          ),
          autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
          builder: (FormFieldState<List<SDGAFile<T>>> field) =>
@@ -168,6 +240,9 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   final Widget? _helperText;
   final String? _browseText;
   final FutureOr<List<SDGAFile<T>>?> Function()? _pick;
+
+  /// The `value` given to the constructor, as a list, or null.
+  final List<SDGAFile<T>>? _value;
 
   /// Called with the new files after the user adds or removes a file.
   final ValueChanged<List<SDGAFile<T>>>? onChanged;
@@ -191,6 +266,19 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   /// Called when the user taps the reupload ("Upload again") button of a
   /// file, instead of the form field picking a new file.
   ///
+  /// Each file can choose what its button does with [SDGAFile.reupload] (or
+  /// [SDGAFileState.reupload] for [SDGAFile.advanced]):
+  ///
+  /// * [SDGAFileReupload.retry] calls this callback, for example to upload
+  ///   the same file again after a network error. The button shows only
+  ///   when this callback is given.
+  /// * [SDGAFileReupload.pick] opens the picker as described below, even
+  ///   when this callback is given, for example when the file is too large
+  ///   or of the wrong type. The button shows only when the form field has
+  ///   `pickFile` (or `pickFiles`).
+  /// * null (the default) works as below: this callback when it is given,
+  ///   the picker otherwise.
+  ///
   /// When it is null and the form field has `pickFile` (or `pickFiles`), the
   /// reupload button opens that picker and the picked file replaces the
   /// failed one at the same position: [SDGAFileInputFormField.single]
@@ -205,8 +293,8 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   /// the same file's upload, and can change the files with
   /// [FormFieldState.didChange].
   ///
-  /// The reupload button shows only when one of the two is available. See
-  /// [SDGAFileInput.onReuploadFile].
+  /// For a file without a mode, the reupload button shows only when one of
+  /// the two is available. See [SDGAFileInput.onReuploadFile].
   final void Function(SDGAFile<T> file)? onReuploadFile;
 
   /// See [SDGAFileInput.fileWrapperBuilder].
@@ -252,10 +340,43 @@ class _SDGAFileInputFormFieldState<T>
   /// is ignored.
   int _resetCount = 0;
 
+  /// Whether the field has been given a `value`, so that [reset] returns to
+  /// it.
+  bool _followsValue = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _followsValue = _field._value != null;
+  }
+
+  @override
+  void didUpdateWidget(SDGAFileInputFormField<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(_field._value, oldWidget._value)) {
+      // The parent changed the files: take them like FormFieldState.setValue,
+      // without onChanged and without counting a user interaction. The build
+      // that follows didUpdateWidget shows them. A pick in flight is not
+      // cancelled: its files apply to the new value when it finishes.
+      _followsValue = true;
+      setValue(
+        _field._value ?? List<SDGAFile<T>>.unmodifiable(<SDGAFile<T>>[]),
+      );
+    }
+  }
+
   @override
   void reset() {
     _resetCount++;
     super.reset();
+    // FormFieldState.reset puts back initialValue, which is the value of the
+    // widget the field was created with or rebuilt with; set the current one
+    // explicitly so a parent-held value always wins.
+    if (_followsValue) {
+      setValue(
+        _field._value ?? List<SDGAFile<T>>.unmodifiable(<SDGAFile<T>>[]),
+      );
+    }
   }
 
   /// Opens the app's picker and returns the picked files, or null when the
@@ -336,9 +457,39 @@ class _SDGAFileInputFormFieldState<T>
         : null;
     final void Function(SDGAFile<T>)? onCancelUpload =
         enabled && field.onCancelUpload != null ? _onCancelUpload : null;
-    final void Function(SDGAFile<T>)? onReuploadFile = !enabled
-        ? null
-        : field.onReuploadFile ?? (field._pick != null ? _reupload : null);
+    final void Function(SDGAFile<T>)? retry = enabled
+        ? field.onReuploadFile
+        : null;
+    final void Function(SDGAFile<T>)? pick = enabled && field._pick != null
+        ? _reupload
+        : null;
+    // Files without a SDGAFileReupload mode use this; the scope gives the
+    // others the action of their mode.
+    final void Function(SDGAFile<T>)? onReuploadFile = retry ?? pick;
+    return SDGAFileInputReuploadScope<T>(
+      retry: retry,
+      pick: pick,
+      child: _buildFileInput(
+        field: field,
+        error: error,
+        errorText: errorText,
+        onBrowseFile: onBrowseFile,
+        onRemoveFile: onRemoveFile,
+        onCancelUpload: onCancelUpload,
+        onReuploadFile: onReuploadFile,
+      ),
+    );
+  }
+
+  Widget _buildFileInput({
+    required SDGAFileInputFormField<T> field,
+    required Widget? error,
+    required String? errorText,
+    required void Function()? onBrowseFile,
+    required void Function(SDGAFile<T>)? onRemoveFile,
+    required void Function(SDGAFile<T>)? onCancelUpload,
+    required void Function(SDGAFile<T>)? onReuploadFile,
+  }) {
     if (field._multiple) {
       return SDGAFileInput<T>.multiple(
         label: field._label,

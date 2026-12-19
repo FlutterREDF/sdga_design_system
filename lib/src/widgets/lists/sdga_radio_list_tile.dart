@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `RadioListTile`
-// (packages/flutter/lib/src/material/radio_list_tile.dart).
+// Derived from material_ui 1.14.0: `RadioListTile`
+// (lib/src/radio_list_tile.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import '../toggleables/sdga_radio_group_enabled.dart';
@@ -47,16 +45,6 @@ class SDGARadioListTile<T> extends StatefulWidget {
   const SDGARadioListTile({
     super.key,
     required this.value,
-    @Deprecated(
-      'Use a RadioGroup ancestor to manage group value instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.groupValue,
-    @Deprecated(
-      'Use RadioGroup to handle value change instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.onChanged,
     this.toggleable = false,
     this.leading,
     this.title,
@@ -67,48 +55,11 @@ class SDGARadioListTile<T> extends StatefulWidget {
     this.enableFeedback,
     this.style = SDGAToggleableStyle.brand,
     this.enabled,
+    this.statesController,
   });
 
   /// The value represented by this radio button.
   final T value;
-
-  /// The currently selected value for this group of radio buttons.
-  ///
-  /// This radio button is considered selected if its [value] matches the
-  /// [groupValue].
-  ///
-  /// Leave this unassigned or null if building this widget under a
-  /// [RadioGroup]. When a [RadioGroup] ancestor has a non-null
-  /// [RadioGroup.groupValue], that value is used instead.
-  ///
-  /// This is deprecated, use [RadioGroup] to manage group value instead.
-  @Deprecated(
-    'Use a RadioGroup ancestor to manage group value instead. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  final T? groupValue;
-
-  /// Called when the user selects this radio button.
-  ///
-  /// The radio button passes [value] as a parameter to this callback. The radio
-  /// button does not actually change state until the parent widget rebuilds the
-  /// radio tile with the new [groupValue].
-  ///
-  /// If null, and there is no [RadioGroup] ancestor, the radio button will be
-  /// displayed as disabled.
-  ///
-  /// The provided callback will not be invoked if this radio button is already
-  /// selected and [toggleable] is not set to true.
-  ///
-  /// If a [RadioGroup] ancestor is present, both [RadioGroup.onChanged] and
-  /// this callback are called.
-  ///
-  /// This is deprecated, use [RadioGroup] to handle value change instead.
-  @Deprecated(
-    'Use RadioGroup to handle value change instead. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  final ValueChanged<T?>? onChanged;
 
   /// Set to true if this radio list tile is allowed to be returned to an
   /// indeterminate state by selecting it again when selected.
@@ -148,7 +99,7 @@ class SDGARadioListTile<T> extends StatefulWidget {
   /// You can use [Text.maxLines] to enforce the number of lines.
   final Widget? subtitle;
 
-  /// {@macro flutter.material.inkwell.onFocusChange}
+  /// {@macro cupertino_ui.inkwell.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -157,7 +108,7 @@ class SDGARadioListTile<T> extends StatefulWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// {@macro flutter.material.ListTile.enableFeedback}
+  /// {@macro material_ui.ListTile.enableFeedback}
   ///
   /// See also:
   ///
@@ -174,21 +125,16 @@ class SDGARadioListTile<T> extends StatefulWidget {
   /// If not provided, this widget will be interactable if one of the following
   /// is true:
   ///
-  /// * A [onChanged] is provided.
   /// * Having a [RadioGroup] with the same type T above this widget.
   ///
-  /// If this is set to true, one of the above condition must also be true.
+  /// If this is set to true, that condition must also be true.
   /// Otherwise, an assertion error is thrown.
   final bool? enabled;
 
-  /// Whether this radio button is checked.
+  /// Controls the interactive states of the backing [SDGAListTile].
   ///
-  /// To control this value, set [value] and [groupValue] appropriately.
-  @Deprecated(
-    'Use RadioGroup.groupValue to find which radio is checked. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  bool get checked => value == groupValue;
+  /// See [SDGAListTile.statesController].
+  final WidgetStatesController? statesController;
 
   @override
   State<SDGARadioListTile<T>> createState() => _SDGARadioListTileState<T>();
@@ -215,11 +161,10 @@ class _SDGARadioListTileState<T> extends State<SDGARadioListTile<T>>
 
   late final _RadioRegistry<T> _radioRegistry = _RadioRegistry<T>(this);
 
-  T? get effectiveGroupValue => registry?.groupValue ?? widget.groupValue;
+  T? get effectiveGroupValue => registry?.groupValue;
 
   bool get _enabled =>
-      SDGARadioGroupEnabled.of(context) &&
-      (widget.enabled ?? (widget.onChanged != null || registry != null));
+      SDGARadioGroupEnabled.of(context) && (widget.enabled ?? registry != null);
 
   void _handleListTileTap() {
     if (!widget.toggleable && checked) {
@@ -234,15 +179,7 @@ class _SDGARadioListTileState<T> extends State<SDGARadioListTile<T>>
     handleChange(newValue);
   }
 
-  void handleChange(T? value) {
-    if (registry != null) {
-      registry!.onChanged(value);
-    }
-
-    if (widget.onChanged != null) {
-      widget.onChanged!(value);
-    }
-  }
+  void handleChange(T? value) => registry?.onChanged(value);
 
   @override
   void didChangeDependencies() {
@@ -260,11 +197,8 @@ class _SDGARadioListTileState<T> extends State<SDGARadioListTile<T>>
   @override
   Widget build(BuildContext context) {
     assert(
-      !(widget.enabled ?? false) ||
-          widget.onChanged != null ||
-          RadioGroup.maybeOf<T>(context) != null,
-      'SDGARadioListTile is enabled but has no SDGARadioListTile.onChanged or '
-      'registry above',
+      !(widget.enabled ?? false) || RadioGroup.maybeOf<T>(context) != null,
+      'SDGARadioListTile is enabled but has no RadioGroup above it',
     );
     return MergeSemantics(
       child: SDGAListTile(
@@ -275,6 +209,7 @@ class _SDGARadioListTileState<T> extends State<SDGARadioListTile<T>>
         focusNode: focusNode,
         autofocus: widget.autofocus,
         enableFeedback: widget.enableFeedback,
+        statesController: widget.statesController,
         internalAddSemanticForOnTap: false,
         enabled: _enabled,
         onTap: _enabled ? _handleListTileTap : null,

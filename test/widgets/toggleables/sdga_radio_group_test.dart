@@ -2,7 +2,7 @@
 // readonly/toggleable support and the deprecated groupValue/onChanged API.
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -336,91 +336,23 @@ void main() {
     expect(log, [2]);
   });
 
-  group('deprecated groupValue/onChanged', () {
-    testWidgets('still select a radio without a RadioGroup', (tester) async {
-      final h = tester.ensureSemantics();
-      int? value = 1;
-      await pumpSDGA(
-        tester,
-        StatefulBuilder(
-          builder: (context, setState) => Column(
-            children: [
-              for (final i in [1, 2])
-                SDGARadio<int>.layout(
-                  value: i,
-                  labelText: 'Radio $i',
-                  // ignore: deprecated_member_use_from_same_package
-                  groupValue: value,
-                  // ignore: deprecated_member_use_from_same_package
-                  onChanged: (v) => setState(() => value = v),
-                ),
-            ],
-          ),
-        ),
-      );
-      expect(_checked(tester, 'Radio 1'), isTrue);
-      await tester.tap(find.text('Radio 2'));
-      await tester.pumpAndSettle();
-      expect(value, 2);
-      expect(_checked(tester, 'Radio 2'), isTrue);
-      expect(_checked(tester, 'Radio 1'), isFalse);
-      h.dispose();
-    });
-
-    testWidgets('a null onChanged without a group disables the radio', (
+  testWidgets('without a RadioGroup or registry the radio is unselected and '
+      'disabled', (tester) async {
+    final h = tester.ensureSemantics();
+    await pumpSDGA(
       tester,
-    ) async {
-      final h = tester.ensureSemantics();
-      await pumpSDGA(
-        tester,
-        // ignore: deprecated_member_use_from_same_package
-        const SDGARadio<int>.layout(value: 1, groupValue: 1, labelText: 'R'),
-      );
-      expect(
-        tester
-            .getSemantics(find.text('R'))
-            .getSemanticsData()
-            .flagsCollection
-            .isEnabled,
-        Tristate.isFalse,
-      );
-      h.dispose();
-    });
-
-    testWidgets('a RadioGroup ancestor takes precedence over them', (
-      tester,
-    ) async {
-      final h = tester.ensureSemantics();
-      final groupLog = <int?>[];
-      final deprecatedLog = <int?>[];
-      await pumpSDGA(
-        tester,
-        RadioGroup<int>(
-          groupValue: 2,
-          onChanged: groupLog.add,
-          child: Column(
-            children: [
-              for (final i in [1, 2])
-                SDGARadio<int>.layout(
-                  value: i,
-                  labelText: 'Radio $i',
-                  // ignore: deprecated_member_use_from_same_package
-                  groupValue: 1,
-                  // ignore: deprecated_member_use_from_same_package
-                  onChanged: deprecatedLog.add,
-                ),
-            ],
-          ),
-        ),
-      );
-      expect(_checked(tester, 'Radio 2'), isTrue);
-      expect(_checked(tester, 'Radio 1'), isFalse);
-      await tester.tap(find.text('Radio 1'));
-      await tester.pumpAndSettle();
-      expect(groupLog, [1]);
-      expect(deprecatedLog, isEmpty);
-      h.dispose();
-    });
+      const SDGARadio<int>.layout(value: 1, labelText: 'R'),
+    );
+    final flags = tester
+        .getSemantics(find.text('R'))
+        .getSemanticsData()
+        .flagsCollection;
+    expect(flags.isEnabled, Tristate.isFalse);
+    expect(_checked(tester, 'R'), isFalse);
+    await tester.tap(find.text('R'));
+    await tester.pumpAndSettle();
+    expect(_checked(tester, 'R'), isFalse);
+    h.dispose();
   });
 }
 

@@ -1,12 +1,11 @@
-// Derived from Flutter 3.50.3: `CupertinoTimerPicker`
-// (packages/flutter/lib/src/cupertino/date_picker.dart).
+// Derived from cupertino_ui 1.1.8: `CupertinoTimerPicker`
+// (lib/src/date_picker.dart).
 
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_design_system/src/shared/digits.dart';
 
 const double _kItemExtent = 32.0;
 // From the picker's intrinsic content size constraint.
@@ -129,6 +128,7 @@ class SDGACupertinoTimerPicker extends StatefulWidget {
     this.itemExtent = _kItemExtent,
     required this.onTimerDurationChanged,
     this.changeReportingBehavior = ChangeReportingBehavior.onScrollUpdate,
+    this.useArabicNumerals = false,
   }) : assert(initialTimerDuration >= Duration.zero),
        assert(initialTimerDuration < const Duration(days: 1)),
        assert(minuteInterval > 0 && 60 % minuteInterval == 0),
@@ -210,6 +210,18 @@ class SDGACupertinoTimerPicker extends StatefulWidget {
   ///
   /// Defaults to [ChangeReportingBehavior.onScrollUpdate].
   final ChangeReportingBehavior changeReportingBehavior;
+
+  /// Whether the wheels show Eastern Arabic digits (`٠`-`٩`) rather than
+  /// Western digits (`0`-`9`), whatever the app's locale.
+  ///
+  /// Defaults to false: the hours, minutes and seconds use Western digits
+  /// even under an Arabic locale, whose [CupertinoLocalizations] write
+  /// Eastern Arabic digits. The unit labels still follow the locale. Like
+  /// [SDGACupertinoDatePicker.useArabicNumerals].
+  final bool useArabicNumerals;
+
+  /// [text] with the digits [useArabicNumerals] asks for.
+  String _digits(String text) => dateDigits(text, eastern: useArabicNumerals);
 
   @override
   State<StatefulWidget> createState() => _SDGACupertinoTimerPickerState();
@@ -327,7 +339,7 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
     //   that has the biggest width.
     // - If two different 1-digit numbers are of the same width, their corresponding
     //   2 digit numbers are of the same width.
-    for (final String input in numbers) {
+    for (final String input in numbers.map(widget._digits)) {
       textPainter.text = TextSpan(text: input, style: textStyle);
       textPainter.layout();
 
@@ -480,14 +492,14 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
       children: List<Widget>.generate(24, (int index) {
         final String label = localizations.timerPickerHourLabel(index) ?? '';
         final String semanticsLabel = textDirectionFactor == 1
-            ? localizations.timerPickerHour(index) + label
-            : label + localizations.timerPickerHour(index);
+            ? widget._digits(localizations.timerPickerHour(index)) + label
+            : label + widget._digits(localizations.timerPickerHour(index));
 
         return Semantics(
           label: semanticsLabel,
           excludeSemantics: true,
           child: _buildPickerNumberLabel(
-            localizations.timerPickerHour(index),
+            widget._digits(localizations.timerPickerHour(index)),
             additionalPadding,
             hourLabelWidth,
           ),
@@ -557,14 +569,14 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         final int minute = index * widget.minuteInterval;
         final String label = localizations.timerPickerMinuteLabel(minute) ?? '';
         final String semanticsLabel = textDirectionFactor == 1
-            ? localizations.timerPickerMinute(minute) + label
-            : label + localizations.timerPickerMinute(minute);
+            ? widget._digits(localizations.timerPickerMinute(minute)) + label
+            : label + widget._digits(localizations.timerPickerMinute(minute));
 
         return Semantics(
           label: semanticsLabel,
           excludeSemantics: true,
           child: _buildPickerNumberLabel(
-            localizations.timerPickerMinute(minute),
+            widget._digits(localizations.timerPickerMinute(minute)),
             additionalPadding,
             minuteLabelWidth,
           ),
@@ -634,14 +646,14 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
         final int second = index * widget.secondInterval;
         final String label = localizations.timerPickerSecondLabel(second) ?? '';
         final String semanticsLabel = textDirectionFactor == 1
-            ? localizations.timerPickerSecond(second) + label
-            : label + localizations.timerPickerSecond(second);
+            ? widget._digits(localizations.timerPickerSecond(second)) + label
+            : label + widget._digits(localizations.timerPickerSecond(second));
 
         return Semantics(
           label: semanticsLabel,
           excludeSemantics: true,
           child: _buildPickerNumberLabel(
-            localizations.timerPickerSecond(second),
+            widget._digits(localizations.timerPickerSecond(second)),
             additionalPadding,
             secondLabelWidth,
           ),

@@ -1,4 +1,4 @@
-// Derived from Flutter 3.50.3: `ToggleableStateMixin`
+// Derived from Flutter 3.50.0: `ToggleableStateMixin`
 // (packages/flutter/lib/src/widgets/toggleable.dart).
 // Modified to meet our needs, like the press state when pressing the toggleable.
 

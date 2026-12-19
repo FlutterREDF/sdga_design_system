@@ -1,5 +1,5 @@
-// Derived from Flutter 3.50.3: `DateRangePickerDialog`, `_CalendarDateRangePicker`, `_MonthItem` and `_InputDateRangePicker`
-// (packages/flutter/lib/src/material/date_picker.dart).
+// Derived from material_ui 1.14.0: `DateRangePickerDialog`, `_CalendarDateRangePicker`, `_MonthItem` and `_InputDateRangePicker`
+// (lib/src/date_picker.dart).
 
 part of 'sdga_date_picker.dart';
 
@@ -83,6 +83,7 @@ const double _maxCalendarWidthPortrait = 480.0;
 ///  * [SDGADateRangePickerDialog], for using the picker with state restoration
 ///  * [DateTimeRange], the object representing a date range
 ///  * [HijriCalendarDelegate], for alternative calendar systems
+@awaitNotRequired
 Future<DateTimeRange?> showSDGADateRangePicker({
   required BuildContext context,
   DateTimeRange? initialDateRange,
@@ -110,11 +111,11 @@ Future<DateTimeRange?> showSDGADateRangePicker({
   TransitionBuilder? builder,
   Offset? anchorPoint,
   TextInputType keyboardType = TextInputType.datetime,
-  final Icon? switchToInputEntryModeIcon,
-  final Icon? switchToCalendarEntryModeIcon,
+  Icon? switchToInputEntryModeIcon,
+  Icon? switchToCalendarEntryModeIcon,
   SelectableDayForRangePredicate? selectableDayPredicate,
   CalendarDelegate<DateTime> calendarDelegate =
-      const GregorianCalendarDelegate(),
+      const SDGAGregorianCalendarDelegate(),
 }) async {
   // Not calendarDelegate.datesOnly: a delegate such as HijriCalendarDelegate
   // only accepts a DateTimeRange<HijriDateTime>, but the range returned by
@@ -306,7 +307,7 @@ class SDGADateRangePickerDialog extends StatefulWidget {
     this.initialDateRange,
     required this.firstDate,
     required this.lastDate,
-    DateTime? currentDate,
+    this._currentDate,
     this.initialEntryMode = DatePickerEntryMode.calendar,
     this.helpText,
     this.cancelText,
@@ -324,8 +325,8 @@ class SDGADateRangePickerDialog extends StatefulWidget {
     this.switchToInputEntryModeIcon,
     this.switchToCalendarEntryModeIcon,
     this.selectableDayPredicate,
-    this.calendarDelegate = const GregorianCalendarDelegate(),
-  }) : _currentDate = currentDate;
+    this.calendarDelegate = const SDGAGregorianCalendarDelegate(),
+  });
 
   /// The initial date range to display in the picker.
   ///
@@ -402,12 +403,14 @@ class SDGADateRangePickerDialog extends StatefulWidget {
 
   /// Hint text for the start date input field.
   ///
-  /// Defaults to the localized date hint if null.
+  /// Defaults to the date format hint of the calendar delegate
+  /// ('dd/mm/yyyy' for the SDGA Gregorian and Hijri delegates) if null.
   final String? fieldStartHintText;
 
   /// Hint text for the end date input field.
   ///
-  /// Defaults to the localized date hint if null.
+  /// Defaults to the date format hint of the calendar delegate
+  /// ('dd/mm/yyyy' for the SDGA Gregorian and Hijri delegates) if null.
   final String? fieldEndHintText;
 
   /// Label text for the start date input field.
@@ -451,7 +454,11 @@ class SDGADateRangePickerDialog extends StatefulWidget {
 
   /// The calendar system to use for date selection.
   ///
-  /// Defaults to [GregorianCalendarDelegate]. Use [HijriCalendarDelegate]
+  /// Defaults to [SDGAGregorianCalendarDelegate], which writes Western
+  /// digits (`0`-`9`) whatever the locale; pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits. Flutter's own `GregorianCalendarDelegate()` is replaced
+  /// by the default. Use [HijriCalendarDelegate]
   /// or other implementations for alternative calendar systems.
   final CalendarDelegate<DateTime> calendarDelegate;
 
@@ -469,6 +476,11 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
   late final _RestorableCalendarDateTimeN _selectedEnd =
       _RestorableCalendarDateTimeN(widget.initialDateRange?.end);
   final RestorableBool _autoValidate = RestorableBool(false);
+
+  /// [widget]'s calendar delegate, with Flutter's own
+  /// [GregorianCalendarDelegate] replaced by [SDGAGregorianCalendarDelegate].
+  CalendarDelegate<DateTime> get _calendarDelegate =>
+      SDGAGregorianCalendarDelegate.resolve(widget.calendarDelegate);
   final GlobalKey _calendarPickerKey = GlobalKey();
   final GlobalKey<_InputDateRangePickerState> _inputPickerKey =
       GlobalKey<_InputDateRangePickerState>();
@@ -590,7 +602,7 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
       case DatePickerEntryMode.calendarOnly:
         contents = _CalendarRangePickerDialog(
           key: _calendarPickerKey,
-          calendarDelegate: widget.calendarDelegate,
+          calendarDelegate: _calendarDelegate,
           selectedStartDate: _selectedStart.value,
           selectedEndDate: _selectedEnd.value,
           firstDate: widget.firstDate,
@@ -621,7 +633,7 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
       case DatePickerEntryMode.input:
       case DatePickerEntryMode.inputOnly:
         contents = _InputDateRangePickerDialog(
-          calendarDelegate: widget.calendarDelegate,
+          calendarDelegate: _calendarDelegate,
           selectedStartDate: _selectedStart.value,
           selectedEndDate: _selectedEnd.value,
           currentDate: widget.currentDate,
@@ -632,7 +644,7 @@ class _SDGADateRangePickerDialogState extends State<SDGADateRangePickerDialog>
             child: Center(
               child: _InputDateRangePicker(
                 key: _inputPickerKey,
-                calendarDelegate: widget.calendarDelegate,
+                calendarDelegate: _calendarDelegate,
                 initialStartDate: _selectedStart.value,
                 initialEndDate: _selectedEnd.value,
                 firstDate: widget.firstDate,
@@ -965,7 +977,7 @@ class _CalendarDateRangePicker extends StatefulWidget {
   /// Called when the user changes the end date of the selected range.
   final ValueChanged<DateTime?>? onEndDateChanged;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// {@macro material_ui.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -1573,7 +1585,7 @@ class _MonthItem extends StatefulWidget {
 
   final SelectableDayForRangePredicate? selectableDayPredicate;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// {@macro material_ui.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -1626,9 +1638,8 @@ class _MonthItemState extends State<_MonthItem> {
 
   void _dayFocusChanged(bool focused) {
     if (focused) {
-      final TraversalDirection? focusDirection = _FocusedDate.maybeOf(
-        context,
-      )?.scrollDirection;
+      final TraversalDirection? focusDirection = _FocusedDate.maybeOf(context)
+          ?.scrollDirection;
       if (focusDirection != null) {
         ScrollPositionAlignmentPolicy policy =
             ScrollPositionAlignmentPolicy.explicit;
@@ -1811,9 +1822,8 @@ class _MonthItemState extends State<_MonthItem> {
     return Column(
       children: <Widget>[
         ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: maxWidth,
-          ).tighten(height: _monthItemHeaderHeight),
+          constraints: BoxConstraints(maxWidth: maxWidth)
+              .tighten(height: _monthItemHeaderHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Align(
@@ -2374,12 +2384,12 @@ class _InputDateRangePicker extends StatefulWidget {
   /// [_InputDateRangePickerState.validate] to validate.
   final bool autovalidate;
 
-  /// {@macro flutter.material.datePickerDialog}
+  /// {@macro material_ui.datePickerDialog}
   final TextInputType keyboardType;
 
   final SelectableDayForRangePredicate? selectableDayPredicate;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// {@macro material_ui.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -2551,6 +2561,9 @@ class _InputDateRangePickerState extends State<_InputDateRangePicker> {
             keyboardType: widget.keyboardType,
             onChanged: _handleStartChanged,
             autofocus: widget.autofocus,
+            inputFormatters: widget.calendarDelegate.keyboardInputFormatters(
+              localizations,
+            ),
           ),
         ),
         const SizedBox(width: SDGANumbers.spacingMD),
@@ -2567,6 +2580,9 @@ class _InputDateRangePickerState extends State<_InputDateRangePicker> {
             ),
             keyboardType: widget.keyboardType,
             onChanged: _handleEndChanged,
+            inputFormatters: widget.calendarDelegate.keyboardInputFormatters(
+              localizations,
+            ),
           ),
         ),
       ],

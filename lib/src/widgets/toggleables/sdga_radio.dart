@@ -1,11 +1,8 @@
-// Derived from Flutter 3.50.3: `Radio` and `RawRadio`
-// (packages/flutter/lib/src/material/radio.dart and
-// packages/flutter/lib/src/widgets/raw_radio.dart).
+// Derived from material_ui 1.14.0: `Radio` (lib/src/radio.dart) and
+// Flutter 3.50.0: `RawRadio` (packages/flutter/lib/src/widgets/raw_radio.dart).
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import 'sdga_radio_group_enabled.dart';
@@ -57,16 +54,6 @@ class SDGARadio<T> extends StatefulWidget {
   const SDGARadio({
     super.key,
     required this.value,
-    @Deprecated(
-      'Use a RadioGroup ancestor to manage group value instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.groupValue,
-    @Deprecated(
-      'Use RadioGroup to handle value change instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.onChanged,
     this.readonly = false,
     this.toggleable = false,
     this.focusNode,
@@ -91,16 +78,6 @@ class SDGARadio<T> extends StatefulWidget {
   const SDGARadio.layout({
     super.key,
     required this.value,
-    @Deprecated(
-      'Use a RadioGroup ancestor to manage group value instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.groupValue,
-    @Deprecated(
-      'Use RadioGroup to handle value change instead. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.onChanged,
     this.readonly = false,
     this.toggleable = false,
     this.focusNode,
@@ -124,46 +101,6 @@ class SDGARadio<T> extends StatefulWidget {
   /// This radio button is selected when this value matches the group value of
   /// its [RadioGroup] ancestor (or of [groupRegistry]).
   final T value;
-
-  /// The currently selected value for a group of radio buttons.
-  ///
-  /// This radio button is considered selected if its [value] matches the
-  /// [groupValue].
-  ///
-  /// Ignored when this radio has a [groupRegistry] or a [RadioGroup] ancestor
-  /// of the same type `T`.
-  ///
-  /// This is deprecated, use [RadioGroup] to manage group value instead.
-  @Deprecated(
-    'Use a RadioGroup ancestor to manage group value instead. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  final T? groupValue;
-
-  /// Called when the user selects this radio button.
-  ///
-  /// The radio button passes [value] as a parameter to this callback. The radio
-  /// button does not actually change state until the parent widget rebuilds the
-  /// radio button with the new [groupValue].
-  ///
-  /// If null, and there is no [RadioGroup] ancestor or [groupRegistry], the
-  /// radio button will be displayed as disabled.
-  ///
-  /// The provided callback will not be invoked if this radio button is already
-  /// selected and [toggleable] is not set to true.
-  ///
-  /// If the [toggleable] is set to true, tapping a already selected radio will
-  /// invoke this callback with `null` as value.
-  ///
-  /// Ignored when this radio has a [groupRegistry] or a [RadioGroup] ancestor
-  /// of the same type `T`.
-  ///
-  /// This is deprecated, use [RadioGroup] to handle value change instead.
-  @Deprecated(
-    'Use RadioGroup to handle value change instead. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  final ValueChanged<T?>? onChanged;
 
   /// Set to true if this radio button is allowed to be returned to an
   /// indeterminate state by selecting it again when selected.
@@ -250,7 +187,6 @@ class SDGARadio<T> extends StatefulWidget {
   /// If not provided, this widget will be interactable if one of the following
   /// is true:
   ///
-  /// * A [onChanged] is provided.
   /// * Having a [RadioGroup] with the same type T above this widget.
   /// * A [groupRegistry] is provided.
   ///
@@ -269,33 +205,22 @@ class _SDGARadioState<T> extends State<SDGARadio<T>> {
   FocusNode get _focusNode =>
       widget.focusNode ?? (_internalFocusNode ??= FocusNode());
 
+  // A radio with no group is disabled even with `enabled: true` (which
+  // also asserts in debug), so it never looks enabled and does nothing.
   bool get _enabled =>
       SDGARadioGroupEnabled.of(context) &&
-      (widget.enabled ??
-          (widget.onChanged != null ||
-              widget.groupRegistry != null ||
-              RadioGroup.maybeOf<T>(context) != null));
+      (widget.enabled ?? true) &&
+      (widget.groupRegistry != null || RadioGroup.maybeOf<T>(context) != null);
 
-  _RadioRegistry<T>? _internalRadioRegistry;
+  final _NoGroupRegistry<T> _noGroupRegistry = _NoGroupRegistry<T>();
 
   /// The registry this radio registers to, in upstream's order of precedence:
-  /// [SDGARadio.groupRegistry], then a [RadioGroup] ancestor, then the
-  /// deprecated [SDGARadio.groupValue] and [SDGARadio.onChanged].
-  RadioGroupRegistry<T> get _effectiveRegistry {
-    if (widget.groupRegistry != null) {
-      return widget.groupRegistry!;
-    }
-
-    final RadioGroupRegistry<T>? inheritedRegistry = RadioGroup.maybeOf<T>(
-      context,
-    );
-    if (inheritedRegistry != null) {
-      return inheritedRegistry;
-    }
-
-    // Handles deprecated API.
-    return _internalRadioRegistry ??= _RadioRegistry<T>(this);
-  }
+  /// [SDGARadio.groupRegistry], then a [RadioGroup] ancestor. Without either,
+  /// the radio is unselected and disabled.
+  RadioGroupRegistry<T> get _effectiveRegistry =>
+      widget.groupRegistry ??
+      RadioGroup.maybeOf<T>(context) ??
+      _noGroupRegistry;
 
   @override
   void dispose() {
@@ -307,10 +232,9 @@ class _SDGARadioState<T> extends State<SDGARadio<T>> {
   Widget build(BuildContext context) {
     assert(
       !(widget.enabled ?? false) ||
-          widget.onChanged != null ||
           widget.groupRegistry != null ||
           RadioGroup.maybeOf<T>(context) != null,
-      'SDGARadio is enabled but has no SDGARadio.onChanged or registry above',
+      'SDGARadio is enabled but has no RadioGroup above it or groupRegistry',
     );
     assert(debugCheckHasMaterial(context));
     return _SDGARawRadio<T>(
@@ -322,17 +246,15 @@ class _SDGARadioState<T> extends State<SDGARadio<T>> {
   }
 }
 
-/// A registry for deprecated API.
-// TODO: Remove this once the deprecated API is removed.
-class _RadioRegistry<T> extends RadioGroupRegistry<T> {
-  _RadioRegistry(this.state);
-  final _SDGARadioState<T> state;
+/// The registry of a radio with no [RadioGroup] and no
+/// [SDGARadio.groupRegistry]: nothing is selected and selecting does nothing
+/// (the radio is disabled).
+class _NoGroupRegistry<T> extends RadioGroupRegistry<T> {
+  @override
+  T? get groupValue => null;
 
   @override
-  T? get groupValue => state.widget.groupValue;
-
-  @override
-  ValueChanged<T?> get onChanged => state.widget.onChanged!;
+  ValueChanged<T?> get onChanged => (T? value) {};
 
   @override
   void registerClient(RadioClient<T> radio) {}
@@ -464,9 +386,8 @@ class _SDGARawRadioState<T> extends State<_SDGARawRadio<T>>
         // of the selected state announcement. Selected state is already
         // announced by iOS via the 'selected' property.
         if (!selected) {
-          semanticsHint = WidgetsLocalizations.of(
-            context,
-          ).radioButtonUnselectedLabel;
+          semanticsHint = WidgetsLocalizations.of(context)
+              .radioButtonUnselectedLabel;
         }
     }
 

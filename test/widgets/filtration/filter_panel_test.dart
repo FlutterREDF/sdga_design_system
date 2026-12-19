@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -576,9 +576,10 @@ void main() {
       expect(date?.day, 15);
       expect(
         find.text(
-          MaterialLocalizations.of(
-            tester.element(dateSection),
-          ).formatCompactDate(date!),
+          const SDGAGregorianCalendarDelegate().formatCompactDate(
+            date!,
+            MaterialLocalizations.of(tester.element(dateSection)),
+          ),
         ),
         findsOneWidget,
       );
@@ -1174,6 +1175,59 @@ void main() {
       );
       expect(tester.getTopRight(find.byType(SDGAFilterButton)).dx, 390);
       expect(tester.getTopRight(find.byType(SDGAChip)).dx, 390);
+    });
+    testWidgets('resultCount shows the total below the chips as a live '
+        'region, formatted, and hides when null', (tester) async {
+      final handle = tester.ensureSemantics();
+      Widget bar(int? count) => SDGAFilterBar(
+        button: SDGAFilterButton(label: const Text('Filter'), onPressed: () {}),
+        appliedFilters: [
+          SDGAAppliedFilter(label: const Text('Riyadh'), onDeleted: () {}),
+        ],
+        resultCount: count,
+      );
+      await pumpSDGA(tester, bar(1250));
+      expect(find.text('1,250 results'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('1,250 results')).dy -
+            tester.getBottomLeft(find.byType(SDGAChip)).dy,
+        SDGANumbers.spacingXL,
+      );
+      expect(
+        tester.getSemantics(find.text('1,250 results')),
+        containsSemantics(label: '1,250 results', isLiveRegion: true),
+      );
+      await pumpSDGA(tester, bar(0));
+      expect(find.text('No results'), findsOneWidget);
+      await pumpSDGA(tester, bar(null));
+      expect(find.textContaining('result'), findsNothing);
+      await pumpSDGA(tester, bar(3), locale: const Locale('ar'));
+      expect(find.text('3 نتائج'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  group('SDGAFilterPanel resultCount', () {
+    testWidgets('the default apply label shows the count', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGAFilterPanel(sections: const [], onApply: () {}, resultCount: 1250),
+      );
+      expect(find.text('Show results (1,250)'), findsOneWidget);
+    });
+
+    testWidgets('applyLabel wins over the count', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGAFilterPanel(
+          sections: const [],
+          applyLabel: const Text('Apply'),
+          onApply: () {},
+          resultCount: 12,
+        ),
+      );
+      expect(find.text('Apply'), findsOneWidget);
+      expect(find.textContaining('12'), findsNothing);
     });
   });
 }

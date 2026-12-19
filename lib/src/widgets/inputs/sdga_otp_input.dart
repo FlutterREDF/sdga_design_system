@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/shared/digits.dart';
@@ -517,9 +515,8 @@ class _SDGAOtpInputState extends State<SDGAOtpInput> {
                     Positioned.fill(
                       child: Semantics(
                         label: _semanticLabel,
-                        hint: SDGALocalizations.of(
-                          context,
-                        ).otpInputDigitCount(widget.length),
+                        hint: SDGALocalizations.of(context)
+                            .otpInputDigitCount(widget.length),
                         enabled: enabled,
                         validationResult: hasError
                             ? SemanticsValidationResult.invalid
@@ -729,9 +726,7 @@ class _RenderOtpCells extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _OtpCellsParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _OtpCellsParentData> {
-  _RenderOtpCells({required double cellExtent, required double gap})
-    : _cellExtent = cellExtent,
-      _gap = gap;
+  _RenderOtpCells({required this._cellExtent, required this._gap});
 
   double get cellExtent => _cellExtent;
   double _cellExtent;
@@ -973,9 +968,8 @@ class _CellPainter extends CustomPainter {
         )
         ..restore();
     }
-    Border.fromBorderSide(
-      BorderSide(color: border),
-    ).paint(canvas, rect, borderRadius: const BorderRadius.all(_kRadius));
+    Border.fromBorderSide(BorderSide(color: border))
+        .paint(canvas, rect, borderRadius: const BorderRadius.all(_kRadius));
   }
 
   @override
@@ -1157,11 +1151,15 @@ class SDGAOtpFormField extends FormField<String> {
   FormFieldState<String> createState() => _SDGAOtpFormFieldState();
 }
 
-// Derived from Flutter's _TextFormFieldState (packages/flutter/lib/src/
-// material/text_form_field.dart, Flutter 3.41), BSD-3-Clause, so the code is
-// restored with the field's restorationId.
+// Derived from material_ui 1.14.0: `_TextFormFieldState`
+// (lib/src/text_form_field.dart), so the code is restored with the field's
+// restorationId and a reset goes back to the code the field started with.
 class _SDGAOtpFormFieldState extends FormFieldState<String> {
   RestorableTextEditingController? _controller;
+
+  // The code the field started with. The widget's initialValue follows the
+  // controller's text on every build, so reset() can't use it.
+  late final String _initialValue;
 
   SDGAOtpFormField get _otpFormField => super.widget as SDGAOtpFormField;
 
@@ -1197,6 +1195,7 @@ class _SDGAOtpFormFieldState extends FormFieldState<String> {
     } else {
       _otpFormField.controller!.addListener(_handleControllerChanged);
     }
+    _initialValue = widget.initialValue ?? '';
   }
 
   @override
@@ -1238,8 +1237,11 @@ class _SDGAOtpFormFieldState extends FormFieldState<String> {
   void reset() {
     // Set the controller value before calling super.reset() to let
     // _handleControllerChanged suppress the change.
-    _effectiveController.value = _codeValue(widget.initialValue ?? '');
+    _effectiveController.value = _codeValue(_initialValue);
     super.reset();
+    // super.reset() takes the widget's initialValue, the controller's text
+    // at the last build.
+    setValue(_effectiveController.text);
     _otpFormField.onChanged?.call(_effectiveController.text);
   }
 

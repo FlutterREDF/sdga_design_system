@@ -1,9 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -11,7 +9,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 const double _kPanelWidth = 320.0;
 
 /// Below this window width, [showSDGAFilterPanel] uses a bottom sheet.
-const double _kSheetBreakpoint = 600.0;
+const double _kSheetBreakpoint = SDGABreakpoints.medium;
 
 /// The gap between the trigger and the anchored panel.
 const double _kAnchorGap = SDGANumbers.spacingMD;
@@ -96,7 +94,8 @@ class SDGAFilterPanel extends StatefulWidget {
     this.clearLabel,
     this.onClear,
     this.elevated = false,
-  });
+    this.resultCount,
+  }) : assert(resultCount == null || resultCount >= 0);
 
   /// The sections, usually [SDGAFilterSection]s. A divider is drawn between
   /// each pair.
@@ -118,11 +117,23 @@ class SDGAFilterPanel extends StatefulWidget {
   ///
   /// When null and [onApply] is set, defaults to a [Text] of
   /// [SDGALocalizations.filterApplyButtonLabel]: "Apply", or "تطبيق" in
-  /// Arabic.
+  /// Arabic; or, with a [resultCount], of
+  /// [SDGALocalizations.filterShowResultsLabel]: "Show results (12)".
   final Widget? applyLabel;
 
   /// Called when the apply button is pressed.
   final VoidCallback? onApply;
+
+  /// The number of results the draft filters lead to, shown in the default
+  /// apply label as "Show results (12)"
+  /// ([SDGALocalizations.filterShowResultsLabel]).
+  ///
+  /// For a paged list, pass the total the server reports for the draft
+  /// filters (for example from a count request as the user changes them),
+  /// not the number of loaded items. Unused when [applyLabel] is given.
+  ///
+  /// Since 2.0.0.
+  final int? resultCount;
 
   /// The label of the clear button (a secondary button), for example
   /// "Clear filters".
@@ -303,7 +314,13 @@ class _SDGAFilterPanelState extends State<SDGAFilterPanel> {
         widget.applyLabel ??
         (widget.onApply == null
             ? null
-            : Text(localizations.filterApplyButtonLabel));
+            : Text(switch (widget.resultCount) {
+                final int count => localizations.filterShowResultsLabel(
+                  MaterialLocalizations.of(context).formatDecimal(count),
+                  count,
+                ),
+                null => localizations.filterApplyButtonLabel,
+              }));
     final Widget? clearLabel =
         widget.clearLabel ??
         (widget.onClear == null
@@ -413,6 +430,7 @@ class _FilterPresentation extends InheritedWidget {
 ///
 /// The returned future completes with the value passed to [Navigator.pop]
 /// when the panel closes.
+@awaitNotRequired
 Future<T?> showSDGAFilterPanel<T>({
   required BuildContext context,
   required StatefulWidgetBuilder builder,

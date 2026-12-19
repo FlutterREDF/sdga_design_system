@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `DropdownMenu`
-// (packages/flutter/lib/src/material/dropdown_menu.dart).
+// Derived from material_ui 1.14.0: `DropdownMenu`
+// (lib/src/dropdown_menu.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/src.dart';
@@ -123,6 +121,65 @@ class SDGAInputTextAffix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SDGAInputAffix(style: style, child: Text(text));
+  }
+}
+
+/// The Saudi Riyal sign ([SDGARiyal.symbol]) as the prefix or suffix of an
+/// amount field.
+///
+/// Give it as the decoration's [SDGAInputDecoration.prefix] or
+/// [SDGAInputDecoration.suffix]: it shows on the **left** of the field in
+/// both directions, as the Saudi Central Bank (SAMA) guidelines put the sign
+/// left of the number. In a right-to-left layout a prefix moves to the
+/// suffix side (and a suffix to the prefix side in a left-to-right one),
+/// unless that side already has an affix.
+///
+/// ```dart
+/// SDGATextFormField(
+///   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+///   decoration: const SDGAInputDecoration(
+///     label: SDGALabel('المبلغ'),
+///     prefix: SDGARiyalAffix(),
+///   ),
+/// )
+/// ```
+///
+/// Screen readers hear [semanticsLabel], by default "Saudi riyal" ("ريال
+/// سعودي" in Arabic) from [SDGALocalizations.riyalAffixSemanticLabel].
+///
+/// For an amount field that also groups thousands and returns a number, use
+/// [SDGANumberInput.amount] or [SDGANumberFormField.amount], which add this
+/// affix themselves.
+class SDGARiyalAffix extends StatelessWidget {
+  /// Creates a Riyal sign affix.
+  const SDGARiyalAffix({
+    super.key,
+    this.style = SDGAInputAffixStyle.solid,
+    this.semanticsLabel,
+  });
+
+  /// The visual style of the affix.
+  ///
+  /// Defaults to [SDGAInputAffixStyle.solid].
+  final SDGAInputAffixStyle style;
+
+  /// What screen readers hear for the sign.
+  ///
+  /// Defaults to [SDGALocalizations.riyalAffixSemanticLabel]: "Saudi
+  /// riyal", or "ريال سعودي" when the app's locale is Arabic.
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return SDGAInputAffix(
+      style: style,
+      child: Semantics(
+        label:
+            semanticsLabel ??
+            SDGALocalizations.of(context).riyalAffixSemanticLabel,
+        child: ExcludeSemantics(child: Text.rich(SDGARiyal.symbolSpan())),
+      ),
+    );
   }
 }
 
@@ -629,8 +686,7 @@ class _EnterIntent extends Intent {
 // shortcuts, for example Enter to the affix's own activation. The same as
 // the one in SDGADropdownInput.
 class _AffixKeyAction<I extends Intent> extends Action<I> {
-  _AffixKeyAction({required bool Function() isEnabled, required this.onInvoke})
-    : _isEnabled = isEnabled;
+  _AffixKeyAction({required this._isEnabled, required this.onInvoke});
 
   final bool Function() _isEnabled;
   final VoidCallback onInvoke;

@@ -1,7 +1,7 @@
 // SDGAInputSize: every input built on SDGAInputDecorator renders the DGA
 // Figma measurements of its Large (40px) and Medium (32px) sizes, and the
 // default is unchanged (large).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';

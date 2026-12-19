@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `InputDatePickerFormField`
-// (packages/flutter/lib/src/material/input_date_picker_form_field.dart).
+// Derived from material_ui 1.14.0: `InputDatePickerFormField`
+// (lib/src/input_date_picker_form_field.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A [SDGATextFormField] configured to accept and validate a date entered by a user.
@@ -25,8 +23,10 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///  * [SDGATextFormField], which is the underlying form field used for text input.
 ///  * [HijriCalendarDelegate], which allows using the Hijri calendar system
 ///    instead of the Gregorian calendar.
-///  * [MaterialLocalizations.parseCompactDate], which is used to parse the text
-///    input into a [DateTime].
+///  * [CalendarDelegate.parseCompactDate] of [calendarDelegate], which is used
+///    to parse the text input into a [DateTime]. The default
+///    [SDGAGregorianCalendarDelegate] reads `dd/mm/yyyy`, day first, in every
+///    locale.
 ///
 class SDGAInputDatePickerFormField extends StatefulWidget {
   /// Creates a [SDGATextFormField] configured to accept and validate a date.
@@ -55,7 +55,7 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
     this.autofocus = false,
     this.acceptEmptyDate = false,
     this.focusNode,
-    this.calendarDelegate = const GregorianCalendarDelegate(),
+    this.calendarDelegate = const SDGAGregorianCalendarDelegate(),
     this.size = SDGAInputSize.large,
   }) : initialDate = initialDate != null
            ? calendarDelegate.dateOnly(initialDate)
@@ -115,8 +115,10 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
 
   /// The hint text displayed in the [TextField].
   ///
-  /// If this is null, it will default to the date format string. For example,
-  /// 'mm/dd/yyyy' for en_US.
+  /// If this is null, it will default to the date format string of
+  /// [calendarDelegate]: 'dd/mm/yyyy' for the default
+  /// [SDGAGregorianCalendarDelegate] and for [HijriCalendarDelegate], in
+  /// every locale.
   final String? fieldHintText;
 
   /// The label text displayed in the [TextField].
@@ -143,7 +145,17 @@ class SDGAInputDatePickerFormField extends StatefulWidget {
   /// {@macro flutter.widgets.Focus.focusNode}
   final FocusNode? focusNode;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// The calendar system of the field.
+  ///
+  /// Defaults to [SDGAGregorianCalendarDelegate], which writes Western
+  /// digits (`0`-`9`) whatever the locale; pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits. Flutter's own `GregorianCalendarDelegate()` is replaced
+  /// by the default. Use [HijriCalendarDelegate]
+  /// or other implementations for alternative calendar systems.
+  ///
+  /// The field filters what the user types with the delegate's
+  /// [CalendarDelegate.keyboardInputFormatters], if any.
   final CalendarDelegate<DateTime> calendarDelegate;
 
   /// The size of the field: its height and its text style.
@@ -163,6 +175,11 @@ class _SDGAInputDatePickerFormFieldState
   DateTime? _selectedDate;
   String? _inputText;
   bool _autoSelected = false;
+
+  /// [widget]'s calendar delegate, with Flutter's own
+  /// [GregorianCalendarDelegate] replaced by [SDGAGregorianCalendarDelegate].
+  CalendarDelegate<DateTime> get _calendarDelegate =>
+      SDGAGregorianCalendarDelegate.resolve(widget.calendarDelegate);
 
   @override
   void initState() {
@@ -188,6 +205,8 @@ class _SDGAInputDatePickerFormFieldState
     if (widget.initialDate != oldWidget.initialDate) {
       // Can't update the form field in the middle of a build, so do it next frame
       WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
+        // The field may have been removed in the same frame.
+        if (!mounted) return;
         setState(() {
           _selectedDate = widget.initialDate;
           _updateValueForSelectedDate();
@@ -201,7 +220,7 @@ class _SDGAInputDatePickerFormFieldState
       final MaterialLocalizations localizations = MaterialLocalizations.of(
         context,
       );
-      _inputText = widget.calendarDelegate.formatCompactDate(
+      _inputText = _calendarDelegate.formatCompactDate(
         _selectedDate!,
         localizations,
       );
@@ -227,7 +246,7 @@ class _SDGAInputDatePickerFormFieldState
     final MaterialLocalizations localizations = MaterialLocalizations.of(
       context,
     );
-    return widget.calendarDelegate.parseCompactDate(text, localizations);
+    return _calendarDelegate.parseCompactDate(text, localizations);
   }
 
   bool _isValidAcceptableDate(DateTime? date) {
@@ -282,7 +301,7 @@ class _SDGAInputDatePickerFormFieldState
         decoration: SDGAInputDecoration(
           hintText:
               widget.fieldHintText ??
-              widget.calendarDelegate.dateHelpText(localizations),
+              _calendarDelegate.dateHelpText(localizations),
           labelText: widget.fieldLabelText ?? localizations.dateInputLabel,
           size: widget.size,
         ),
@@ -293,6 +312,9 @@ class _SDGAInputDatePickerFormFieldState
         autofocus: widget.autofocus,
         controller: _controller,
         focusNode: widget.focusNode,
+        inputFormatters: _calendarDelegate.keyboardInputFormatters(
+          localizations,
+        ),
       ),
     );
   }

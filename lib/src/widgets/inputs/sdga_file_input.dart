@@ -1,13 +1,39 @@
 import 'dart:typed_data';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 import 'sdga_form_field_error_semantics.dart';
 
 enum _SDGAFileInputType { single, multiple }
+
+/// What the reupload ("Upload again") button of a failed file does in a
+/// [SDGAFileInputFormField], set per file with [SDGAFile.reupload] (or
+/// [SDGAFileState.reupload]).
+///
+/// Use [retry] when the file itself is fine and only its upload failed (a
+/// network error), and [pick] when the user has to choose another file (the
+/// wrong type, or too large).
+///
+/// When a file has no mode (null), the form field does what it did before
+/// modes existed: it calls its `onReuploadFile` when that is given, and
+/// opens its picker otherwise.
+///
+/// A plain [SDGAFileInput] has no picker: its reupload button calls
+/// [SDGAFileInput.onReuploadFile] whatever the mode, and the callback can
+/// read the file's mode to decide what to do.
+enum SDGAFileReupload {
+  /// Uploads the same file again: the button calls the form field's
+  /// `onReuploadFile`, and shows only when that is given.
+  retry,
+
+  /// Lets the user choose another file: the button opens the form field's
+  /// picker (`pickFile` or `pickFiles`), even when `onReuploadFile` is
+  /// given, and the picked file replaces the failed one. The button shows
+  /// only when the form field has a picker.
+  pick,
+}
 
 /// Represents the state of a file in [SDGAFileInput].
 ///
@@ -27,6 +53,7 @@ class SDGAFileState {
     this.uploadProgress,
     this.canDelete = true,
     this.showReuploadButton = true,
+    this.reupload,
   });
 
   /// {@template sdga.file.error_message}
@@ -82,11 +109,26 @@ class SDGAFileState {
   /// - This property is set to true
   /// - [errorMessage] is not null
   /// - [isUploading] is false
-  /// - [SDGAFileInput.onReuploadFile] callback is provided
+  /// - [SDGAFileInput.onReuploadFile] callback is provided (in a
+  ///   [SDGAFileInputFormField], the action that [reupload] asks for is
+  ///   available)
   ///
   /// Defaults to `true`.
   /// {@endtemplate}
   final bool showReuploadButton;
+
+  /// {@template sdga.file.reupload}
+  /// What the reupload button of this file does in a
+  /// [SDGAFileInputFormField]: [SDGAFileReupload.retry] calls the form
+  /// field's `onReuploadFile` to upload the same file again, and
+  /// [SDGAFileReupload.pick] opens the form field's picker so the user
+  /// chooses another file.
+  ///
+  /// Defaults to null: the form field calls `onReuploadFile` when it is
+  /// given and opens its picker otherwise. A plain [SDGAFileInput] calls
+  /// [SDGAFileInput.onReuploadFile] for every mode. See [SDGAFileReupload].
+  /// {@endtemplate}
+  final SDGAFileReupload? reupload;
 }
 
 /// A generic class that represents a file with its associated metadata
@@ -120,6 +162,7 @@ class SDGAFile<T> {
     this.uploadProgress,
     this.canDelete = true,
     this.showReuploadButton = true,
+    this.reupload,
   }) : getFileState = null;
 
   /// Creates a new SDGAFile instance with dynamic state management.
@@ -148,7 +191,8 @@ class SDGAFile<T> {
        isUploading = false,
        uploadProgress = null,
        canDelete = true,
-       showReuploadButton = true;
+       showReuploadButton = true,
+       reupload = null;
 
   /// The actual file data or reference.
   ///
@@ -177,6 +221,12 @@ class SDGAFile<T> {
 
   /// {@macro sdga.file.show_reupload_button}
   final bool showReuploadButton;
+
+  /// {@macro sdga.file.reupload}
+  ///
+  /// A file made with [SDGAFile.advanced] gives its mode in
+  /// [SDGAFileState.reupload] instead.
+  final SDGAFileReupload? reupload;
 
   /// A function that provides dynamic state for the file.
   ///
@@ -312,6 +362,11 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// the [SDGAFile.showReuploadButton] is set to true and the file isn't
   /// uploading ([SDGAFile.isUploading]), when the cancel button shows
   /// instead.
+  ///
+  /// It is called for every [SDGAFile.reupload] mode: this input has no
+  /// picker, so read the file's mode (or, for [SDGAFile.advanced], your own
+  /// state) to choose between uploading the same file again and asking the
+  /// user for another one. [SDGAFileInputFormField] acts on the mode itself.
   final void Function(SDGAFile<T> file)? onReuploadFile;
 
   /// Callback function called when the browse button is pressed.
@@ -561,9 +616,8 @@ class SDGAFileInput<T> extends StatelessWidget {
                 child: Builder(
                   builder: (context) => Text(
                     browseText ??
-                        SDGALocalizations.of(
-                          context,
-                        ).fileInputBrowseButtonLabel,
+                        SDGALocalizations.of(context)
+                            .fileInputBrowseButtonLabel,
                   ),
                 ),
               ),
@@ -598,8 +652,13 @@ class SDGAFileInput<T> extends StatelessWidget {
         uploadProgress: file.uploadProgress,
         canDelete: file.canDelete,
         showReuploadButton: file.showReuploadButton,
+        reupload: file.reupload,
       );
     }
+    final void Function(SDGAFile<T> file)? onReupload = _reuploadAction(
+      context,
+      state.reupload,
+    );
     // While uploading, the X cancels the upload: onCancelUpload when set,
     // onRemoveFile otherwise.
     final void Function(SDGAFile<T> file)? onRemove = state.isUploading
@@ -644,7 +703,7 @@ class SDGAFileInput<T> extends StatelessWidget {
         ),
         // An uploading file shows the cancel button, even with an error
         // message left from a previous attempt.
-        if (onReuploadFile != null &&
+        if (onReupload != null &&
             !state.isUploading &&
             state.errorMessage != null &&
             state.showReuploadButton) ...[
@@ -661,7 +720,7 @@ class SDGAFileInput<T> extends StatelessWidget {
               tooltip:
                   reuploadButtonTooltip ??
                   SDGALocalizations.of(context).fileInputReuploadButtonLabel,
-              onPressed: () => onReuploadFile!.call(file),
+              onPressed: () => onReupload(file),
             ),
           ),
         ] else if (onRemove != null && state.canDelete) ...[
@@ -753,6 +812,23 @@ class SDGAFileInput<T> extends StatelessWidget {
     }
   }
 
+  /// The action of a file's reupload button: [onReuploadFile], or inside a
+  /// [SDGAFileInputFormField] the action its [SDGAFileReupload] mode asks
+  /// for.
+  void Function(SDGAFile<T> file)? _reuploadAction(
+    BuildContext context,
+    SDGAFileReupload? mode,
+  ) {
+    if (mode == null) return onReuploadFile;
+    final SDGAFileInputReuploadScope<T>? scope = context
+        .dependOnInheritedWidgetOfExactType<SDGAFileInputReuploadScope<T>>();
+    if (scope == null) return onReuploadFile;
+    return switch (mode) {
+      SDGAFileReupload.retry => scope.retry,
+      SDGAFileReupload.pick => scope.pick,
+    };
+  }
+
   /// The progress bar below the file name, aligned with the name, with the
   /// percentage after it while the file is uploading.
   Widget _buildProgress(
@@ -801,3 +877,32 @@ class SDGAFileInput<T> extends StatelessWidget {
 // gap after it.
 const double _kProgressStartInset =
     SDGANumbers.spacingMD + 20.0 + SDGANumbers.spacingMD;
+
+/// Gives the [SDGAFileInput]s below it the action of each
+/// [SDGAFileReupload] mode, so the reupload button of a file does what its
+/// mode asks for.
+///
+/// [SDGAFileInputFormField] uses it: [retry] is its `onReuploadFile`, and
+/// [pick] opens its picker. A file without a mode keeps using
+/// [SDGAFileInput.onReuploadFile].
+///
+/// Internal: not exported from the package.
+class SDGAFileInputReuploadScope<T> extends InheritedWidget {
+  /// Creates a scope with the reupload actions for the inputs in [child].
+  const SDGAFileInputReuploadScope({
+    super.key,
+    required this.retry,
+    required this.pick,
+    required super.child,
+  });
+
+  /// The action of [SDGAFileReupload.retry], or null to hide the button.
+  final void Function(SDGAFile<T> file)? retry;
+
+  /// The action of [SDGAFileReupload.pick], or null to hide the button.
+  final void Function(SDGAFile<T> file)? pick;
+
+  @override
+  bool updateShouldNotify(SDGAFileInputReuploadScope<T> oldWidget) =>
+      retry != oldWidget.retry || pick != oldWidget.pick;
+}

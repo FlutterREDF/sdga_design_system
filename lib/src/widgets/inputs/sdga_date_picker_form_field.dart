@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -69,6 +67,35 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// and is shown and validated as is. When the picker opens on a value it
 /// would not accept, it opens on the closest date it accepts instead.
 ///
+/// Set [validateRange] to make such a value fail validation with
+/// [errorInvalidText], by default a localized "Choose a date between … and
+/// …." with the dates formatted like the field text. The check runs before
+/// [validator], which is only called when the value passes it:
+///
+/// ```dart
+/// SDGADatePickerFormField(
+///   value: record.visitDate,
+///   firstDate: DateTime(2020),
+///   lastDate: DateTime(2026, 12, 31),
+///   validateRange: SDGADateRangeCheck.both,
+///   validator: (DateTime? date) => date == null ? 'Choose a date' : null,
+/// )
+/// ```
+///
+/// When only one end matters, check only that end. For a birth date that
+/// must not be after today, where [firstDate] is only the earliest date the
+/// calendar supports, [SDGADateRangeCheck.last] fails a future date with
+/// "Choose a date on or before …." and lets any earlier date through:
+///
+/// ```dart
+/// SDGADatePickerFormField.hijri(
+///   value: deceased.birthDate,
+///   firstDate: HijriDateTime.fromHijri(1343),
+///   lastDate: HijriDateTime.now(),
+///   validateRange: SDGADateRangeCheck.last,
+/// )
+/// ```
+///
 /// ## Read-only
 ///
 /// A [readOnly] field shows its value like a read-only text field: it keeps
@@ -86,14 +113,83 @@ import 'package:sdga_icons/sdga_icons.dart';
 class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
   /// Creates a date field that opens a date picker when tapped.
   ///
-  /// [calendarDelegate] defaults to [GregorianCalendarDelegate], which only
-  /// works with plain [DateTime] values. For Hijri dates, pass a
+  /// [calendarDelegate] defaults to [SDGAGregorianCalendarDelegate], which
+  /// only works with plain [DateTime] values and writes Western digits
+  /// whatever the locale (pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits). For Hijri dates, pass a
   /// [HijriCalendarDelegate] (or use [SDGADatePickerFormField.hijri]).
   ///
   /// The dates are reduced to their day with [CalendarDelegate.dateOnly].
   /// [initialDate] and [value] may be outside [firstDate] and [lastDate];
-  /// only one of them can be given.
+  /// only one of them can be given. Set [validateRange] to make such a value
+  /// fail validation.
   SDGADatePickerFormField({
+    Key? key,
+    T? initialDate,
+    T? value,
+    required T firstDate,
+    required T lastDate,
+    T? currentDate,
+    CalendarDelegate<T>? calendarDelegate,
+    ValueChanged<T>? onChanged,
+    FormFieldSetter<T>? onSaved,
+    FormFieldValidator<T>? validator,
+    FormFieldErrorBuilder? errorBuilder,
+    String? forceErrorText,
+    AutovalidateMode? autovalidateMode,
+    bool? enabled,
+    bool Function(T day)? selectableDayPredicate,
+    SDGAInputDecoration decoration = const SDGAInputDecoration(),
+    String Function(T date)? formatDate,
+    DatePickerEntryMode initialEntryMode = DatePickerEntryMode.calendar,
+    DatePickerMode initialDatePickerMode = DatePickerMode.day,
+    String? cancelText,
+    String? confirmText,
+    SDGACalendarDatePickerDayBuilder? dayBuilder,
+    SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder,
+    FocusNode? focusNode,
+    bool autofocus = false,
+    bool readOnly = false,
+    SDGADateRangeCheck validateRange = SDGADateRangeCheck.none,
+    String? errorInvalidText,
+  }) : this._(
+         key: key,
+         initialDate: initialDate,
+         value: value,
+         firstDate: firstDate,
+         lastDate: lastDate,
+         currentDate: currentDate,
+         calendarDelegate: calendarDelegate,
+         onChanged: onChanged,
+         onSaved: onSaved,
+         validator: validator,
+         errorBuilder: errorBuilder,
+         forceErrorText: forceErrorText,
+         autovalidateMode: autovalidateMode,
+         enabled: enabled,
+         selectableDayPredicate: selectableDayPredicate,
+         decoration: decoration,
+         formatDate: formatDate,
+         initialEntryMode: initialEntryMode,
+         initialDatePickerMode: initialDatePickerMode,
+         cancelText: cancelText,
+         confirmText: confirmText,
+         dayBuilder: dayBuilder,
+         weekdayBuilder: weekdayBuilder,
+         focusNode: focusNode,
+         autofocus: autofocus,
+         readOnly: readOnly,
+         validateRange: validateRange,
+         errorInvalidText: errorInvalidText,
+         rangeCheck: validateRange == SDGADateRangeCheck.none
+             ? null
+             : _RangeCheck<T>(),
+       );
+
+  // The main constructor's body. It takes the [_RangeCheck] as a parameter
+  // so that the validator given to FormField and the field share it.
+  SDGADatePickerFormField._({
     super.key,
     T? initialDate,
     T? value,
@@ -103,21 +199,26 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
     CalendarDelegate<T>? calendarDelegate,
     this.onChanged,
     super.onSaved,
-    super.validator,
+    FormFieldValidator<T>? validator,
     super.errorBuilder,
     super.forceErrorText,
     AutovalidateMode? autovalidateMode,
     bool? enabled,
     this.selectableDayPredicate,
-    this.decoration = const SDGAInputDecoration(),
+    required this.decoration,
     this.formatDate,
-    this.initialEntryMode = DatePickerEntryMode.calendar,
-    this.initialDatePickerMode = DatePickerMode.day,
+    required this.initialEntryMode,
+    required this.initialDatePickerMode,
     this.cancelText,
     this.confirmText,
+    this.dayBuilder,
+    this.weekdayBuilder,
     this.focusNode,
-    this.autofocus = false,
-    this.readOnly = false,
+    required this.autofocus,
+    required this.readOnly,
+    required this.validateRange,
+    this.errorInvalidText,
+    required _RangeCheck<T>? rangeCheck,
   }) : assert(
          initialDate == null || value == null,
          'Pass either initialDate or value, not both.',
@@ -131,6 +232,7 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
          errorBuilder == null || decoration.errorText == null,
          'Declaring both errorBuilder and decoration.errorText is not supported.',
        ),
+       _rangeCheck = rangeCheck,
        calendarDelegate = calendarDelegate ?? _gregorian<T>(),
        firstDate = (calendarDelegate ?? _gregorian<T>()).dateOnly(firstDate),
        lastDate = (calendarDelegate ?? _gregorian<T>()).dateOnly(lastDate),
@@ -141,6 +243,9 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
            ? null
            : (calendarDelegate ?? _gregorian<T>()).dateOnly(value),
        super(
+         validator: rangeCheck == null
+             ? validator
+             : (T? date) => rangeCheck.validate(date) ?? validator?.call(date),
          initialValue: (value ?? initialDate) == null
              ? null
              : (calendarDelegate ?? _gregorian<T>()).dateOnly(
@@ -164,6 +269,10 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
   /// Arabic app shows Arabic month names. [useArabicNumerals] writes the
   /// digits as Eastern Arabic numerals (٠-٩).
   ///
+  /// [firstDate] and [lastDate] are exact (Umm al-Qura) from 1343 to 1500 AH;
+  /// dates outside that range use the arithmetic Islamic calendar and can be
+  /// a day or two off the official dates.
+  ///
   /// The other arguments are the same as the main constructor's.
   factory SDGADatePickerFormField.hijri({
     Key? key,
@@ -186,9 +295,13 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
     DatePickerMode initialDatePickerMode = DatePickerMode.day,
     String? cancelText,
     String? confirmText,
+    SDGACalendarDatePickerDayBuilder? dayBuilder,
+    SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder,
     FocusNode? focusNode,
     bool autofocus = false,
     bool readOnly = false,
+    SDGADateRangeCheck validateRange = SDGADateRangeCheck.none,
+    String? errorInvalidText,
     String? locale,
     bool useArabicNumerals = false,
   }) {
@@ -196,43 +309,46 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
     // SDGADatePickerFormField<DateTime>, which is what T is inferred as when
     // this factory is called without a type argument.
     return SDGADatePickerFormField<HijriDateTime>(
-          key: key,
-          initialDate: initialDate,
-          value: value,
-          firstDate: firstDate,
-          lastDate: lastDate,
-          currentDate: currentDate,
-          calendarDelegate: locale == null
-              ? _AppLocaleHijriCalendarDelegate(
-                  useArabicNumerals: useArabicNumerals,
-                )
-              : HijriCalendarDelegate(
-                  locale: locale,
-                  useArabicNumerals: useArabicNumerals,
-                ),
-          onChanged: onChanged,
-          onSaved: onSaved,
-          validator: validator,
-          errorBuilder: errorBuilder,
-          forceErrorText: forceErrorText,
-          autovalidateMode: autovalidateMode,
-          enabled: enabled,
-          selectableDayPredicate: selectableDayPredicate,
-          decoration: decoration,
-          formatDate: formatDate,
-          initialEntryMode: initialEntryMode,
-          initialDatePickerMode: initialDatePickerMode,
-          cancelText: cancelText,
-          confirmText: confirmText,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          readOnly: readOnly,
-        )
-        as SDGADatePickerFormField<T>;
+      key: key,
+      initialDate: initialDate,
+      value: value,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      currentDate: currentDate,
+      calendarDelegate: locale == null
+          ? _AppLocaleHijriCalendarDelegate(
+              useArabicNumerals: useArabicNumerals,
+            )
+          : HijriCalendarDelegate(
+              locale: locale,
+              useArabicNumerals: useArabicNumerals,
+            ),
+      onChanged: onChanged,
+      onSaved: onSaved,
+      validator: validator,
+      errorBuilder: errorBuilder,
+      forceErrorText: forceErrorText,
+      autovalidateMode: autovalidateMode,
+      enabled: enabled,
+      selectableDayPredicate: selectableDayPredicate,
+      decoration: decoration,
+      formatDate: formatDate,
+      initialEntryMode: initialEntryMode,
+      initialDatePickerMode: initialDatePickerMode,
+      cancelText: cancelText,
+      confirmText: confirmText,
+      dayBuilder: dayBuilder,
+      weekdayBuilder: weekdayBuilder,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      readOnly: readOnly,
+      validateRange: validateRange,
+      errorInvalidText: errorInvalidText,
+    ) as SDGADatePickerFormField<T>;
   }
 
   static CalendarDelegate<T> _gregorian<T extends DateTime>() =>
-      const GregorianCalendarDelegate() as CalendarDelegate<T>;
+      const SDGAGregorianCalendarDelegate() as CalendarDelegate<T>;
 
   static Widget _build<T extends DateTime>(FormFieldState<T> field) {
     return (field as _SDGADatePickerFormFieldState<T>)._buildField();
@@ -257,11 +373,18 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
   /// The earliest date the user can pick.
   ///
   /// The field's value can be earlier; see [SDGADatePickerFormField].
+  ///
+  /// Hijri dates before 1 Muharram 1343 or after 1500 AH (outside 1924–2077)
+  /// use the arithmetic Islamic calendar, which can be a day or two off the
+  /// official Umm al-Qura dates; a Hijri `firstDate` such as
+  /// `HijriDateTime.fromHijri(1300)` for a birth date works, but its early
+  /// dates are approximate.
   final T firstDate;
 
   /// The latest date the user can pick.
   ///
-  /// The field's value can be later; see [SDGADatePickerFormField].
+  /// The field's value can be later; see [SDGADatePickerFormField]. Hijri
+  /// dates after 1500 AH use the arithmetic calendar; see [firstDate].
   final T lastDate;
 
   /// The date highlighted as today in the picker.
@@ -292,8 +415,12 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
   /// Formats the value for the field text.
   ///
   /// Defaults to [CalendarDelegate.formatCompactDate] of [calendarDelegate]:
-  /// the locale's numeric date for Gregorian (e.g. `01/15/2025` in en_US) and
-  /// `dd/mm/yyyy` for Hijri (e.g. `15/07/1446`). For a date with the month
+  /// zero-padded `dd/MM/yyyy` for Gregorian in every locale (e.g.
+  /// `15/01/2025`, with Western digits unless the
+  /// [SDGAGregorianCalendarDelegate] has `useArabicNumerals`) and
+  /// `dd/mm/yyyy` for Hijri (e.g. `15/07/1446`). For the locale's own
+  /// numeric date, pass `(d) => MaterialLocalizations.of(context)
+  /// .formatCompactDate(d)`. For a date with the month
   /// name, pass for example
   /// `(d) => const HijriCalendarDelegate(locale: 'ar').formatShortDate(d, l10n)`.
   final String Function(T date)? formatDate;
@@ -310,6 +437,15 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
 
   /// The label of the picker's confirm button.
   final String? confirmText;
+
+  /// Builds the content of each day in the picker's calendar, as
+  /// [SDGACalendarDatePicker.dayBuilder]. The day is a [HijriDateTime] in a
+  /// Hijri field.
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
+
+  /// Builds the weekday headers of the picker's calendar, as
+  /// [SDGACalendarDatePicker.weekdayBuilder].
+  final SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder;
 
   /// {@macro flutter.widgets.Focus.focusNode}
   final FocusNode? focusNode;
@@ -328,8 +464,96 @@ class SDGADatePickerFormField<T extends DateTime> extends FormField<T> {
   /// Defaults to false.
   final bool readOnly;
 
+  /// Which ends of the range a value must respect to pass validation.
+  ///
+  /// With [SDGADateRangeCheck.both], a non-null value earlier than
+  /// [firstDate] or later than [lastDate] fails validation with
+  /// [errorInvalidText], and [validator] is not called for it.
+  /// [SDGADateRangeCheck.first] only fails values earlier than [firstDate],
+  /// and [SDGADateRangeCheck.last] only values later than [lastDate]: use it
+  /// when [firstDate] is just the earliest date the calendar supports, such
+  /// as a birth date that must not be in the future.
+  ///
+  /// Whenever it is not [SDGADateRangeCheck.none], a value rejected by
+  /// [selectableDayPredicate] fails too. A value that passes, and a null
+  /// value, go on to [validator] as usual: make the date required there.
+  ///
+  /// Defaults to [SDGADateRangeCheck.none]: the value is validated by
+  /// [validator] only, so a date outside [firstDate] and [lastDate] (an old
+  /// record, for example) is valid unless [validator] says otherwise.
+  final SDGADateRangeCheck validateRange;
+
+  /// The error text shown when the value fails the [validateRange] check:
+  /// outside a checked end of [firstDate]–[lastDate], or rejected by
+  /// [selectableDayPredicate]. The same name as
+  /// [InputDatePickerFormField.errorInvalidText].
+  ///
+  /// Defaults to a localized text with the dates formatted like the field
+  /// text (see [formatDate]): [SDGALocalizations.dateOutOfRangeErrorText]
+  /// for [SDGADateRangeCheck.both], for example "Choose a date between
+  /// 01/01/2020 and 31/12/2026.", [SDGALocalizations.dateBeforeFirstErrorText]
+  /// for [SDGADateRangeCheck.first] ("Choose a date on or after 01/01/2020."),
+  /// [SDGALocalizations.dateAfterLastErrorText] for
+  /// [SDGADateRangeCheck.last] ("Choose a date on or before 31/12/2026."),
+  /// or [SDGALocalizations.dateNotSelectableErrorText] for a date that
+  /// passes the range check but that [selectableDayPredicate] rejects.
+  final String? errorInvalidText;
+
+  /// Connects the validator given to [FormField] to the field's state, which
+  /// has the context the default error text needs. Null when [validateRange]
+  /// is [SDGADateRangeCheck.none].
+  final _RangeCheck<T>? _rangeCheck;
+
   @override
   FormFieldState<T> createState() => _SDGADatePickerFormFieldState<T>();
+}
+
+/// Which ends of [SDGADatePickerFormField.firstDate] and
+/// [SDGADatePickerFormField.lastDate] a [SDGADatePickerFormField] value must
+/// respect to pass validation. See [SDGADatePickerFormField.validateRange].
+///
+/// Any value other than [none] also fails a date that the field's
+/// `selectableDayPredicate` rejects: the predicate is not an end of the
+/// range, so it is checked whichever end is.
+enum SDGADateRangeCheck {
+  /// No check: the value is validated by the field's `validator` only.
+  none,
+
+  /// Only dates before `firstDate` fail, with "Choose a date on or after …."
+  /// ([SDGALocalizations.dateBeforeFirstErrorText]). Dates after `lastDate`
+  /// pass.
+  first,
+
+  /// Only dates after `lastDate` fail, with "Choose a date on or before …."
+  /// ([SDGALocalizations.dateAfterLastErrorText]). Dates before `firstDate`
+  /// pass, for example a birth date before the earliest date the Hijri
+  /// calendar supports.
+  last,
+
+  /// Dates before `firstDate` or after `lastDate` fail, with "Choose a date
+  /// between … and …." ([SDGALocalizations.dateOutOfRangeErrorText]).
+  both,
+}
+
+/// The [SDGADatePickerFormField.validateRange] check, run by the field's
+/// validator before the app's one.
+class _RangeCheck<T extends DateTime> {
+  // Every mounted field built from the same widget: one widget instance can
+  // be placed twice, and either may be removed first. They share the
+  // widget's settings, so any of them gives the same message.
+  final List<_SDGADatePickerFormFieldState<T>> _states =
+      <_SDGADatePickerFormFieldState<T>>[];
+
+  void attach(_SDGADatePickerFormFieldState<T> state) {
+    _states
+      ..remove(state)
+      ..add(state);
+  }
+
+  void detach(_SDGADatePickerFormFieldState<T> state) => _states.remove(state);
+
+  String? validate(T? date) =>
+      _states.isEmpty ? null : _states.last._rangeError(date);
 }
 
 /// The [HijriCalendarDelegate] of [SDGADatePickerFormField.hijri] when it has
@@ -359,7 +583,9 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
   /// The field's calendar, in the app's language for a
   /// [SDGADatePickerFormField.hijri] field without a `locale`.
   CalendarDelegate<T> get _calendarDelegate {
-    final CalendarDelegate<T> delegate = _field.calendarDelegate;
+    final CalendarDelegate<T> delegate = SDGAGregorianCalendarDelegate.resolve(
+      _field.calendarDelegate,
+    );
     if (delegate is! _AppLocaleHijriCalendarDelegate) return delegate;
     final String locale =
         Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
@@ -380,6 +606,7 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
 
   @override
   void initState() {
+    _field._rangeCheck?.attach(this);
     super.initState();
     _followsValue = _field.value != null;
     _focusNode.addListener(_handleFocusChanged);
@@ -387,6 +614,10 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
 
   @override
   void didUpdateWidget(SDGADatePickerFormField<T> oldWidget) {
+    if (!identical(oldWidget._rangeCheck, _field._rangeCheck)) {
+      oldWidget._rangeCheck?.detach(this);
+    }
+    _field._rangeCheck?.attach(this);
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focusNode != _field.focusNode) {
       (oldWidget.focusNode ?? _internalFocusNode)?.removeListener(
@@ -415,6 +646,7 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
 
   @override
   void dispose() {
+    _field._rangeCheck?.detach(this);
     _focusNode.removeListener(_handleFocusChanged);
     _internalFocusNode?.dispose();
     _statesController.dispose();
@@ -422,6 +654,46 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
   }
 
   void _handleFocusChanged() => setState(() {});
+
+  /// Formats [date] like the field text.
+  String _format(T date) =>
+      _field.formatDate?.call(date) ??
+      _calendarDelegate.formatCompactDate(
+        date,
+        MaterialLocalizations.of(context),
+      );
+
+  /// The [SDGADatePickerFormField.validateRange] error of [date]: null when
+  /// [date] is null or a date the user could pick.
+  String? _rangeError(T? date) {
+    if (date == null) return null;
+    final SDGADatePickerFormField<T> field = _field;
+    final SDGADateRangeCheck check = field.validateRange;
+    if (check == SDGADateRangeCheck.none) return null;
+    final T day = _calendarDelegate.dateOnly(date);
+    final bool tooEarly =
+        check != SDGADateRangeCheck.last && day.isBefore(field.firstDate);
+    final bool tooLate =
+        check != SDGADateRangeCheck.first && day.isAfter(field.lastDate);
+    final bool inRange = !tooEarly && !tooLate;
+    final bool Function(T day)? predicate = field.selectableDayPredicate;
+    if (inRange && (predicate == null || predicate(day))) return null;
+    if (field.errorInvalidText != null) return field.errorInvalidText;
+    final SDGALocalizations localizations = SDGALocalizations.of(context);
+    if (inRange) return localizations.dateNotSelectableErrorText;
+    return switch (check) {
+      SDGADateRangeCheck.first => localizations.dateBeforeFirstErrorText(
+        _format(field.firstDate),
+      ),
+      SDGADateRangeCheck.last => localizations.dateAfterLastErrorText(
+        _format(field.lastDate),
+      ),
+      _ => localizations.dateOutOfRangeErrorText(
+        _format(field.firstDate),
+        _format(field.lastDate),
+      ),
+    };
+  }
 
   void _handleHover(bool hovering) {
     if (hovering != _isHovering) setState(() => _isHovering = hovering);
@@ -478,6 +750,8 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
         initialDatePickerMode: field.initialDatePickerMode,
         cancelText: field.cancelText,
         confirmText: field.confirmText,
+        dayBuilder: field.dayBuilder,
+        weekdayBuilder: field.weekdayBuilder,
         calendarDelegate: _calendarDelegate,
       );
     } finally {
@@ -496,10 +770,7 @@ class _SDGADatePickerFormFieldState<T extends DateTime>
     );
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
     final T? date = value;
-    final String? text = date == null
-        ? null
-        : field.formatDate?.call(date) ??
-              _calendarDelegate.formatCompactDate(date, localizations);
+    final String? text = date == null ? null : _format(date);
 
     SDGAInputDecoration decoration = field.decoration;
     final String? errorText = this.errorText;

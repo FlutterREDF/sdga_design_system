@@ -1,6 +1,6 @@
 // Regression tests for "Forms" issues in
 // lib/src/widgets/toggleables.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -111,9 +111,8 @@ void main() {
       );
       final colors = colorsOf(tester);
       for (final text in ['Agreed', 'Picked']) {
-        final style = DefaultTextStyle.of(
-          tester.element(find.text(text)),
-        ).style;
+        final style = DefaultTextStyle.of(tester.element(find.text(text)))
+            .style;
         expect(
           style.color,
           isNot(colors.globals.textDefaultDisabled),

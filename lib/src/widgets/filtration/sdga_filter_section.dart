@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -263,6 +261,14 @@ class SDGAFilterSection<T> extends StatelessWidget {
   /// they're typed (with [SDGAWesternDigitsFormatter], before
   /// [inputFormatters]), so the reported strings can be parsed with
   /// [num.tryParse].
+  ///
+  /// When [groupThousands] is true, the fields group the whole part of a
+  /// number with commas as it's typed ("1,500,000") and keep the cursor
+  /// beside the digit it was next to. [start], [end] and the reported
+  /// strings stay without separators ("1500000"), so they still parse with
+  /// [num.tryParse]. A typed `,` (or `٬`) is then read as a separator and
+  /// dropped; the decimal separator is `.` (or `٫`). Use it for amounts and
+  /// other large numbers, not for years or codes. Defaults to false.
   SDGAFilterSection.textRange({
     super.key,
     required this.title,
@@ -281,6 +287,7 @@ class SDGAFilterSection<T> extends StatelessWidget {
       decimal: true,
     ),
     List<TextInputFormatter>? inputFormatters,
+    bool groupThousands = false,
   }) : _contentGap = SDGANumbers.spacing2XL,
        child = _TextRange(
          start: start,
@@ -295,14 +302,19 @@ class SDGAFilterSection<T> extends StatelessWidget {
          suffixText: suffixText,
          keyboardType: keyboardType,
          inputFormatters: inputFormatters,
+         groupThousands: groupThousands,
        );
 
   /// Creates a section with a date field. Tapping the field (or its calendar
   /// button) opens [showSDGADatePicker] between [firstDate] and [lastDate],
   /// and [onChanged] reports the picked date.
   ///
-  /// [hintText] is shown while [value] is null. It defaults to the date
-  /// format of the current locale, for example "mm/dd/yyyy".
+  /// The field shows the date as `dd/MM/yyyy` with Western digits (`0`-`9`)
+  /// under any locale, like the SDGA pickers' default
+  /// [SDGAGregorianCalendarDelegate].
+  ///
+  /// [hintText] is shown while [value] is null. It defaults to "dd/mm/yyyy"
+  /// ([SDGAGregorianCalendarDelegate.dateHelpText]).
   SDGAFilterSection.date({
     super.key,
     required this.title,
@@ -325,8 +337,10 @@ class SDGAFilterSection<T> extends StatelessWidget {
   /// calendar button) opens [showSDGADateRangePicker] between [firstDate] and
   /// [lastDate], and [onChanged] reports the picked range.
   ///
-  /// [hintText] is shown while [value] is null. It defaults to the date
-  /// format of the current locale.
+  /// The dates are `dd/MM/yyyy` with Western digits (`0`-`9`) under any
+  /// locale, like [SDGAFilterSection.date].
+  ///
+  /// [hintText] is shown while [value] is null. It defaults to "dd/mm/yyyy".
   SDGAFilterSection.dateRange({
     super.key,
     required this.title,
@@ -408,9 +422,8 @@ class _OptionLabel extends StatelessWidget {
     final int? count = option.count;
     if (count == null) return Text(option.label);
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final String formatted = MaterialLocalizations.of(
-      context,
-    ).formatDecimal(count);
+    final String formatted = MaterialLocalizations.of(context)
+        .formatDecimal(count);
     return Text.rich(
       TextSpan(
         text: option.label,
@@ -730,6 +743,7 @@ class _TextRange extends StatefulWidget {
     required this.suffixText,
     required this.keyboardType,
     required this.inputFormatters,
+    required this.groupThousands,
   });
 
   final String start;
@@ -744,6 +758,7 @@ class _TextRange extends StatefulWidget {
   final String? suffixText;
   final TextInputType keyboardType;
   final List<TextInputFormatter>? inputFormatters;
+  final bool groupThousands;
 
   @override
   State<_TextRange> createState() => _TextRangeState();
@@ -751,11 +766,17 @@ class _TextRange extends StatefulWidget {
 
 class _TextRangeState extends State<_TextRange> {
   late final TextEditingController _start = TextEditingController(
-    text: widget.start,
+    text: _display(widget.start),
   );
   late final TextEditingController _end = TextEditingController(
-    text: widget.end,
+    text: _display(widget.end),
   );
+
+  // The text a field shows for a value, and the value of a field's text.
+  String _display(String value) =>
+      widget.groupThousands ? _groupThousands(value) : value;
+  String _value(String text) =>
+      widget.groupThousands ? _removeGroupSeparators(text) : text;
 
   @override
   void didUpdateWidget(_TextRange oldWidget) {
@@ -763,8 +784,16 @@ class _TextRangeState extends State<_TextRange> {
     // Follow values set by the parent (for example "Clear"), but leave the
     // controller alone while it already shows the value, so typing keeps
     // its cursor position.
-    if (_start.text != widget.start) _start.text = widget.start;
-    if (_end.text != widget.end) _end.text = widget.end;
+    if (widget.groupThousands != oldWidget.groupThousands) {
+      _start.text = _display(_removeGroupSeparators(_start.text));
+      _end.text = _display(_removeGroupSeparators(_end.text));
+    }
+    if (_value(_start.text) != _value(widget.start)) {
+      _start.text = _display(widget.start);
+    }
+    if (_value(_end.text) != _value(widget.end)) {
+      _end.text = _display(widget.end);
+    }
   }
 
   @override
@@ -785,11 +814,18 @@ class _TextRangeState extends State<_TextRange> {
     return SDGATextField(
       controller: controller,
       enabled: onChanged != null,
-      onChanged: onChanged,
+      onChanged: onChanged == null
+          ? null
+          : widget.groupThousands
+          ? (String text) => onChanged(_removeGroupSeparators(text))
+          : onChanged,
       keyboardType: widget.keyboardType,
       inputFormatters: [
         const SDGAWesternDigitsFormatter(),
+        // The app's formatters see the number without separators.
+        if (widget.groupThousands) const _RemoveGroupSeparatorsFormatter(),
         ...?widget.inputFormatters,
+        if (widget.groupThousands) const _GroupThousandsFormatter(),
       ],
       decoration: SDGAInputDecoration(
         // The DGA filter's text range uses medium (32px) text inputs.
@@ -897,16 +933,21 @@ class _DateFieldState extends State<_DateField> {
     final MaterialLocalizations localizations = MaterialLocalizations.of(
       context,
     );
+    // Western digits whatever the locale, like the pickers it opens.
+    const SDGAGregorianCalendarDelegate delegate =
+        SDGAGregorianCalendarDelegate();
     final String text;
     if (widget.isRange) {
       final DateTimeRange? range = widget.range;
       text = range == null
           ? ''
-          : '${localizations.formatCompactDate(range.start)} – '
-                '${localizations.formatCompactDate(range.end)}';
+          : '${delegate.formatCompactDate(range.start, localizations)} – '
+                '${delegate.formatCompactDate(range.end, localizations)}';
     } else {
       final DateTime? date = widget.date;
-      text = date == null ? '' : localizations.formatCompactDate(date);
+      text = date == null
+          ? ''
+          : delegate.formatCompactDate(date, localizations);
     }
     if (_controller.text != text) _controller.text = text;
   }
@@ -946,7 +987,9 @@ class _DateFieldState extends State<_DateField> {
       enabled: enabled,
       onTap: enabled ? _pick : null,
       decoration: SDGAInputDecoration(
-        hintText: widget.hintText ?? localizations.dateHelpText,
+        hintText:
+            widget.hintText ??
+            const SDGAGregorianCalendarDelegate().dateHelpText(localizations),
         // A focusable button, so keyboard users can open the picker too.
         suffixIcon: SDGAButton.icon(
           style: SDGAButtonStyle.transparent,
@@ -964,3 +1007,119 @@ class _DateFieldState extends State<_DateField> {
 // digits, and the Arabic decimal separator `٫` to `.`, so the min/max strings
 // can be parsed with num.tryParse. Each character maps to one character, so
 // the selection doesn't move.
+
+bool _isGroupSeparator(int unit) =>
+    unit == 0x2C || unit == 0x066C; // , and ARABIC THOUSANDS SEPARATOR
+
+String _removeGroupSeparators(String text) => String.fromCharCodes(
+  text.codeUnits.where((int unit) => !_isGroupSeparator(unit)),
+);
+
+// A leading minus and the digits of the whole part of a number.
+final RegExp _wholePart = RegExp(r'^(-?)([0-9]+)');
+
+// Groups the whole part of the number at the start of [text] with commas:
+// "1500000.5" becomes "1,500,000.5". Other text is kept as it is.
+String _groupThousands(String text) {
+  text = _removeGroupSeparators(text);
+  final RegExpMatch? match = _wholePart.firstMatch(text);
+  if (match == null) return text;
+  final String digits = match.group(2)!;
+  final StringBuffer buffer = StringBuffer(match.group(1)!);
+  for (int i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+    buffer.write(digits[i]);
+  }
+  buffer.write(text.substring(match.end));
+  return buffer.toString();
+}
+
+// Maps [offset] in [from] to the offset in [to] that has as many
+// characters other than group separators before it.
+int _mapOffset(String from, String to, int offset) {
+  if (offset < 0) return offset;
+  int kept = 0;
+  for (int i = 0; i < offset && i < from.length; i++) {
+    if (!_isGroupSeparator(from.codeUnitAt(i))) kept++;
+  }
+  int index = 0;
+  while (index < to.length && kept > 0) {
+    if (!_isGroupSeparator(to.codeUnitAt(index))) kept--;
+    index++;
+  }
+  return index;
+}
+
+// Removes the group separators of a textRange field with groupThousands, so
+// the app's formatters see a plain number. Deleting a separator alone (with
+// backspace or delete, which would put it straight back) deletes the digit
+// beyond it instead.
+class _RemoveGroupSeparatorsFormatter extends TextInputFormatter {
+  const _RemoveGroupSeparatorsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String text = newValue.text;
+    TextSelection selection = newValue.selection;
+    final String old = oldValue.text;
+    if (old.length == text.length + 1 &&
+        oldValue.selection.isCollapsed &&
+        selection.isCollapsed) {
+      final int at = selection.baseOffset;
+      final bool removedSeparator =
+          at >= 0 &&
+          at < old.length &&
+          _isGroupSeparator(old.codeUnitAt(at)) &&
+          old.substring(0, at) == text.substring(0, at) &&
+          old.substring(at + 1) == text.substring(at);
+      if (removedSeparator) {
+        if (oldValue.selection.baseOffset == at + 1 && at > 0) {
+          // Backspace after the separator: delete the digit before it.
+          text = text.substring(0, at - 1) + text.substring(at);
+          selection = TextSelection.collapsed(offset: at - 1);
+        } else if (oldValue.selection.baseOffset == at && at < text.length) {
+          // Delete before the separator: delete the digit after it.
+          text = text.substring(0, at) + text.substring(at + 1);
+        }
+      }
+    }
+    final String plain = _removeGroupSeparators(text);
+    if (plain == newValue.text && selection == newValue.selection) {
+      return newValue;
+    }
+    return TextEditingValue(
+      text: plain,
+      selection: selection.copyWith(
+        baseOffset: _mapOffset(text, plain, selection.baseOffset),
+        extentOffset: _mapOffset(text, plain, selection.extentOffset),
+      ),
+    );
+  }
+}
+
+// Groups the whole part of the number in a textRange field with commas,
+// keeping the cursor beside the same digit.
+class _GroupThousandsFormatter extends TextInputFormatter {
+  const _GroupThousandsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final String text = newValue.text;
+    final String grouped = _groupThousands(text);
+    if (grouped == text) return newValue;
+    final TextSelection selection = newValue.selection;
+    return TextEditingValue(
+      text: grouped,
+      selection: selection.copyWith(
+        baseOffset: _mapOffset(text, grouped, selection.baseOffset),
+        extentOffset: _mapOffset(text, grouped, selection.extentOffset),
+      ),
+    );
+  }
+}

@@ -1,13 +1,12 @@
-// Derived from Flutter 3.50.3: `CupertinoDatePicker`
-// (packages/flutter/lib/src/cupertino/date_picker.dart).
+// Derived from cupertino_ui 1.1.8: `CupertinoDatePicker`
+// (lib/src/date_picker.dart).
 
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
+import 'package:sdga_design_system/src/shared/digits.dart';
 
 // Values derived from https://developer.apple.com/design/resources/ and on iOS
 // simulators with "Debug View Hierarchy".
@@ -47,11 +46,10 @@ const Widget _endSelectionOverlay = SDGACupertinoPickerDefaultSelectionOverlay(
   capStartEdge: false,
 );
 
-typedef _ColumnBuilder =
-    Widget Function(
-      TransitionBuilder itemPositioningBuilder,
-      Widget? selectionOverlay,
-    );
+typedef _ColumnBuilder = Widget Function(
+  TransitionBuilder itemPositioningBuilder,
+  Widget? selectionOverlay,
+);
 
 // Lays out the date picker based on how much space each single column needs.
 //
@@ -307,6 +305,7 @@ class SDGACupertinoDatePicker extends StatefulWidget {
     this.selectableDayPredicate,
     this.changeReportingBehavior = ChangeReportingBehavior.onScrollUpdate,
     this.useMinimalColumnWidth = false,
+    this.useArabicNumerals = false,
   }) : initialDateTime = initialDateTime ?? DateTime.now(),
        assert(itemExtent > 0, 'item extent should be greater than 0'),
        assert(
@@ -532,6 +531,18 @@ class SDGACupertinoDatePicker extends StatefulWidget {
   /// Defaults to false.
   final bool useMinimalColumnWidth;
 
+  /// Whether the wheels show Eastern Arabic digits (`٠`-`٩`) rather than
+  /// Western digits (`0`-`9`), whatever the app's locale.
+  ///
+  /// Defaults to false: the days, years, hours and minutes use Western
+  /// digits even under an Arabic locale, whose [CupertinoLocalizations]
+  /// write Eastern Arabic digits. Month and day names still follow the
+  /// locale. Like `SDGAGregorianCalendarDelegate.useArabicNumerals`.
+  final bool useArabicNumerals;
+
+  /// [text] with the digits [useArabicNumerals] asks for.
+  String _digits(String text) => dateDigits(text, eastern: useArabicNumerals);
+
   @override
   State<StatefulWidget> createState() {
     // ignore: no_logic_in_create_state, https://github.com/flutter/flutter/issues/70499
@@ -558,25 +569,26 @@ class SDGACupertinoDatePicker extends StatefulWidget {
     BuildContext context,
     bool showDayOfWeek, {
     bool standaloneMonth = false,
+    required String Function(String text) digits,
   }) {
     final List<String> longTexts = <String>[];
 
     switch (columnType) {
       case _PickerColumnType.date:
         for (int i = 1; i <= 12; i++) {
-          final String date = localizations.datePickerMediumDate(
-            DateTime(2018, i, 25),
+          final String date = digits(
+            localizations.datePickerMediumDate(DateTime(2018, i, 25)),
           );
           longTexts.add(date);
         }
       case _PickerColumnType.hour:
         for (int i = 0; i < 24; i++) {
-          final String hour = localizations.datePickerHour(i);
+          final String hour = digits(localizations.datePickerHour(i));
           longTexts.add(hour);
         }
       case _PickerColumnType.minute:
         for (int i = 0; i < 60; i++) {
-          final String minute = localizations.datePickerMinute(i);
+          final String minute = digits(localizations.datePickerMinute(i));
           longTexts.add(minute);
         }
       case _PickerColumnType.dayPeriod:
@@ -585,15 +597,16 @@ class SDGACupertinoDatePicker extends StatefulWidget {
       case _PickerColumnType.dayOfMonth:
         int longestDayOfMonth = 1;
         for (int i = 1; i <= 31; i++) {
-          final String dayOfMonth = localizations.datePickerDayOfMonth(i);
+          final String dayOfMonth = digits(
+            localizations.datePickerDayOfMonth(i),
+          );
           longTexts.add(dayOfMonth);
           longestDayOfMonth = i;
         }
         if (showDayOfWeek) {
           for (int wd = 1; wd < DateTime.daysPerWeek; wd++) {
-            final String dayOfMonth = localizations.datePickerDayOfMonth(
-              longestDayOfMonth,
-              wd,
+            final String dayOfMonth = digits(
+              localizations.datePickerDayOfMonth(longestDayOfMonth, wd),
             );
             longTexts.add(dayOfMonth);
           }
@@ -606,7 +619,7 @@ class SDGACupertinoDatePicker extends StatefulWidget {
           longTexts.add(month);
         }
       case _PickerColumnType.year:
-        longTexts.add(localizations.datePickerYear(2018));
+        longTexts.add(digits(localizations.datePickerYear(2018)));
       case _PickerColumnType.timeSeparator:
         longTexts.add(':');
     }
@@ -839,6 +852,7 @@ class _SDGACupertinoDatePickerDateTimeState
           localizations,
           context,
           widget.showDayOfWeek,
+          digits: widget._digits,
         );
 
     return estimatedColumnWidths[columnType.index]!;
@@ -925,7 +939,7 @@ class _SDGACupertinoDatePickerDateTimeState
           final String dateText =
               rangeStart == DateTime(now.year, now.month, now.day)
               ? localizations.todayLabel
-              : localizations.datePickerMediumDate(rangeStart);
+              : widget._digits(localizations.datePickerMediumDate(rangeStart));
 
           final bool isDisabled = !_isSelectableDate(rangeStart);
           final Widget child = itemPositioningBuilder(
@@ -1018,7 +1032,7 @@ class _SDGACupertinoDatePickerDateTimeState
           final Widget child = itemPositioningBuilder(
             context,
             Text(
-              localizations.datePickerHour(displayHour),
+              widget._digits(localizations.datePickerHour(displayHour)),
               semanticsLabel: localizations.datePickerHourSemanticsLabel(
                 displayHour,
               ),
@@ -1074,7 +1088,7 @@ class _SDGACupertinoDatePickerDateTimeState
           final Widget child = itemPositioningBuilder(
             context,
             Text(
-              localizations.datePickerMinute(minute),
+              widget._digits(localizations.datePickerMinute(minute)),
               semanticsLabel: localizations.datePickerMinuteSemanticsLabel(
                 minute,
               ),
@@ -1476,6 +1490,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           localizations,
           context,
           widget.showDayOfWeek,
+          digits: widget._digits,
         );
     estimatedColumnWidths[_PickerColumnType.month.index] =
         SDGACupertinoDatePicker._getColumnWidth(
@@ -1483,6 +1498,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           localizations,
           context,
           widget.showDayOfWeek,
+          digits: widget._digits,
         );
     estimatedColumnWidths[_PickerColumnType.year.index] =
         SDGACupertinoDatePicker._getColumnWidth(
@@ -1490,6 +1506,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           localizations,
           context,
           widget.showDayOfWeek,
+          digits: widget._digits,
         );
   }
 
@@ -1547,7 +1564,9 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           final Widget child = itemPositioningBuilder(
             context,
             Text(
-              localizations.datePickerDayOfMonth(day, dayOfWeek),
+              widget._digits(
+                localizations.datePickerDayOfMonth(day, dayOfWeek),
+              ),
               style: _themeTextStyle(context, isValid: !isInvalidDay),
             ),
           );
@@ -1657,7 +1676,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
           final Widget child = itemPositioningBuilder(
             context,
             Text(
-              localizations.datePickerYear(year),
+              widget._digits(localizations.datePickerYear(year)),
               style: _themeTextStyle(context, isValid: isValidYear),
             ),
           );
@@ -1946,6 +1965,7 @@ class _SDGACupertinoDatePickerMonthYearState
           context,
           false,
           standaloneMonth: widget.mode == CupertinoDatePickerMode.monthYear,
+          digits: widget._digits,
         );
     estimatedColumnWidths[_PickerColumnType.year.index] =
         SDGACupertinoDatePicker._getColumnWidth(
@@ -1953,6 +1973,7 @@ class _SDGACupertinoDatePickerMonthYearState
           localizations,
           context,
           false,
+          digits: widget._digits,
         );
   }
 
@@ -2051,7 +2072,7 @@ class _SDGACupertinoDatePickerMonthYearState
           final Widget child = itemPositioningBuilder(
             context,
             Text(
-              localizations.datePickerYear(year),
+              widget._digits(localizations.datePickerYear(year)),
               style: _themeTextStyle(context, isValid: isValidYear),
             ),
           );
