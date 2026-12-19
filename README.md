@@ -10,12 +10,15 @@ This package provides a comprehensive set of UI components and design principles
 
 ## Installation
 
-Requires Flutter 3.41 or newer (Dart 3.11).
+Requires Flutter 3.50.2 or newer (Dart 3.14). The package is built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui); version 1.x supports Flutter 3.41 with `package:flutter/material.dart`.
 
-In the dependencies: section of your `pubspec.yaml`, add the following line:
+In the `dependencies:` section of your `pubspec.yaml`, add:
 
 ```yaml
-sdga_design_system: <latest_version>
+dependencies:
+  sdga_design_system: ^2.0.0
+  material_ui: ^1.14.0
+  sdga_icons: ^1.2.0
 ```
 
 Then, in your main app code, you need to apply the  `SDGATheme` as an extension to the `ThemeData` using the `ThemeData.copyWith` method
@@ -37,12 +40,32 @@ return MaterialApp(
 );
 ```
 
-#### Flutter 3.50 and `material_ui`
+#### `material_ui`, not `material.dart`
 
-Flutter 3.50 moved Material into the separate `material_ui` package and deprecated `package:flutter/material.dart`. This package still supports Flutter 3.41, so it is built on `flutter/material.dart`, and `material_ui`'s `MaterialApp`, `Theme`, `ThemeData` and `Material` are different classes that it can't see. Until a future major version moves to `material_ui`, import Material from `package:flutter/material.dart` in your app (add `// ignore: deprecated_member_use`) and don't import `material_ui`. If you mix them, `applySDGATheme()` won't compile, SDGA widgets throw a theme error, and `material_ui` widgets silently ignore your app's theme.
+Flutter 3.50 moved Material into the separate `material_ui` package and Cupertino into `cupertino_ui`, and deprecated `package:flutter/material.dart` and `package:flutter/cupertino.dart`. This package is built on `material_ui`, whose `MaterialApp`, `Theme`, `ThemeData`, `Material` and `MaterialLocalizations` are different classes from `material.dart`'s, so **your app must use `material_ui` too**:
+
+```yaml
+dependencies:
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8 # if you use Cupertino widgets or localizations
+```
+
+```dart
+import 'package:material_ui/material_ui.dart'; // not package:flutter/material.dart
+```
+
+`dart fix --apply` rewrites the old imports for you once you remove the `deprecated_member_use` ignores that 1.x asked for (an ignored warning isn't fixed). If an app mixes the two, `applySDGATheme()` won't compile on a `material.dart` `ThemeData`, SDGA widgets throw a theme error under a `material.dart` `MaterialApp`, and `material.dart` widgets ignore the app's theme.
+
+Take the localizations from `material_ui` too: `...GlobalMaterialLocalizations.delegates` (material_ui's) has the Material, Cupertino and widgets delegates in one list, so you no longer need to import `flutter_localizations`. Its own `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations` are deprecated and feed `material.dart` only, so SDGA widgets don't see them, and after `dart fix` an import of `flutter_localizations` makes those names ambiguous with material_ui's: remove the import. With `material_ui` in `pubspec.yaml`, `flutter gen-l10n` (Flutter 3.50.2 and later, which this package requires) writes material_ui's delegates into `AppLocalizations.localizationsDelegates`, so spread that list and remove `flutter_localizations` from `pubspec.yaml`. Run `flutter gen-l10n` again after adding `material_ui`, and check that the generated file imports `package:material_ui/material_ui.dart`.
+
+`material_ui` exports no `GlobalWidgetsLocalizations` or `GlobalCupertinoLocalizations`: replace all three usual delegates (`GlobalMaterialLocalizations.delegate`, `GlobalWidgetsLocalizations.delegate`, `GlobalCupertinoLocalizations.delegate`) with the one spread, which also gives right-to-left layout for Arabic.
+
+Add `cupertino_ui: ^1.1.8` and import `package:cupertino_ui/cupertino_ui.dart` when the app uses Cupertino widgets, or sets `mode:` on `SDGACupertinoDatePicker` / `SDGACupertinoTimerPicker` (their `CupertinoDatePickerMode` and `CupertinoTimerPickerMode` come from `cupertino_ui`).
+
+In widget tests, `flutter_test`'s `isInCard` / `isNotInCard` still look for `material.dart`'s `Card`, so they never match `material_ui` or SDGA cards; `find.byTooltip` works.
 
 ### Icons
-The DGA icons live in the separate [sdga_icons](https://pub.dev/packages/sdga_icons) package, which this package uses for its own default icons. To use them in your app, add `sdga_icons: ^1.1.0` to your dependencies. The constants are plain `IconData`, so use them with Flutter's `Icon` widget:
+The DGA icons live in the separate [sdga_icons](https://pub.dev/packages/sdga_icons) package, which this package uses for its own default icons. To use them in your app, add `sdga_icons: ^1.2.0` to your dependencies. The constants are plain `IconData`, so use them with Flutter's `Icon` widget:
 
 ```dart
 import 'package:sdga_icons/sdga_icons.dart';
@@ -63,14 +86,14 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 
 -  **Actions**: `SDGAButton`, `SDGALink`, `SDGAChip`, `SDGAAction`.
 -  **Content Display**: `SDGAAccordionList`, `SDGACard`, `SDGACarousel`, `SDGACarouselIndicator`, `SDGACarouselArrow`, `SDGAListTile`, `SDGACheckboxListTile`, `SDGARadioListTile`, `SDGASwitchListTile`.
--  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`, `SDGADescriptionList`, `SDGADescriptionItem`, `SDGAAmount` (with the Saudi Riyal sign).
+-  **Data Display**: `SDGAAvatar`, `SDGAAvatarGroup`, `SDGAContentSwitcher`, `SDGADivider`, `SDGAVerticalDivider`, `SDGADescriptionList`, `SDGADescriptionItem`, `SDGAAmount` (with the Saudi Riyal sign), `SDGALtrText`.
 -  **Date Pickers**: `SDGACalendarDatePicker`, `SDGAYearPicker`, `SDGACupertinoDatePicker`, `SDGACupertinoTimerPicker`, `SDGADatePickerFormField`, `SDGAInputDatePickerFormField`.
 -  **Dialogs**: `SDGADialog`, `SDGAAlertDialog`, `SDGASimpleDialog`, `SDGAContentDialog`.
--  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`, `SDGAEmptyState`, `SDGARatingSheet` (with `showSDGARatingSheet()`).
--  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGAOtpInput`, `SDGAOtpFormField`, `SDGADropdownInput`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField`, `SDGARadioGroupFormField`, `SDGAFileInputFormField`, `SDGAWesternDigitsFormatter`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
+-  **Feedback**: `SDGAModal`, `SDGANotificationToast`, `SDGARatingBar`, `SDGATooltip`, `SDGAInlineAlert`, `SDGAEmptyState`, `SDGARatingSheet` (with `showSDGARatingSheet()`), `SDGAMessenger` (an app-wide host for toasts and banners).
+-  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGAOtpInput`, `SDGAOtpFormField`, `SDGAOtpResend`, `SDGASaudiMobileFormField`, `SDGASaudiIbanFormField`, `SDGARiyalAffix`, `SDGADropdownInput`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField`, `SDGARadioGroupFormField`, `SDGAFileInputFormField`, `SDGAWesternDigitsFormatter`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
 -  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
--  **Layout**: `SDGAScaffold`, `SDGAPageBody`, `SDGAPageHeading`, `SDGABottomActionBar`, `SDGAPlaceholder`.
+-  **Layout**: `SDGAScaffold`, `SDGAPageBody`, `SDGAPageWidth`, `SDGAPageHeading`, `SDGASectionHeading`, `SDGABottomActionBar`, `SDGAPlaceholder`.
 -  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").
 
 ### Utilities
@@ -115,16 +138,18 @@ The widgets' default texts (for example the number input's "Increase" / "Decreas
 To load the texts through Flutter's localizations like the Material ones, add the delegate:
 
 ```dart
+import 'package:material_ui/material_ui.dart';
+
 MaterialApp(
   localizationsDelegates: const [
     SDGALocalizations.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates, // Material, Cupertino and widgets
   ],
   supportedLocales: const [Locale('en'), Locale('ar')],
 )
 ```
+
+With gen-l10n, list `SDGALocalizations.delegate` and `...AppLocalizations.localizationsDelegates` instead: the generated list already holds your strings and material_ui's delegates.
 
 To change some texts or add a language, extend `SDGALocalizationsEn`, `SDGALocalizationsAr` or `SDGALocalizations` and list your own `LocalizationsDelegate<SDGALocalizations>` before `SDGALocalizations.delegate`. A widget's own parameter (such as `increaseButtonLabel`) still takes precedence.
 
@@ -151,7 +176,7 @@ SDGAButton.destructive(
 )
 // Icon button
 SDGAButton.icon(
-  icon: Icon(Icons.add),
+  icon: Icon(SDGAIconsStroke.add01),
   onPressed: () {
     // Handle icon button press
   },
@@ -159,7 +184,7 @@ SDGAButton.icon(
 // Floating action button
 SDGAButton.fab(
   style: SDGAFabButtonStyle.primaryBrand,
-  icon: Icon(Icons.camera),
+  icon: Icon(SDGAIconsStroke.camera01),
   onPressed: () {
     // Handle FAB press
   },
@@ -240,14 +265,14 @@ SDGADrawer(
   items: [
     SDGADrawerItem(
       label: 'Home',
-      leading: Icon(Icons.home),
+      leading: Icon(SDGAIconsStroke.home01),
       onTap: () {
         // Handle drawer item tap
       },
     ),
     SDGADrawerItem(
       label: 'Settings',
-      leading: Icon(Icons.settings),
+      leading: Icon(SDGAIconsStroke.settings01),
       onTap: () {
         // Handle drawer item tap
       },
@@ -263,8 +288,8 @@ const SDGATextField(
   decoration: SDGAInputDecoration(
     helperText: 'Help Text',
     hintText: 'Search...',
-    prefix: SDGAInputAffix.text('Prefix'),
-    prefixIcon: Icon(Icons.search),
+    prefixText: 'Prefix',
+    prefixIcon: Icon(SDGAIconsStroke.search01),
   ),
 );
 ```
@@ -318,7 +343,7 @@ void main() {
 }
 ```
 
-`testing.dart` doesn't depend on `flutter_test`. It uses `flutter_localizations` (for `SDGATestApp`'s Arabic Material texts), which is why that SDK package is a regular dependency of this package; the main library doesn't import it.
+`testing.dart` doesn't depend on `flutter_test`. `SDGATestApp` takes its Arabic Material texts from `material_ui`.
 
 ## Migrating from Material
 All widgets in this library begin with `SDGA`, facilitating a smooth transition from the Material Design system. Most components share similar properties to their Material Design counterparts, with exceptions for properties that are inapplicable or would impact the unique SDGA style.

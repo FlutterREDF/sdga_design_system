@@ -28,7 +28,8 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid 
 17. [Recipe: a validated form](#17-recipe-a-validated-form)
 18. [SDGASlider and SDGARangeSlider](#18-sdgaslider-and-sdgarangeslider)
 19. [SDGANumberInput and SDGANumberFormField](#19-sdganumberinput-and-sdganumberformfield)
-20. [SDGAOtpInput and SDGAOtpFormField](#20-sdgaotpinput-and-sdgaotpformfield)
+20. [SDGAOtpInput and SDGAOtpFormField](#20-sdgaotpinput-and-sdgaotpformfield) (+ `SDGAOtpResend`, the resend countdown)
+21. [Saudi inputs: national ID, mobile and IBAN](#21-saudi-inputs-national-id-mobile-and-iban)
 
 ---
 
@@ -63,6 +64,8 @@ const SDGAInputDecoration({
   Widget? prefixIcon, Widget? prefix, String? prefixText,    // only one of prefix/prefixText
   Widget? suffixIcon, Widget? suffix, String? suffixText,    // only one of suffix/suffixText
   Widget? counter, String? counterText,
+  EdgeInsetsGeometry? supportingTextPadding, // around the helper/error/counter row; default 8 above and below, 0 at the sides (since 2.0.0)
+  TextDirection? labelTextDirection,  // e.g. an English labelText on an Arabic screen (since 2.0.0)
   bool enabled = true,
   String? semanticCounterText,
   SDGAInputSize size = SDGAInputSize.large,   // large 40px / medium 32px
@@ -123,6 +126,8 @@ Key parameters from `const SDGATextField({...})`. Everything else mirrors Flutte
 | `readOnly` | false | |
 | `enabled` (bool?) | null | Overrides `decoration.enabled`. |
 | `obscureText` | false | Requires `maxLines == 1` (assert). There is no built-in show/hide toggle; add one as a `suffixIcon`. |
+| `enableInlinePrediction` (bool?) | null | The platform's inline text prediction (iOS). Also on `SDGATextFormField`. Since 2.0.0. |
+| `scrollPadding` (EdgeInsets) | `EdgeInsets.all(20)` | The room kept around a focused field when it's scrolled into view. The default is enough above a fixed `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar`: the body ends at the top of the bar, or of the keyboard, so a focused field never scrolls behind it. Raise the bottom by a widget's height only when it's drawn over the scroll view (`extendBody: true`, a bar in a `Stack`). Also on `SDGATextFormField`, `SDGANumberInput`/`SDGANumberFormField` (`.amount` too) and the Saudi mobile and IBAN fields. Since 2.0.0. |
 | `maxLines` = 1, `minLines`, `expands` = false | | `expands` needs both line counts to be null. |
 | `maxLength` | null | Shows an `n/max` counter. Going over the limit sets an error state with an empty `errorText`. `SDGATextField.noMaxLength` (-1) shows only the count. |
 | `onChanged`, `onEditingComplete`, `onSubmitted`, `onTap`, `onTapOutside` | | |
@@ -163,7 +168,7 @@ Applies to `SDGATextField`, `SDGATextFormField` and their `SDGAInputDecoration` 
 - Errors go in `errorText` (via `validator` in forms) as text that says how to fix the input, not only a red border. The DGA "success feedback" icon is not exposed by the package.
 - Required states (Default, Hovered, Pressed, Focused, Read-only, Disabled) are built in. Don't remove the focus border; keyboard users need it.
 - Set `keyboardType` (`emailAddress`, `phone`, `number`) and `autofillHints` so the right keyboard opens.
-- **Digits from an Arabic keyboard:** a number pad set to Arabic types ٠-٩, which `FilteringTextInputFormatter.digitsOnly` (or a `[0-9]` filter) silently drops. Put `const SDGAWesternDigitsFormatter()` first in `inputFormatters`: it converts Eastern Arabic, Persian and full-width digits to 0-9 (and `٫` to `.`) as they are typed or pasted and keeps everything else, e.g. `inputFormatters: [const SDGAWesternDigitsFormatter(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)]` for a national ID. `SDGANumberInput`, `SDGAOtpInput` and `SDGAFilterSection.textRange` already convert digits themselves. Fields must be reachable with Tab and Shift+Tab; use `textInputAction: TextInputAction.next` to move through a form.
+- **Digits from an Arabic keyboard:** a number pad set to Arabic types ٠-٩, which `FilteringTextInputFormatter.digitsOnly` (or a `[0-9]` filter) silently drops. Put `const SDGAWesternDigitsFormatter()` first in `inputFormatters`: it converts Eastern Arabic, Persian and full-width digits to 0-9 (and `٫` to `.`) as they are typed or pasted and keeps everything else, e.g. `inputFormatters: [const SDGAWesternDigitsFormatter(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)]` for a national ID. Since 2.0.0, `SDGAInputFormatters.digits(maxLength: 10)` returns that list; for national IDs, mobile numbers and IBANs see §21. `SDGANumberInput`, `SDGAOtpInput` and `SDGAFilterSection.textRange` already convert digits themselves. Fields must be reachable with Tab and Shift+Tab; use `textInputAction: TextInputAction.next` to move through a form.
 - Keep the touch target and text size; don't shrink the field height (see [design-guidelines.md §4.5](design-guidelines.md#45-touch-targets)).
 
 #### DGA usage: multi-line (textarea)
@@ -207,6 +212,25 @@ SDGATextFormField({
 - `reset()` (and `FormState.reset()`) restores `initialValue`, or the controller's text from construction time (also when a `controller` is passed), and then calls `onChanged`.
 - `forceErrorText` shows an error without running the validator, for example a server-side error.
 - In a lazily built `ListView`, pass a `controller` so the text survives scrolling.
+- **Text held by a parent (cubit/bloc), such as a looked-up national ID:** unlike the dropdown, radio, checkbox and number fields, the text field has no `value` that it follows, because the text the user types lives in a `TextEditingController` (with the cursor and selection). As with Flutter's `TextFormField`, own a `controller` in a `State` and set `controller.text` when the cubit emits, for example in a `BlocListener`. `initialValue` applies only when the field is created, and changing the field's `key` instead throws away the user's typing, focus and error.
+
+```dart
+final _idController = TextEditingController();   // in the State; dispose() it
+
+BlocListener<ApplicantCubit, ApplicantState>(
+  listenWhen: (a, b) => a.nationalId != b.nationalId,
+  listener: (context, state) {
+    final id = state.nationalId ?? '';
+    // Skip the user's own typing coming back, which would move the cursor.
+    if (_idController.text != id) _idController.text = id;
+  },
+  child: SDGATextFormField(
+    controller: _idController,
+    decoration: const SDGAInputDecoration(labelText: 'رقم الهوية الوطنية'),
+    onChanged: context.read<ApplicantCubit>().nationalIdChanged,
+  ),
+)
+```
 - `errorBuilder` replaces the validator's error widget (it goes into `decoration.error`). The field keeps its red border and error colours, an `SDGAInputHelper` you return turns red by itself, and the error is still announced. It asserts if combined with `decoration.errorText`.
 
 ```dart
@@ -217,9 +241,11 @@ SDGATextFormField(
     helperText: 'We will send the confirmation here',
   ),
   keyboardType: TextInputType.emailAddress,
+  autofillHints: const [AutofillHints.email],
+  textDirection: TextDirection.ltr,
   autovalidateMode: AutovalidateMode.onUserInteraction,
-  validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
-  onSaved: (v) => _email = v,
+  validator: SDGAValidators.email(context, errorRequiredText: 'Enter your email'), // §21
+  onSaved: (v) => _email = v?.trim(),
 )
 ```
 
@@ -237,7 +263,7 @@ SDGATextFormField(
 
 ## 6. Affixes
 
-Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. Their padding, text and icon size follow `SDGAInputDecoration.size` (§2). In the decoration, `prefixText: 'https://'` creates an `SDGAInputTextAffix` for you. For an amount field, show the Riyal sign as the affix on its left: `SDGAInputAffix(child: Text(SDGARiyal.symbol))` as the `suffix` in Arabic and the `prefix` in English ([actions-and-display.md §28](actions-and-display.md#28-sdgaamount-and-the-riyal-sign)).
+Use these as `decoration.prefix` or `decoration.suffix`. They render as attached boxes with corners rounded on the side next to the field edge, and they flip for RTL. Their padding, text and icon size follow `SDGAInputDecoration.size` (§2). In the decoration, `prefixText: 'https://'` creates an `SDGAInputTextAffix` for you. For an amount field, use `SDGANumberInput.amount` / `SDGANumberFormField.amount` (§19), or `SDGARiyalAffix` below on another field.
 
 ```dart
 enum SDGAInputAffixStyle { solid, subtle }   // solid = neutral background, subtle = transparent
@@ -245,6 +271,8 @@ enum SDGAInputAffixStyle { solid, subtle }   // solid = neutral background, subt
 const SDGAInputAffix({Key? key, required Widget child, bool padded = true, bool center = true,
   SDGAInputAffixStyle style = SDGAInputAffixStyle.solid})
 const SDGAInputTextAffix(String text, {Key? key, SDGAInputAffixStyle style = SDGAInputAffixStyle.solid})
+const SDGARiyalAffix({Key? key, SDGAInputAffixStyle style = SDGAInputAffixStyle.solid,
+  String? semanticsLabel})   // since 2.0.0; default SDGALocalizations: "Saudi riyal" / "ريال سعودي"
 SDGAInputDropdownAffix<T>({Key? key, required String hint, required List<SDGADropdownItem<T>> items,
   Widget? icon, String Function(T?)? customizeSelectionText, T? selectedItem,
   ValueChanged<T?>? onSelected, double? maxTextWidth,
@@ -264,7 +292,20 @@ SDGATextField(decoration: SDGAInputDecoration(
 ))
 ```
 
+**The Riyal sign (`SDGARiyalAffix`, since 2.0.0).** Put `const SDGARiyalAffix()` as the `prefix` (or `suffix`) of any field. It shows the sign (U+20C1, bundled font) and **places itself on the left of the field in both directions**, as SAMA puts the sign left of the number: in Arabic a prefix moves to the suffix side, unless that side already has an affix (then it stays where you put it). Screen readers hear "Saudi riyal" / "ريال سعودي" (`SDGALocalizations.riyalAffixSemanticLabel`), not the symbol; `semanticsLabel` overrides it. Don't write `isRtl ? suffix : prefix` around an `SDGAInputAffix(child: Text(SDGARiyal.symbol))` any more.
+
+```dart
+SDGATextFormField(
+  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+  decoration: const SDGAInputDecoration(
+    label: SDGALabel('المبلغ'),
+    prefix: SDGARiyalAffix(),   // on the left in Arabic and English
+  ),
+)
+```
+
 **Gotchas**
+- `prefixText` and `suffixText` follow the field's `textDirection`. A mobile number field is `SDGATextField(textDirection: TextDirection.ltr, decoration: SDGAInputDecoration(prefixText: '+966'))` (with the digit formatters of [screen-patterns.md](screen-patterns.md)): under Arabic the prefix reads "+966" and sits on the left of the number, so it needs no bidi marks or isolates. Without `textDirection` the field and its affix text follow the screen, and in Arabic `'+966'` shows as "966+" on the right. Next to a `prefixText`/`suffixText`, a `prefix`/`suffix` widget changes sides with it; on their own, `prefix`/`suffix` widgets (the dropdown affix below) stay on the screen's start/end, except `SDGARiyalAffix`, which goes to the left. `SDGANumberInput` keeps all its affixes on the screen's sides.
 - `SDGAInputDropdownAffix` is **controlled only**. It shows `selectedItem`, so you must `setState` inside `onSelected`.
 - Keyboard: with the menu open, Up/Down move a highlight (skipping titles, dividers and disabled items, wrapping), Enter selects and Escape closes; the text field keeps focus.
 - It is disabled when every item is disabled or when the field is disabled.
@@ -469,11 +510,13 @@ const SDGAFileInput<T>.multiple({...same, Widget? icon, required List<SDGAFile<T
 
 const SDGAFile<T>({required T file, required String filename, String? errorMessage,
   bool isUploading = false, double? uploadProgress,   // 0.0-1.0, clamped
-  bool canDelete = true, bool showReuploadButton = true})
+  bool canDelete = true, bool showReuploadButton = true,
+  SDGAFileReupload? reupload})                        // what "Upload again" does in the form field
 const SDGAFile<T>.advanced({required T file, required String filename,
   required SDGAFileState Function(BuildContext) getFileState})   // compute state from context or a provider
 const SDGAFileState({String? errorMessage, bool isUploading = false, double? uploadProgress,
-  bool canDelete = true, bool showReuploadButton = true})
+  bool canDelete = true, bool showReuploadButton = true, SDGAFileReupload? reupload})
+enum SDGAFileReupload { retry, pick }   // retry: onReuploadFile (same file); pick: the field's picker (another file)
 ```
 
 ```dart
@@ -491,6 +534,8 @@ SDGAFileInput<String>.multiple(
 - Setting `onBrowseFile: null` greys the whole control.
 - `.single` swaps the Browse button for the file row once `file` is non-null.
 - When a file has an error and `onReuploadFile` is set (and `showReuploadButton` is true), the re-upload button **replaces** the remove button, except while the file `isUploading` (then the cancel X shows).
+- `SDGAFile.reupload` only matters in `SDGAFileInputFormField`. A plain `SDGAFileInput` calls `onReuploadFile` for every mode; read `file.reupload` there to decide between retrying and asking for another file.
+- `SDGAFile` has no `==`/`hashCode` or `copyWith`: files are compared by identity (`remove`, `indexOf`, the form field's `value`). Keep the same objects in your state.
 - While a file `isUploading`, its X calls `onCancelUpload`, or `onRemoveFile` when that is null. With `onCancelUpload` set, the X shows on uploading files even without `onRemoveFile`; `canDelete: false` still hides it. Set `onCancelUpload` to actually stop the upload (cancel the request), not just drop the row.
 - Status icon: a spinner while `isUploading`, a red icon when there is an `errorMessage`, a green check otherwise.
 - `uploadProgress` adds an `SDGAProgressBar` under the file name: the value and a percentage while `isUploading`, then a full green bar (or red with `errorMessage`) once the upload ends. Set it back to `null` to drop the bar after the upload. Without it, an uploading file shows only the spinner (the DGA default). Screen readers hear the value labelled with the file name.
@@ -501,11 +546,11 @@ SDGAFileInput<String>.multiple(
 **SDGAFileInputFormField** (`lib/src/widgets/inputs/sdga_file_input_form_field.dart`) wraps the input in a `FormField<List<SDGAFile<T>>>` and keeps the files itself:
 
 ```dart
-SDGAFileInputFormField<T>.single({Key? key, SDGAFile<T>? initialValue, required Widget label,
+SDGAFileInputFormField<T>.single({Key? key, SDGAFile<T>? value, SDGAFile<T>? initialValue, required Widget label,
   Widget? helperText, String? browseText,
   FutureOr<SDGAFile<T>?> Function()? pickFile,          // run your picker; null result = cancelled
   /* + the shared parameters below */})
-SDGAFileInputFormField<T>.multiple({Key? key, List<SDGAFile<T>>? initialValue, required Widget label,
+SDGAFileInputFormField<T>.multiple({Key? key, List<SDGAFile<T>>? value, List<SDGAFile<T>>? initialValue, required Widget label,
   Widget? icon, Widget? helperText, String? browseText,
   FutureOr<List<SDGAFile<T>>?> Function()? pickFiles,   // picked files are added after the current ones
   /* + the shared parameters below */})
@@ -539,7 +584,10 @@ SDGAFileInputFormField<Uint8List>.multiple(
 - The remove (and, while uploading, cancel) button removes the file from the field, then calls `onRemoveFile` (or `onCancelUpload`). `.single` replaces its file on each pick.
 - To show upload progress or an upload error on a file, give it `SDGAFile.advanced(getFileState: ...)`, whose state can change without replacing the file. To change the list yourself, call `didChange` through a `GlobalKey<FormFieldState<List<SDGAFile<T>>>>`.
 - `pickFile`/`pickFiles: null` or `enabled: false` disables the input.
-- "Upload again" works out of the box: when `onReuploadFile` is null, the reupload button of a failed file (`errorMessage` set, not uploading, `showReuploadButton: true`) opens `pickFile`/`pickFiles`, and the picked file replaces the failed one at the same position (`.multiple` puts all picked files there), then `onChanged` runs, so start the upload where you start it for the browse button. A cancelled pick keeps the failed file. Pass `onReuploadFile` only to handle it yourself (e.g. retry the same file's upload); then the field opens no picker and changes nothing.
+- "Upload again" works out of the box: when `onReuploadFile` is null, the reupload button of a failed file (`errorMessage` set, not uploading, `showReuploadButton: true`) opens `pickFile`/`pickFiles`, and the picked file replaces the failed one at the same position (`.multiple` puts all picked files there), then `onChanged` runs, so start the upload where you start it for the browse button. A cancelled pick keeps the failed file. Pass `onReuploadFile` only to handle it yourself (e.g. retry the same file's upload); then the field opens no picker (unless the file has `reupload: SDGAFileReupload.pick`) and changes nothing.
+- Choose per file with `reupload:` on the `SDGAFile` (or `SDGAFileState` for `.advanced`): `SDGAFileReupload.retry` for a network failure (calls `onReuploadFile`; no button without it), `SDGAFileReupload.pick` for a wrong type or too large a file (opens the picker even when `onReuploadFile` is set; no button without a picker). `null` keeps the behaviour above.
+- **Files held by a parent (cubit/bloc, a restored draft):** pass `value:` instead of `initialValue:` (asserts if both). A later build with a different `value` (`==` for `.single`, `listEquals` for `.multiple`) replaces the field's files without calling `onChanged` and without counting as user interaction; `null` clears. User changes call `onChanged` and stay until `value` changes; `reset()` returns to the current `value`. Because `SDGAFile` compares by identity, keep the same `SDGAFile` objects in state (don't map them in `build`, or each rebuild replaces the user's files).
+- A pick still open when `value` changes is applied to the new value (added to it, or for `.single`/reupload replacing a file) and calls `onChanged`; a reupload whose failed file left the new `value` is dropped. A pick open during `reset()`, after `enabled: false` or after the field is removed is dropped. While the picker is open, the browse and reupload buttons don't open it again.
 
 #### DGA usage
 
@@ -621,7 +669,9 @@ SDGACheckbox.layout(
 **SDGACheckboxFormField** (`lib/src/widgets/toggleables/sdga_checkbox_form_field.dart`) is a `FormField<bool>` around `SDGACheckbox.layout`, for a checkbox that must be validated, such as accepting the terms. The validator's error is shown as the checkbox's `alertMessage` (error type).
 
 ```dart
-SDGACheckboxFormField({Key? key, bool? initialValue = false,   // null only with tristate
+SDGACheckboxFormField({Key? key,
+  bool? value,                           // held by a parent; followed when it changes
+  bool? initialValue = false,            // null only with tristate; not with value
   ValueChanged<bool?>? onChanged, bool tristate = false, bool readonly = false,
   FocusNode? focusNode, bool autofocus = false, SDGAToggleableStyle style = SDGAToggleableStyle.brand,
   SDGACheckBoxSize size = SDGACheckBoxSize.medium, String? semanticLabel,
@@ -640,18 +690,23 @@ SDGACheckboxFormField(
 )
 ```
 
+- **Agreement right above the actions** (an "I reviewed the offer" checkbox over Reject / Accept): put it in `SDGABottomActionBar(header: SDGACheckboxFormField(...), children: [...])` ([actions-and-display.md §27](actions-and-display.md#27-sdgabottomactionbar)) with the `Form` around the `SDGAScaffold`, and validate in Accept's `onPressed` instead of disabling Accept: the error then shows under the checkbox inside the bar.
+- **Value held by a parent (cubit/bloc):** pass `value: state.agreed` instead of `initialValue`, and report checks in `onChanged`. The field follows `value` when it changes (`!=` the previous one): it takes it like `FormFieldState.setValue`, `null` unchecks it (indeterminate when `tristate`), `onChanged` is not called and it is not user interaction. Use it to uncheck an agreement when another field changes; don't sync with `didChange` after the frame. If the parent doesn't change `value`, the user's choice stays; `reset()` returns to the current `value`.
+
 **SDGACheckboxGroupFormField** (`lib/src/widgets/toggleables/sdga_checkbox_group_form_field.dart`) is a `FormField<Set<T>>` for a multiple-choice question ("select all that apply"): it builds one `SDGACheckbox.layout` per option, with one error for the whole group below them (the same alert row as `SDGARadioGroupFormField`, lined up with the labels).
 
 ```dart
 SDGACheckboxGroupFormField<T>({Key? key,   // not const; extends FormField<Set<T>>
   required List<SDGACheckboxGroupOption<T>> options,   // values must be unique
-  Set<T>? initialValue,                  // null is the same as {}
+  Set<T>? value,                         // held by a parent; followed when its elements change
+  Set<T>? initialValue,                  // null is the same as {}; not with value
   ValueChanged<Set<T>>? onChanged,       // after the field's value changes
   Widget? label, String? labelText,      // the group's label, shown above (only one)
   String? semanticLabel,                 // the group's announced name; defaults to labelText or SDGALabel.text
   String? helperText,                    // help for the whole group, below the label, read as its hint
   bool readonly = false, SDGAToggleableStyle style = SDGAToggleableStyle.brand,
   SDGACheckBoxSize size = SDGACheckBoxSize.medium, bool disableRipple = false,
+  Axis direction = Axis.vertical,        // horizontal: side by side, wrapping
   EdgeInsetsGeometry errorPadding = const EdgeInsets.all(SDGANumbers.spacingXS),
   FormFieldSetter<Set<T>>? onSaved, FormFieldValidator<Set<T>>? validator,
   FormFieldErrorBuilder? errorBuilder,   // replaces the alert row
@@ -675,6 +730,8 @@ SDGACheckboxGroupFormField<Service>(
 - The value is never null: an unmodifiable set in the order of `options`, empty when nothing is checked.
 - Screen readers announce the group by its label (the visible label is not read twice), then each checkbox with its own label and checked state. Tab moves between the checkboxes and Space toggles them.
 - A disabled option (`enabled: false`) keeps its value in the set.
+- `direction: Axis.horizontal` puts a few short options side by side, like `SDGARadioGroupFormField.options` (§12): each as wide as its label, from the start edge, wrapping onto more lines.
+- `value: state.services` follows a parent the same way as `SDGACheckboxFormField`: a set whose elements differ (`setEquals`) replaces the field's value without calling `onChanged`, `null` or `{}` unchecks every option, and `reset()` returns to the current `value`.
 - It takes options rather than checkbox children so the group owns every checkbox's `value` and `onChanged`; for a custom layout of checkboxes, wrap them in your own `FormField<Set<T>>`.
 
 #### DGA usage
@@ -697,7 +754,7 @@ const SDGARadio<T>({Key? key, required T value,
   SDGAToggleableStyle style = SDGAToggleableStyle.brand, bool disableFocusBorder = false,
   RadioGroupRegistry<T>? groupRegistry,   // instead of a RadioGroup ancestor
   bool? enabled,                           // null: enabled when a group (or groupRegistry) exists
-  /* deprecated since 1.2.0: T? groupValue, ValueChanged<T?>? onChanged */})
+  /* groupValue and onChanged were removed in 2.0.0: use a RadioGroup<T> */})
 const SDGARadio<T>.layout({...same, Widget? label, String? labelText, String? helperText,
   String? alertMessage, SDGAAlertType alertType = SDGAAlertType.error})
 
@@ -722,7 +779,7 @@ RadioGroup<Gender>(
 **Keyboard and semantics** (from `RadioGroup`): Tab enters the group on the selected radio (the first one if none) and Tab/Shift+Tab leave it. The arrow keys move selection and focus in reading order, wrap around, and skip disabled and read-only radios. Space selects the focused radio (or clears a `toggleable` one). The group is announced with the radio-group role.
 
 **Gotchas**
-- **Deprecated since 1.2.0:** `SDGARadio.groupValue`/`onChanged`, and `SDGARadioListTile.groupValue`/`onChanged`/`checked`. They still work without a group, but don't use them in new code. When a `RadioGroup<T>` ancestor exists, `SDGARadio` ignores them; `SDGARadioListTile` uses `RadioGroup.groupValue ?? groupValue` and calls both callbacks.
+- **Removed in 2.0.0** (deprecated since 1.2.0): `SDGARadio.groupValue`/`onChanged`, and `SDGARadioListTile.groupValue`/`onChanged`/`checked`. Code that passes them no longer compiles: wrap the radios in a `RadioGroup<T>` (or an `SDGARadioGroupFormField<T>`) that holds the selected value and the `onChanged`. A radio with no group (and no `groupRegistry`) is unselected and disabled.
 - The group's `T` must match the radio's `T` exactly (`RadioGroup<Gender>` + `SDGARadio<Gender>`), or the radio doesn't find the group and renders disabled.
 - `enabled: false` disables one option. `enabled: true` without a group, `groupRegistry` or `onChanged` asserts. `readonly: true` is never interactive.
 - `groupRegistry` takes the place of a `RadioGroup` ancestor, for custom group logic (a `RadioGroupRegistry<T>`).
@@ -732,7 +789,9 @@ RadioGroup<Gender>(
 **SDGARadioGroupFormField** (`lib/src/widgets/toggleables/sdga_radio_group_form_field.dart`) is a `FormField<T>` that puts `child` in a `RadioGroup<T>` holding the field's value, so the radios join `Form` validation. The validator's error is shown once for the group, below `child`, in the same alert style as `SDGARadio.layout`'s `alertMessage`.
 
 ```dart
-SDGARadioGroupFormField<T>({Key? key, required Widget child, T? initialValue,
+SDGARadioGroupFormField<T>({Key? key, required Widget child,
+  T? value,                     // held by a parent; followed when it changes
+  T? initialValue,              // not with value
   ValueChanged<T?>? onChanged,   // after the field's value changes
   Widget? label, String? labelText,   // the group's label above the radios; one of the two
   String? semanticLabel,              // the group's name for screen readers (default: labelText / SDGALabel.text)
@@ -756,7 +815,7 @@ SDGARadioGroupFormField<Delivery>(
 )
 ```
 
-For a plain list of options, `SDGARadioGroupFormField.options` builds the radios for you: one `SDGARadio<T>.layout` per `SDGARadioGroupOption<T>` (`value`, `label`/`labelText`, `helperText`, `enabled = true`; one of `label`/`labelText` required). It takes the same parameters as the default constructor minus `child`, plus `bool readonly = false`, `SDGAToggleableStyle style = SDGAToggleableStyle.brand` and `bool toggleable = false` for every radio. Option values must be unique (asserted).
+For a plain list of options, `SDGARadioGroupFormField.options` builds the radios for you: one `SDGARadio<T>.layout` per `SDGARadioGroupOption<T>` (`value`, `label`/`labelText`, `helperText`, `enabled = true`; one of `label`/`labelText` required). It takes the same parameters as the default constructor minus `child`, plus `bool readonly = false`, `SDGAToggleableStyle style = SDGAToggleableStyle.brand` and `bool toggleable = false` for every radio, and `Axis direction = Axis.vertical`. Option values must be unique (asserted).
 
 ```dart
 SDGARadioGroupFormField<Delivery>.options(
@@ -771,10 +830,79 @@ SDGARadioGroupFormField<Delivery>.options(
 ```
 
 - Prefer `.options` unless you need `SDGARadioListTile`s or a custom layout in `child`.
+- **Side by side:** for a short question (yes/no) pass `direction: Axis.horizontal` to `.options`. Each radio is as wide as its label, they start at the start edge (right in RTL) in a `Wrap` and go onto more lines when there is no room (narrow screens, large text), and a long label wraps inside its radio. The gap is 24 from one label to the next radio (16 between the options plus their 4px focus padding) and 8 between lines, like stacked radios. The error still lines up with the first label; keyboard and screen reader order is the order of `options`. Keep it to 2–3 short options; stack longer ones.
+- **Value held by a parent (cubit/bloc):** pass `value: state.answer` (either constructor) instead of `initialValue`, and report selections in `onChanged`. The field follows `value` when it changes (`!=` the previous one): it takes it like `FormFieldState.setValue`, `null` clears the selection (for example when a toggle elsewhere makes the question moot), `onChanged` is not called and it is not user interaction. If the parent doesn't change `value`, the user's selection stays; `reset()` returns to the current `value`.
 - Don't add your own `RadioGroup` inside `child`; the radios take no `groupValue`/`onChanged`.
 - Give the group its question in `label`/`labelText`, not in an `SDGALabel` above the field: the field's label names the group for screen readers and lines up with the radios. Each radio keeps its own label and helper text (`SDGARadio.layout(labelText:, helperText:)`).
 - `enabled: false` disables every `SDGARadio` and `SDGARadioListTile` in `child` (greyed out, not focusable, announced as disabled), whatever their own `enabled`. To disable only some options, set their own `enabled: false`.
 - The default `errorPadding` lines the message up with `SDGARadio.layout` labels. Under `SDGARadioListTile`s, use `EdgeInsets.symmetric(horizontal: SDGANumbers.spacingMD, vertical: SDGANumbers.spacingXS)`.
+- **Radios in cards** (one option per card, such as choosing a licence or a delivery method with a fee): use `SDGARadioGroupFormField.cards` (since 2.0.0). It builds one `SDGACard.selectable(indicator: SDGASelectableIndicator.radio)` per `SDGARadioCardOption<T>` and makes the cards real members of the `RadioGroup`: Tab goes to the selected card (or the first) and then out of the group, the arrow keys select the next/previous enabled card (wrapping), Space selects the focused card, and screen readers hear radio buttons in a radio group named by `label`. The error starts at the cards' edge.
+
+```dart
+SDGARadioGroupFormField<T>.cards({Key? key,
+  required List<SDGARadioCardOption<T>> options, // values distinct under == (asserted)
+  T? value, T? initialValue, ValueChanged<T?>? onChanged,
+  Widget? label, String? labelText, String? semanticLabel, String? helperText,
+  SDGACardEffect effect = SDGACardEffect.stroke,
+  double spacing = SDGANumbers.spacingMD,
+  EdgeInsetsGeometry errorPadding = const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXS),
+  onSaved, validator, errorBuilder, forceErrorText, bool enabled = true,
+  AutovalidateMode? autovalidateMode, String? restorationId})
+
+SDGARadioCardOption<T>({Key? key, required T value,
+  Widget? title, Widget? description, // one of title, description, semanticLabel (asserted)
+  Widget? icon, Widget? child, Widget? headerAction, bool enabled = true,
+  String? semanticLabel})             // names the radio in place of title and description
+```
+
+```dart
+SDGARadioGroupFormField<Licence>.cards(
+  label: const SDGALabel('نوع الرخصة', required: true),
+  options: [
+    for (final l in Licence.values)
+      SDGARadioCardOption(value: l, title: Text(l.label), description: Text(l.description)),
+  ],
+  validator: (v) => v == null ? 'الرجاء اختيار نوع الرخصة' : null,
+)
+```
+
+  `value`/`initialValue`/`onChanged` work as in the default constructor (follow a cubit's value). `SDGARadioCardOption.child` (a fee, tags) is part of the card's radio node, so it mustn't hold buttons or links: put a "View details" `SDGALink` (or a small subtle `SDGAButton`) in `headerAction`. It sits at the end of the title row, before the radio, and keeps its own tap, focus (Tab: selected card, then its action) and link/button node; tapping it doesn't select the card (see `SDGACard.selectable` `headerAction` in actions-and-display.md). With an action, the radio node is named by `title` and `description` only. `title` is optional when there is a `description` (a contract with no number): the description then comes first, beside the radio, and names the card for screen readers. `key` goes on the option's `SDGACard`, so widget tests can keep `find.byKey(ValueKey(...))`. Options built from data that may have no text: give `semanticLabel` a fallback (`item.title ?? 'الخيار ${i + 1} من ${items.length}'`), never `description: Text('')`, which leaves the radio unnamed. Option values must be distinct under `==` (the group selects by `==`): a data class whose `==` compares one nullable or non-unique id makes two options equal and fails the assert, so use the item itself or a unique key as the value. `enabled: false` on the field or an option disables the cards.
+
+```dart
+SDGARadioCardOption<Licence>(
+  key: ValueKey(licence.id),
+  value: licence,
+  title: licence.number != null ? Text(licence.number!) : null,
+  description: Text(licence.activity),
+  headerAction: SDGALink(
+    onPressed: () => _showLicence(licence),
+    child: const Text('عرض التفاصيل'),
+  ),
+)
+```
+- **Custom radio cards** (a layout `.cards` doesn't cover): make each option an `SDGACard.selectable(indicator: SDGASelectableIndicator.radio, ...)` (not an `SDGARadio.layout` inside an `SDGACard`) and read the group's `groupValue`/`onChanged` with `RadioGroup.maybeOf<T>(context)` in a `Builder` inside `child`. The card is announced as a radio button, tapping the selected card does nothing, and the cards are disabled with the field (`enabled: false`); the arrow keys don't move between such cards. Use `errorPadding: EdgeInsets.symmetric(vertical: SDGANumbers.spacingXS)`: the error row starts at the cards' edge (its icon is centred in a 32px box, so it sits 4px in).
+
+```dart
+SDGARadioGroupFormField<Licence>(
+  label: const SDGALabel('نوع الرخصة', required: true),
+  errorPadding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingXS),
+  validator: (v) => v == null ? 'الرجاء اختيار نوع الرخصة' : null,
+  child: Builder(builder: (context) {
+    final group = RadioGroup.maybeOf<Licence>(context)!;
+    return Column(spacing: SDGANumbers.spacingMD, children: [
+      for (final l in Licence.values)
+        SDGACard.selectable(
+          indicator: SDGASelectableIndicator.radio,
+          effect: SDGACardEffect.stroke,
+          title: Text(l.label),
+          description: Text(l.description),
+          isSelected: group.groupValue == l,
+          onSelectionChanged: (_) => group.onChanged(l),
+        ),
+    ]);
+  }),
+)
+```
 
 #### DGA usage
 
@@ -852,7 +980,7 @@ const SDGARadioListTile<T>({Key? key, required T value, bool toggleable = false,
   Widget? leading, Widget? title, Widget? subtitle, ...focus params,
   SDGAToggleableStyle style = SDGAToggleableStyle.brand,
   bool? enabled,                     // null: enabled inside a RadioGroup<T>
-  /* deprecated since 1.2.0: T? groupValue, ValueChanged<T?>? onChanged, bool get checked */})
+  /* groupValue, onChanged and checked were removed in 2.0.0: use a RadioGroup<T> */})
 const SDGASwitchListTile({Key? key, required bool value, required ValueChanged<bool>? onChanged,
   Widget? leading, Widget? title, Widget? subtitle, ...focus params,
   WidgetStatesController? statesController})
@@ -928,7 +1056,7 @@ Every field type has a form field that joins `Form` validation and shows its err
 | `SDGAOtpInput` | `SDGAOtpFormField` (§20) | `String` | decoration `errorText` |
 | date (tap to pick, Gregorian or Hijri) | `SDGADatePickerFormField<T>` ([dates.md §7](dates.md#7-date-form-fields-sdgadatepickerformfield-and-sdgainputdatepickerformfield)) | `T` (`DateTime` or `HijriDateTime`) | decoration `errorText` |
 
-All of them extend `FormField` and take `initialValue`, `validator`, `onSaved`, `errorBuilder`, `forceErrorText`, `enabled`, `autovalidateMode` and `restorationId` like Flutter's `FormField`, and `FormState.reset()` puts `initialValue` back on screen. The exception is `SDGADatePickerFormField`: it takes `initialDate` instead of `initialValue` and has no `restorationId`. When the date lives in a cubit or bloc, pass it as `value:` instead of `initialDate` (not both) rather than calling `didChange` after the frame: the field follows `value` when it changes (compared with `==`, null included), without calling `onChanged` or counting as a user interaction, keeps a picked date until `value` changes again, and `reset()` returns to the current `value`. Its value may be outside `firstDate`–`lastDate` (an old record is shown and validated as is; the picker then opens on the closest date it accepts). `readOnly: true` shows the value like a read-only text field: focusable and read by screen readers (not as a button), still validated and saved, never opens the picker. Both `value` and `readOnly` are on `SDGADatePickerFormField.hijri` too, and `SDGADropdownFormField` (`value`) and `SDGAMultiselectDropdownFormField` (`value` list) follow a parent the same way (§7).
+All of them extend `FormField` and take `initialValue`, `validator`, `onSaved`, `errorBuilder`, `forceErrorText`, `enabled`, `autovalidateMode` and `restorationId` like Flutter's `FormField`, and `FormState.reset()` puts `initialValue` back on screen. The exception is `SDGADatePickerFormField`: it takes `initialDate` instead of `initialValue` and has no `restorationId`. When the date lives in a cubit or bloc, pass it as `value:` instead of `initialDate` (not both) rather than calling `didChange` after the frame: the field follows `value` when it changes (compared with `==`, null included), without calling `onChanged` or counting as a user interaction, keeps a picked date until `value` changes again, and `reset()` returns to the current `value`. Its value may be outside `firstDate`–`lastDate` (an old record is shown and validated as is; the picker then opens on the closest date it accepts); `validateRange: SDGADateRangeCheck.both` makes such a value (or one `selectableDayPredicate` refuses) fail with `errorInvalidText` or a localized "Choose a date between … and …." before `validator` runs; `.first`/`.last` check one end only ("… on or after …." / "… on or before …."), e.g. `.last` for a birth date that must not be after today. `readOnly: true` shows the value like a read-only text field: focusable and read by screen readers (not as a button), still validated and saved, never opens the picker. Both `value` and `readOnly` are on `SDGADatePickerFormField.hijri` too, and `SDGADropdownFormField` (`value`) and `SDGAMultiselectDropdownFormField` (`value` list) follow a parent the same way (§7), as do `SDGARadioGroupFormField` (§12), `SDGACheckboxFormField` and `SDGACheckboxGroupFormField` (§11), `SDGAFileInputFormField` (§9) and, since 2.0.0, `SDGANumberFormField` (§19).
 
 **Invalid without a message.** A validator that returns an empty string (`''`) marks the field invalid (`FormState.validate()` is false, the field shows its error state: a red border on inputs and the file input, the helper text hidden) but shows **no message and leaves no space for one**. Use it when the message is shown elsewhere: a file row that already shows its own `errorMessage`, a group of fields with one message under the last, a summary above the form. Don't use `errorBuilder: (_, _) => const SizedBox.shrink()` for this. An `errorBuilder` still gets the empty string, so it decides what to show.
 
@@ -936,15 +1064,30 @@ For anything else (a slider, a rating bar, a custom layout of checkboxes), wrap 
 
 `SDGAInputDatePickerFormField` (a typed date) follows Flutter's `InputDatePickerFormField` instead: `initialDate`, `onDateSaved`, `errorFormatText`, `errorInvalidText`.
 
-`FormState.validate()` shows every error but doesn't scroll. On a long form, bring the first invalid field into view: `validateGranularly()` validates like `validate()` and returns the failing fields in the order they were first built (top to bottom in a `SingleChildScrollView` column; a lazy `ListView` only knows the fields it has built).
+**Validate and reveal** (since 2.0.0). `FormState.validate()` shows every error but doesn't scroll. On any form that can be longer than the screen, submit with `validateAndReveal()` instead: it validates like `validate()`, returns the same bool, and brings the first invalid field to the user.
 
 ```dart
-final Set<FormFieldState<Object?>> invalid = _formKey.currentState!.validateGranularly();
-if (invalid.isNotEmpty) {
-  Scrollable.ensureVisible(invalid.first.context, alignment: 0.1, duration: const Duration(milliseconds: 300));
-  return;
+// extension SDGAFormStateReveal on FormState
+bool validateAndReveal({
+  Duration duration = const Duration(milliseconds: 300), // Duration.zero jumps
+  Curve curve = Curves.easeInOut,
+  bool focus = true,                                     // false: don't open the keyboard
+})
+```
+
+```dart
+void _submit() {
+  if (!_formKey.currentState!.validateAndReveal()) return; // scrolled to and focused
+  _formKey.currentState!.save();
+  // send …
 }
 ```
+
+- **Which field:** the first invalid one in the order `validateGranularly()` gives (the order the fields were first built: top to bottom in a column), preferring a field inside a scroll view over one outside it. So with the `Form` around an `SDGAScaffold` whose fixed `SDGABottomActionBar` has a consent checkbox in its `header`, an invalid field in the content is revealed first (the checkbox is always on screen and shows its own error). A lazy list (`ListView.builder`, `SDGAPageBody.builder`) only validates the fields it has built.
+- **Scrolling:** after the next frame (once the error texts are laid out), every scroll view around the field scrolls just enough to show the whole field (label, input and error) with 24 px to spare; a field already in view doesn't move, a field taller than the view shows its top. Works in `SDGAPageBody` (all constructors), `SingleChildScrollView`, `ListView`, `CustomScrollView` and a modal's scroll view. Pinned slivers (a pinned `SliverAppBar`) are taken into account; the `SDGAPageBody.header` and a fixed `SDGABottomActionBar` are outside the scroll view and never cover it.
+- **Focus:** once the scroll ends, the field's first focusable control gets the focus: the text input of text, number, OTP and typed date fields (the keyboard opens), the first radio or checkbox of a group, the dropdown, the file input's button. Pass `focus: false` to only scroll.
+- **Screen readers:** the `Form` itself announces the first error message on platforms that support announcements (iOS, web, desktop), and on Android the SDGA error texts are live regions, so `validateAndReveal` adds no announcement of its own. Keep error messages self-explanatory ("الرجاء إدخال رقم الهوية الوطنية"), since they are heard without the label.
+- It runs the validators of hidden fields too (see "Hidden fields still validate" below); a multi-step form validates only the current step's `Form`.
 
 ```dart
 // Delivery is an enum with a `label` getter; _pickFiles runs your file picker and
@@ -975,7 +1118,8 @@ class _SignupFormState extends State<SignupForm> {
   }
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
+    // validate() plus: scroll to the first invalid field and focus it.
+    if (_formKey.currentState!.validateAndReveal()) {
       _formKey.currentState!.save();
       // send _name.text, _city, _delivery, _documents
     }
@@ -1045,6 +1189,8 @@ class _SignupFormState extends State<SignupForm> {
 ```
 
 Notes on the recipe:
+- **`Form` around the scaffold when the submit button is in a fixed bar.** An `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar` is outside `body`, so a `Form` in `body` doesn't cover a field in the bar's `header` (a consent checkbox), and a button there can't reach the form through `Form.of(context)`. Wrap the whole `SDGAScaffold` in the `Form` (`Form(key: _formKey, child: SDGAScaffold(body: ..., bottomNavigationBar: SDGABottomActionBar(...)))`) and validate with `_formKey.currentState!.validate()`. With the actions at the end of the content (`SDGAPageBody(actions:, actionsHeader:)`), a `Form` in `body` is enough.
+- **Hidden fields still validate.** `FormState.validate()` runs the validator of every field in the tree, including fields that are built but not shown: the previous or next step kept by an `AnimatedSwitcher`, `AnimatedCrossFade` or cross-fade during or after its animation, an `IndexedStack`, `Offstage`, `Visibility(maintainState: true)` or the pages a `PageView` keeps alive. A multi-step form under one `Form` then fails on a step the user can't see. Build only the current step (`switch (_step) { ... }` as the child, with a `ValueKey(_step)` when an `AnimatedSwitcher` fades between them, and keep the answers in the screen's state), or make the hidden steps' validators return null (`validator: (v) => _step != 1 ? null : ...`), or give each step its own `Form` and validate only the current one.
 - `SDGANumbers` spacing tokens: XS = 4, SM = 6, MD = 8, LG = 12, XL = 16, 2XL = 20, 3XL = 24. Use them for gaps between fields.
 - `FormState.reset()` resets every field above, on screen too. (If you wrap a bare `SDGADropdownInput` in your own `FormField`, drive it with `value: state.value`, not `initialSelection`, or reset won't clear it.)
 - For a server-side error on any of these fields, pass `forceErrorText:`.
@@ -1129,10 +1275,10 @@ SDGARangeSlider(
 - It fills the width it's given, like a `TextField`, so it needs a bounded width (not directly in a `Row` without `Expanded`). The touch row is 24 px tall.
 - Flutter's `Slider`/`RangeSlider` need a `Material` ancestor (a `Scaffold` is enough), as in §1.
 - RTL: the track, thumbs and arrow keys follow `Directionality`; in Arabic the minimum is on the right and the right arrow decreases.
-- Keyboard: `SDGASlider` uses `Slider`'s own focus and arrow-key handling (`focusNode`, `autofocus`). Flutter's `RangeSlider` doesn't handle arrow keys, so `SDGARangeSlider` adds them: each thumb is its own Tab stop, the arrows move the focused thumb by one division (or 5% / 10% on Apple platforms when continuous), and the thumbs stop where they meet. `SDGARangeSlider` has no `focusNode` or `autofocus`. Home, End, Page Up and Page Down are not handled by either.
+- Keyboard: `SDGASlider` uses `Slider`'s own focus and arrow-key handling (`focusNode`, `autofocus`). `SDGARangeSlider` uses `material_ui`'s `RangeSlider` key handling: each thumb is its own Tab stop, the arrows move the focused thumb by one division (or 5% when continuous, 10% on iOS), and the thumbs stop where they meet; under `NavigationMode.directional` (TV, D-pad) the arrows move focus until Enter starts editing. A keyboard or screen-reader change calls `onChangeStart`, `onChanged` and `onChangeEnd`, like a drag, so a filter applied in `onChangeEnd` sees it. `SDGARangeSlider` has no `focusNode` or `autofocus`. Home, End, Page Up and Page Down are not handled by either.
 - The focus ring (2 px, black token) and hover halo appear in keyboard/mouse highlight mode only, not after touch.
 - Every shape is custom, so the slider looks the same under Material 2, Material 3 and `year2023: false`. Theme `SliderThemeData` overrides from the app are replaced by the package's.
-- No parameter needs a Flutter newer than the package minimum (3.41).
+- No parameter needs a Flutter newer than the package minimum (3.50).
 
 #### DGA usage
 
@@ -1148,7 +1294,7 @@ DGA "Slider".
 
 ## 19. SDGANumberInput and SDGANumberFormField
 
-Use it for an exact number the user types or nudges up and down: a quantity, a number of guests, an age, a count of dependants. It is an `SDGATextField` with a + button as the prefix and a - button as the suffix. Both follow the reading direction, so in Arabic the + button is on the right. `SDGANumberFormField` wraps it in a `FormField<num>`, the way `SDGATextFormField` wraps `SDGATextField` (its source is derived from Flutter's `TextFormField`). Source: `lib/src/widgets/inputs/sdga_number_input.dart` and `sdga_number_form_field.dart`.
+Use it for an exact number the user types or nudges up and down: a quantity, a number of guests, an age, a count of dependants. It is an `SDGATextField` with a + button as the prefix and a - button as the suffix, as in the DGA design. Both follow the reading direction, so Arabic shows "− 2 +" (+ on the right) and English "+ 2 −" (+ on the left). This order is DGA's, not a bug: don't swap the buttons for English. `SDGANumberFormField` wraps it in a `FormField<num>`, the way `SDGATextFormField` wraps `SDGATextField` (its source is derived from Flutter's `TextFormField`). Source: `lib/src/widgets/inputs/sdga_number_input.dart` and `sdga_number_form_field.dart`.
 
 ```dart
 const SDGANumberInput({Key? key,
@@ -1166,21 +1312,44 @@ const SDGANumberInput({Key? key,
   bool showButtons = true,
   SDGAInputAffixStyle? buttonStyle,         // null => subtle for filledLighter, solid otherwise
   String? increaseButtonLabel,              // default SDGALocalizations: "Increase" / "زيادة"
-  String? decreaseButtonLabel})             // default "Decrease" / "إنقاص"
+  String? decreaseButtonLabel,              // default "Decrease" / "إنقاص"
+  bool groupDigits = false,                 // since 2.0.0: "1,234,567" as the user types
+  EdgeInsets scrollPadding = const EdgeInsets.all(20.0)})   // since 2.0.0; see §4
+
+// Since 2.0.0: an amount in Saudi riyals. The Riyal sign on the left (both
+// directions), groupDigits on, no step buttons, step 1.
+const SDGANumberInput.amount({Key? key, num? value, ValueChanged<num?>? onChanged,
+  ValueChanged<num?>? onSubmitted, num? min = 0, num? max, int decimalPlaces = 2,
+  SDGAInputDecoration decoration = const SDGAInputDecoration(),   // no prefix/suffix (assert)
+  bool? enabled, bool readOnly = false, FocusNode? focusNode, bool autofocus = false,
+  TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
+  EdgeInsets scrollPadding = const EdgeInsets.all(20.0)})
 
 SDGANumberFormField({Key? key,              // not const; extends FormField<num>
-  num? initialValue, ValueChanged<num?>? onChanged, ValueChanged<num?>? onSubmitted,
+  num? value,                               // held by a parent; followed when it changes (2.0.0)
+  num? initialValue,                        // assert: not together with value
+  ValueChanged<num?>? onChanged, ValueChanged<num?>? onSubmitted,
   num? min, num? max, num step = 1, int decimalPlaces = 0,
   SDGAInputDecoration decoration = const SDGAInputDecoration(),
   bool? enabled, bool readOnly = false, FocusNode? focusNode, bool autofocus = false,
   TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
   bool showButtons = true, SDGAInputAffixStyle? buttonStyle,
   String? increaseButtonLabel, String? decreaseButtonLabel,
+  bool groupDigits = false,                // since 2.0.0
+  EdgeInsets scrollPadding = const EdgeInsets.all(20.0),   // since 2.0.0
   FormFieldSetter<num>? onSaved, FormFieldValidator<num>? validator,
   FormFieldErrorBuilder? errorBuilder,     // assert: not together with decoration.errorText
   String? forceErrorText,
   AutovalidateMode? autovalidateMode,      // null -> AutovalidateMode.disabled
   String? restorationId})
+
+// Since 2.0.0: the form field of SDGANumberInput.amount. Same params as
+// SDGANumberInput.amount plus value/initialValue, onSaved, validator,
+// errorBuilder, forceErrorText, autovalidateMode, restorationId.
+// No controller: the field holds a num, not text. Set it from outside
+// through value (a parent's state or a cubit), and read it in onChanged
+// or onSaved.
+SDGANumberFormField.amount({...})
 
 enum SDGAInputAffixStyle { solid, subtle }
 ```
@@ -1188,12 +1357,13 @@ enum SDGAInputAffixStyle { solid, subtle }
 | Param | Notes |
 |---|---|
 | `value` / `onChanged` | The field keeps its own value, starting from `value`, and reports every change. When the parent passes a different `value`, the field shows it and replaces what was typed. So it works with a parent that stores the value and without one. |
-| `min` / `max` | The buttons and arrow keys never step past them, and the button that would is disabled. A typed number is reported as typed (it can be out of range) and is clamped when the field loses focus or is submitted; `onChanged` fires again if clamping changed it. A minus sign can only be typed when `min` is null or negative. |
+| `min` / `max` | The buttons and arrow keys never step past them, and the button that would is disabled. A typed number is reported as typed (it can be out of range) and is clamped when the field loses focus or is submitted; `onChanged` fires again if clamping changed it. So a button that reads the value while the field still has focus ("Go" in a dialog) can get an out-of-range number: clamp it there, or check `min`/`max` in `SDGANumberFormField.validator`. A minus sign can only be typed when `min` is null or negative. |
 | `step` | What one button press or arrow key adds or subtracts. From an empty field, a step starts at 0 and is clamped into `min`..`max`. |
 | `decimalPlaces` | 0 accepts whole numbers and reports `int`s. A positive value accepts up to that many digits after the separator, reports `double`s rounded to that many places, and pads the text to exactly that many places on blur (`2.5` → `2.50`). |
 | `decoration` | Label, hint, helper and error as for any input (§2). It must not have `prefix`, `prefixText`, `suffix` or `suffixText` while `showButtons` is true (assert); the buttons take those places. |
 | `readOnly` | Focusable and selectable, but typing, the buttons and the arrow keys do nothing. The buttons keep their normal look, as in DGA. |
 | `showButtons` | `false` hides both buttons; the arrow keys still step. |
+| `groupDigits` | Since 2.0.0. Groups the whole part in thousands with commas as the user types and after blur ("1,234,567.5"); the caret stays after the digit just typed, and a backspace over a comma deletes the digit before it. The commas are display only: `onChanged` gets the number. A typed `,` is still the decimal point; a pasted "1,234" is read as grouped. |
 | `buttonStyle` | `solid` buttons are filled with `buttons.backgroundNeutralDefault`; `subtle` ones have no fill. Hover and press use `buttons.backgroundNeutralHovered` / `backgroundNeutralPressed`. |
 
 ```dart
@@ -1224,7 +1394,21 @@ SDGANumberFormField(
   onSaved: (v) => _guests = v,
 )
 
-// An amount with two decimals, stepping by 0.25
+// An amount of money (since 2.0.0): "⃁ 75,000.00", sign on the left in Arabic too.
+SDGANumberFormField.amount(
+  decoration: const SDGAInputDecoration(label: SDGALabel('المبلغ', required: true)),
+  validator: (v) => v == null || v == 0 ? 'أدخل المبلغ' : null,
+  onSaved: (v) => _amount = v,   // a double, or an int with decimalPlaces: 0
+)
+
+// Whole riyals for an API that takes a string: no decimals, then the int's text.
+SDGANumberFormField.amount(
+  decimalPlaces: 0,
+  decoration: const SDGAInputDecoration(label: SDGALabel('المبلغ', required: true)),
+  onSaved: (v) => _request.amount = v?.toInt().toString(), // "75000"
+)
+
+// A number with two decimals, stepping by 0.25
 SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
   decoration: const SDGAInputDecoration(labelText: 'عدد الساعات'),
   onChanged: (v) => setState(() => _hours = v))
@@ -1238,13 +1422,25 @@ SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
 - Keyboard: while the field has focus, Up and Down step the value (also through the bounds rule). The buttons are not in the Tab order and tapping one doesn't move the focus, like a native spin button. Enter submits and clamps.
 - Semantics: the text field's node gets `onIncrease` / `onDecrease` (with the next and previous values), so screen readers can adjust it like a slider (swipe up/down on Android). Each button is labelled ("Increase" / "Decrease", or "زيادة" / "إنقاص" when the app locale is Arabic); pass `increaseButtonLabel` / `decreaseButtonLabel` to be specific ("زيادة عدد المرافقين").
 - Layout: at `SDGAInputSize.large` (the default) the field is 40 px high with 56×40 px buttons and 24 px icons; at `medium` it is 32 px high with 44×32 px buttons and 20 px icons. Like any text field it needs a bounded width and a `Material` ancestor (§1).
-- `SDGANumberFormField.reset()` restores `initialValue` and then calls `onChanged`, as `SDGATextFormField` does. Without a `Form`, use a `GlobalKey<FormFieldState<num>>`.
+- `SDGANumberFormField.reset()` restores `initialValue` (or the current `value`) and then calls `onChanged`, as `SDGATextFormField` does. Without a `Form`, use a `GlobalKey<FormFieldState<num>>`.
+- **Number held by a parent (cubit/bloc):** pass `value: state.guests` to `SDGANumberFormField` instead of `initialValue` (asserts if both), and report changes in `onChanged`. The field follows `value` when it changes (`!=` the previous one): it takes it like `FormFieldState.setValue`, rounded to `decimalPlaces` like `initialValue` (not clamped to `min`/`max`, so the validator can report it), and the input shows it in place of the typed text; `null` empties it. `onChanged` is not called and it is not user interaction. If the parent doesn't change `value`, what the user typed stays; `reset()` returns to the current `value`. Don't swap the field's `key` or call `didChange` after the frame for this.
+- **With a bloc or cubit, no controllers:** the number fields, the date and dropdown fields, the radio, checkbox and file fields all take `value:`. Drive them from the state and drop the `TextEditingController`s and any "sync the controllers after the server fills a value" code:
+  ```dart
+  BlocBuilder<SalaryCubit, SalaryState>(
+    builder: (context, state) => SDGANumberFormField.amount(
+      value: state.salary,                                    // filled by GOSI, or typed
+      onChanged: (v) => context.read<SalaryCubit>().salaryChanged(v),
+      decoration: const SDGAInputDecoration(label: SDGALabel('الراتب', required: true)),
+    ),
+  )
+  ```
+  A new `value` that equals what the user typed doesn't replace their text (no cursor jump while typing), and a different one replaces it: the user's edits survive the state echoing them back, and a value set by the bloc shows at once.
 - `errorBuilder` and `forceErrorText` work as in `SDGATextFormField` (§5). A custom `decoration.error` wins over the validator's text.
 
 #### DGA usage
 
 DGA "Number Input".
-- Use it when the user needs an exact number in a small or bounded range and adjusting by a fixed step helps (quantity, number of guests, years of experience). For an approximate value where the position matters (a distance radius, a price range), use `SDGASlider` / `SDGARangeSlider` (§18). For numbers that are really identifiers (national ID, phone, IBAN), use `SDGATextField` / `SDGATextFormField` with `keyboardType: TextInputType.number`; +/- steps make no sense there. For a verification code or a PIN, use `SDGAOtpInput` / `SDGAOtpFormField` (§20). For a large unbounded amount, a plain text field with a currency suffix (§6) is often clearer.
+- Use it when the user needs an exact number in a small or bounded range and adjusting by a fixed step helps (quantity, number of guests, years of experience). For an approximate value where the position matters (a distance radius, a price range), use `SDGASlider` / `SDGARangeSlider` (§18). For numbers that are really identifiers (national ID, phone, IBAN), use `SDGATextField` / `SDGATextFormField` with `keyboardType: TextInputType.number`; +/- steps make no sense there. For a verification code or a PIN, use `SDGAOtpInput` / `SDGAOtpFormField` (§20). For an amount of money, use `SDGANumberInput.amount` / `SDGANumberFormField.amount` (no step buttons, the Riyal sign as the affix, grouped thousands).
 - Anatomy: label → `decoration.label`/`labelText`; input field → the typed text; increment (+) and decrement (-) buttons → built in (`showButtons`); placeholder → `hintText` (an example such as "0", not a label); helper text → `helperText`, used to state the allowed range ("من ١ إلى ٨").
 - Set `step` to the increment DGA describes (+1 by default); use `decimalPlaces` only when fractions are meaningful.
 - States: Default, Hovered, Pressed and Focused are built in; Read-only → `readOnly: true`; Disabled → `enabled: false`. The error state comes from `errorText` or, in a form, `validator`.
@@ -1347,9 +1543,166 @@ SDGAOtpFormField(
 - Semantics: one text field, labelled with `semanticLabel` / `labelText` / "Verification code" and with the hint "6 digits" ("6 أرقام"), from `SDGALocalizations.otpInputLabel` and `otpInputDigitCount`. The cells themselves are hidden from screen readers. An error marks the field invalid and the error text is a live region, as for text fields.
 - `SDGAOtpFormField`: its value is the code the cells show, so an `initialValue` (or controller text) like "١٢٣٤٥" with `length: 4` gives `1234` to the validator and `onSaved`. `reset()` restores that initial value and then calls `onChanged`. With a `restorationId`, the code is restored with the app (in a restoration scope). Changes made through its `controller` (such as `clear()`) update the form value. `errorBuilder` and `forceErrorText` work as in `SDGATextFormField` (§5).
 
+**Resend countdown: `SDGAOtpResend`** (since 2.0.0). Put it under the code field: "Resend code in 0:45" ("إعادة إرسال الرمز بعد 0:45"), then a small `SDGALink` "Resend code" ("إعادة إرسال الرمز"). Don't build it with a `Timer`.
+
+```dart
+const SDGAOtpResend({Key? key,
+  required FutureOr<bool> Function()? onResend, // true: sent, count down again; false: keep the link; null: link disabled
+  SDGAOtpResendController? controller,          // not both with duration
+  Duration? duration,                           // without a controller; default 60 s, starts when first built
+  String? resendLabel,                          // default SDGALocalizations.otpResendLabel
+  String Function(String time)? countdownLabel, // gets 'm:ss'; default SDGALocalizations.otpResendCountdown
+  TextAlign textAlign = TextAlign.start})       // center under a centered SDGAOtpInput; not justify
+static String SDGAOtpResend.formatTime(Duration remaining)   // '0:45', '1:05', Western digits
+
+SDGAOtpResendController({Duration duration = const Duration(seconds: 60), bool start = true})
+  Duration get remaining; bool get canResend;
+  void restart([Duration? duration]);   // count down again (another duration, e.g. what the server says)
+  void stop();                          // resend available now
+  // a ChangeNotifier: dispose() it
+```
+
+```dart
+SDGAOtpInput(controller: _code, textAlign: TextAlign.center, /* … */),
+const SizedBox(height: SDGANumbers.spacingXL),
+SDGAOtpResend(
+  textAlign: TextAlign.center,
+  onResend: () async {
+    final bool sent = await cubit.sendCode();
+    if (!context.mounted) return false;
+    showSDGANotificationToast(context: context, toast: /* "تم إرسال رمز جديد" or the error */);
+    if (sent) _code.clear();
+    return sent;
+  },
+)
+```
+
+- **Countdown:** starts when the widget is first built (the code was just sent), for `duration`; without a controller, a widget built again (the step shown again) starts again. Use a controller (created with the screen state, disposed with it) to restart it from outside, set a wait the server returns (`restart(Duration(seconds: retryAfter))`), or start ready (`start: false`). The time follows the wall clock, so it keeps its pace while the app is in the background.
+- **Tap:** calls `onResend`; while a returned future is pending the link is disabled, so the code isn't requested twice. Return `false` (not throw) when the code wasn't sent: the link stays for another try. Say what happened with a toast either way.
+- **Screen readers:** the countdown text isn't announced every second (it is read when the user reaches it). When the link becomes available, "You can resend the code now" / "يمكنك الآن إعادة إرسال الرمز" (`SDGALocalizations.otpResendAvailableAnnouncement`) is announced politely; on Android the link is a polite live region instead.
+- Texts: `SDGALocalizations.otpResendLabel`, `otpResendCountdown(time)`, `otpResendAvailableAnnouncement` in English and Arabic; override per widget with `resendLabel`/`countdownLabel`, or app-wide in an `SDGALocalizations` subclass.
+
 #### Usage
 
-- Say where the code was sent above the field (a heading and the masked destination, see screen-patterns.md §3), and offer a resend action with a countdown below it.
+- Say where the code was sent above the field (a heading and the masked destination, see screen-patterns.md §3), and offer a resend action with a countdown below it (`SDGAOtpResend`).
 - Error: say what to do ("الرمز غير صحيح. تحقق منه وحاول مرة أخرى."), clear the error as soon as the user edits the code, and don't clear the digits unless the code expired. After several failures, say how long to wait (DGA wording rules in §17).
 - Don't set a short timeout on the screen without warning, and don't move the focus away when the code is complete; let `onCompleted` submit, and keep the Verify button for corrections.
 - Accessibility: the field is one control with one label, so give it a visible label or a heading right above it. Keep `AutofillHints.oneTimeCode` for SMS codes (WCAG 2.2 accessible authentication: the user doesn't have to transcribe the code).
+
+## 21. Saudi inputs: national ID, mobile and IBAN
+
+E-mail: `SDGAValidators.email` is here too.
+
+**Validating elsewhere** (in a bloc, with your own messages such as "wrong length" vs "not a mobile number"): pass the message as `forceErrorText` on `SDGASaudiMobileFormField`/`SDGASaudiIbanFormField`. The fields' built-in check runs only when the `Form` (or the field) validates, so outside a `Form`, or without `autovalidateMode`, it stays quiet and doesn't compete with yours.
+
+Since 2.0.0. Formatters, validators and two ready-made form fields for the Saudi values most services ask for. All of them accept Eastern Arabic digits (٠-٩) and give Western digits. Sources: `lib/src/widgets/inputs/sdga_input_formatters.dart`, `sdga_validators.dart`, `sdga_saudi_form_fields.dart`.
+
+```dart
+// Formatters
+static List<TextInputFormatter> SDGAInputFormatters.digits({int? maxLength})
+  // [SDGAWesternDigitsFormatter(), FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(maxLength)?]
+const SDGASaudiMobileFormatter()        // "5X XXX XXXX" after a +966 prefix; drops a leading 0 and a pasted +966/00966/966; 9 digits max
+static String SDGASaudiMobileFormatter.format(String text)      // '0501234567' -> '50 123 4567' (for controller text)
+static String? SDGASaudiMobileFormatter.canonical(String text)  // E.164 '+966501234567', or null when not a valid mobile
+static String? SDGASaudiMobileFormatter.local(String text)      // '0501234567', or null when not a valid mobile
+const SDGASaudiIbanFormatter()          // 'SA03 8000 0000 6080 1016 7519': upper case, groups of 4, SA added to bare digits, 24 chars max
+static String SDGASaudiIbanFormatter.format(String text)
+static String? SDGASaudiIbanFormatter.canonical(String text)    // 'SA0380000000608010167519', or null when not a valid IBAN
+static String? SDGASaudiIbanFormatter.bankCode(String text)     // 'SA03 80…' -> '80' (SAMA bank code), null before 6 characters; not validated
+
+// Validators: FormFieldValidator<String>; call them in build (they read SDGALocalizations from context)
+static FormFieldValidator<String> SDGAValidators.nationalId(BuildContext context,
+    {SDGASaudiIdType type = SDGASaudiIdType.any, String? errorInvalidText, String? errorRequiredText})
+static FormFieldValidator<String> SDGAValidators.saudiMobile(BuildContext context, {String? errorInvalidText, String? errorRequiredText})
+static FormFieldValidator<String> SDGAValidators.saudiIban(BuildContext context, {String? errorInvalidText, String? errorRequiredText, bool digitsOnly = false})
+static FormFieldValidator<String> SDGAValidators.email(BuildContext context, {String? errorInvalidText, String? errorRequiredText})
+static bool SDGAValidators.isNationalId(String value, {SDGASaudiIdType type = SDGASaudiIdType.any})
+  // 10 digits, starts with 1 or 2 (type: citizen -> 1 only, resident -> 2 only), Luhn check digit
+static bool SDGAValidators.isSaudiMobile(String value)  // 05XXXXXXXX, 5XXXXXXXX, +9665…, 9665…, 009665…, +96605…; spaces, -, () ignored
+static bool SDGAValidators.isSaudiIban(String value, {bool digitsOnly = false})    // SA + 2 check digits + 2-digit bank code + 18 characters, ISO 13616 mod-97
+static bool SDGAValidators.isEmail(String value)        // local@domain.tld, trimmed; '+' and "'" allowed; Latin only
+enum SDGASaudiIdType { any, citizen, resident }
+
+// Form fields: SDGATextFormField subclasses (not const)
+SDGASaudiMobileFormField({Key? key, TextEditingController? controller, String? initialValue,
+  FocusNode? focusNode, String? forceErrorText, SDGAInputDecoration decoration = const SDGAInputDecoration(),
+  TextInputAction? textInputAction, bool autofocus = false, bool readOnly = false,
+  ValueChanged<String>? onChanged, GestureTapCallback? onTap, TapRegionCallback? onTapOutside,
+  VoidCallback? onEditingComplete, ValueChanged<String>? onFieldSubmitted, ValueChanged<bool>? onFocusChanged,
+  FormFieldSetter<String>? onSaved, FormFieldValidator<String>? validator, FormFieldErrorBuilder? errorBuilder,
+  bool? enabled, AutovalidateMode? autovalidateMode, String? restorationId,
+  EdgeInsets scrollPadding = const EdgeInsets.all(20.0),
+  Iterable<String> autofillHints = const [AutofillHints.telephoneNumber],
+  String? errorInvalidText, String? errorRequiredText})
+SDGASaudiIbanFormField({...the same..., Iterable<String>? autofillHints,
+  List<Locale> hintLocales = const [Locale('en')], String? errorInvalidText, String? errorRequiredText,
+  bool digitsOnly = false})   // refuse letters in the account number; no extra saudiIban validator needed
+```
+
+```dart
+// National ID or Iqama
+SDGATextFormField(
+  keyboardType: TextInputType.number,
+  textInputAction: TextInputAction.next,
+  inputFormatters: SDGAInputFormatters.digits(maxLength: 10),
+  decoration: const SDGAInputDecoration(
+    label: SDGALabel('رقم الهوية الوطنية', required: true),
+    hintText: '10 أرقام تبدأ بـ 1 أو 2',
+  ),
+  validator: SDGAValidators.nationalId(context,
+      errorRequiredText: 'الرجاء إدخال رقم الهوية الوطنية'),
+)
+
+// Mobile: '+966' on the left, '50 123 4567' while typing
+SDGASaudiMobileFormField(
+  textInputAction: TextInputAction.next,
+  decoration: const SDGAInputDecoration(label: SDGALabel('رقم الجوال', required: true)),
+  errorRequiredText: 'الرجاء إدخال رقم الجوال',
+  onSaved: (v) => _mobile = SDGASaudiMobileFormatter.canonical(v ?? ''),   // '+966501234567'
+)
+
+// IBAN
+SDGASaudiIbanFormField(
+  decoration: const SDGAInputDecoration(label: SDGALabel('رقم الآيبان', required: true)),
+  errorRequiredText: 'الرجاء إدخال رقم الآيبان',
+  onSaved: (v) => _iban = SDGASaudiIbanFormatter.canonical(v ?? ''),       // 'SA0380000000608010167519'
+)
+```
+
+| Field | Direction | Keyboard | Decoration added | Default error (en / ar) |
+|---|---|---|---|---|
+| `SDGASaudiMobileFormField` | LTR, `+966` (`prefixText`) on its left in Arabic too | `phone`, autofill `telephoneNumber` | `prefixText: '+966'` unless the decoration has a `prefix`/`prefixText`; hint `5X XXX XXXX` unless it has a `hintText` | "Enter a valid mobile number, for example 512345678." / "الرجاء إدخال رقم جوال صحيح، مثال: 512345678." |
+| `SDGASaudiIbanFormField` | LTR | text, upper case, no autocorrect/suggestions, Latin keyboard (`hintLocales`) | hint `SA00 0000 0000 0000 0000 0000` unless it has a `hintText` | "Enter a valid IBAN: SA followed by 22 digits." / "الرجاء إدخال رقم آيبان صحيح يبدأ بـ SA ويليه 22 رقمًا." |
+
+`SDGAValidators.nationalId` says "Enter a valid ID number: 10 digits starting with 1 or 2." / "الرجاء إدخال رقم هوية صحيح من 10 أرقام يبدأ بـ 1 أو 2."; with `type: SDGASaudiIdType.citizen` "… national ID number: 10 digits starting with 1." / "الرجاء إدخال رقم هوية وطنية صحيح من 10 أرقام يبدأ بـ 1.", with `resident` "Enter a valid Iqama number: 10 digits starting with 2." / "الرجاء إدخال رقم إقامة صحيح من 10 أرقام يبدأ بـ 2.". `saudiMobile` gives the example `0512345678`, while `SDGASaudiMobileFormField`'s own message gives `512345678`: the field shows `+966` before the number, so its example leaves out the 0, and the validator is used on plain fields where users type the 0. Keep the two different. `saudiIban(context, digitsOnly: true)` / `isSaudiIban(v, digitsOnly: true)` refuses letters in the account number, which the IBAN registry allows and the default accepts. On `SDGASaudiIbanFormField` pass `digitsOnly: true` to the field itself rather than adding a `saudiIban` validator, which would check the IBAN twice.
+
+**Stricter than most app checks.** `nationalId` checks the check digit, so a mistyped ID that a "10 digits, starts with 1 or 2" regex let through now fails on the device; `type:` narrows it to citizens or residents. Tell the service's team when you replace their regex. `email` says "Enter a valid email address, for example name@example.com." / "الرجاء إدخال بريد إلكتروني صحيح، مثال: name@example.com.". The messages come from `SDGALocalizations` (`nationalIdErrorText`, `citizenIdErrorText`, `iqamaErrorText`, `saudiMobileErrorText(example)`, `saudiIbanErrorText`, `emailErrorText`); override them there or per call with `errorInvalidText`.
+
+```dart
+// A service only citizens can use
+validator: SDGAValidators.nationalId(context, type: SDGASaudiIdType.citizen,
+    errorRequiredText: 'الرجاء إدخال رقم الهوية الوطنية'),
+
+// Show the bank under the IBAN field as soon as its code is typed
+SDGASaudiIbanFormField(
+  decoration: SDGAInputDecoration(
+    label: const SDGALabel('رقم الآيبان', required: true),
+    helperText: _bank == null ? null : 'البنك: ${_bank!.name}',
+  ),
+  onChanged: (v) => setState(() => _bank = banks.byCode(SDGASaudiIbanFormatter.bankCode(v))), // your own bank list
+)
+```
+
+**Gotchas**
+- **Empty values pass** unless you give `errorRequiredText`: the "missing" message should repeat the field's label ("الرجاء إدخال رقم الجوال", §17), which only the app knows. On the two fields, an empty value without `errorRequiredText` goes to your `validator`.
+- On the fields, the built-in check runs first; your `validator` runs only when it passes, for extra rules (a number already registered). For "citizens only" or "Iqama only", use `nationalId(type:)`.
+- **The field's value is the text it shows** (`50 123 4567`, `SA03 8000 …`) in `onChanged`, `onSaved` and the controller, as for any `SDGATextFormField`. Send `canonical(value)` (`+966501234567`), or `SDGASaudiMobileFormatter.local(value)` when the API wants `05XXXXXXXX` (`local(v)?.substring(1)` for the 9 digits alone).
+- `initialValue` is formatted for you (`'0501234567'` shows `50 123 4567`). Text you put in a `controller` isn't (formatters only run on typing): `controller.text = SDGASaudiMobileFormatter.format(serverValue)`.
+- The mobile field drops a typed leading `0` (users type `05…` out of habit), so `+966` is never followed by `0`. A tenth digit is refused rather than pushing one out. `isSaudiMobile` accepts the `0` kept after the country code (`+966 050 123 4567`), as the formatter reads it. Every second digit (`50`-`59`) is accepted on purpose: some apps refuse `52`, but a number refused by mistake blocks the user while an unassigned one fails at the OTP anyway.
+- The IBAN field adds `SA` when the user types or pastes the digits alone, and a paste such as `IBAN: SA03 8000 …` (with its label, dashes or bidi marks) keeps only the IBAN. The cursor stays after the character typed, also in the middle of the text. The account part (the last 18 characters) also takes letters, as the IBAN registry allows; Saudi banks use digits, and the checksum rejects typos.
+- Backspace right after a space between groups deletes the digit before it, so the key is never swallowed.
+- Tests: `find.byType(SDGATextFormField)` matches the exact type only, so it doesn't find the two Saudi fields; use `find.byType(SDGASaudiMobileFormField)` or `find.byWidgetPredicate((w) => w is SDGATextFormField)`. Their inner `SDGATextField` is found as usual.
+- `SDGAValidators.is…` are plain checks for values that don't come from a field (a deep link, a server response); they ignore spaces and accept Eastern Arabic digits.
+- A Saudi value in a plain field needs `SDGAInputFormatters.digits(…)` rather than `FilteringTextInputFormatter.digitsOnly` alone: `digitsOnly` drops the ٠-٩ an Arabic keyboard types, so the field looks dead.
+- Numbers that arrive as text (`"1,234.50"`, `"١٬٢٣٤٫٥"`, `"⃁ 3,000"`): `SDGANumberFormat.tryParse` ([actions-and-display.md](actions-and-display.md#numbers-and-percentages-sdganumberformat-since-200)). For a field the user types an amount in, use `SDGANumberInput.amount` (§19): it groups as they type and clamps to `min`/`max` when the field loses focus, not on each key (a clamp on each key makes "15" impossible to type when `min` is 2).
+- To show a mobile number or IBAN inside Arabic text, use `SDGALtrText` (on its own), `SDGALtrText.span(...)` (in a `Text.rich`) or `SDGALtrText.isolate(...)` (in a string, e.g. `Text('أُرسل الرمز إلى ${SDGALtrText.isolate(phone)}')`), or an `SDGADescriptionItem` ([actions-and-display.md §29](actions-and-display.md#29-sdgadescriptionlist-and-sdgadescriptionitem)).

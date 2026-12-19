@@ -4,7 +4,7 @@ The reference for `package:sdga_design_system` foundations: theme setup, colour 
 
 ## Contents
 1. [Import](#1-import)
-2. [Theme setup](#2-theme-setup) (extension, `applySDGATheme`, dark mode, font, RTL/Arabic)
+2. [Theme setup](#2-theme-setup) (extension, `applySDGATheme`, dark mode, font, RTL/Arabic, Flutter web)
 3. [Reading colours: `SDGAColorScheme`](#3-reading-colours-sdgacolorscheme)
 4. [Static palettes: `SDGAColors`](#4-static-palettes-sdgacolors)
 5. [Typography: `SDGATextStyles`](#5-typography-sdgatextstyles)
@@ -24,7 +24,7 @@ The reference for `package:sdga_design_system` foundations: theme setup, colour 
 ```dart
 import 'package:sdga_design_system/sdga_design_system.dart';
 ```
-This is the only supported import in app code (tests may also import `package:sdga_design_system/testing.dart`, see §13). Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIconsStroke`, `SDGAIconsSolid`) are **not** re-exported. Add `sdga_icons: ^1.1.0` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';`.
+This is the only supported import in app code (tests may also import `package:sdga_design_system/testing.dart`, see §13). Never import `package:sdga_design_system/src/...`, because that bypasses the `hide` list (see §11). Icons (`SDGAIconsStroke`, `SDGAIconsSolid`) are **not** re-exported. Add `sdga_icons: ^1.2.0` to the app pubspec and `import 'package:sdga_icons/sdga_icons.dart';`.
 
 ## 2. Theme setup
 
@@ -71,7 +71,7 @@ ThemeData(
 For your own text, prefer `SDGATextStyles.x.copyWith(color: ...)`.
 
 ### 2.3 RTL / Arabic
-- Widgets lay out with `EdgeInsetsDirectional`/`AlignmentDirectional` and read `Directionality`. Provide the locale the normal Flutter way: add `flutter_localizations`, `GlobalMaterialLocalizations.delegate`, `GlobalWidgetsLocalizations.delegate`, `GlobalCupertinoLocalizations.delegate`, `supportedLocales: [Locale('ar'), Locale('en')]`, and `locale:`. `MaterialApp` then sets RTL for `ar`.
+- Widgets lay out with `EdgeInsetsDirectional`/`AlignmentDirectional` and read `Directionality`. Provide the locale the normal Flutter way: add `...GlobalMaterialLocalizations.delegates` (from `material_ui`: Material, Cupertino and widgets), `supportedLocales: [Locale('ar'), Locale('en')]`, and `locale:`. `MaterialApp` then sets RTL for `ar`.
 - The date pickers and accordion use `MaterialLocalizations.of(context)`, so a `MaterialApp` (or a `Localizations` with Material delegates) is required above them.
 - **Package texts: `SDGALocalizations`.** The widgets' own default texts (number input "Increase"/"Decrease", radial stepper "2 of 4" and "Step 2 of 4", carousel slide/page/arrow labels, filter button, Apply/Clear and "Show 3 more", file input "Browse Files" and "Upload again", the anchored filter panel's "Filters", the date range picker's screen-reader label "start to end" via `dateRangeSemanticLabel(start, end)`) come from `SDGALocalizations`, in English and Arabic.
   - **No setup needed**: without the delegate, `SDGALocalizations.of(context)` picks Arabic when the locale's language is `ar` and English otherwise, and never fails. Adding `SDGALocalizations.delegate` to `localizationsDelegates` is optional; it accepts every locale (Arabic for `ar`, English for the rest).
@@ -86,11 +86,17 @@ For your own text, prefer `SDGATextStyles.x.copyWith(color: ...)`.
     //           load => SynchronousFuture<SDGALocalizations>(const AppSDGATexts())
     ```
   - A widget's own parameter (`increaseButtonLabel`, `browseText`, `applyLabel`, ...) still wins. Texts with numbers use Western digits.
-  - Texts Flutter already has (delete, cancel, previous/next page tooltips) come from `MaterialLocalizations` instead, so keep `GlobalMaterialLocalizations.delegate` for Arabic.
+  - Texts Flutter already has (delete, cancel, previous/next page tooltips) come from `MaterialLocalizations` instead, so keep material_ui's `GlobalMaterialLocalizations.delegates` for Arabic.
 - For Hijri dates, see the date-pickers reference (`HijriDateTime`, `HijriCalendarDelegate`, `DateTime.toHijri()`).
 
 ### 2.4 Scaffold background
 The theme doesn't set `scaffoldBackgroundColor`. Use `SDGAScaffold`, which defaults to `colors.backgrounds.white`, or set `Scaffold(backgroundColor: SDGAColorScheme.of(context).backgrounds.body)`.
+
+### 2.5 Flutter web
+- SDGA widgets render on Flutter web as on mobile (RTL, IBM Plex Sans Arabic, the Riyal sign), also inside a host app's embedded browser.
+- Fonts: nothing to declare. The package's fonts and the sdga_icons fonts are listed in the build's `FontManifest.json` and served with the build under `assets/packages/sdga_design_system/fonts/` and `assets/packages/sdga_icons/lib/fonts/`; a server or CDN in front of the app must serve those paths. Set `fontFamily` on `ThemeData` (§2.2) as on mobile.
+- Imports: `package:material_ui` on web too, never `package:flutter/material.dart` (SKILL.md, Setup).
+- Tests: `flutter test --platform chrome` draws all text with its own test font, so `loadSDGAFonts()` does nothing there and goldens show boxes (§13.1). Real-glyph goldens need the Dart VM.
 
 ## 3. Reading colours: `SDGAColorScheme`
 
@@ -188,6 +194,12 @@ Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallS
 Padding(padding: const EdgeInsetsDirectional.symmetric(horizontal: SDGANumbers.spacingXL, vertical: SDGANumbers.spacingMD), child: child);
 BorderRadius.circular(SDGANumbers.radiusMedium);
 ```
+
+### Breakpoints and icon sizes (since 2.0.0)
+
+`SDGABreakpoints` (`static const double`): `medium` 600, `large` 960, `extraLarge` 1280. `SDGABreakpoint` enum: `small` (0–599), `medium` (600–959), `large` (960–1279), `extraLarge` (≥ 1280), with `minWidth`, `isAtLeast(other)`, `SDGABreakpoint.of(context)` and `SDGABreakpoint.fromWidth(width)`.
+
+`SDGAIconSizes` (`static const double`): `extraExtraSmall` 12, `extraSmall` 16, `small` 20, `medium` 24, `large` 28, `extraLarge` 32. For standalone `Icon`s only; SDGA widgets size their own icons. Details: [design-guidelines.md §4.3 and §5](design-guidelines.md#43-breakpoints-and-grid).
 
 ## 7. Shadows: `SDGAShadows`
 
@@ -288,7 +300,7 @@ showSDGAModal<void>(
 ## 11. Hidden and internal symbols
 
 `lib/sdga_design_system.dart` is `export 'src/src.dart' hide …`. These are **not part of the public API**, so never reference them (and never reach them through `package:sdga_design_system/src/...`):
-`SaltedKey`, `BasicAlphaColor`, `AlphaColor`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`, `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGADatePickerStyles`, `sdgaDefaultSliderFormatter`.
+`SaltedKey`, `BasicAlphaColor`, `AlphaColor`, `SDGAToggleablePainter`, `SDGAToggleableStateMixin`, `SDGAInputAffixWrapper`, `SDGAInputDecoratorWrapper`, `RenderDropdownItem`, `SDGADatePickerStyles`, `sdgaDefaultSliderFormatter`, and, hidden in `widgets/inputs/inputs.dart`, `SDGANumberInputResync` and `SDGAFileInputReuploadScope`.
 Also treat these as internal: the `@protected` sub-scheme classes (`AlphaColorScheme` … `TooltipColorScheme`, including `ChipColorScheme`, `ProgressBarColorScheme` and `RadialStepperColorScheme`; read them through `SDGAColorScheme`, don't construct them) and every `_`-prefixed type. `SDGAProgressRing` and `SDGAPausedIndeterminate` (in `widgets/indicators/`) are shared helpers of `SDGACircularProgressBar`, `SDGAProgressBar` and `SDGARadialStepper` that the indicators barrel does not export; use those widgets instead.
 Barrels: `src.dart` → `hijri/`, `l10n/` (`SDGALocalizations`), `shared/` (constants, custom_borders, enums, numbers, utils), `theme/` (color_scheme, colors, shadows, text_styles, theme), `utils/` (dialog_utils, modal_utils, notification_toast_utils), `widgets/` (one barrel per folder; files such as `sdga_modal_draggable.dart` and `sdga_date_range_picker.dart` are `part`s and are exported through their library).
 
@@ -339,8 +351,12 @@ void main() {
 - `SDGATestApp({required child, locale, textDirection, brightness, theme, textScale, platform, scaffold = true, localizationsDelegates, builder})`, pumped with `tester.pumpWidget`, is a `MaterialApp` with the SDGA theme (`theme:` takes the app's own `ThemeData`; `applySDGATheme()` is added if missing), `SDGALocalizations.delegate` + the Global delegates (plus the app's `localizationsDelegates`), and a `Scaffold` around `child`. Pass `scaffold: false` for a whole screen that has its own `Scaffold`. Locale defaults to `en` (`ar` when `textDirection` is RTL). Follow with `tester.pumpAndSettle()` when the widget animates in.
 - Screen size: set `tester.view.physicalSize` and `devicePixelRatio = 1`, and `addTearDown(tester.view.reset)`.
 - Goldens differ across OSes (font hinting); generate and compare them on one platform, usually CI.
+- **Web (`flutter test --platform chrome`)**: the web test environment draws every font family with its own test font and doesn't serve the asset bundle, so `loadSDGAFonts()` does nothing there (it prints a note) and text and icons are boxes whatever you load; a `FontLoader` of your own doesn't help either. Keep real-glyph goldens on the Dart VM (`flutter test`). An app whose code only compiles for the web (`dart:js_interop`, `package:web`) can move that code behind a conditional import with a VM stub so its widget tests run on the VM, or check real rendering with screenshots of a `flutter build web` build (for example Playwright).
 - Finders skip widgets that are laid out but outside the visible area (offstage), such as rows below the fold of a list, a hidden step's content or a closed route under a dialog. Use `find.text('…', skipOffstage: false)` to assert they exist, and scroll before tapping them.
+- `SDGAPageBody` is a `CustomScrollView`: after `await tester.ensureVisible(finder)` its content moves only when the next frame is laid out (a `SingleChildScrollView` moves at once), so `getRect` still gives the old position and a `tap` straight after misses. `await tester.pump()` between them.
 - `tester.scrollUntilVisible(finder, delta)` fails with "Too many elements" when the screen has more than one `Scrollable`: a horizontal row in a `SingleChildScrollView` (chips, a wide stepper), `SDGACarousel`, a scrollable `SDGATabBar`. Pass the one to scroll: `scrollable: find.byType(Scrollable).first`, or `find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))`.
+
+- **Opening an `SDGACard.expandable` in a test.** On a card with a title and no actions, the header (image, icon, title, description) is the toggle and the chevron ignores pointers, so `tester.tap(find.byIcon(SDGAIconsStroke.arrowDown01))` fails with "would not hit test". Tap the title: `await tester.tap(find.text('Applicant')); await tester.pumpAndSettle();`. A tap on `child` or `expandedChild` doesn't toggle the card. On a card with actions or no title, tap the expand `SDGAButton` (`find.ancestor(of: find.byIcon(SDGAIconsStroke.arrowDown01), matching: find.byType(SDGAButton))`). For semantics, the header is its own button node: `tester.getSemantics(find.text('Applicant'))`, not `find.byType(SDGACard)`.
 
 - **Mixed-direction text in semantics labels.** When Flutter joins texts of different directions into one label, it wraps the one that differs from the node's direction in embedding marks: an LTR value in an Arabic row ("رقم الطلب, REQ-2025-00123" in an `SDGADescriptionItem`, a phone number, an IBAN) is read from `"رقم الطلب\nU+202A REQ-2025-00123 U+202C"` (U+202A LEFT-TO-RIGHT EMBEDDING … U+202C POP DIRECTIONAL FORMATTING; an Arabic text in an LTR node gets U+202B … U+202C). So `find.bySemanticsLabel('رقم الطلب, REQ-2025-00123')` and `matchesSemantics(label: …)` with the plain string fail. Match a part (`find.bySemanticsLabel(RegExp('REQ-2025-00123'))`, `contains(...)` on `getSemanticsData().label`), or strip `[\u202A-\u202E]` before comparing.
 - **Arrows that mirror themselves.** sdga_icons' directional icons have `matchTextDirection: true`, and Flutter's `Icon` adds its **own** `Transform` to flip them in RTL, so "no `Transform` above the icon" is the wrong check (it finds the icon's own) and a golden is the only visual proof. Check that the icon mirrors and that nothing of yours flips it again:
@@ -407,4 +423,4 @@ Future<ui.Image> captureSDGAWidget(BuildContext context, Widget child,
 - Fonts declared in a pubspec (including IBM Plex Sans Arabic from this package) are ready at startup. Fonts loaded at runtime (`google_fonts`, `FontLoader`) must finish first (`await GoogleFonts.pendingFonts()` / `await loader.load()`).
 - `pixelRatio: 3` gives a sharp image on phones; encode with `await image.toByteData(format: ui.ImageByteFormat.png)` and `image.dispose()` afterwards.
 - Simpler alternative when the widget is already on screen: wrap it in a `RepaintBoundary` with a `GlobalKey` and call `(key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 3)` after `await WidgetsBinding.instance.endOfFrame`. The ambient theme then applies for free, but the image is limited to what fits on screen.
-- `RenderRepaintBoundary.toImage`, `RenderView(view:, configuration:)`, `ViewConfiguration(logicalConstraints:, physicalConstraints:, devicePixelRatio:)`, `RenderObjectToWidgetAdapter` and `Localizations.override` all exist in Flutter 3.41.
+- `RenderRepaintBoundary.toImage`, `RenderView(view:, configuration:)`, `ViewConfiguration(logicalConstraints:, physicalConstraints:, devicePixelRatio:)`, `RenderObjectToWidgetAdapter` and `Localizations.override` all exist in Flutter 3.50.2.

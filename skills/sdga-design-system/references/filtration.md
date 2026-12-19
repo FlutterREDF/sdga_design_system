@@ -108,18 +108,19 @@ SDGAFilterSection.textRange({Key? key, required String title, String? summary,
   String? prefixText,                                      // shown at the start of both fields
   String? suffixText,                                      // e.g. 'كم', shown at the end of both fields
   TextInputType keyboardType = const TextInputType.numberWithOptions(decimal: true),
-  List<TextInputFormatter>? inputFormatters})
+  List<TextInputFormatter>? inputFormatters,
+  bool groupThousands = false})                             // since 2.0.0: shows 1,500,000 while typing
 
 // A read-only date field; tapping it (or its calendar button) opens showSDGADatePicker.
 SDGAFilterSection.date({Key? key, required String title, String? summary,
   required DateTime? value, required ValueChanged<DateTime>? onChanged,
   required DateTime firstDate, required DateTime lastDate,
-  String? hintText})                     // null => MaterialLocalizations.dateHelpText (e.g. mm/dd/yyyy)
+  String? hintText})                     // null => 'dd/mm/yyyy'
 
 // Same, opening showSDGADateRangePicker; shows "start – end".
 SDGAFilterSection.dateRange({Key? key, required String title, String? summary,
   required DateTimeRange? value, required ValueChanged<DateTimeRange>? onChanged,
-  required DateTime firstDate, required DateTime lastDate, String? hintText})
+  required DateTime firstDate, required DateTime lastDate, String? hintText}) // null => 'dd/mm/yyyy'
 ```
 
 What each section is built from:
@@ -132,7 +133,7 @@ What each section is built from:
 | `.chips` | `SDGAChip` (medium, `onSelected`) in a `Wrap` with 16 px gaps | The count is part of the chip label: "الصحة (12)". |
 | `.rangeSlider` | `SDGARangeSlider(size: SDGAWidgetSize.medium)` ([forms.md §18](forms.md#18-sdgaslider-and-sdgarangeslider)) | No `labels` (drag bubble), `labelText` or `helperText`; the section title is the visible label. `showValues` is on, so format with `valueFormatter`. Screen readers hear each thumb as "title: value" (e.g. "السعر: 500"), unless you pass `semanticFormatterCallback`. |
 | `.textRange` | Two `SDGATextField`s with `SDGALabel` labels and an `SDGAInputTextAffix` suffix | Values are raw strings; the section keeps its own controllers and follows `start`/`end` when the parent changes them (so Clear empties the fields). |
-| `.date` / `.dateRange` | A read-only `SDGATextField` with a transparent small `SDGAButton.icon` (`SDGAIconsStroke.calendar04`) as suffix | Dates show with `MaterialLocalizations.formatCompactDate`. The calendar button is focusable, so keyboard users can open the picker. See [dates.md §3–4](dates.md#3-showsdgadatepicker--sdgadatepickerdialog). |
+| `.date` / `.dateRange` | A read-only `SDGATextField` with a transparent small `SDGAButton.icon` (`SDGAIconsStroke.calendar04`) as suffix | Dates show as `dd/MM/yyyy` (e.g. `18/12/2026`) with Western digits under any locale (`SDGAGregorianCalendarDelegate().formatCompactDate`, [dates.md §12](dates.md#12-western-vs-eastern-arabic-digits)); not configurable. The calendar button is focusable, so keyboard users can open the picker. See [dates.md §3–4](dates.md#3-showsdgadatepicker--sdgadatepickerdialog). |
 | default | your `child` | DGA's "swap placeholder". |
 
 ```dart
@@ -175,6 +176,7 @@ SDGAFilterSection(
 - Controlled: each section shows the values it's given. Without a rebuild after `onChanged`, nothing changes on screen. Inside `showSDGAFilterPanel` that rebuild must come from the builder's `setState` (§5).
 - `onChanged: null` disables the whole section; `SDGAFilterOption.enabled: false` disables one option.
 - `.checkboxes`, `.radio`, `.singleSelect` and `.chips` use `ValueKey(option.value)` per option, so option values must be unique (duplicate keys throw).
+- **`groupThousands: true`** (since 2.0.0) for prices and other large numbers: the fields show the whole part grouped with commas as it's typed ("1,500,000", "15,000.5", Western digits), the cursor stays beside the digit it was next to, and backspace on a comma deletes the digit before it. `start`/`end` and the reported strings stay plain ("1500000"), so `num.tryParse` still works and the applied-filter chips format them as before. A typed `,` (or `٬`) is dropped as a separator, so the decimal separator is `.` or `٫`. Your `inputFormatters` see the number without commas (`digitsOnly`, `LengthLimitingTextInputFormatter(7)` count digits only). Off by default: a year range ("2015"–"2020") or codes must not be grouped. Screen readers read the grouped number ("1,500,000" as one million five hundred thousand).
 - `.textRange` does no parsing or validation. It converts Arabic (٠-٩), Persian (۰-۹) and full-width digits and the Arabic decimal separator `٫` to Western digits and `.` as they're typed, so `num.tryParse` works on the reported strings; anything else (letters, a second separator) reaches the parent as typed, so still parse defensively. Your own `inputFormatters` run after the digit conversion. Pass `startLabel`/`endLabel` ("من" / "إلى") so each field has an accessible name.
 - `.date`/`.dateRange` have no clear button of their own. Clear them with the panel's Clear button or the applied-filter chip.
 - The range slider gets no label of its own; screen readers hear the formatted values. Make `valueFormatter` (or `semanticFormatterCallback`) produce self-explanatory text such as "٢٠٠ كم". For amounts, pass `semanticFormatterCallback: (v) => SDGAAmount.semanticsLabelOf(context, v.round())` so it reads "200 ريال سعودي" rather than the sign.
@@ -201,13 +203,15 @@ const SDGAFilterPanel({Key? key,
   Widget? title,                        // only shown as the bottom-sheet title (§5)
   Widget? applyLabel, VoidCallback? onApply,   // label defaults to "Apply" / "تطبيق" when onApply is set
   Widget? clearLabel, VoidCallback? onClear,   // label defaults to "Clear" / "مسح" when onClear is set
-  bool elevated = false})               // DGA "Overlay" variant: SDGAShadows.shadowXL
+  bool elevated = false,                // DGA "Overlay" variant: SDGAShadows.shadowXL
+  int? resultCount})                    // since 2.0.0: default apply label "Show results (12)" / "عرض النتائج (12)"
 ```
 
 | Param | Notes |
 |---|---|
 | `title` | The panel itself has no header, as in DGA. The title is only used by the bottom sheet on phones (`SDGAModal` header with a close button). Always pass one if the panel may be shown as a sheet. |
 | `applyLabel` / `clearLabel` | A button shows when its label or its callback is set, and the footer when either button does. A label whose callback is null shows a disabled button. Without a label the text comes from `SDGALocalizations` ("Apply"/"Clear", "تطبيق"/"مسح" in Arabic). Prefer a specific label with the result count: "تطبيق الفلاتر (٩)". |
+| `resultCount` | Since 2.0.0. The number of results the draft leads to; without an `applyLabel`, the apply button reads "Show results (1,250)" / "عرض النتائج (1,250)" (`SDGALocalizations.filterShowResultsLabel`, formatted with `formatDecimal`). For a paged list, pass the server's count for the draft, not the loaded items. Ignored when `applyLabel` is set. |
 | `elevated` | Adds `shadowXL`. The anchored panel from `showSDGAFilterPanel` is always elevated; a panel placed in the layout usually isn't. |
 
 Layout:
@@ -299,7 +303,8 @@ const SDGAFilterButton({Key? key,
 const SDGAFilterBar({Key? key,
   required Widget button,                               // usually an SDGAFilterButton
   List<SDGAAppliedFilter> appliedFilters = const [],    // chip row hidden when empty
-  SDGAFilterPlacement placement = SDGAFilterPlacement.start})
+  SDGAFilterPlacement placement = SDGAFilterPlacement.start,
+  int? resultCount})                                    // since 2.0.0: "12 results" below the chips; hidden when null
 
 const SDGAAppliedFilter({
   Key? key,                              // give each a ValueKey, so focus survives removals
@@ -313,6 +318,7 @@ const SDGAAppliedFilter({
 - The bar is a `Column(mainAxisSize: min)`; it doesn't add padding or a "Clear all" link. Add a separate `SDGALink`/`SDGAButton` for "مسح الكل" if you need one.
 - Removing a chip should apply immediately (update the applied filters and the results), with no Apply step.
 - Pass `deleteButtonTooltipMessage: 'إزالة الرياض'` so the delete button announces which filter it removes, not just "Delete".
+- `resultCount` (since 2.0.0) shows the number of results 16 px below the chips (or the button), as "12 results" / "12 نتيجة" ("No results" / "لا توجد نتائج" for 0; `SDGALocalizations.filterResultCountLabel`, formatted with `formatDecimal`, `textSmallRegular` in `texts.secondaryParagraph`). It is a live region, so the new count is announced when the filters change. For a list you filter yourself pass `results.length`; for a **paged list pass the server's total** for the applied filters (every page), not the items loaded so far. Pass null to hide it (e.g. while the first page loads).
 
 ## 8. Recipe: a filterable list screen
 
@@ -427,6 +433,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
           onDeleted: () => setState(remove),
         );
     final loc = MaterialLocalizations.of(context);
+    // dd/MM/yyyy with Western digits, like the date field of the section (dates.md §12).
+    const greg = SDGAGregorianCalendarDelegate();
     return [
       for (final t in f.types)
         chip('type-$t', _types.firstWhere((o) => o.value == t).label, () => f.types.remove(t)),
@@ -434,7 +442,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         chip('status', _statuses.firstWhere((o) => o.value == f.status).label, () => f.status = null),
       if (f.period != null)
         chip('period',
-            '${loc.formatCompactDate(f.period!.start)} – ${loc.formatCompactDate(f.period!.end)}',
+            '${greg.formatCompactDate(f.period!.start, loc)} – ${greg.formatCompactDate(f.period!.end, loc)}',
             () => f.period = null),
       if (f.fee != RequestFilters.fullFee)
         // "⃁ 100–300": the sign left of the range, in one LTR isolate so RTL
@@ -461,16 +469,12 @@ class _RequestsScreenState extends State<RequestsScreen> {
               ),
             ),
             appliedFilters: _chips(),
-          ),
-          const SizedBox(height: SDGANumbers.spacingXL),
-          // Announce the new count when the filters change.
-          Semantics(
-            liveRegion: true,
-            child: Text('${results.length} نتيجة', style: SDGATextStyles.textSmallRegular),
+            // "12 نتيجة" below the chips, announced when it changes.
+            resultCount: results.length,
           ),
           const SizedBox(height: SDGANumbers.spacingMD),
           if (results.isEmpty)
-            // The count above is already the live region that announces it.
+            // The bar's result count is already the live region that announces it.
             SDGAEmptyState(
               icon: const Icon(SDGAIconsStroke.fileSearch),
               title: const Text('لا توجد نتائج مطابقة'),
@@ -493,7 +497,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
 ```
 
 Variations:
-- **Server-side results**: keep `_applied`, and on Apply / chip removal start a request and show `SDGASpinner` or skeleton rows while it loads (DGA asks for a loading indicator when results update). Debounce if you apply live.
+- **Server-side / paged results**: pass the server's total for the applied filters as `SDGAFilterBar(resultCount: page.totalCount)` (every page, not the loaded items), and `null` while the first page loads to hide it. If the backend can count a draft, pass that count as `SDGAFilterPanel(resultCount:)` for a "عرض النتائج (120)" apply button. Keep `_applied`, and on Apply / chip removal start a request and show `SDGASpinner` or skeleton rows while it loads (DGA asks for a loading indicator when results update). Debounce if you apply live.
 - **Wide screens**: show `SDGAFilterPanel` directly in a 320 px side column next to the results (§4), editing a page-level draft with the page's `setState`, and keep `SDGAFilterBar` above the results for the chips. Use `showSDGAFilterPanel` only below your side-column breakpoint (see [design-guidelines.md §4.3](design-guidelines.md#43-breakpoints-and-grid)).
 - **Option counts**: if the backend returns facet counts, pass them as `SDGAFilterOption.count` and disable options whose count is 0.
 

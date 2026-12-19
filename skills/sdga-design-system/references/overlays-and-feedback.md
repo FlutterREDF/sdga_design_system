@@ -412,18 +412,20 @@ const SDGAInlineAlert({
   SDGAAlertType type = SDGAAlertType.neutral,
   bool coloredBackground = false,     // tinted bg + tinted border by type
   required Widget title,              // textMediumSemiBold
-  required Widget icon,               // shown inside a small circular light SDGAFeaturedIcon
+  Widget? icon,                       // a plain Icon, drawn inside a small circular light SDGAFeaturedIcon; null => type.defaultIcon (since 2.0.0)
   Widget? helperText,                 // textSmallRegular, secondaryParagraph
   VoidCallback? onDismissPressed,     // null hides the close X (small)
-  List<Widget>? actions,              // horizontal ListView, height 32
+  List<Widget>? actions,              // a Wrap under the title, sized to the buttons
 })
 ```
+
+**Icons per type** (`SDGAAlertType.defaultIcon`, since 2.0.0): leave `icon` out and the alert or toast shows the DGA glyph for its `type`: success `checkmarkCircle02` (tick), error `alertCircle` ("!" in a circle), warning `alert02` ("!" in a triangle), info and neutral `informationCircle`. Pass `icon` only for a different glyph (a lock, a clock). Never pass an `SDGAFeedbackIcon` or `SDGAFeaturedIcon`: the alert draws the circle itself and asserts. Code from 1.x with `icon: SDGAFeedbackIcon(type: ...)` should drop the `icon:` line.
 ```dart
 if (_showError)
   SDGAInlineAlert(
     type: SDGAAlertType.error,
     coloredBackground: true,
-    icon: const Icon(SDGAIconsStroke.helpCircle),
+    // No icon: error shows its default alertCircle ("!" in a circle).
     title: const Text('Payment failed'),
     helperText: const Text('Check your card details and try again.'),
     onDismissPressed: () => setState(() => _showError = false),
@@ -438,19 +440,19 @@ if (_showError)
   ),
 ```
 - Dismissal is your job. `onDismissPressed` only fires the callback, so remove the widget from the tree yourself.
-- It has an 8 px start border coloured by `type`, a radius of 8 and `shadow3XL`. It is wrapped in `Semantics(liveRegion: true)`, so screen readers announce it when it appears.
-- `icon` is required and is not chosen for you by `type`.
-- Actions sit in a fixed 32 px high horizontal `ListView`. Use small subtle buttons, and expect clipping at large text scales. Pass a bounded width: the widget uses `Expanded` internally, so it can't go in an unbounded-width `Row`.
+- It has an 8 px start border coloured by `type`, a radius of 8 and no shadow: it sits flat in the page flow (only the floating `SDGANotificationToast` has a shadow). It is wrapped in `Semantics(liveRegion: true)`, so screen readers announce it when it appears.
+- `icon` is optional (since 2.0.0): left out, it is `type.defaultIcon`. Pass a plain `Icon(SDGAIconsStroke.x)` only for a different glyph: the alert draws the featured circle itself, so an `SDGAFeaturedIcon` or `SDGAFeedbackIcon` would draw a circle inside the circle (it asserts in debug mode). Code migrated from 1.x often passes one; drop that `icon:` line.
+- Actions sit in a `Wrap` under the title, 8 px apart, sized to the buttons: they grow with the text size (to 200 %, DGA/WCAG 1.4.4) and move onto another row when they don't fit side by side. Use small subtle buttons (the DGA size). Pass a bounded width: the widget uses `Expanded` internally, so it can't go in an unbounded-width `Row`.
 
 #### DGA usage
 - Use it for persistent messages that stay until the condition changes: form-level errors, the status of an ongoing task, a warning about the current page (DGA checklist #18). For a passing confirmation use `SDGANotificationToast`; for a high-priority page-wide notice use `SDGABanner`.
 - Place it at the top of the main content area, or directly above the section it is about, not floating over content.
-- Pick `type` by meaning: `info` for supplementary info or system updates, `success` for a completed action, `warning` for a problem that needs action, `error` for a failure that must be corrected, `neutral` for general acknowledgements. Pick an `icon` that matches (it is not chosen for you).
+- Pick `type` by meaning: `info` for supplementary info or system updates, `success` for a completed action, `warning` for a problem that needs action, `error` for a failure that must be corrected, `neutral` for general acknowledgements. The icon follows the `type` (`type.defaultIcon`); pass `icon` only when a different glyph says more (a lock, a clock).
 - `coloredBackground` false or true are both DGA styles ("without" and "with background colour"); pick one per app and use it consistently (DGA checklist #56).
 - Write a short `title` that states what happened and a `helperText` that says what to do next. Clear, concise wording, Arabic first.
 - Actions are for actionable alerts only: one or two `SDGAButtonStyle.subtle` or `SDGAButtonStyle.transparent` buttons at `SDGAWidgetSize.small` (DGA calls these ghost or tertiary).
 - Make actionable alerts closeable: pass `onDismissPressed` and remove the alert in it (DGA checklist #18). Leave it out only for alerts that must stay until the problem is fixed.
-- It is a `liveRegion`, so it is announced when it appears. The close X has no semantics label, so screen readers hear an unlabelled button (not configurable from this widget).
+- It is a `liveRegion`, so it is announced when it appears. The close X is announced as "Close" / "إغلاق".
 
 ---
 
@@ -461,7 +463,7 @@ const SDGANotificationToast({
   Key? key,
   SDGAAlertType type = SDGAAlertType.neutral,
   required Widget title,
-  required Widget icon,
+  Widget? icon,                       // null => type.defaultIcon (since 2.0.0)
   Widget? helperText,
   VoidCallback? onDismissPressed,     // standalone: null hides the close X (medium)
   List<Widget>? actions,
@@ -491,8 +493,7 @@ late final SDGANotificationToastController controller;
 controller = showSDGANotificationToast(
   context: context,
   toast: SDGANotificationToast(
-    type: SDGAAlertType.success,
-    icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
+    type: SDGAAlertType.success, // shows checkmarkCircle02 by default
     title: const Text('File deleted'),
     actions: [
       SDGAButton(
@@ -514,7 +515,7 @@ final SDGAToastClosedReason reason = await controller.closed;
 - **Placement**: the root `Overlay`, so it survives route changes and sits above dialogs; taps outside it go through. `SDGAToastPosition` is `topStart`, `topCenter`, `topEnd`, `bottomStart`, `bottomCenter`, `bottomEnd` (start/end follow `Directionality`). In the compact layout the toast spans the width, so only top/bottom matters; otherwise it's at most 484 px wide. It stays above the keyboard; raise the bottom `margin` to clear a bottom navigation bar.
 - **Timing**: the countdown pauses while the pointer hovers or keyboard focus is inside, and restarts from the full `duration` when it leaves. It never auto-closes while a screen reader is on (`MediaQueryData.accessibleNavigation`).
 - **Dismissing**: the helper always shows the close button (whatever `onDismissPressed` is); pressing it calls your `onDismissPressed`, if any, then closes. It can also be swiped away and closed with the screen reader's dismiss action.
-- **Context**: any context below the app's `Navigator` (a page or button under `MaterialApp`); the toast takes that context's themes. It throws if there's no `Overlay` ancestor (the context that builds `MaterialApp` itself).
+- **Context**: any context below the app's `Navigator` (a page or button under `MaterialApp`), or the `Navigator`'s own context (`navigatorKey.currentContext`); the toast takes that context's themes. A context above the `Navigator` (a widget in `MaterialApp.builder`, or the one that builds `MaterialApp`) has no `Overlay`, and the call throws a `FlutterError` that says so. For an app-wide host, see the recipe below.
 - With `disableAnimations` it appears and disappears without sliding.
 - Render `SDGANotificationToast` directly only for an inline preview; then dismissal is yours, and `onDismissPressed: null` hides the X.
 
@@ -525,7 +526,110 @@ final SDGAToastClosedReason reason = await controller.closed;
 - Pick `type` by meaning, as for `SDGAInlineAlert`. A success toast after a submission doubles as the confirmation the DGA asks for (DGA checklist #40).
 - Don't fire toasts in quick succession; the queue shows them one by one, so a burst keeps the user waiting.
 - Keep `title` to one short sentence; put any extra line in `helperText`. If you add actions, keep them to one or two buttons styled for the layout (small subtle on desktop, medium secondary on phones, see above), and close the toast from the action's callback when it's done.
-- It is a `liveRegion`, so screen readers announce it once without moving focus. Its close X has no semantics label (not configurable), but the toast's dismiss action is exposed to screen readers.
+- It is a `liveRegion`, so screen readers announce it once without moving focus. Its close X is announced "Close" (localized), and the toast's dismiss action is exposed to screen readers.
+
+#### App-wide host: toasts from an event bus
+
+A host in `MaterialApp.builder` that listens to the app's messages (an event bus, a stream, a cubit) sits **above** the `Navigator`, so its own `context` has no `Overlay`. Don't wrap `home:` instead (toasts are lost after a push) or put an `Overlay` of your own in `builder:`.
+
+**`SDGAMessenger`** (since 2.0.0) is the package's host, the SDGA counterpart of `ScaffoldMessenger`. Put it in `MaterialApp.builder` around the `Navigator`; it adds a root `Overlay` above it. Show toasts and banners through a `GlobalKey<SDGAMessengerState>` (from anywhere, even code without a context), through `SDGAMessenger.of(context)`, or with the usual functions and any context below it (including a host widget in `builder:` under it):
+
+```dart
+class SDGAMessenger extends StatefulWidget {
+  const SDGAMessenger({Key? key, required Widget child});
+  static SDGAMessengerState of(BuildContext context);       // throws a FlutterError without one
+  static SDGAMessengerState? maybeOf(BuildContext context);
+}
+// SDGAMessengerState:
+SDGANotificationToastController showNotificationToast({required SDGANotificationToast toast,
+    Duration? duration, bool persistent = false, SDGAToastPosition? position,
+    EdgeInsetsGeometry? margin, DismissDirection? dismissDirection});
+SDGABannerController showBanner({required SDGABanner banner, Duration? duration,
+    bool persistent = false, bool showCountdown = true});
+```
+
+```dart
+final messengerKey = GlobalKey<SDGAMessengerState>();
+
+MaterialApp(
+  theme: ThemeData.light().applySDGATheme(),
+  builder: (context, child) => SDGAMessenger(key: messengerKey, child: child!),
+  home: const HomePage(),
+);
+
+// Anywhere, e.g. in the event bus listener:
+appMessages.stream.listen((AppMessage message) {
+  messengerKey.currentState?.showNotificationToast(
+    toast: SDGANotificationToast(
+      type: message.type, // the icon follows the type
+      title: Text(message.title),
+    ),
+  );
+});
+```
+
+- Toasts and banners in it stay up across route changes and above dialogs and sheets opened after them. Pages' own calls (`showSDGANotificationToast(context: pageContext)`) go to the same overlay, so everything shares one queue (one toast and one banner on screen at a time).
+- Its own methods use the themes and `Directionality` around it (the app's in `builder:`); page calls keep using the page's themes.
+
+Without `SDGAMessenger`, give `MaterialApp` a `navigatorKey` and pass `navigatorKey.currentContext`. The toasts stay up across route pushes, and `showSDGABanner` works the same way:
+
+```dart
+final navigatorKey = GlobalKey<NavigatorState>();
+
+MaterialApp(
+  navigatorKey: navigatorKey,
+  theme: ThemeData.light().applySDGATheme(),
+  builder: (context, child) => ToastHost(
+    navigatorKey: navigatorKey,
+    messages: appMessages.stream, // Stream<AppMessage> from your event bus
+    child: child!,
+  ),
+  home: const HomePage(),
+);
+
+class ToastHost extends StatefulWidget {
+  const ToastHost({super.key, required this.navigatorKey, required this.messages, required this.child});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final Stream<AppMessage> messages;
+  final Widget child;
+
+  @override
+  State<ToastHost> createState() => _ToastHostState();
+}
+
+class _ToastHostState extends State<ToastHost> {
+  late final StreamSubscription<AppMessage> _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = widget.messages.listen(_show);
+  }
+
+  void _show(AppMessage message) {
+    // Not `context`: this widget is above the Navigator.
+    final BuildContext? context = widget.navigatorKey.currentContext;
+    if (context == null) return; // The Navigator isn't built yet.
+    showSDGANotificationToast(
+      context: context,
+      toast: SDGANotificationToast(
+        type: message.type,                 // SDGAAlertType; the icon follows it (type.defaultIcon)
+        title: Text(message.title),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+```
 
 ### Banners over the screen: showSDGABanner
 
@@ -548,7 +652,7 @@ showSDGABanner(
   ),
 );
 ```
-- The DGA "Notification" (banner) shown for a while instead of in the layout: full width, just below the status bar, sliding down over the app bar. It works like `showSDGANotificationToast`: the root `Overlay`, one at a time (a queue separate from toasts'), the same controller API (`close()`, `closed` with an `SDGABannerClosedReason`, `isShowing`), the same pauses (hover, keyboard focus, screen reader), and the context's themes and `Directionality`.
+- The DGA "Notification" (banner) shown for a while instead of in the layout: full width, just below the status bar, sliding down over the app bar. It works like `showSDGANotificationToast`: the root `Overlay`, one at a time (a queue separate from toasts'), the same controller API (`close()`, `closed` with an `SDGABannerClosedReason`, `isShowing`), the same pauses (hover, keyboard focus, screen reader), and the context's themes and `Directionality`. From a host above the `Navigator`, pass `navigatorKey.currentContext!` as in the toast recipe above.
 - The bottom line counts down: it shrinks towards the start edge and is gone when the banner closes. While paused it fills up again, and the full `duration` restarts on resume. It stays full when `persistent`, with a screen reader, with `disableAnimations`, or with `showCountdown: false`.
 - The close button is always shown; pressing it calls the banner's `onDismissPressed`, if any, then closes. It can also be swiped up. The link and button don't close it: call `controller.close()` from their callbacks.
 - Use it for short-lived, page-level notices. A message the user must keep seeing belongs in an `SDGABanner` in the page (or an `SDGAInlineAlert`); a result of the user's own action (saved, sent) is a toast.
@@ -621,8 +725,7 @@ Future<void> _rate() async {
   showSDGANotificationToast(
     context: context,
     toast: SDGANotificationToast(
-      type: sent ? SDGAAlertType.success : SDGAAlertType.error,
-      icon: Icon(sent ? SDGAIconsStroke.checkmarkCircle02 : SDGAIconsStroke.alertCircle),
+      type: sent ? SDGAAlertType.success : SDGAAlertType.error, // default icon per type
       title: Text(sent ? 'شكرًا لتقييمك' : 'تعذّر إرسال التقييم'),
     ),
   );

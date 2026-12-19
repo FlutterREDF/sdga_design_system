@@ -169,18 +169,12 @@ The DGA width scale for panels, dialogs and sheets (px): xxs 320, xs 384, sm 480
 | Large: desktop | 960–1279 | 12 | 32 |
 | X-Large: desktop | ≥ 1280 | 12, content capped at 1280 | 32 |
 
-The package has no breakpoint constants, so define them in the app:
+Since 2.0.0 the package has the breakpoint tokens: `SDGABreakpoints.medium` (600), `.large` (960), `.extraLarge` (1280), all `static const double`, and the enum `SDGABreakpoint` (`small`, `medium`, `large`, `extraLarge`; `.minWidth`, `isAtLeast(other)`, `SDGABreakpoint.of(context)` from `MediaQuery.sizeOf`, `SDGABreakpoint.fromWidth(width)` for a `LayoutBuilder`). The widgets switch to their phone layout below `SDGABreakpoints.medium`. Don't type 600/960/1280 in app code:
 
 ```dart
-enum AppBreakpoint { small, medium, large, xLarge }
-
-AppBreakpoint breakpointOf(BuildContext context) {
-  final w = MediaQuery.sizeOf(context).width;
-  if (w < 600) return AppBreakpoint.small;
-  if (w < 960) return AppBreakpoint.medium;
-  if (w < 1280) return AppBreakpoint.large;
-  return AppBreakpoint.xLarge;
-}
+final twoColumns = SDGABreakpoint.of(context).isAtLeast(SDGABreakpoint.large);
+// or, in a const context:
+const double kTwoColumnWidth = SDGABreakpoints.large;
 ```
 
 Use `MediaQuery.sizeOf` (rebuilds only on size changes), or `LayoutBuilder` when the decision depends on the parent's width rather than the screen's. Design mobile-first, then add columns. A typical adaptation: `SDGANavigationBar` on small, `SDGADrawer` (or a rail) on large; single-column forms on small, two columns on large.
@@ -206,7 +200,7 @@ WCAG (as quoted by the DGA) asks for interactive targets of at least **44 × 44*
   - **Medium 24: the default** for most UI
   - Large 28, 32: sparingly, for emphasis or spacious areas
 
-  SDGA widgets already size their icons (e.g. button icons 16/20/24 for small/medium/large). Don't override `size:` on icons inside SDGA widgets; set it only on standalone `Icon`s.
+  SDGA widgets already size their icons (e.g. button icons 16/20/24 for small/medium/large). Don't override `size:` on icons inside SDGA widgets; set it only on standalone `Icon`s, with the tokens (since 2.0.0) `SDGAIconSizes.extraExtraSmall` 12, `.extraSmall` 16, `.small` 20, `.medium` 24 (default), `.large` 28, `.extraLarge` 32: `Icon(SDGAIconsStroke.calendar03, size: SDGAIconSizes.small)`.
 - **Icon containers** (DGA types → package):
   - Item icon → icon inside a component (button, link, list tile)
   - Featured icon → `SDGAFeaturedIcon` (sizes 32/40/48/56 with 16/20/24/28 glyphs)
