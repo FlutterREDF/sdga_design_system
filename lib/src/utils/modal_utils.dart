@@ -1,6 +1,5 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show awaitNotRequired;
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// Shows a modal SDGA bottom sheet.
@@ -13,6 +12,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// whole modal scrolls. To keep the modal's actions visible below long
 /// content, return an [SDGAModal] with [SDGAModal.pinActions] set instead: it
 /// scrolls its content with the sheet's controller itself.
+@awaitNotRequired
 Future<T?> showSDGAModal<T>({
   required BuildContext context,
   required ScrollableWidgetBuilder builder,

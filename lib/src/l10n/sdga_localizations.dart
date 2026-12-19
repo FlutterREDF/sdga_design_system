@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -26,9 +24,8 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// MaterialApp(
 ///   localizationsDelegates: const [
 ///     SDGALocalizations.delegate,
-///     GlobalMaterialLocalizations.delegate,
-///     GlobalWidgetsLocalizations.delegate,
-///     GlobalCupertinoLocalizations.delegate,
+///     // Material, Cupertino and widgets, from package:material_ui.
+///     ...GlobalMaterialLocalizations.delegates,
 ///   ],
 ///   supportedLocales: const [Locale('en'), Locale('ar')],
 /// )
@@ -245,6 +242,191 @@ abstract class SDGALocalizations {
 
   /// The label of [SDGARatingSheet]'s skip button, for example "Not now".
   String get ratingSheetSkipLabel => 'Not now';
+
+  /// The error of a [SDGADatePickerFormField] with `validateRange` whose
+  /// date is earlier than its first date or later than its last date, for
+  /// example "Choose a date between 01/01/2020 and 31/12/2026.".
+  ///
+  /// [firstDate] and [lastDate] are already formatted like the field text,
+  /// so they can be Hijri or use Arabic numerals.
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String dateOutOfRangeErrorText(String firstDate, String lastDate) =>
+      'Choose a date between $firstDate and $lastDate.';
+
+  /// The error of a [SDGADatePickerFormField] with `validateRange` whose
+  /// date is within its first and last dates but rejected by its
+  /// `selectableDayPredicate`, for example "This date can't be chosen.
+  /// Choose another date.".
+  ///
+  /// Has an English default, like [dateOutOfRangeErrorText].
+  String get dateNotSelectableErrorText =>
+      "This date can't be chosen. Choose another date.";
+
+  /// The error of a [SDGADatePickerFormField] with `validateRange:
+  /// SDGADateRangeCheck.last` whose date is later than its last date, for
+  /// example "Choose a date on or before 31/12/2026.".
+  ///
+  /// [lastDate] is already formatted like the field text. Has an English
+  /// default, like [dateOutOfRangeErrorText].
+  String dateAfterLastErrorText(String lastDate) =>
+      'Choose a date on or before $lastDate.';
+
+  /// The error of a [SDGADatePickerFormField] with `validateRange:
+  /// SDGADateRangeCheck.first` whose date is earlier than its first date, for
+  /// example "Choose a date on or after 01/01/2020.".
+  ///
+  /// [firstDate] is already formatted like the field text. Has an English
+  /// default, like [dateOutOfRangeErrorText].
+  String dateBeforeFirstErrorText(String firstDate) =>
+      'Choose a date on or after $firstDate.';
+
+  /// What screen readers hear after the label of an [SDGAButton] that is
+  /// `loading`, and announce when it starts loading, for example "Loading".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String get buttonLoadingLabel => 'Loading';
+
+  /// The error of [SDGAValidators.nationalId] for a value that isn't a valid
+  /// national ID or Iqama number, for example "Enter a valid ID number: 10
+  /// digits starting with 1 or 2.".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String get nationalIdErrorText =>
+      'Enter a valid ID number: 10 digits starting with 1 or 2.';
+
+  /// The error of [SDGAValidators.nationalId] with
+  /// `type: SDGASaudiIdType.citizen`, for a value that isn't a valid
+  /// citizen's national ID, for example "Enter a valid national ID number:
+  /// 10 digits starting with 1.".
+  ///
+  /// Has an English default, like [nationalIdErrorText].
+  String get citizenIdErrorText =>
+      'Enter a valid national ID number: 10 digits starting with 1.';
+
+  /// The error of [SDGAValidators.nationalId] with
+  /// `type: SDGASaudiIdType.resident`, for a value that isn't a valid Iqama
+  /// number, for example "Enter a valid Iqama number: 10 digits starting
+  /// with 2.".
+  ///
+  /// Has an English default, like [nationalIdErrorText].
+  String get iqamaErrorText =>
+      'Enter a valid Iqama number: 10 digits starting with 2.';
+
+  /// The error of [SDGAValidators.email] for a value that isn't an e-mail
+  /// address, for example "Enter a valid email address, for example
+  /// name@example.com.".
+  ///
+  /// Has an English default, like [nationalIdErrorText].
+  String get emailErrorText =>
+      'Enter a valid email address, for example name@example.com.';
+
+  /// The error of [SDGAValidators.saudiMobile] and [SDGASaudiMobileFormField]
+  /// for a value that isn't a Saudi mobile number, for example "Enter a
+  /// valid mobile number, for example 0512345678.".
+  ///
+  /// [example] is a valid number written the way the field expects it:
+  /// `0512345678`, or `512345678` after a `+966` prefix. Has an English
+  /// default, like [nationalIdErrorText].
+  String saudiMobileErrorText(String example) =>
+      'Enter a valid mobile number, for example $example.';
+
+  /// The error of [SDGAValidators.saudiIban] and [SDGASaudiIbanFormField]
+  /// for a value that isn't a valid Saudi IBAN, for example "Enter a valid
+  /// IBAN: SA followed by 22 digits.".
+  ///
+  /// Has an English default, like [nationalIdErrorText].
+  String get saudiIbanErrorText =>
+      'Enter a valid IBAN: SA followed by 22 digits.';
+
+  /// The link of an [SDGAOtpResend] once the code can be sent again, for
+  /// example "Resend code".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String get otpResendLabel => 'Resend code';
+
+  /// The text of an [SDGAOtpResend] while the user waits, for example
+  /// "Resend code in 0:45".
+  ///
+  /// [time] is the time left as `m:ss` with Western digits. Has an English
+  /// default, like [otpResendLabel].
+  String otpResendCountdown(String time) => 'Resend code in $time';
+
+  /// What screen readers announce when an [SDGAOtpResend]'s countdown ends,
+  /// for example "You can resend the code now".
+  ///
+  /// Has an English default, like [otpResendLabel].
+  String get otpResendAvailableAnnouncement => 'You can resend the code now';
+
+  /// What screen readers hear after the label of an icon button with a
+  /// count badge, for example "3 unread" ("Notifications, 3 unread").
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String badgeCountLabel(int count) => '$count unread';
+
+  /// What screen readers hear after the label of an icon button with a dot
+  /// badge (no count), for example "New".
+  ///
+  /// Has an English default, like [badgeCountLabel].
+  String get badgeDotLabel => 'New';
+
+  /// The default title of `SDGAEmptyState.error`.
+  ///
+  /// Has an English default, like [badgeCountLabel].
+  String get emptyStateErrorTitle => "We couldn't load this content";
+
+  /// The default description of `SDGAEmptyState.error`.
+  ///
+  /// Has an English default, like [badgeCountLabel].
+  String get emptyStateErrorDescription =>
+      'Check your internet connection and try again.';
+
+  /// The label of the retry button of `SDGAEmptyState.error`.
+  ///
+  /// Has an English default, like [badgeCountLabel].
+  String get emptyStateRetryLabel => 'Try again';
+
+  /// What an [SDGADescriptionItem.text] without a value shows, or what
+  /// screen readers hear when its empty text is only a dash.
+  ///
+  /// Has an English default, like [badgeCountLabel].
+  String get descriptionEmptyValue => 'Not available';
+
+  /// The number of results an [SDGAFilterBar] shows below the applied
+  /// filters, for example "12 results" or "No results".
+  ///
+  /// [formattedCount] is [count] as shown, formatted with
+  /// [MaterialLocalizations.formatDecimal] ("1,250"); [count] is for
+  /// choosing the plural form.
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String filterResultCountLabel(String formattedCount, int count) =>
+      switch (count) {
+        0 => 'No results',
+        1 => '1 result',
+        _ => '$formattedCount results',
+      };
+
+  /// The default label of the apply button of an [SDGAFilterPanel] with a
+  /// `resultCount`, for example "Show results (12)".
+  ///
+  /// [formattedCount] is the count as shown ("1,250"). Has an English
+  /// default, like [filterResultCountLabel].
+  String filterShowResultsLabel(String formattedCount, int count) =>
+      'Show results ($formattedCount)';
+
+  /// What screen readers hear for an [SDGARiyalAffix], the Riyal sign of an
+  /// amount field: "Saudi riyal".
+  ///
+  /// It has an English default, so a subclass of [SDGALocalizations] written
+  /// for an older version keeps compiling: override it to translate it.
+  String get riyalAffixSemanticLabel => 'Saudi riyal';
 }
 
 /// The English [SDGALocalizations].
@@ -338,6 +520,92 @@ class SDGALocalizationsEn extends SDGALocalizations {
 
   @override
   String get ratingSheetSkipLabel => 'Not now';
+
+  @override
+  String dateOutOfRangeErrorText(String firstDate, String lastDate) =>
+      'Choose a date between $firstDate and $lastDate.';
+
+  @override
+  String get dateNotSelectableErrorText =>
+      "This date can't be chosen. Choose another date.";
+
+  @override
+  String dateAfterLastErrorText(String lastDate) =>
+      'Choose a date on or before $lastDate.';
+
+  @override
+  String dateBeforeFirstErrorText(String firstDate) =>
+      'Choose a date on or after $firstDate.';
+
+  @override
+  String get buttonLoadingLabel => 'Loading';
+
+  @override
+  String get nationalIdErrorText =>
+      'Enter a valid ID number: 10 digits starting with 1 or 2.';
+
+  @override
+  String get citizenIdErrorText =>
+      'Enter a valid national ID number: 10 digits starting with 1.';
+
+  @override
+  String get iqamaErrorText =>
+      'Enter a valid Iqama number: 10 digits starting with 2.';
+
+  @override
+  String get emailErrorText =>
+      'Enter a valid email address, for example name@example.com.';
+
+  @override
+  String saudiMobileErrorText(String example) =>
+      'Enter a valid mobile number, for example $example.';
+
+  @override
+  String get saudiIbanErrorText =>
+      'Enter a valid IBAN: SA followed by 22 digits.';
+
+  @override
+  String get otpResendLabel => 'Resend code';
+
+  @override
+  String otpResendCountdown(String time) => 'Resend code in $time';
+
+  @override
+  String get otpResendAvailableAnnouncement => 'You can resend the code now';
+
+  @override
+  String badgeCountLabel(int count) => '$count unread';
+
+  @override
+  String get badgeDotLabel => 'New';
+
+  @override
+  String get emptyStateErrorTitle => "We couldn't load this content";
+
+  @override
+  String get emptyStateErrorDescription =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get emptyStateRetryLabel => 'Try again';
+
+  @override
+  String get descriptionEmptyValue => 'Not available';
+
+  @override
+  String filterResultCountLabel(String formattedCount, int count) =>
+      switch (count) {
+        0 => 'No results',
+        1 => '1 result',
+        _ => '$formattedCount results',
+      };
+
+  @override
+  String filterShowResultsLabel(String formattedCount, int count) =>
+      'Show results ($formattedCount)';
+
+  @override
+  String get riyalAffixSemanticLabel => 'Saudi riyal';
 }
 
 /// The Arabic [SDGALocalizations].
@@ -455,6 +723,94 @@ class SDGALocalizationsAr extends SDGALocalizations {
 
   @override
   String get ratingSheetSkipLabel => 'ليس الآن';
+
+  @override
+  String dateOutOfRangeErrorText(String firstDate, String lastDate) =>
+      'اختر تاريخًا بين $firstDate و$lastDate.';
+
+  @override
+  String get dateNotSelectableErrorText =>
+      'لا يمكن اختيار هذا التاريخ. اختر تاريخًا آخر.';
+
+  @override
+  String dateAfterLastErrorText(String lastDate) =>
+      'اختر تاريخًا في $lastDate أو قبله.';
+
+  @override
+  String dateBeforeFirstErrorText(String firstDate) =>
+      'اختر تاريخًا في $firstDate أو بعده.';
+
+  @override
+  String get buttonLoadingLabel => 'جارٍ التحميل';
+
+  @override
+  String get nationalIdErrorText =>
+      'الرجاء إدخال رقم هوية صحيح من 10 أرقام يبدأ بـ 1 أو 2.';
+
+  @override
+  String get citizenIdErrorText =>
+      'الرجاء إدخال رقم هوية وطنية صحيح من 10 أرقام يبدأ بـ 1.';
+
+  @override
+  String get iqamaErrorText =>
+      'الرجاء إدخال رقم إقامة صحيح من 10 أرقام يبدأ بـ 2.';
+
+  @override
+  String get emailErrorText =>
+      'الرجاء إدخال بريد إلكتروني صحيح، مثال: name@example.com.';
+
+  @override
+  String saudiMobileErrorText(String example) =>
+      'الرجاء إدخال رقم جوال صحيح، مثال: $example.';
+
+  @override
+  String get saudiIbanErrorText =>
+      'الرجاء إدخال رقم آيبان صحيح يبدأ بـ SA ويليه 22 رقمًا.';
+
+  @override
+  String get otpResendLabel => 'إعادة إرسال الرمز';
+
+  @override
+  String otpResendCountdown(String time) => 'إعادة إرسال الرمز بعد $time';
+
+  @override
+  String get otpResendAvailableAnnouncement => 'يمكنك الآن إعادة إرسال الرمز';
+
+  @override
+  String badgeCountLabel(int count) => '$count غير مقروءة';
+
+  @override
+  String get badgeDotLabel => 'جديد';
+
+  @override
+  String get emptyStateErrorTitle => 'تعذّر تحميل المحتوى';
+
+  @override
+  String get emptyStateErrorDescription =>
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get emptyStateRetryLabel => 'إعادة المحاولة';
+
+  @override
+  String get descriptionEmptyValue => 'غير متوفر';
+
+  @override
+  String filterResultCountLabel(String formattedCount, int count) => count == 0
+      ? 'لا توجد نتائج'
+      : switch (_arabicPlural(count)) {
+          _ArabicPlural.one => 'نتيجة واحدة',
+          _ArabicPlural.two => 'نتيجتان',
+          _ArabicPlural.few => '$formattedCount نتائج',
+          _ArabicPlural.many || _ArabicPlural.other => '$formattedCount نتيجة',
+        };
+
+  @override
+  String filterShowResultsLabel(String formattedCount, int count) =>
+      'عرض النتائج ($formattedCount)';
+
+  @override
+  String get riyalAffixSemanticLabel => 'ريال سعودي';
 }
 
 /// The Arabic (CLDR) plural categories, without "zero", which reads like

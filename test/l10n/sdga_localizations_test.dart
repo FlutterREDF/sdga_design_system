@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -149,6 +149,18 @@ class _Pre15Localizations extends SDGALocalizations {
   String get fileInputBrowseButtonLabel => 'Parcourir';
   @override
   String get fileInputReuploadButtonLabel => 'Renvoyer';
+}
+
+/// A translation written against 1.5.0: it implements the abstract members
+/// and overrides some of the texts 1.5.0 added, so the date field errors
+/// added in 2.0.0 fall back to their English defaults.
+class _Pre16Localizations extends _Pre15Localizations {
+  const _Pre16Localizations();
+
+  @override
+  String get otpInputLabel => 'Code de vérification';
+  @override
+  String get ratingSheetTitle => 'Évaluez le service';
 }
 
 class _CustomDelegate extends LocalizationsDelegate<SDGALocalizations> {
@@ -311,6 +323,119 @@ void main() {
       expect(l.ratingSheetSkipLabel, 'Not now');
     });
 
+    test('date field errors', () {
+      const en = SDGALocalizationsEn();
+      const ar = SDGALocalizationsAr();
+      expect(
+        en.dateOutOfRangeErrorText('1/1/2020', '12/31/2026'),
+        'Choose a date between 1/1/2020 and 12/31/2026.',
+      );
+      expect(
+        en.dateNotSelectableErrorText,
+        "This date can't be chosen. Choose another date.",
+      );
+      expect(
+        ar.dateOutOfRangeErrorText('01/01/1440', '01/12/1450'),
+        'اختر تاريخًا بين 01/01/1440 و01/12/1450.',
+      );
+      expect(
+        ar.dateNotSelectableErrorText,
+        'لا يمكن اختيار هذا التاريخ. اختر تاريخًا آخر.',
+      );
+      expect(
+        en.dateAfterLastErrorText('12/31/2026'),
+        'Choose a date on or before 12/31/2026.',
+      );
+      expect(
+        en.dateBeforeFirstErrorText('1/1/2020'),
+        'Choose a date on or after 1/1/2020.',
+      );
+      expect(
+        ar.dateAfterLastErrorText('01/12/1450'),
+        'اختر تاريخًا في 01/12/1450 أو قبله.',
+      );
+      expect(
+        ar.dateBeforeFirstErrorText('01/01/1440'),
+        'اختر تاريخًا في 01/01/1440 أو بعده.',
+      );
+    });
+
+    test('button loading label', () {
+      expect(const SDGALocalizationsEn().buttonLoadingLabel, 'Loading');
+      expect(const SDGALocalizationsAr().buttonLoadingLabel, 'جارٍ التحميل');
+    });
+
+    test('filter result counts', () {
+      const en = SDGALocalizationsEn();
+      expect(en.filterResultCountLabel('0', 0), 'No results');
+      expect(en.filterResultCountLabel('1', 1), '1 result');
+      expect(en.filterResultCountLabel('1,250', 1250), '1,250 results');
+      expect(en.filterShowResultsLabel('12', 12), 'Show results (12)');
+      const ar = SDGALocalizationsAr();
+      expect(ar.filterResultCountLabel('0', 0), 'لا توجد نتائج');
+      expect(ar.filterResultCountLabel('1', 1), 'نتيجة واحدة');
+      expect(ar.filterResultCountLabel('2', 2), 'نتيجتان');
+      expect(ar.filterResultCountLabel('3', 3), '3 نتائج');
+      expect(ar.filterResultCountLabel('11', 11), '11 نتيجة');
+      expect(ar.filterResultCountLabel('100', 100), '100 نتيجة');
+      expect(ar.filterShowResultsLabel('12', 12), 'عرض النتائج (12)');
+      // A translation written for 1.5.0 gets the English default.
+      expect(
+        const _Pre16Localizations().filterResultCountLabel('5', 5),
+        '5 results',
+      );
+    });
+
+    test('riyal affix label', () {
+      expect(
+        const SDGALocalizationsEn().riyalAffixSemanticLabel,
+        'Saudi riyal',
+      );
+      expect(const SDGALocalizationsAr().riyalAffixSemanticLabel, 'ريال سعودي');
+    });
+
+    test('a translation written for 1.5.0 gets English for newer texts', () {
+      const SDGALocalizations l = _Pre16Localizations();
+      expect(l.otpInputLabel, 'Code de vérification');
+      expect(l.ratingSheetTitle, 'Évaluez le service');
+      expect(
+        l.dateOutOfRangeErrorText('A', 'B'),
+        'Choose a date between A and B.',
+      );
+      expect(
+        l.dateNotSelectableErrorText,
+        "This date can't be chosen. Choose another date.",
+      );
+      expect(l.dateAfterLastErrorText('B'), 'Choose a date on or before B.');
+      expect(l.dateBeforeFirstErrorText('A'), 'Choose a date on or after A.');
+      expect(l.buttonLoadingLabel, 'Loading');
+      expect(l.riyalAffixSemanticLabel, 'Saudi riyal');
+    });
+
+    testWidgets('a 1.5.0 translation feeds the date field error', (
+      tester,
+    ) async {
+      final formKey = GlobalKey<FormState>();
+      await _pump(
+        tester,
+        Form(
+          key: formKey,
+          child: SDGADatePickerFormField(
+            initialDate: DateTime(2030),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2026, 12, 31),
+            formatDate: (DateTime d) => '${d.year}',
+            validateRange: SDGADateRangeCheck.both,
+          ),
+        ),
+        locale: _en,
+        extra: const [_Pre16Delegate()],
+      );
+      formKey.currentState!.validate();
+      await tester.pump();
+      expect(find.text('Choose a date between 2020 and 2026.'), findsOneWidget);
+    });
+
     test('forLocale picks Arabic for Arabic only', () {
       expect(SDGALocalizations.forLocale(_ar), isA<SDGALocalizationsAr>());
       expect(
@@ -436,11 +561,12 @@ void main() {
             find.byType(SDGADateRangePickerDialog),
           );
           final m = MaterialLocalizations.of(context);
+          const g = SDGAGregorianCalendarDelegate();
           final String help = m.dateRangePickerHelpText;
           // The calendar header shows the short month and day this year.
           expect(
             find.bySemanticsLabel(
-              '$help ${l.dateRangeSemanticLabel(m.formatShortMonthDay(start), m.formatShortMonthDay(end))}',
+              '$help ${l.dateRangeSemanticLabel(g.formatShortMonthDay(start, m), g.formatShortMonthDay(end, m))}',
             ),
             findsOneWidget,
           );
@@ -456,8 +582,8 @@ void main() {
               RegExp(
                 RegExp.escape(
                   l.dateRangeSemanticLabel(
-                    m.formatMediumDate(start),
-                    m.formatMediumDate(end),
+                    g.formatMediumDate(start, m),
+                    g.formatMediumDate(end, m),
                   ),
                 ),
               ),
@@ -545,4 +671,18 @@ void main() {
       expect(find.byType(SDGAButton), findsNothing);
     });
   });
+}
+
+class _Pre16Delegate extends LocalizationsDelegate<SDGALocalizations> {
+  const _Pre16Delegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<SDGALocalizations> load(Locale locale) =>
+      SynchronousFuture<SDGALocalizations>(const _Pre16Localizations());
+
+  @override
+  bool shouldReload(_Pre16Delegate old) => false;
 }

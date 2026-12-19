@@ -25,7 +25,11 @@
 library;
 
 import 'package:intl/date_symbols.dart';
+
 import 'hijri.dart';
+
+import 'package:sdga_design_system/src/hijri/hijri_month_names.dart';
+import 'package:sdga_design_system/src/shared/digits.dart';
 
 final RegExp _asciiDigitMatcher = RegExp(r'^\d+');
 final int _asciiZeroCodeUnit = '0'.codeUnitAt(0);
@@ -280,6 +284,274 @@ class _DateFormatPatternField extends _DateFormatField {
 
   String padTo(int width, Object toBePrinted) =>
       parent._localizeDigits('$toBePrinted'.padLeft(width, '0'));
+
+  /// Whether the field is written as a number.
+  bool get isNumeric {
+    switch (pattern[0]) {
+      case 'd':
+      case 'D':
+      case 'h':
+      case 'H':
+      case 'K':
+      case 'k':
+      case 'm':
+      case 's':
+      case 'S':
+      case 'y':
+        return true;
+      case 'M':
+      case 'L':
+      case 'c':
+      case 'Q':
+        return width <= 2;
+    }
+    return false;
+  }
+
+  /// Reads this field from [input] into [fields]. A number reads at most
+  /// [maxDigits] digits when given.
+  void parse(_ParseInput input, _ParsedFields fields, int? maxDigits) {
+    int number() => input.readInt(maxDigits);
+    switch (pattern[0]) {
+      case 'a':
+        fields.pm = input.readName(symbols.AMPMS) == 1;
+      case 'c':
+        switch (width) {
+          case 5:
+            input.readName(symbols.STANDALONENARROWWEEKDAYS);
+          case 4:
+            input.readName(symbols.STANDALONEWEEKDAYS);
+          case 3:
+            input.readName(symbols.STANDALONESHORTWEEKDAYS);
+          default:
+            number();
+        }
+      case 'd':
+        fields.day = number();
+      case 'D':
+        fields.dayOfYear = number();
+      case 'E':
+        input.readName(width >= 4 ? symbols.WEEKDAYS : symbols.SHORTWEEKDAYS);
+      case 'G':
+        input.readName(width >= 4 ? symbols.ERANAMES : symbols.ERAS);
+      case 'h':
+        final int hour = number();
+        fields.hour = hour == 12 ? 0 : hour;
+      case 'H':
+      case 'K':
+        fields.hour = number();
+      case 'k':
+        final int hour = number();
+        fields.hour = hour == 24 ? 0 : hour;
+      case 'L':
+        fields.month = _parseMonth(
+          input,
+          number,
+          symbols.STANDALONENARROWMONTHS,
+          symbols.STANDALONEMONTHS,
+          symbols.STANDALONESHORTMONTHS,
+        );
+      case 'M':
+        fields.month = _parseMonth(
+          input,
+          number,
+          symbols.NARROWMONTHS,
+          symbols.MONTHS,
+          symbols.SHORTMONTHS,
+        );
+      case 'm':
+        fields.minute = number();
+      case 'Q':
+        switch (width) {
+          case 4:
+            input.readName(symbols.QUARTERS);
+          case 3:
+            input.readName(symbols.SHORTQUARTERS);
+          default:
+            number();
+        }
+      case 'S':
+        // A fraction of a second: "5" is 500 ms, "123456" is 123 ms.
+        final String digits = input.readDigits(maxDigits);
+        fields.millisecond = int.parse(digits.padRight(3, '0').substring(0, 3));
+      case 's':
+        fields.second = number();
+      case 'y':
+        final String digits = input.readDigits(maxDigits);
+        fields.year = int.parse(digits);
+        fields.ambiguousCentury = width == 2 && digits.length <= 2;
+      case 'Z':
+        final int sign = input.readName(const <String>['+', '-']) == 0 ? 1 : -1;
+        final int hours = input.readInt(2);
+        input.readName(const <String>[':', '']);
+        final int minutes = input.readInt(2);
+        fields.offsetMinutes = sign * (hours * 60 + minutes);
+      default:
+        // 'z' and 'v' (time zone names) are not read, like DateFormat.
+        break;
+    }
+  }
+
+  int _parseMonth(
+    _ParseInput input,
+    int Function() number,
+    List<String> narrow,
+    List<String> long,
+    List<String> short,
+  ) {
+    switch (width) {
+      case 5:
+        return input.readName(narrow) + 1;
+      case 4:
+        return input.readName(long) + 1;
+      case 3:
+        return input.readName(short) + 1;
+      default:
+        return number();
+    }
+  }
+}
+
+// The text HijriDateFormat.parse reads, with a position.
+class _ParseInput {
+  _ParseInput(this.text, this.original);
+
+  final String text;
+  final String original;
+  int position = 0;
+
+  bool get atEnd => position >= text.length;
+
+  Never fail(String message) =>
+      throw FormatException(message, original, position);
+
+  void readLiteral(String literal) {
+    if (!text.startsWith(literal, position)) {
+      fail('Expected "$literal"');
+    }
+    position += literal.length;
+  }
+
+  // The digits at the position, at most [maxDigits] of them.
+  String readDigits(int? maxDigits) {
+    int end = position;
+    while (end < text.length &&
+        (maxDigits == null || end - position < maxDigits)) {
+      final int unit = text.codeUnitAt(end);
+      if (unit < 0x30 || unit > 0x39) break;
+      end++;
+    }
+    if (end == position) fail('Expected a number');
+    final String digits = text.substring(position, end);
+    position = end;
+    return digits;
+  }
+
+  int readInt(int? maxDigits) => int.parse(readDigits(maxDigits));
+
+  // The index of the longest of [names] at the position.
+  int readName(List<String> names) {
+    int found = -1;
+    for (int i = 0; i < names.length; i++) {
+      final String name = normalizeDigits(names[i]);
+      if (text.startsWith(name, position) &&
+          (found == -1 || name.length > normalizeDigits(names[found]).length)) {
+        found = i;
+      }
+    }
+    if (found == -1) fail('Expected one of $names');
+    position += normalizeDigits(names[found]).length;
+    return found;
+  }
+}
+
+// The values HijriDateFormat.parse has read.
+class _ParsedFields {
+  int? year;
+  bool ambiguousCentury = false;
+  int? month;
+  int? day;
+  int? dayOfYear;
+  int hour = 0;
+  bool pm = false;
+  int minute = 0;
+  int second = 0;
+  int millisecond = 0;
+  int? offsetMinutes;
+
+  HijriDateTime build(
+    _ParseInput input, {
+    required bool utc,
+    required bool strict,
+  }) {
+    final int hour24 = pm ? hour + 12 : hour;
+    if (strict) {
+      _check(input, month, 1, 12, 'month');
+      _check(input, hour24, 0, 23, 'hour');
+      _check(input, minute, 0, 59, 'minute');
+      _check(input, second, 0, 59, 'second');
+    }
+    final bool hasDate =
+        year != null || month != null || day != null || dayOfYear != null;
+    int gYear = 1970, gMonth = 1, gDay = 1;
+    if (hasDate) {
+      int hYear = year ?? 1390;
+      if (ambiguousCentury) {
+        final int now = HijriDateTime.now().hYear;
+        hYear += now - now % 100;
+        if (hYear > now + 20) hYear -= 100;
+        if (hYear <= now - 80) hYear += 100;
+      }
+      final int hMonth = month ?? 1;
+      if (hYear == 0 || hMonth < 1) input.fail('Invalid Hijri date');
+      HijriDateTime date;
+      if (dayOfYear != null && day == null && month == null) {
+        final HijriDateTime start = HijriDateTime.fromHijri(hYear);
+        date = HijriDateTime.fromDatetime(
+          DateTime.utc(
+            start.gYear,
+            start.gMonth,
+            start.gDay,
+          ).add(Duration(days: dayOfYear! - 1)),
+        );
+        if (strict && date.hYear != hYear) {
+          input.fail('Day of year out of range');
+        }
+      } else {
+        final int hDay = day ?? 1;
+        if (strict && hDay < 1) input.fail('Day out of range');
+        date = HijriDateTime.fromHijri(hYear, hMonth, hDay);
+        if (strict && date.hDay != hDay) input.fail('Day out of range');
+      }
+      (gYear, gMonth, gDay) = (date.gYear, date.gMonth, date.gDay);
+    }
+    final bool inUtc = utc || offsetMinutes != null;
+    final int minutes = minute - (offsetMinutes ?? 0);
+    final DateTime result = inUtc
+        ? DateTime.utc(
+            gYear,
+            gMonth,
+            gDay,
+            hour24,
+            minutes,
+            second,
+            millisecond,
+          )
+        : DateTime(gYear, gMonth, gDay, hour24, minutes, second, millisecond);
+    return HijriDateTime.fromDatetime(result);
+  }
+
+  static void _check(
+    _ParseInput input,
+    int? value,
+    int min,
+    int max,
+    String name,
+  ) {
+    if (value != null && (value < min || value > max)) {
+      input.fail('The $name is out of range');
+    }
+  }
 }
 
 /// A formatter for Hijri (Islamic) calendar dates.
@@ -320,8 +592,10 @@ class _DateFormatPatternField extends _DateFormatField {
 /// print(formatter.format(date)); // "15/08/1446"
 /// ```
 ///
-/// This class only formats. To read a Hijri date string, use
-/// [HijriDateTime.parse] or [HijriCalendarDelegate.parseCompactDate].
+/// To read a Hijri date string written with a pattern, use [parse] (or
+/// [tryParse], [parseStrict]) with the same pattern, as with `DateFormat`.
+/// For ISO-like strings ("1446-08-15", "15/08/1446"), [HijriDateTime.parse]
+/// needs no pattern.
 class HijriDateFormat {
   /// Creates a Hijri date format with the specified [pattern] and optional [locale].
   ///
@@ -353,6 +627,105 @@ class HijriDateFormat {
       result.write(field.format(date));
     }
     return result.toString();
+  }
+
+  /// Reads [inputString], written with this format's pattern, as a Hijri
+  /// date, like `DateFormat.parse` reads a Gregorian one. The result is in
+  /// local time, or in UTC when [utc] is true.
+  ///
+  /// ```dart
+  /// HijriDateFormat('dd/MM/yyyy').parse('15/08/1446'); // 15 Sha'aban 1446
+  /// HijriDateFormat('d MMMM y', 'ar').parse('15 شعبان 1446');
+  /// ```
+  ///
+  /// Like `DateFormat.parse`:
+  ///
+  /// - Literal text and names (months, weekdays, AM/PM, eras) must match
+  ///   the pattern and [locale] exactly, case included. Weekday, era and
+  ///   quarter fields are read and then ignored, as are the time-zone names
+  ///   `z` and `v`, which are not read at all.
+  /// - Numbers can have more or fewer digits than the pattern ("5/8/1446"
+  ///   for `dd/MM/yyyy`). Two numeric fields with nothing between them
+  ///   (`yyyyMMdd`) read the pattern's number of digits each.
+  /// - A `yy` year of two digits is put in the century that makes it at
+  ///   most 80 years before and 20 years after the current Hijri year.
+  /// - Values out of range roll over (day 30 of a 29-day month is the 1st
+  ///   of the next), and text after the date is ignored. Use [parseStrict]
+  ///   to reject both.
+  ///
+  /// Also, as the formatter writes them: Eastern Arabic (`٠`-`٩`) and
+  /// Persian digits are read like Western ones whatever [useNativeDigits]
+  /// is, bidi marks are ignored, `Z` reads an RFC 822 offset ("+0300", and
+  /// the result is then in UTC), and `S` reads a fraction of a second.
+  ///
+  /// A pattern without a year reads the year as 1390 (1970); one without
+  /// any date field gives 1 January 1970 (22 Shawwal 1389), the default of
+  /// `DateFormat`. Throws a [FormatException] when [inputString] doesn't
+  /// match the pattern.
+  HijriDateTime parse(String inputString, [bool utc = false]) =>
+      _parse(inputString, utc: utc, strict: false);
+
+  /// Like [parse], but rejects text after the date and values out of range:
+  /// a month outside 1-12, a day past the end of its month (day 30 of a
+  /// 29-day month), an hour outside 0-23, minutes or seconds outside 0-59.
+  ///
+  /// Use it to validate user input: `parseStrict('30/01/1446')` throws when
+  /// Muharram 1446 has 29 days.
+  HijriDateTime parseStrict(String inputString, [bool utc = false]) =>
+      _parse(inputString, utc: utc, strict: true);
+
+  /// Like [parse], with the result in UTC.
+  HijriDateTime parseUtc(String inputString) => parse(inputString, true);
+
+  /// Like [parse], but returns null where [parse] would throw a
+  /// [FormatException].
+  HijriDateTime? tryParse(String inputString, [bool utc = false]) {
+    try {
+      return parse(inputString, utc);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Like [parseStrict], but returns null where [parseStrict] would throw a
+  /// [FormatException].
+  HijriDateTime? tryParseStrict(String inputString, [bool utc = false]) {
+    try {
+      return parseStrict(inputString, utc);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  HijriDateTime _parse(
+    String inputString, {
+    required bool utc,
+    required bool strict,
+  }) {
+    final _ParseInput input = _ParseInput(
+      normalizeDigits(inputString),
+      inputString,
+    );
+    final _ParsedFields fields = _ParsedFields();
+    for (int i = 0; i < _formatFields.length; i++) {
+      final _DateFormatField field = _formatFields[i];
+      if (field is _DateFormatPatternField) {
+        // Numeric fields next to each other read their own width each.
+        final _DateFormatField? next = i + 1 < _formatFields.length
+            ? _formatFields[i + 1]
+            : null;
+        final int? maxDigits = next is _DateFormatPatternField && next.isNumeric
+            ? field.width
+            : null;
+        field.parse(input, fields, maxDigits);
+      } else {
+        input.readLiteral(normalizeDigits(field.pattern));
+      }
+    }
+    if (strict && !input.atEnd) {
+      input.fail('Characters remaining after the date');
+    }
+    return fields.build(input, utc: utc, strict: strict);
   }
 
   /// Returns true if this format only includes date fields (no time fields).
@@ -551,34 +924,8 @@ final DateSymbols _hijriEnSymbols = DateSymbols(
     'D',
     'D',
   ],
-  MONTHS: const <String>[
-    'Muharram',
-    'Safar',
-    'Rabi\' al-awwal',
-    'Rabi\' al-thani',
-    'Jumada al-awwal',
-    'Jumada al-thani',
-    'Rajab',
-    'Sha\'aban',
-    'Ramadan',
-    'Shawwal',
-    'Dhu al-Qi\'dah',
-    'Dhu al-Hijjah',
-  ],
-  STANDALONEMONTHS: const <String>[
-    'Muharram',
-    'Safar',
-    'Rabi\' al-awwal',
-    'Rabi\' al-thani',
-    'Jumada al-awwal',
-    'Jumada al-thani',
-    'Rajab',
-    'Sha\'aban',
-    'Ramadan',
-    'Shawwal',
-    'Dhu al-Qi\'dah',
-    'Dhu al-Hijjah',
-  ],
+  MONTHS: hijriMonthNamesEn,
+  STANDALONEMONTHS: hijriMonthNamesEn,
   SHORTMONTHS: const <String>[
     'Muh.',
     'Saf.',
@@ -707,62 +1054,10 @@ final DateSymbols _hijriArSymbols = DateSymbols(
     "ذ",
     "ذ",
   ],
-  MONTHS: <String>[
-    "محرم",
-    "صفر",
-    "ربيع الأول",
-    "ربيع الثاني",
-    "جمادى الاول",
-    "جمادى الثانية",
-    "رجب",
-    "شعبان",
-    "رمضان",
-    "شوال",
-    "ذو القعدة",
-    "ذو الحجة",
-  ],
-  STANDALONEMONTHS: <String>[
-    "محرم",
-    "صفر",
-    "ربيع الأول",
-    "ربيع الثاني",
-    "جمادى الاول",
-    "جمادى الثانية",
-    "رجب",
-    "شعبان",
-    "رمضان",
-    "شوال",
-    "ذو القعدة",
-    "ذو الحجة",
-  ],
-  SHORTMONTHS: <String>[
-    "محرم",
-    "صفر",
-    "ربيع الأول",
-    "ربيع الثاني",
-    "جمادى الاول",
-    "جمادى الثانية",
-    "رجب",
-    "شعبان",
-    "رمضان",
-    "شوال",
-    "ذو القعدة",
-    "ذو الحجة",
-  ],
-  STANDALONESHORTMONTHS: <String>[
-    "محرم",
-    "صفر",
-    "ربيع الأول",
-    "ربيع الثاني",
-    "جمادى الاول",
-    "جمادى الثانية",
-    "رجب",
-    "شعبان",
-    "رمضان",
-    "شوال",
-    "ذو القعدة",
-    "ذو الحجة",
-  ],
+  MONTHS: hijriMonthNamesAr,
+  STANDALONEMONTHS: hijriMonthNamesAr,
+  SHORTMONTHS: hijriMonthNamesAr,
+  STANDALONESHORTMONTHS: hijriMonthNamesAr,
   WEEKDAYS: <String>[
     "الأحد",
     "الاثنين",

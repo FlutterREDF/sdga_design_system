@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+
+import 'root_overlay.dart';
 
 /// Where [showSDGANotificationToast] places a toast on the screen.
 ///
@@ -162,11 +162,46 @@ class SDGANotificationToastController {
 /// With [MediaQueryData.disableAnimations] it appears and disappears at once.
 ///
 /// **Context.** [context] can be any context below the app's [Navigator],
-/// e.g. the context of a page or a button under a [MaterialApp]. The toast
-/// uses the themes (including the SDGA theme) of [context]. Like
-/// [showDialog], it throws a [FlutterError] when [context] has no [Overlay]
-/// ancestor, e.g. when it's the context of the widget that builds the
-/// [MaterialApp] itself.
+/// e.g. the context of a page or a button under a [MaterialApp], or the
+/// context of the [Navigator] itself (`navigatorKey.currentContext`). The
+/// toast uses the themes (including the SDGA theme) of [context]. It throws a
+/// [FlutterError] when [context] is above the [Navigator] and so has no
+/// [Overlay], e.g. the context of a widget in [MaterialApp.builder] or of the
+/// widget that builds the [MaterialApp] itself.
+///
+/// **An app-wide host.** To show toasts from a widget above the [Navigator],
+/// such as a host in [MaterialApp.builder] that listens to an event bus, or
+/// from code without a context, put an [SDGAMessenger] in
+/// [MaterialApp.builder] and call [SDGAMessengerState.showNotificationToast]
+/// through a `GlobalKey<SDGAMessengerState>`, or pass a context below the
+/// messenger. Without a messenger, give the [MaterialApp] a `navigatorKey`
+/// and pass its `currentContext`. Either way the toasts stay on the screen
+/// across route changes:
+///
+/// ```dart
+/// final navigatorKey = GlobalKey<NavigatorState>();
+///
+/// MaterialApp(
+///   navigatorKey: navigatorKey,
+///   builder: (context, child) =>
+///       ToastHost(navigatorKey: navigatorKey, child: child!),
+///   // ...
+/// );
+///
+/// // In the host's State, listening to the app's messages:
+/// void _show(AppMessage message) {
+///   final BuildContext? context = widget.navigatorKey.currentContext;
+///   if (context == null) return; // The Navigator isn't built yet.
+///   showSDGANotificationToast(
+///     context: context,
+///     toast: SDGANotificationToast(
+///       type: message.type,
+///       icon: Icon(message.icon),
+///       title: Text(message.title),
+///     ),
+///   );
+/// }
+/// ```
 SDGANotificationToastController showSDGANotificationToast({
   required BuildContext context,
   required SDGANotificationToast toast,
@@ -176,7 +211,11 @@ SDGANotificationToastController showSDGANotificationToast({
   EdgeInsetsGeometry? margin,
   DismissDirection? dismissDirection,
 }) {
-  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+  final (OverlayState overlay, BuildContext? themesTo) = sdgaRootOverlayOf(
+    context,
+    function: 'showSDGANotificationToast',
+    shows: 'the toast',
+  );
   final _SDGAToastQueue queue = _SDGAToastQueue._of(overlay);
   final bool hasActions = toast.actions?.isNotEmpty ?? false;
   final controller = SDGANotificationToastController._(
@@ -189,7 +228,7 @@ SDGANotificationToastController showSDGANotificationToast({
       position: position,
       margin: margin,
       dismissDirection: dismissDirection,
-      themes: InheritedTheme.capture(from: context, to: overlay.context),
+      themes: InheritedTheme.capture(from: context, to: themesTo),
       // InheritedTheme.capture doesn't carry the Directionality, and the
       // root overlay's may differ from the one of context.
       textDirection: Directionality.maybeOf(context),

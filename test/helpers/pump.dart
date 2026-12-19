@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/testing.dart';
@@ -8,11 +7,7 @@ import 'package:sdga_design_system/testing.dart';
 const kTestLocales = [Locale('en'), Locale('ar')];
 
 /// Material, Cupertino and Widgets localizations for [kTestLocales].
-const kTestLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
-  GlobalMaterialLocalizations.delegate,
-  GlobalWidgetsLocalizations.delegate,
-  GlobalCupertinoLocalizations.delegate,
-];
+const kTestLocalizationsDelegates = GlobalMaterialLocalizations.delegates;
 
 /// Builds a `ThemeData` with the SDGA extension for [brightness].
 ThemeData sdgaTheme([Brightness brightness = Brightness.light]) =>

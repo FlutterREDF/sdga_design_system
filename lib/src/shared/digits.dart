@@ -18,6 +18,26 @@ int? asciiDigitOf(int unit, {bool fullwidth = false}) {
   return null;
 }
 
+/// Returns [text] with every digit written as a Western digit (`0`-`9`), or
+/// as an Eastern Arabic digit (`٠`-`٩`) when [eastern] is true.
+///
+/// Eastern Arabic, Persian and fullwidth digits are converted, like
+/// `SDGAWesternDigitsFormatter.convert`. Everything else, bidi marks
+/// included, is kept, so the result has the same length as [text].
+///
+/// Used by the Gregorian pickers, whose text comes from the locale's
+/// localizations with whatever digits the locale writes.
+String dateDigits(String text, {required bool eastern}) {
+  return String.fromCharCodes(
+    text.codeUnits.map((int unit) {
+      final int ascii = asciiDigitOf(unit, fullwidth: true) ?? unit;
+      return eastern && ascii >= 0x30 && ascii <= 0x39
+          ? ascii - 0x30 + 0x0660
+          : ascii;
+    }),
+  );
+}
+
 /// Whether [unit] is an invisible bidirectional mark that Arabic text often
 /// carries around numbers: LEFT-TO-RIGHT MARK, RIGHT-TO-LEFT MARK or
 /// ARABIC LETTER MARK.

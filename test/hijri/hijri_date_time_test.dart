@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -62,17 +62,96 @@ void main() {
       expect(() => HijriDateTime.parse('not a date'), throwsFormatException);
     });
 
-    reviewTest(
-      'Dates L7: parse rejects out-of-range fields and misread DDMMYYYY',
-      () {
-        expect(() => HijriDateTime.parse('1446-13-40'), throwsFormatException);
-        expect(() => HijriDateTime.parse('1446-00-10'), throwsFormatException);
-        // '15081446' is not a valid YYYYMMDD (month 14, day 46): it must be read
-        // as DDMMYYYY or rejected, never turned into 1509/3/17.
-        final p = HijriDateTime.tryParse('15081446');
-        if (p != null) expect(_h(p), '1446/8/15');
-      },
-    );
+    reviewTest('Dates L7: parse rejects out-of-range fields and misread DDMMYYYY', () {
+      expect(() => HijriDateTime.parse('1446-13-40'), throwsFormatException);
+      expect(() => HijriDateTime.parse('1446-00-10'), throwsFormatException);
+      // '15081446' is not a valid YYYYMMDD (month 14, day 46): it must be read
+      // as DDMMYYYY or rejected, never turned into 1509/3/17.
+      final p = HijriDateTime.tryParse('15081446');
+      if (p != null) expect(_h(p), '1446/8/15');
+    });
+
+    test('parse ignores a bidi mark before surrounding spaces', () {
+      expect(_h(HijriDateTime.parse('\u200F 1446-08-15 \u200E')), '1446/8/15');
+    });
+
+    group('parse and tryParse (2.0.0)', () {
+      test('accept "/" and "." besides "-", year or day first', () {
+        for (final String text in [
+          '1446-08-15',
+          '1446/08/15',
+          '1446.08.15',
+          '15-08-1446',
+          '15/08/1446',
+          '15.08.1446',
+          '15/8/1446',
+          '1446/8/15',
+        ]) {
+          expect(_h(HijriDateTime.parse(text)), '1446/8/15', reason: text);
+          expect(_h(HijriDateTime.tryParse(text)!), '1446/8/15', reason: text);
+        }
+        expect(_h(HijriDateTime.parse('5/8/1446')), '1446/8/5');
+        expect(
+          HijriDateTime.parse('15/08/1446 13:27').toDateTime(),
+          DateTime(2025, 2, 14, 13, 27),
+        );
+      });
+
+      test('need the same separator twice', () {
+        expect(HijriDateTime.tryParse('1446/08-15'), isNull);
+        expect(HijriDateTime.tryParse('15.08/1446'), isNull);
+        expect(HijriDateTime.tryParse('1446-0815'), isNull);
+      });
+
+      test('accept Eastern Arabic and Persian digits and bidi marks', () {
+        expect(_h(HijriDateTime.parse('١٥/٠٨/١٤٤٦')), '1446/8/15');
+        expect(_h(HijriDateTime.parse('۱۴۴۶-۰۸-۱۵')), '1446/8/15');
+        expect(
+          _h(HijriDateTime.parse('\u200F15\u200E/08\u200E/1446 ')),
+          '1446/8/15',
+        );
+      });
+
+      test('reject a day past the end of its month', () {
+        // Muharram 1446 has 29 days, Sha'aban 1446 has 29, Ramadan 30.
+        expect(const HijriCalendarDelegate().getDaysInMonth(1446, 1), 29);
+        expect(HijriDateTime.tryParse('1446-01-30'), isNull);
+        expect(HijriDateTime.tryParse('30/01/1446'), isNull);
+        expect(() => HijriDateTime.parse('1446/01/30'), throwsFormatException);
+        expect(_h(HijriDateTime.parse('1446-01-29')), '1446/1/29');
+        final int ramadan = const HijriCalendarDelegate().getDaysInMonth(
+          1446,
+          9,
+        );
+        expect(_h(HijriDateTime.parse('$ramadan/09/1446')), '1446/9/$ramadan');
+        expect(HijriDateTime.tryParse('31/09/1446'), isNull);
+        expect(HijriDateTime.tryParse('00/09/1446'), isNull);
+      });
+
+      test('reject Gregorian years, outside minYear..maxYear', () {
+        for (final String text in [
+          '2024-01-01',
+          '01/01/2024',
+          '2024-01-01T10:00:00',
+          '20240101',
+        ]) {
+          expect(HijriDateTime.tryParse(text), isNull, reason: text);
+          expect(() => HijriDateTime.parse(text), throwsFormatException);
+        }
+        expect(_h(HijriDateTime.parse('1600-12-29')), '1600/12/29');
+        expect(HijriDateTime.tryParse('1601-01-01'), isNull);
+        expect(_h(HijriDateTime.parse('0900-01-01')), '900/1/1');
+        expect(HijriDateTime.tryParse('1446-08-15', minYear: 1447), isNull);
+        expect(
+          HijriDateTime.tryParse('1299-01-01', minYear: 1300, maxYear: 1500),
+          isNull,
+        );
+        expect(
+          _h(HijriDateTime.tryParse('2024-01-01', maxYear: 3000)!),
+          '2024/1/1',
+        );
+      });
+    });
 
     reviewTest('Dates M3: UTC values stay UTC', () {
       final u = HijriDateTime.utc(2024, 3, 10, 22, 30);
@@ -88,7 +167,7 @@ void main() {
         isTrue,
       );
       expect(DateTime.utc(2024, 3, 10, 22, 30).toHijri().isUtc, isTrue);
-      expect(HijriDateTime.parse('1445-08-30T22:30Z').isUtc, isTrue);
+      expect(HijriDateTime.parse('1445-08-29T22:30Z').isUtc, isTrue);
       expect(u.toLocal().isUtc, isFalse);
     });
 

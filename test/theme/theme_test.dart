@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -88,9 +88,8 @@ void main() {
         r'^environment:\s*\n((?:[ \t]+.*\n?)*)',
         multiLine: true,
       ).firstMatch(pubspec)!.group(1)!;
-      final m = RegExp(
-        r'''flutter:\s*["']?>=\s*(\d+)\.(\d+)''',
-      ).firstMatch(env);
+      final m = RegExp(r'''flutter:\s*["']?>=\s*(\d+)\.(\d+)''')
+          .firstMatch(env);
       expect(m, isNotNull, reason: 'environment.flutter has a >= lower bound');
       final major = int.parse(m!.group(1)!), minor = int.parse(m.group(2)!);
       // WidgetState needs 3.22, Color.withValues 3.27, CalendarDelegate newer.

@@ -1,6 +1,8 @@
 import 'dart:ui';
 
+import 'package:flutter/widgets.dart' show IconData;
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_icons/sdga_icons.dart';
 
 /// Defines the types of alerts in the SDGA design system.
 enum SDGAAlertType {
@@ -23,6 +25,26 @@ enum SDGAAlertType {
   final SDGAWidgetColor color;
 
   const SDGAAlertType(this.color);
+
+  /// The icon an [SDGAInlineAlert] or [SDGANotificationToast] of this type
+  /// shows when it's given no `icon`. These are the glyphs of the DGA
+  /// alerts, as [SDGABanner] draws them:
+  ///
+  /// | Type | Icon |
+  /// |---|---|
+  /// | [success] | [SDGAIconsStroke.checkmarkCircle02] (a tick in a circle) |
+  /// | [error] | [SDGAIconsStroke.alertCircle] ("!" in a circle) |
+  /// | [warning] | [SDGAIconsStroke.alert02] ("!" in a triangle) |
+  /// | [info], [neutral] | [SDGAIconsStroke.informationCircle] ("i") |
+  ///
+  /// Since 2.0.0.
+  IconData get defaultIcon => switch (this) {
+    SDGAAlertType.success => SDGAIconsStroke.checkmarkCircle02,
+    SDGAAlertType.error => SDGAIconsStroke.alertCircle,
+    SDGAAlertType.warning => SDGAIconsStroke.alert02,
+    SDGAAlertType.info ||
+    SDGAAlertType.neutral => SDGAIconsStroke.informationCircle,
+  };
 }
 
 /// Defines the size variants for SDGA widgets.

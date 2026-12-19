@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -243,9 +245,9 @@ void main() {
       final controller = _show(tester);
       await tester.pumpAndSettle();
 
-      final liveRegions = allSemanticsNodes(
-        tester,
-      ).where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)).toList();
+      final liveRegions = allSemanticsNodes(tester)
+          .where((n) => n.hasFlag(SemanticsFlag.isLiveRegion))
+          .toList();
       expect(liveRegions, hasLength(1));
       final SemanticsNode node = liveRegions.single;
       expect(
@@ -327,9 +329,8 @@ void main() {
       await _pump(tester);
       _show(tester, persistent: true);
       await tester.pumpAndSettle();
-      Navigator.of(
-        scaffoldContext(tester),
-      ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+      Navigator.of(scaffoldContext(tester))
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
       await tester.pumpAndSettle();
       expect(_toast, findsOneWidget);
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
@@ -555,6 +556,166 @@ void main() {
       throwsFlutterError,
     );
   });
+
+  group('above the Navigator', () {
+    testWidgets('throws an error that names the cause and the fix', (
+      tester,
+    ) async {
+      late BuildContext hostContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: sdgaTheme(),
+          builder: (context, child) {
+            hostContext = context;
+            return child!;
+          },
+          home: const SizedBox(),
+        ),
+      );
+      final Object? error = _catch(
+        () => showSDGANotificationToast(
+          context: hostContext,
+          toast: _toastWidget(),
+        ),
+      );
+      expect(error, isA<FlutterError>());
+      final String message = error.toString();
+      expect(message, contains('showSDGANotificationToast()'));
+      expect(message, contains('above the Navigator'));
+      expect(message, contains('MaterialApp.builder'));
+      expect(message, contains('navigatorKey.currentContext'));
+    });
+
+    testWidgets('the navigator key\'s contexts show the toast', (tester) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigatorKey,
+          theme: sdgaTheme(),
+          home: const SizedBox(),
+        ),
+      );
+      for (final BuildContext context in [
+        navigatorKey.currentContext!,
+        navigatorKey.currentState!.overlay!.context,
+      ]) {
+        final controller = showSDGANotificationToast(
+          context: context,
+          toast: _toastWidget(),
+        );
+        await tester.pump();
+        expect(_toast, findsOneWidget);
+        controller.close();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    // The recipe in the docs and the skill (overlays-and-feedback.md): an
+    // app-wide host in MaterialApp.builder that shows a toast for each event
+    // of an event bus, through a navigator key.
+    testWidgets('an event-bus host in MaterialApp.builder shows toasts', (
+      tester,
+    ) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final messages = StreamController<String>.broadcast();
+      addTearDown(messages.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigatorKey,
+          theme: sdgaTheme(),
+          builder: (context, child) => _ToastHost(
+            navigatorKey: navigatorKey,
+            messages: messages.stream,
+            child: child!,
+          ),
+          home: const Scaffold(body: Text('Home')),
+        ),
+      );
+
+      messages.add('Saved');
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Saved'), findsOneWidget);
+
+      // It stays on the screen across a route push, and later events still
+      // show.
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Details')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
+      _closeAll(tester);
+      await tester.pumpAndSettle();
+
+      messages.add('Sent');
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Sent'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      _closeAll(tester);
+      await tester.pumpAndSettle();
+    });
+  });
+}
+
+Object? _catch(void Function() body) {
+  try {
+    body();
+  } catch (error) {
+    return error;
+  }
+  return null;
+}
+
+/// The app-wide toast host of the recipe.
+class _ToastHost extends StatefulWidget {
+  const _ToastHost({
+    required this.navigatorKey,
+    required this.messages,
+    required this.child,
+  });
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final Stream<String> messages;
+  final Widget child;
+
+  @override
+  State<_ToastHost> createState() => _ToastHostState();
+}
+
+class _ToastHostState extends State<_ToastHost> {
+  late final StreamSubscription<String> _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = widget.messages.listen(_show);
+  }
+
+  void _show(String message) {
+    final BuildContext? context = widget.navigatorKey.currentContext;
+    if (context == null) return;
+    showSDGANotificationToast(
+      context: context,
+      toast: SDGANotificationToast(
+        type: SDGAAlertType.success,
+        icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
+        title: Text(message),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 double _opacity(WidgetTester tester) => tester

@@ -1,6 +1,6 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sdga_design_system/src/hijri/hijri_month_names.dart';
+import 'package:sdga_design_system/src/shared/digits.dart';
 
 part 'hijri_date_time_collection.dart';
 
@@ -350,13 +350,20 @@ class HijriDateTime extends DateTime {
   ///
   /// Throws a [FormatException] if the input string cannot be parsed.
   ///
-  /// The function parses Hijri dates in a format similar to ISO 8601.
+  /// The function parses Hijri dates in a format similar to ISO 8601, and the
+  /// day-first dates that APIs and the SDGA date fields write.
   ///
   /// The accepted inputs are currently:
   ///
-  /// * A date: A four digit Hijri year, two digit month and two digit day,
-  ///   optionally separated by `-` characters.
-  ///   Examples: "14460815", "1446-08-15".
+  /// * A date, year first or day first:
+  ///   * a Hijri year of four to six digits, then the month and the day:
+  ///     "1446-08-15", "1446/08/15", "1446.08.15", "14460815";
+  ///   * or the day, the month and the year: "15-08-1446", "15/08/1446",
+  ///     "15.08.1446", "15081446".
+  ///
+  ///   The parts are separated by `-`, `/` or `.` (the same one twice), or
+  ///   not separated at all. With separators the day and the month can have
+  ///   one digit ("5/8/1446"); without, they have two.
   /// * An optional time part, separated from the date by either `T` or a space.
   ///   The time part is a two digit hour,
   ///   then optionally a two digit minutes value,
@@ -373,9 +380,16 @@ class HijriDateTime extends DateTime {
   ///   The minutes may be separated from the hours by a ':'.
   ///   Examples: "Z", "-10", "+01:30", "+1130".
   ///
+  /// Eastern Arabic (`٠`-`٩`) and Persian (`۰`-`۹`) digits are read like
+  /// Western ones, and bidi marks and spaces around the text are ignored, so
+  /// text written by an Arabic `DateFormat` or [HijriDateFormat] with
+  /// `useNativeDigits` parses too.
+  ///
   /// Examples of accepted strings:
   ///
   /// * `"1446-08-15"` - Hijri date only
+  /// * `"15/08/1446"`, `"1446/08/15"`, `"15.08.1446"` - other separators
+  /// * `"١٥/٠٨/١٤٤٦"` - Eastern Arabic digits
   /// * `"1446-08-15 13:27:00"` - Hijri date with time
   /// * `"1446-08-15T13:27:00"` - Hijri date with time (ISO format)
   /// * `"14460815"` - Hijri date without separators
@@ -385,50 +399,91 @@ class HijriDateTime extends DateTime {
   ///
   /// The date part is interpreted as a Hijri date (year, month, day),
   /// which is then converted to the corresponding Gregorian date.
-  /// The month must be 1-12 and the day 1-30, otherwise a [FormatException]
-  /// is thrown. An undelimited 8-digit date is read as YYYYMMDD when that
-  /// gives a valid month and day, and as DDMMYYYY otherwise.
+  /// The month must be 1-12 and the day must exist in that month (1 to 29
+  /// or 30, see [HijriCalendarDelegate.getDaysInMonth]), otherwise a
+  /// [FormatException] is thrown: "1446-01-30" is rejected when Muharram
+  /// 1446 has 29 days. A date that is valid both year first and day first
+  /// is read year first, so an undelimited 8-digit date is read as YYYYMMDD
+  /// when that gives a valid date, and as DDMMYYYY otherwise.
   /// The time and timezone parts follow the same rules as [DateTime.parse].
+  ///
+  /// For other layouts, such as month names, use [HijriDateFormat.parse].
+  ///
+  /// **Gregorian text:** the year must be from [minYear] to [maxYear]
+  /// (1 to 1600 by default, 1600 AH being about 2174 CE), otherwise a
+  /// [FormatException] is thrown. So a Gregorian date sent where a Hijri one
+  /// was expected, such as "2024-01-01" or "01/01/2024", is rejected instead
+  /// of being read as the Hijri year 2024, six centuries ahead. A Gregorian
+  /// date before 1600 CE can't be told apart and is still read as Hijri.
+  /// Pass a narrower range to be stricter, for example
+  /// `minYear: 1300, maxYear: 1500` for current records.
   ///
   /// **Accuracy Note:** Hijri years 1343-1500 (Gregorian 1924-2077) use the
   /// Umm al-Qura table. Other years use the arithmetic Islamic calendar,
   /// joined to the table without a gap; see [HijriDateTime].
-  static HijriDateTime parse(String formattedString) {
-    // Time and time-zone part, shared by both date patterns (groups 4-11).
-    const String timePart =
-        r'(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?'
-        r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$';
-    // Pattern 1: YYYY-MM-DD. Pattern 2: DD-MM-YYYY.
+  static HijriDateTime parse(
+    String formattedString, {
+    int minYear = 1,
+    int maxYear = 1600,
+  }) {
+    assert(minYear <= maxYear, 'minYear must not be greater than maxYear.');
+    final String text = normalizeDigits(formattedString).trim();
+    // Time and time-zone part (groups 1-8), after the date.
+    final RegExp timePart = RegExp(
+      r'^(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?'
+      r'( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$',
+    );
+    // YYYY-MM-DD and DD-MM-YYYY, with "-", "/" or "." (the same one twice)
+    // or no separator at all.
     final RegExp yearFirst = RegExp(
-      r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)' + timePart,
+      r'^([+-]?\d{4,6})(?:([-/.])(\d\d?)\2(\d\d?)|(\d\d)(\d\d))',
     );
     final RegExp dayFirst = RegExp(
-      r'^(\d\d)-?(\d\d)-?([+-]?\d{4,6})' + timePart,
+      r'^(?:(\d\d?)([-/.])(\d\d?)\2|(\d\d)(\d\d))([+-]?\d{4,6})',
     );
 
-    // Whether each field is in range. Like DateTime.parse, day 30 of a
-    // 29-day month is accepted and rolls into the next month.
-    bool isValidDate(int year, int month, int day) =>
-        year != 0 && month >= 1 && month <= 12 && day >= 1 && day <= 30;
+    // Whether the date exists: the month is 1-12 and the day is in it.
+    bool isValidDate(int year, int month, int day) {
+      if (year == 0 ||
+          year < minYear ||
+          year > maxYear ||
+          month < 1 ||
+          month > 12 ||
+          day < 1 ||
+          day > 30) {
+        return false;
+      }
+      return fromHijri(year, month, day).hDay == day;
+    }
 
     // Try YYYY-MM-DD first, then DD-MM-YYYY, so that an undelimited
     // "15081446" is read as 15/08/1446 rather than an invalid 1508/14/46.
     Match? match;
     int hYear = 0, hMonth = 0, hDay = 0;
-    final Match? yearFirstMatch = yearFirst.firstMatch(formattedString);
+    final Match? yearFirstMatch = yearFirst.firstMatch(text);
     if (yearFirstMatch != null) {
-      hYear = int.parse(yearFirstMatch[1]!);
-      hMonth = int.parse(yearFirstMatch[2]!);
-      hDay = int.parse(yearFirstMatch[3]!);
-      if (isValidDate(hYear, hMonth, hDay)) match = yearFirstMatch;
+      final int year = int.parse(yearFirstMatch[1]!);
+      final int month = int.parse(yearFirstMatch[3] ?? yearFirstMatch[5]!);
+      final int day = int.parse(yearFirstMatch[4] ?? yearFirstMatch[6]!);
+      final Match? time = timePart.firstMatch(
+        text.substring(yearFirstMatch.end),
+      );
+      if (time != null && isValidDate(year, month, day)) {
+        (hYear, hMonth, hDay, match) = (year, month, day, time);
+      }
     }
     if (match == null) {
-      final Match? dayFirstMatch = dayFirst.firstMatch(formattedString);
+      final Match? dayFirstMatch = dayFirst.firstMatch(text);
       if (dayFirstMatch != null) {
-        hDay = int.parse(dayFirstMatch[1]!);
-        hMonth = int.parse(dayFirstMatch[2]!);
-        hYear = int.parse(dayFirstMatch[3]!);
-        if (isValidDate(hYear, hMonth, hDay)) match = dayFirstMatch;
+        final int day = int.parse(dayFirstMatch[1] ?? dayFirstMatch[4]!);
+        final int month = int.parse(dayFirstMatch[3] ?? dayFirstMatch[5]!);
+        final int year = int.parse(dayFirstMatch[6]!);
+        final Match? time = timePart.firstMatch(
+          text.substring(dayFirstMatch.end),
+        );
+        if (time != null && isValidDate(year, month, day)) {
+          (hYear, hMonth, hDay, match) = (year, month, day, time);
+        }
       }
     }
     if (match == null) {
@@ -454,23 +509,22 @@ class HijriDateTime extends DateTime {
     }
 
     // Parse time components
-    int hour = parseIntOrZero(match[4]);
-    int minute = parseIntOrZero(match[5]);
-    int second = parseIntOrZero(match[6]);
-    int milliAndMicroseconds = parseMilliAndMicroseconds(match[7]);
+    int hour = parseIntOrZero(match[1]);
+    int minute = parseIntOrZero(match[2]);
+    int second = parseIntOrZero(match[3]);
+    int milliAndMicroseconds = parseMilliAndMicroseconds(match[4]);
     int millisecond = milliAndMicroseconds ~/ 1000;
     int microsecond = milliAndMicroseconds.remainder(1000);
 
     // Parse timezone
     bool isUtc = false;
-    if (match[8] != null) {
+    if (match[5] != null) {
       isUtc = true;
-      String? tzSign = match[9];
+      String? tzSign = match[6];
       if (tzSign != null) {
         int sign = (tzSign == '-') ? -1 : 1;
-        int hourDifference = int.parse(match[10]!);
-        int minuteDifference =
-            parseIntOrZero(match[11]) + (60 * hourDifference);
+        int hourDifference = int.parse(match[7]!);
+        int minuteDifference = parseIntOrZero(match[8]) + (60 * hourDifference);
         minute -= sign * minuteDifference;
       }
     }
@@ -519,11 +573,19 @@ class HijriDateTime extends DateTime {
   /// Works like [parse] except that this function returns `null`
   /// where [parse] would throw a [FormatException].
   ///
-  /// The [formattedString] should represent a Hijri date in ISO-like format.
-  /// See [parse] for accepted formats.
-  static HijriDateTime? tryParse(String formattedString) {
+  /// The [formattedString] should represent a Hijri date year first
+  /// ("1446-08-15", "1446/08/15") or day first ("15/08/1446", "15.08.1446"),
+  /// with Western or Eastern Arabic digits; a day past the end of its month
+  /// gives `null`, and so does a year outside [minYear]..[maxYear] (1 to
+  /// 1600 by default), such as a Gregorian "2024-01-01" sent where a Hijri
+  /// date was expected. See [parse] for accepted formats.
+  static HijriDateTime? tryParse(
+    String formattedString, {
+    int minYear = 1,
+    int maxYear = 1600,
+  }) {
     try {
-      return parse(formattedString);
+      return parse(formattedString, minYear: minYear, maxYear: maxYear);
     } on FormatException {
       return null;
     }
@@ -799,13 +861,15 @@ class HijriDateTime extends DateTime {
 }
 
 abstract class _HijriLocalization {
-  Map<int, String> get longMonths;
+  // The long month names, Muharram first (shared with HijriDateFormat).
+  List<String> get longMonths;
   Map<int, String> get shortMonths;
   Map<int, String> get longDays;
   Map<int, String> get shortDays;
 
   String? getShortMonth(int index) => shortMonths[index];
-  String? getLongMonth(int index) => longMonths[index];
+  String? getLongMonth(int index) =>
+      index >= 1 && index <= longMonths.length ? longMonths[index - 1] : null;
   String? getShortDay(int index) => shortDays[index];
   String? getLongDay(int index) => longDays[index];
 }
@@ -813,20 +877,7 @@ abstract class _HijriLocalization {
 // cSpell: disable
 class _HijriLocalizationEnglish extends _HijriLocalization {
   @override
-  Map<int, String> get longMonths => const <int, String>{
-    1: 'Muharram',
-    2: 'Safar',
-    3: 'Rabi\' Al-Awwal',
-    4: 'Rabi\' Al-Thani',
-    5: 'Jumada Al-Awwal',
-    6: 'Jumada Al-Thani',
-    7: 'Rajab',
-    8: 'Sha\'aban',
-    9: 'Ramadan',
-    10: 'Shawwal',
-    11: 'Dhu Al-Qi\'dah',
-    12: 'Dhu Al-Hijjah',
-  };
+  List<String> get longMonths => hijriMonthNamesEn;
 
   @override
   Map<int, String> get shortMonths => const <int, String>{
@@ -868,20 +919,7 @@ class _HijriLocalizationEnglish extends _HijriLocalization {
 
 class _HijriLocalizationArabic extends _HijriLocalization {
   @override
-  Map<int, String> get longMonths => const <int, String>{
-    1: 'محرم',
-    2: 'صفر',
-    3: 'ربيع الاول',
-    4: 'ربيع الثاني',
-    5: 'جمادى الأول',
-    6: 'جمادى الثاني',
-    7: 'رجب',
-    8: 'شعبان',
-    9: 'رمضان',
-    10: 'شوال',
-    11: 'ذو القعدة',
-    12: 'ذو الحجة',
-  };
+  List<String> get longMonths => hijriMonthNamesAr;
 
   @override
   Map<int, String> get shortMonths => const <int, String>{
