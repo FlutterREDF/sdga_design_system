@@ -12,9 +12,8 @@ void main() {
   // Apps copy the skill into their project; its version tells them when
   // their copy is stale, so it must name the package version it ships with.
   test('the skill names the package version', () {
-    final String skill = File(
-      'skills/sdga-design-system/SKILL.md',
-    ).readAsStringSync();
+    final String skill = File('skills/sdga-design-system/SKILL.md')
+        .readAsStringSync();
     final String frontmatter = skill.split(
       RegExp(r'^---$', multiLine: true),
     )[1];
