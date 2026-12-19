@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -72,8 +70,9 @@ String? priceRangeLabel(AppLocalizations l10n, String min, String max) {
     return SDGAAmount.formatRangeWithSymbol(minValue, maxValue);
   }
   if (minValue != null) {
-    return '\u2066${SDGARiyal.symbol}\u00A0${SDGAAmount.format(minValue)}+'
-        '\u2069';
+    return SDGALtrText.isolate(
+      '${SDGARiyal.symbol}\u00A0${SDGAAmount.format(minValue)}+',
+    );
   }
   if (maxValue != null) {
     return l10n.filtrationPriceUpTo(SDGAAmount.formatWithSymbol(maxValue));
@@ -225,7 +224,9 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           startLabel: l10n.filtrationPriceMin,
           endLabel: l10n.filtrationPriceMax,
           startHintText: '0',
-          endHintText: '10000',
+          endHintText: '10,000',
+          // 1,500,000 while typing; the values stay plain numbers.
+          groupThousands: true,
           // Digits and a decimal point only (Arabic digits are converted
           // before this runs).
           inputFormatters: [
@@ -298,7 +299,15 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           f.maxPrice = '';
         }),
       if (f.date != null)
-        chip(localizations.formatCompactDate(f.date!), () => f.date = null),
+        chip(
+          // dd/MM/yyyy with Western digits, like the date field of the filter
+          // section.
+          const SDGAGregorianCalendarDelegate().formatCompactDate(
+            f.date!,
+            localizations,
+          ),
+          () => f.date = null,
+        ),
       if (f.rating != null)
         chip(_labelOf(_ratings(l10n), f.rating!), () => f.rating = null),
       if (f.stars > 0)

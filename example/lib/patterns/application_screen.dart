@@ -1,10 +1,7 @@
 import 'dart:async';
 
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -26,7 +23,7 @@ enum ApplicationStep {
 /// Pattern: a stepper above the step (a radial stepper on phones, the full
 /// stepper from 600), one validated form per step, Back and Next fixed to
 /// the bottom, a review step with an edit link per section and a consent
-/// checkbox, and a confirmation before leaving with unsaved answers. Every
+/// checkbox above Submit in the bottom bar, and a confirmation before leaving with unsaved answers. Every
 /// value lives in the screen's state, so moving between steps keeps it.
 class ApplicationScreen extends StatefulWidget {
   const ApplicationScreen({
@@ -51,6 +48,9 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
   final TextEditingController _details = TextEditingController();
   City? _city;
   bool _prefillDetails = false;
+
+  /// Whether the application is being sent.
+  bool _submitting = false;
 
   /// The attached files by name, with their upload progress (null when
   /// uploaded).
@@ -79,7 +79,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
     _details.addListener(_updateDirty);
     // Later steps show sample answers, as if the user had filled them in.
     if (_step.index > ApplicationStep.details.index) {
-      _mobile.text = '512345678';
+      _mobile.text = SDGASaudiMobileFormatter.format('512345678');
       _city = City.riyadh;
       _prefillDetails = true;
     }
@@ -161,7 +161,8 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
       setState(() => _filesError = error);
       return error == null;
     }
-    return _formKey.currentState!.validate();
+    // Scrolls to the first invalid field of the step and focuses it.
+    return _formKey.currentState!.validateAndReveal();
   }
 
   void _next() {
@@ -170,6 +171,15 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
       _goTo(ApplicationStep.values[_step.index + 1]);
       return;
     }
+    _submit();
+  }
+
+  /// Shows the submit button loading while the (simulated) request runs,
+  /// then replaces the form with the result, so back doesn't reopen it.
+  Future<void> _submit() async {
+    setState(() => _submitting = true);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (context) => ResultScreen(kind: widget.kind),
@@ -219,18 +229,21 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmDiscard();
       },
-      child: SDGAScaffold(
-        appBar: SDGAAppBar(
-          title: Text(widget.kind.title(l10n)),
-          subtitle: Text(l10n.patternNewApplication),
-        ),
-        body: Form(
-          key: _formKey,
-          child: SDGAPageBody(
+      // The Form wraps the bar too: the review step's consent is in it.
+      child: Form(
+        key: _formKey,
+        child: SDGAScaffold(
+          appBar: SDGAAppBar(
+            title: Text(widget.kind.title(l10n)),
+            subtitle: Text(l10n.patternNewApplication),
+          ),
+          body: SDGAPageBody(
             controller: _scroll,
+            // The progress stays on screen while the step scrolls.
+            header: _buildProgress(context),
+            padding: SDGAPageBody.defaultPadding(context)
+                .copyWith(top: SDGANumbers.spacing4XL),
             children: [
-              _buildProgress(context),
-              const SizedBox(height: SDGANumbers.spacing4XL),
               ...switch (_step) {
                 ApplicationStep.details => _buildDetails(context),
                 ApplicationStep.documents => _buildDocuments(context),
@@ -238,24 +251,37 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
               },
             ],
           ),
-        ),
-        bottomNavigationBar: SDGABottomActionBar(
-          children: [
-            if (_step != ApplicationStep.details)
+          bottomNavigationBar: SDGABottomActionBar(
+            // Right above Submit, which shows why it can't submit yet.
+            header: _step == ApplicationStep.review
+                ? SDGACheckboxFormField(
+                    labelText: l10n.patternConsent,
+                    validator: (value) =>
+                        value == true ? null : l10n.patternConsentRequired,
+                  )
+                : null,
+            children: [
+              if (_step != ApplicationStep.details)
+                SDGAButton(
+                  style: SDGAButtonStyle.secondaryOutline,
+                  onPressed: _submitting
+                      ? null
+                      : () => _goTo(ApplicationStep.values[_step.index - 1]),
+                  child: Text(l10n.patternBack),
+                ),
               SDGAButton(
-                style: SDGAButtonStyle.secondaryOutline,
-                onPressed: () => _goTo(ApplicationStep.values[_step.index - 1]),
-                child: Text(l10n.patternBack),
+                // Ignores taps while sending, so it can't be sent twice.
+                loading: _submitting,
+                loadingLabel: l10n.patternSubmitting,
+                onPressed: _next,
+                child: Text(
+                  _step == ApplicationStep.review
+                      ? l10n.patternSubmit
+                      : l10n.patternNext,
+                ),
               ),
-            SDGAButton(
-              onPressed: _next,
-              child: Text(
-                _step == ApplicationStep.review
-                    ? l10n.patternSubmit
-                    : l10n.patternNext,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -310,8 +336,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
   List<Widget> _buildDetails(BuildContext context) {
     final l10n = context.l10n;
     return [
-      SectionTitle(l10n.patternApplicantDetails),
-      const SizedBox(height: SDGANumbers.spacingXL),
+      SDGASectionHeading(title: Text(l10n.patternApplicantDetails)),
       SDGATextFormField(
         initialValue: l10n.patternUserName,
         readOnly: true,
@@ -321,30 +346,16 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
         ),
       ),
       const SizedBox(height: SDGANumbers.spacingXL),
-      SDGATextFormField(
+      // '+966' on the left, '5X XXX XXXX' while typing, left to right in
+      // Arabic too, and the mobile number check.
+      SDGASaudiMobileFormField(
         controller: _mobile,
-        keyboardType: TextInputType.phone,
         textInputAction: TextInputAction.next,
-        autofillHints: const [AutofillHints.telephoneNumberNational],
-        inputFormatters: [
-          const SDGAWesternDigitsFormatter(),
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(9),
-        ],
         decoration: SDGAInputDecoration(
           label: SDGALabel(l10n.patternMobileLabel, required: true),
-          hintText: l10n.patternMobileHint,
-          prefixText: '+966',
         ),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return l10n.patternMobileRequired;
-          }
-          if (!RegExp(r'^5\d{8}$').hasMatch(value)) {
-            return l10n.patternMobileInvalid;
-          }
-          return null;
-        },
+        errorRequiredText: l10n.patternMobileRequired,
+        errorInvalidText: l10n.patternMobileInvalid,
       ),
       const SizedBox(height: SDGANumbers.spacingXL),
       SDGADropdownFormField<City>(
@@ -377,17 +388,11 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
 
   List<Widget> _buildDocuments(BuildContext context) {
     final l10n = context.l10n;
-    final colors = SDGAColorScheme.of(context);
     return [
-      SectionTitle(l10n.patternStepDocuments),
-      const SizedBox(height: SDGANumbers.spacingMD),
-      Text(
-        l10n.patternDocumentsIntro,
-        style: SDGATextStyles.textMediumRegular.copyWith(
-          color: colors.texts.secondaryParagraph,
-        ),
+      SDGASectionHeading(
+        title: Text(l10n.patternStepDocuments),
+        description: Text(l10n.patternDocumentsIntro),
       ),
-      const SizedBox(height: SDGANumbers.spacingXL),
       SDGAFileInput<String>.multiple(
         label: SDGALabel(l10n.patternAttachments, required: true),
         helperText: _filesError == null
@@ -480,12 +485,6 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
         icon: const Icon(SDGAIconsStroke.money01),
         label: Text(l10n.patternFee),
         value: widget.kind.feeValue(l10n),
-      ),
-      const SizedBox(height: SDGANumbers.spacingLG),
-      SDGACheckboxFormField(
-        labelText: l10n.patternConsent,
-        validator: (value) =>
-            value == true ? null : l10n.patternConsentRequired,
       ),
     ];
   }

@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -90,9 +88,8 @@ class _HomePageState extends State<HomePage> {
                       ))
               : SDGAAppBarAction.icon(
                   icon: const Icon(SDGAIconsStroke.menu01),
-                  tooltip: MaterialLocalizations.of(
-                    context,
-                  ).openAppDrawerTooltip,
+                  tooltip: MaterialLocalizations.of(context)
+                      .openAppDrawerTooltip,
                   onPressed: () => _scaffoldKey.currentState!.openDrawer(),
                 ),
           automaticallyImplyLeading: false,

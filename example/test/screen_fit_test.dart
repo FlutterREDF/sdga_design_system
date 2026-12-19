@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -16,9 +14,8 @@ import 'app_tester.dart';
 Future<void> _loadPlex() async {
   final loader = FontLoader('packages/sdga_design_system/IBMPlexSansArabic');
   for (final String weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final Uint8List bytes = File(
-      '../fonts/IBMPlexSansArabic-$weight.ttf',
-    ).readAsBytesSync();
+    final Uint8List bytes = File('../fonts/IBMPlexSansArabic-$weight.ttf')
+        .readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
@@ -39,10 +36,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           locale: Locale(arabic ? 'ar' : 'en'),
-          localizationsDelegates: const [
-            SDGALocalizations.delegate,
-            ...AppLocalizations.localizationsDelegates,
-          ],
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData.light().applySDGATheme(),
           home: const ResultScreen(),

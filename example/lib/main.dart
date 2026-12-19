@@ -1,9 +1,7 @@
 import 'dart:ui';
 
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 void main() {
@@ -37,12 +35,26 @@ class _MainAppState extends State<MainApp> {
   late ThemeMode _themeMode = widget.initialThemeMode;
   late double _textScale = widget.initialTextScale;
 
-  static ThemeData _theme(Brightness brightness) => ThemeData.from(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: SDGAColors.primary,
-      brightness: brightness,
-    ),
-  ).applySDGATheme();
+  static ThemeData _theme(Brightness brightness) {
+    final ThemeData base = ThemeData.from(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: SDGAColors.primary,
+        brightness: brightness,
+      ),
+    );
+    // Plain Text and Material widgets in the DGA font too, with the Riyal
+    // font for the currency sign.
+    TextTheme withFont(TextTheme theme) => theme.apply(
+      fontFamily: 'packages/sdga_design_system/IBMPlexSansArabic',
+      fontFamilyFallback: const [SDGARiyal.fontFamilyWithPackage],
+    );
+    return base
+        .copyWith(
+          textTheme: withFont(base.textTheme),
+          primaryTextTheme: withFont(base.primaryTextTheme),
+        )
+        .applySDGATheme();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +81,7 @@ class _MainAppState extends State<MainApp> {
             PointerDeviceKind.unknown,
           },
         ),
-        // The SDGA texts (e.g. the number input's button labels) plus the
-        // app's own strings and Flutter's Material, Cupertino and widgets
-        // localizations (AppLocalizations.localizationsDelegates includes
-        // the Global*Localizations delegates).
-        localizationsDelegates: const [
-          SDGALocalizations.delegate,
-          ...AppLocalizations.localizationsDelegates,
-        ],
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: _theme(Brightness.light),
         darkTheme: _theme(Brightness.dark),
@@ -84,9 +89,8 @@ class _MainAppState extends State<MainApp> {
         builder: (context, child) {
           if (_textScale == 1.0) return child!;
           return MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(_textScale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(_textScale)),
             child: child!,
           );
         },

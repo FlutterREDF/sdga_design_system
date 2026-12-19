@@ -1,8 +1,6 @@
 // The icons shown on the Icons page: common ones that exist in both
 // sdga_icons styles.
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 /// A showcased icon: its Dart name and both styles.

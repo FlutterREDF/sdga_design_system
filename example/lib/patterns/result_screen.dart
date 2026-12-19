@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -38,7 +36,6 @@ class ResultScreen extends StatelessWidget {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: context.l10n.patternNumberCopied,
     );
   }
@@ -97,12 +94,7 @@ class ResultScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           spacing: SDGANumbers.spacingXS,
                           children: [
-                            Flexible(
-                              child: Text(
-                                requestNumber,
-                                textDirection: TextDirection.ltr,
-                              ),
-                            ),
+                            Flexible(child: SDGALtrText(requestNumber)),
                             SDGAButton.icon(
                               style: SDGAButtonStyle.transparent,
                               size: SDGAWidgetSize.small,
@@ -121,9 +113,11 @@ class ResultScreen extends StatelessWidget {
                       SDGADescriptionItem.text(
                         icon: const Icon(SDGAIconsStroke.calendar03),
                         label: l10n.patternSubmittedDate,
-                        value: MaterialLocalizations.of(
-                          context,
-                        ).formatMediumDate(kPatternToday),
+                        value: const SDGAGregorianCalendarDelegate()
+                            .formatMediumDate(
+                              kPatternToday,
+                              MaterialLocalizations.of(context),
+                            ),
                       ),
                       SDGADescriptionItem.text(
                         icon: const Icon(SDGAIconsStroke.clock01),
@@ -228,7 +222,6 @@ class _RateServicePromptState extends State<_RateServicePrompt> {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: context.l10n.patternRated,
     );
   }
@@ -239,7 +232,6 @@ class _RateServicePromptState extends State<_RateServicePrompt> {
     if (_rated) {
       return SDGAInlineAlert(
         type: SDGAAlertType.success,
-        icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
         title: Text(l10n.patternRated),
       );
     }

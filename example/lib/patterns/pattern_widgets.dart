@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -69,37 +67,6 @@ class EqualHeightGrid extends StatelessWidget {
   }
 }
 
-/// A section heading, with an optional link or action at its end.
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.trailing});
-
-  final String text;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SDGAColorScheme.of(context);
-    final Widget title = Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: SDGATextStyles.textLargeSemiBold.copyWith(
-          color: colors.texts.display,
-        ),
-      ),
-    );
-    if (trailing == null) return title;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(child: title),
-        const SizedBox(width: SDGANumbers.spacingLG),
-        trailing!,
-      ],
-    );
-  }
-}
-
 /// A request's status as a status tag.
 class RequestStatusTag extends StatelessWidget {
   const RequestStatusTag(this.status, {super.key});
@@ -128,9 +95,10 @@ class RequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = SDGAColorScheme.of(context);
-    final String date = MaterialLocalizations.of(
-      context,
-    ).formatMediumDate(request.submitted);
+    final String date = const SDGAGregorianCalendarDelegate().formatMediumDate(
+      request.submitted,
+      MaterialLocalizations.of(context),
+    );
     return SDGACard(
       effect: SDGACardEffect.stroke,
       onTap: onTap,
@@ -193,15 +161,13 @@ class RequestCard extends StatelessWidget {
   }
 }
 
-/// [text] as a left-to-right run, so numbers like "+966 5…" keep their order
-/// in Arabic text.
-String ltr(String text) => '\u2066$text\u2069';
-
 /// Shows a toast the same way on every screen (DGA checklist #56).
+///
+/// Without an [icon], the toast shows its [type]'s default icon.
 void showPatternToast(
   BuildContext context, {
   required SDGAAlertType type,
-  required IconData icon,
+  IconData? icon,
   required String title,
   String? message,
 }) {
@@ -209,7 +175,7 @@ void showPatternToast(
     context: context,
     toast: SDGANotificationToast(
       type: type,
-      icon: Icon(icon),
+      icon: icon == null ? null : Icon(icon),
       title: Text(title),
       helperText: message == null ? null : Text(message),
     ),

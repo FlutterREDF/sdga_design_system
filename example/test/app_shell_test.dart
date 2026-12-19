@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -72,6 +70,52 @@ void main() {
     await tester.enterText(find.byType(SDGATextField), 'zzzz');
     await pumpFrames(tester, count: 2);
     expect(find.text(l10n.catalogNoResults('zzzz')), findsOneWidget);
+  });
+
+  testWidgets('only the new pages carry a New tag', (tester) async {
+    setViewport(tester, kViewports['desktop']!);
+    await pumpApp(tester);
+    final l10n = l10nOf(tester);
+    // Each card found through the search, so it's built and on screen.
+    for (final entry in catalog) {
+      await tester.enterText(find.byType(SDGATextField), entry.title(l10n));
+      await pumpFrames(tester, count: 2);
+      final Finder card = find.ancestor(
+        of: find.descendant(
+          of: find.byType(CatalogView),
+          matching: find.text(entry.title(l10n)),
+        ),
+        matching: find.byType(SDGACard),
+      );
+      expect(
+        find.descendant(of: card, matching: find.text(l10n.catalogNew)),
+        entry.isNew ? findsOneWidget : findsNothing,
+        reason: entry.id,
+      );
+    }
+  });
+
+  testWidgets('the date picker marks event days with its dayBuilder', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    setViewport(tester, kViewports['desktop']!);
+    // At 2x text, where a dot stacked under the number would overflow.
+    await pumpApp(tester, textScale: 2);
+    await openFromNavigation(tester, catalogEntry('datePicker'));
+    final l10n = l10nOf(tester);
+    // The dot's label is merged into the day's own node.
+    final Finder marked = find.bySemanticsLabel(
+      RegExp(RegExp.escape(l10n.datePickerEventDay)),
+    );
+    expect(marked, findsNothing);
+
+    await tester.tap(find.text(l10n.datePickerMarkEvents));
+    await pumpFrames(tester, count: 2);
+    // Days 5, 10, 15, 20 and 25 (and 30 in most months).
+    expect(marked.evaluate().length, greaterThanOrEqualTo(5));
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 
   testWidgets('group filter shows only that group', (tester) async {

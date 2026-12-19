@@ -1,8 +1,6 @@
 import 'package:example/example.dart';
 import 'package:example/foundations/icon_tokens.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -79,8 +77,9 @@ class _IconsPageState extends BaseComponentsPageState<IconsPage> {
             runSpacing: SDGANumbers.spacingMD,
             children: [
               for (final icon in icons)
-                Tooltip(
-                  message: icon.name,
+                SDGATooltip(
+                  body: Text(icon.name),
+                  semanticMessage: icon.name,
                   child: SizedBox(
                     width: _showNames ? 108 : _size + 24,
                     child: Column(

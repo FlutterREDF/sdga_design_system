@@ -1,11 +1,9 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-enum _CardType { normal, expandable, selectable }
+enum _CardType { normal, expandable, selectable, singleChoice }
 
 class CardsPage extends BaseComponentsPage {
   const CardsPage({super.key});
@@ -25,8 +23,10 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
   bool _showPrimaryButton = true;
   bool _showSecondaryButton = true;
   bool _selected = false;
+  int? _licence;
   bool _expanded = false;
   bool _disabled = false;
+  bool _headerAction = false;
 
   @override
   Key? get contentKey => ValueKey(_type);
@@ -84,6 +84,28 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     );
   }
 
+  /// Single choice: one-line licence cards with a radio, one of them with a
+  /// title long enough to wrap.
+  Widget _buildSingleChoice() {
+    final List<String> licences = [
+      l10n.cardsLicenceCommercial,
+      l10n.cardsLicenceProfessional,
+      l10n.cardsLicenceIndustrial,
+    ];
+    // A form field of radio cards: arrow keys move between them, and screen
+    // readers hear a radio group.
+    return SDGARadioGroupFormField<int>.cards(
+      effect: _effect,
+      enabled: !_disabled,
+      value: _licence,
+      onChanged: (value) => setState(() => _licence = value),
+      options: [
+        for (final (int index, String licence) in licences.indexed)
+          SDGARadioCardOption<int>(value: index, title: Text(licence)),
+      ],
+    );
+  }
+
   @override
   Widget buildContent() {
     final Widget? title = _showTitle ? Text(l10n.cardsTitle) : null;
@@ -105,6 +127,20 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     final Widget? child = _showCustomChild || _type == _CardType.expandable
         ? _buildCustomChild()
         : null;
+    final Widget? primaryAction = _showPrimaryButton
+        ? SDGAButton(
+            style: SDGAButtonStyle.primaryBrand,
+            onPressed: _disabled ? null : () {},
+            child: Text(l10n.cardsApply),
+          )
+        : null;
+    final Widget? secondaryAction = _showSecondaryButton
+        ? SDGAButton(
+            style: SDGAButtonStyle.secondaryOutline,
+            onPressed: _disabled ? null : () {},
+            child: Text(l10n.cardsDetails),
+          )
+        : null;
 
     final Widget result = switch (_type) {
       _CardType.normal => SDGACard(
@@ -115,22 +151,13 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         enabled: !_disabled,
         description: description,
         padChildHorizontally: false,
-        primaryAction: _showPrimaryButton
-            ? SDGAButton(
-                style: SDGAButtonStyle.primaryBrand,
-                onPressed: _disabled ? null : () {},
-                child: Text(l10n.cardsApply),
-              )
-            : null,
-        secondaryAction: _showSecondaryButton
-            ? SDGAButton(
-                style: SDGAButtonStyle.secondaryOutline,
-                onPressed: _disabled ? null : () {},
-                child: Text(l10n.cardsDetails),
-              )
-            : null,
+        primaryAction: primaryAction,
+        secondaryAction: secondaryAction,
         child: child,
       ),
+      // Without actions (and with a title) the header toggles it, with
+      // the chevron in the title row; with actions the chevron is an icon
+      // button in the bottom row.
       _CardType.expandable => SDGACard.expandable(
         effect: _effect,
         icon: icon,
@@ -139,7 +166,18 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         description: description,
         padChildHorizontally: false,
         padExpandedChildHorizontally: false,
+        primaryAction: primaryAction,
+        secondaryAction: secondaryAction,
         expandedChild: child!,
+        // An action in the title row that doesn't toggle the card.
+        headerAction: _headerAction && title != null
+            ? SDGAButton(
+                style: SDGAButtonStyle.subtle,
+                size: SDGAWidgetSize.small,
+                onPressed: _disabled ? null : () {},
+                child: Text(l10n.patternEdit),
+              )
+            : null,
         isExpanded: _expanded,
         onExpandedChanged: _disabled
             ? null
@@ -157,8 +195,13 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         onSelectionChanged: _disabled
             ? null
             : (value) => setState(() => _selected = value),
+        // A link in the title row that doesn't select the card.
+        headerAction: _headerAction && (title != null || description != null)
+            ? SDGALink(onPressed: () {}, child: Text(l10n.cardsDetails))
+            : null,
         child: child,
       ),
+      _CardType.singleChoice => _buildSingleChoice(),
     };
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
@@ -192,6 +235,18 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
         _switch(l10n.propSelected, _selected, (v) => _selected = v),
       if (_type == _CardType.expandable)
         _switch(l10n.cardsExpanded, _expanded, (v) => _expanded = v),
+      if (_type == _CardType.expandable || _type == _CardType.selectable)
+        _switch(
+          l10n.cardsHeaderAction,
+          _headerAction,
+          (v) => _headerAction = v,
+        ),
+      if (_type != _CardType.singleChoice) ..._buildContentProperties(),
+    ];
+  }
+
+  List<Widget> _buildContentProperties() {
+    return [
       buildPropertySection(l10n.cardsContentSection),
       _switch(l10n.cardsShowImage, _showImage, (v) => _showImage = v),
       _switch(l10n.cardsShowIcon, _showIcon, (v) => _showIcon = v),
@@ -207,7 +262,7 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
           _showCustomChild,
           (v) => _showCustomChild = v,
         ),
-      if (_type == _CardType.normal) ...[
+      if (_type == _CardType.normal || _type == _CardType.expandable) ...[
         _switch(
           l10n.cardsPrimaryAction,
           _showPrimaryButton,
@@ -234,6 +289,7 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     _CardType.normal => l10n.cardsTypeDefault,
     _CardType.expandable => l10n.cardsTypeExpandable,
     _CardType.selectable => l10n.cardsTypeSelectable,
+    _CardType.singleChoice => l10n.cardsTypeSingleChoice,
   };
 
   String _effectLabel(SDGACardEffect effect) => switch (effect) {

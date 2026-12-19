@@ -1,8 +1,6 @@
 import 'package:example/example.dart';
 import 'package:example/foundations/color_tokens.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _View { tokens, palettes }
@@ -193,8 +191,9 @@ class _Shade extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool dark =
         ThemeData.estimateBrightnessForColor(color) == Brightness.dark;
-    return Tooltip(
-      message: _hex(color),
+    return SDGATooltip(
+      body: SDGALtrText(_hex(color)),
+      semanticMessage: _hex(color),
       child: Container(
         width: 64,
         height: 48,

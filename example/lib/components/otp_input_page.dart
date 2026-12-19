@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 class OtpInputPage extends BaseComponentsPage {
@@ -88,6 +86,23 @@ class _OtpInputPageState extends BaseComponentsPageState<OtpInputPage> {
             const SizedBox(height: SDGANumbers.spacingMD),
             buildHintText(
               _verified ? l10n.otpVerified : l10n.otpDemoHint(_correctCode),
+            ),
+            const SizedBox(height: SDGANumbers.spacingMD),
+            // New in 2.0: the resend countdown under the code.
+            SDGAOtpResend(
+              duration: const Duration(seconds: 30),
+              textAlign: TextAlign.center,
+              // Nothing to resend while the code can't be typed.
+              onResend: _disabled || _readOnly
+                  ? null
+                  : () {
+                      setState(() {
+                        _controller.clear();
+                        _wrongCode = false;
+                        _verified = false;
+                      });
+                      return true;
+                    },
             ),
             const SizedBox(height: SDGANumbers.spacing4XL),
             Text(

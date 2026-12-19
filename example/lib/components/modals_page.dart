@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -24,8 +22,7 @@ class _ModalsPageState extends BaseComponentsPageState<ModalsPage> {
   bool _pinActions = true;
   bool _longContent = true;
 
-  SDGAButtonStyle get _openButtonStyle =>
-      Theme.of(context).brightness == Brightness.light
+  SDGAButtonStyle get _openButtonStyle => !SDGAColorScheme.of(context).isDark
       ? SDGAButtonStyle.primaryNeutral
       : SDGAButtonStyle.secondary;
 

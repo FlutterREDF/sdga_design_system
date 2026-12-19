@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -102,6 +100,17 @@ void main() {
         tester.getRect(sign).right,
         lessThanOrEqualTo(tester.getRect(input).left),
       );
+
+      // Only digits and one decimal point with two places get in, and
+      // Arabic-Indic digits become 0-9.
+      await tester.enterText(input, 'qdf');
+      expect(tester.widget<EditableText>(input).controller.text, '');
+      await tester.enterText(input, '1500.00qdf');
+      expect(tester.widget<EditableText>(input).controller.text, '1500.00');
+      await tester.enterText(input, '١٥٠٠٫٥');
+      expect(tester.widget<EditableText>(input).controller.text, '1500.5');
+      await tester.enterText(input, '12.345');
+      expect(tester.widget<EditableText>(input).controller.text, '12.34');
     });
   }
 }

@@ -1,14 +1,16 @@
 import 'package:example/example.dart';
 import 'package:example/main.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 import 'app_tester.dart';
+
+/// The package's own texts (the OTP resend link) in the app's language.
+SDGALocalizations _sdga(WidgetTester tester) =>
+    SDGALocalizations.of(tester.element(find.byType(SDGAScaffold).first));
 
 /// The screen patterns' behaviour: validation, the flows between screens,
 /// their states, dialogs and filters. [pages_test.dart] already checks every
@@ -30,7 +32,7 @@ void main() {
       await tapText(tester, l10n.patternSignInButton);
       expect(find.text(l10n.patternNationalIdInvalid), findsOneWidget);
 
-      await tester.enterText(field(l10n.patternNationalIdLabel), '1234567890');
+      await tester.enterText(field(l10n.patternNationalIdLabel), '1234567897');
       await tapText(tester, l10n.patternSignInButton);
       expect(find.text(l10n.patternSignInErrorTitle), findsOneWidget);
 
@@ -38,7 +40,7 @@ void main() {
       await tapText(tester, l10n.patternSignInButton);
       expect(find.text(l10n.patternCodeHeading), findsOneWidget);
       // The resend link waits for its countdown.
-      expect(find.text(l10n.patternCodeResend), findsNothing);
+      expect(find.text(_sdga(tester).otpResendLabel), findsNothing);
 
       await tapText(tester, l10n.patternCodeVerify);
       expect(find.text(l10n.patternCodeRequired), findsOneWidget);
@@ -60,7 +62,7 @@ void main() {
     ) async {
       await pumpScreen(tester, const SignInScreen(), arabic: true);
       final l10n = l10nIn(tester);
-      await tester.enterText(field(l10n.patternNationalIdLabel), '١٢٣٤٥٦٧٨٩٠');
+      await tester.enterText(field(l10n.patternNationalIdLabel), '١٢٣٤٥٦٧٨٩٧');
       await tester.pump();
       final EditableText input = tester.widget(
         find.descendant(
@@ -68,7 +70,7 @@ void main() {
           matching: find.byType(EditableText),
         ),
       );
-      expect(input.controller.text, '1234567890');
+      expect(input.controller.text, '1234567897');
       await tester.enterText(field(l10n.patternPasswordLabel), 'secret');
       await tapText(tester, l10n.patternSignInButton);
       expect(find.text(l10n.patternNationalIdInvalid), findsNothing);
@@ -81,11 +83,11 @@ void main() {
         const SignInScreen(initialStep: SignInStep.verification),
       );
       final l10n = l10nIn(tester);
-      expect(find.text(l10n.patternCodeResend), findsNothing);
+      expect(find.text(_sdga(tester).otpResendLabel), findsNothing);
       await tester.pump(const Duration(seconds: 61));
-      await tapText(tester, l10n.patternCodeResend);
+      await tapText(tester, _sdga(tester).otpResendLabel);
       expect(find.text(l10n.patternCodeResent), findsOneWidget);
-      expect(find.text(l10n.patternCodeResend), findsNothing);
+      expect(find.text(_sdga(tester).otpResendLabel), findsNothing);
       await closeToasts(tester);
     });
 
@@ -122,7 +124,7 @@ void main() {
         viewport: 'desktop',
       );
       final double resendBottom = tester
-          .getRect(find.text(l10n.patternCodeResendIn(60)))
+          .getRect(find.text(_sdga(tester).otpResendCountdown('1:00')))
           .bottom;
       expect(
         verify().top < change().top ? verify().top : change().top,
@@ -263,13 +265,19 @@ void main() {
 
       // Review: the answers, then consent.
       expect(find.text(l10n.patternReviewHeading), findsOneWidget);
-      expect(find.text('+966 512345678'), findsOneWidget);
+      expect(find.text('+966 51 234 5678'), findsOneWidget);
       expect(find.text(l10n.patternCityJeddah), findsOneWidget);
       expect(find.text('national-id.pdf'), findsOneWidget);
       await tapText(tester, l10n.patternSubmit);
       expect(find.text(l10n.patternConsentRequired), findsOneWidget);
       await tapText(tester, l10n.patternConsent);
       await tapText(tester, l10n.patternSubmit);
+      // Sending: the button loads and ignores another tap.
+      final Finder submit = find.widgetWithText(SDGAButton, l10n.patternSubmit);
+      expect(tester.widget<SDGAButton>(submit).loading, isTrue);
+      await tester.tap(submit);
+      await tester.pump(const Duration(seconds: 1));
+      await pumpFrames(tester, count: 10);
       expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.text(l10n.patternResultSuccessTitle), findsOneWidget);
     });
@@ -283,7 +291,7 @@ void main() {
       );
       final l10n = l10nIn(tester);
       await tapText(tester, l10n.patternEdit);
-      expect(find.text('512345678'), findsOneWidget);
+      expect(find.text('51 234 5678'), findsOneWidget);
       await tapText(tester, l10n.patternNext);
       await tapText(tester, l10n.patternBack);
       expect(find.text(l10n.patternApplicantDetails), findsOneWidget);
@@ -368,7 +376,12 @@ void main() {
       final l10n = l10nIn(tester);
       expect(find.byType(RequestCard), findsNWidgets(sampleRequests.length));
       expect(
-        find.text(l10n.patternRequestCount(sampleRequests.length)),
+        find.text(
+          _sdga(tester).filterResultCountLabel(
+            '${sampleRequests.length}',
+            sampleRequests.length,
+          ),
+        ),
         findsOneWidget,
       );
 
@@ -389,7 +402,7 @@ void main() {
       await tester.tap(find.byType(SDGAFilterButton));
       await pumpFrames(tester, count: 4);
       await tapText(tester, l10n.patternServiceEventPermit, last: true);
-      await tapText(tester, l10n.patternFilterApply(2));
+      await tapText(tester, _sdga(tester).filterShowResultsLabel('2', 2));
       expect(find.byType(RequestCard), findsNWidgets(2));
       expect(
         find.descendant(
@@ -431,9 +444,27 @@ void main() {
         const RequestListScreen(initialState: RequestListState.error),
       );
       expect(find.text(l10n.patternLoadErrorTitle), findsOneWidget);
-      await tapText(tester, l10n.patternTryAgain);
+      await tapText(tester, _sdga(tester).emptyStateRetryLabel);
       expect(find.byType(SDGASkeleton), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(RequestCard), findsNWidgets(sampleRequests.length));
+    });
+
+    testWidgets('reloads when pulled down', (tester) async {
+      await pumpScreen(
+        tester,
+        const RequestListScreen(initialState: RequestListState.error),
+      );
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 300),
+        1000,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
       expect(find.byType(RequestCard), findsNWidgets(sampleRequests.length));
     });
 
@@ -594,10 +625,7 @@ Future<void> pumpScreen(
   await tester.pumpWidget(
     MaterialApp(
       locale: Locale(arabic ? 'ar' : 'en'),
-      localizationsDelegates: const [
-        SDGALocalizations.delegate,
-        ...AppLocalizations.localizationsDelegates,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.light().applySDGATheme(),
       home: screen,
@@ -613,7 +641,8 @@ AppLocalizations l10nIn(WidgetTester tester) =>
 Finder field(String label) => find
     .ancestor(
       of: find.textContaining(label),
-      matching: find.byType(SDGATextFormField),
+      // Subclasses too, such as SDGASaudiMobileFormField.
+      matching: find.byWidgetPredicate((w) => w is SDGATextFormField),
     )
     .first;
 
@@ -653,9 +682,8 @@ class _OpenerState extends State<_Opener> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (context) => widget.screen));
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (context) => widget.screen));
     });
   }
 

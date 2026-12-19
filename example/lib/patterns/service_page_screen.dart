@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -30,7 +28,6 @@ class ServicePageScreen extends StatelessWidget {
             onPressed: () => showPatternToast(
               context,
               type: SDGAAlertType.success,
-              icon: SDGAIconsStroke.checkmarkCircle02,
               title: l10n.patternLinkCopied,
             ),
           ),
@@ -99,7 +96,7 @@ class ServicePageScreen extends StatelessWidget {
             children: [
               SDGAAccordion(
                 value: 0,
-                title: Text(l10n.patternSteps, maxLines: 1),
+                title: Text(l10n.patternSteps),
                 body: _ItemList(
                   ordered: true,
                   items: [
@@ -113,7 +110,7 @@ class ServicePageScreen extends StatelessWidget {
               ),
               SDGAAccordion(
                 value: 1,
-                title: Text(l10n.patternRequirements, maxLines: 1),
+                title: Text(l10n.patternRequirements),
                 body: _ItemList(
                   items: [
                     l10n.patternRequirement1,
@@ -124,7 +121,7 @@ class ServicePageScreen extends StatelessWidget {
               ),
               SDGAAccordion(
                 value: 2,
-                title: Text(l10n.patternRequiredDocuments, maxLines: 1),
+                title: Text(l10n.patternRequiredDocuments),
                 body: _ItemList(
                   items: [
                     l10n.patternDocument1,
@@ -169,7 +166,6 @@ class _ItemList extends StatelessWidget {
     final TextStyle style = SDGATextStyles.textMediumRegular.copyWith(
       color: colors.texts.primaryParagraph,
     );
-    final localizations = MaterialLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SDGANumbers.spacingMD,
@@ -182,9 +178,7 @@ class _ItemList extends StatelessWidget {
                 SizedBox(
                   width: SDGANumbers.spacing3XL,
                   child: Text(
-                    ordered
-                        ? '${localizations.formatDecimal(index + 1)}.'
-                        : '•',
+                    ordered ? '${SDGANumberFormat.decimal(index + 1)}.' : '•',
                     style: style,
                   ),
                 ),
@@ -216,7 +210,6 @@ class _RatingSectionState extends State<_RatingSection> {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: l10n.patternFeedbackSent,
       message: l10n.patternFeedbackSentMessage,
     );
@@ -225,11 +218,9 @@ class _RatingSectionState extends State<_RatingSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = SDGAColorScheme.of(context);
     if (_sent) {
       return SDGAInlineAlert(
         type: SDGAAlertType.success,
-        icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
         title: Text(l10n.patternFeedbackSent),
         helperText: Text(l10n.patternFeedbackSentMessage),
       );
@@ -241,13 +232,8 @@ class _RatingSectionState extends State<_RatingSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.patternRatingQuestion,
-                style: SDGATextStyles.textLargeSemiBold.copyWith(
-                  color: colors.texts.display,
-                ),
-              ),
-              const SizedBox(height: SDGANumbers.spacingLG),
+              // The heading names the rating bar it's merged with.
+              SDGASectionHeading(title: Text(l10n.patternRatingQuestion)),
               SDGARatingBar(
                 value: _rating,
                 allowFractions: false,
