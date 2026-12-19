@@ -4,8 +4,8 @@
 // phase. Combinations that used to crash have their own
 // regression tests.
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -484,8 +484,7 @@ List<_Entry> _display() => [
       () => SDGABanner(
         type: t,
         title: 'Title',
-        content:
-            'Some banner content that is long enough to wrap onto a second line on phones.',
+        content: 'Some banner content that is long enough to wrap onto a second line on phones.',
         linkChild: const Text('Details'),
         onLinkPressed: _noop,
         buttonChild: const Text('Action'),
@@ -2441,9 +2440,8 @@ void main() {
             );
             await tester.pumpAndSettle();
             expect(find.byType(SDGADateRangePickerDialog), findsOneWidget);
-            Navigator.of(
-              tester.element(find.byType(SDGADateRangePickerDialog)),
-            ).pop();
+            Navigator.of(tester.element(find.byType(SDGADateRangePickerDialog)))
+                .pop();
             await tester.pumpAndSettle();
             expect(await result, isNull);
           }
@@ -2522,12 +2520,8 @@ void main() {
         );
         await tester.tap(find.text('Acc 2'));
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.descendant(
-            of: find.byType(SDGACard),
-            matching: find.byType(SDGAButton),
-          ),
-        );
+        // A card with a title and no actions is toggled by the card itself.
+        await tester.tap(find.text('Card'));
         await tester.pumpAndSettle();
         expect(expanded, isTrue);
         expect(tester.takeException(), isNull);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -79,6 +79,11 @@ Future<void> _pump(
   surfaceSize: surfaceSize,
   mediaQuery: mediaQuery,
 );
+
+const Map<TextDirection, String> _closeLabels = {
+  TextDirection.ltr: 'Close',
+  TextDirection.rtl: 'إغلاق',
+};
 
 void main() {
   group('desktop layout', () {
@@ -322,4 +327,17 @@ void main() {
     await tester.tap(_close);
     expect(dismissed, isTrue);
   });
+
+  for (final MapEntry(key: direction, value: close) in _closeLabels.entries) {
+    testWidgets('the dismiss button is announced as "$close" '
+        '(${direction.name})', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpSDGA(tester, _toastWidget(), textDirection: direction);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(close)),
+        containsSemantics(isButton: true, label: close, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+  }
 }

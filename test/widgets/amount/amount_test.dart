@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -440,6 +441,43 @@ void main() {
   });
 
   group('SDGAAmount.span', () {
+    testWidgets('recognizer makes the sign and the number tappable', (
+      tester,
+    ) async {
+      int taps = 0;
+      final TapGestureRecognizer link = TapGestureRecognizer()
+        ..onTap = () => taps++;
+      addTearDown(link.dispose);
+      await pumpSDGA(
+        tester,
+        Center(
+          child: Builder(
+            builder: (context) => Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: 'Fee ', recognizer: link),
+                  SDGAAmount.span(context, 3000, recognizer: link),
+                ],
+              ),
+              style: SDGATextStyles.textMediumRegular,
+            ),
+          ),
+        ),
+      );
+      final RenderParagraph paragraph = _paragraph(tester, find.byType(Text));
+      final String text = _text(paragraph);
+      for (final int index in [text.indexOf('\u20C1'), text.indexOf('3')]) {
+        final Rect box = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: index, extentOffset: index + 1),
+            )
+            .first
+            .toRect();
+        await tester.tapAt(paragraph.localToGlobal(box.center));
+      }
+      expect(taps, 2);
+    });
+
     Widget sentence(BuildContext context) => Text.rich(
       TextSpan(
         children: [
@@ -538,6 +576,126 @@ void main() {
           reason: '$direction',
         );
       }
+    });
+  });
+
+  group('SDGAAmount.rich', () {
+    final Finder rich = find.byWidgetPredicate((w) => w is SDGAAmount);
+
+    for (final config in SDGATestConfig.all.take(3)) {
+      testWidgets('puts each amount in the sentence ($config)', (tester) async {
+        final bool rtl = config.textDirection == TextDirection.rtl;
+        await pumpSDGA(
+          tester,
+          Center(
+            child: SDGAAmount.rich(
+              rtl
+                  ? 'ستدفع {amount} قبل 18/12/2026، والباقي {rest}.'
+                  : 'You will pay {amount} by 18/12/2026, then {rest}.',
+              amounts: const {'amount': 1500, 'rest': 250.5},
+              style: SDGATextStyles.textMediumRegular,
+            ),
+          ),
+          textDirection: config.textDirection,
+        );
+        final RenderParagraph paragraph = _paragraph(tester, rich);
+        final String text = _text(paragraph);
+        expect(text, contains('\u2066\u20C1\u00A01,500\u2069'));
+        expect(text, contains('\u2066\u20C1\u00A0250.50\u2069'));
+        // Each sign is left of its number.
+        final int sign = text.indexOf('\u20C1');
+        expect(
+          _centerOf(paragraph, sign),
+          lessThan(_centerOf(paragraph, text.indexOf('1,500'))),
+        );
+        final int sign2 = text.lastIndexOf('\u20C1');
+        expect(
+          _centerOf(paragraph, sign2),
+          lessThan(_centerOf(paragraph, text.indexOf('250'))),
+        );
+      });
+    }
+
+    for (final config in SDGATestConfig.all.take(3)) {
+      testWidgets('reads each amount in words ($config)', (tester) async {
+        final SemanticsHandle handle = tester.ensureSemantics();
+        final bool rtl = config.textDirection == TextDirection.rtl;
+        await pumpSDGA(
+          tester,
+          SDGAAmount.rich(
+            rtl ? 'ستدفع {amount}.' : 'You will pay {amount}.',
+            amounts: const {'amount': 1500},
+          ),
+          textDirection: config.textDirection,
+        );
+        expect(
+          find.bySemanticsLabel(
+            rtl
+                ? 'ستدفع 1,500 ريال سعودي.'
+                : 'You will pay 1,500 Saudi riyals.',
+          ),
+          findsOneWidget,
+        );
+        handle.dispose();
+      });
+    }
+
+    testWidgets('leaves unknown placeholders and braces alone', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGAAmount.rich(
+          '{a} {b} {} {a}',
+          amounts: const {'a': 5},
+          decimalDigits: 2,
+        ),
+      );
+      final String text = _text(_paragraph(tester, rich));
+      expect(
+        text,
+        '\u2066\u20C1\u00A05.00\u2069 {b} {} \u2066\u20C1\u00A05.00\u2069',
+      );
+    });
+
+    testWidgets('applies style and amountStyle', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGAAmount.rich(
+          'Pay {x}',
+          amounts: const {'x': 1},
+          style: const TextStyle(fontSize: 20),
+          amountStyle: const TextStyle(fontWeight: FontWeight.w700),
+          maxLines: 1,
+          textAlign: TextAlign.center,
+        ),
+      );
+      final Text text = tester.widget<Text>(
+        find.descendant(of: rich, matching: find.byType(Text)),
+      );
+      expect(text.style?.fontSize, 20);
+      expect(text.maxLines, 1);
+      expect(text.textAlign, TextAlign.center);
+      final TextSpan root = text.textSpan! as TextSpan;
+      final TextSpan amount = root.children![1] as TextSpan;
+      expect(amount.style?.fontWeight, FontWeight.w700);
+    });
+
+    testWidgets('semanticsLabel replaces the whole sentence', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGAAmount.rich(
+          'Pay {x}',
+          amounts: const {'x': 1},
+          semanticsLabel: 'One riyal to pay',
+        ),
+      );
+      expect(find.bySemanticsLabel('One riyal to pay'), findsOneWidget);
+      handle.dispose();
+    });
+
+    test('is an SDGAAmount and can be const', () {
+      const Widget widget = SDGAAmount.rich('{a}', amounts: {'a': 1});
+      expect(widget, isA<SDGAAmount>());
     });
   });
 

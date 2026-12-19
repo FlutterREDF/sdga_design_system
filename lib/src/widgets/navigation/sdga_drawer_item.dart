@@ -223,7 +223,7 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
           horizontal: SDGANumbers.spacingXL,
         ),
         child: IconTheme.merge(
-          data: const IconThemeData(size: 16),
+          data: const IconThemeData(size: SDGAIconSizes.extraSmall),
           child: Row(
             children: [
               if (widget.leading != null) ...[
@@ -316,7 +316,7 @@ class SDGADrawerSubItem extends StatelessWidget with _SDGADrawerItemStyle {
           horizontal: SDGANumbers.spacingXL,
         ),
         child: IconTheme.merge(
-          data: const IconThemeData(size: 16),
+          data: const IconThemeData(size: SDGAIconSizes.extraSmall),
           child: Row(
             children: [
               const SizedBox(width: 24),

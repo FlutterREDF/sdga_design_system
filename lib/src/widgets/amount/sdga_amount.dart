@@ -1,6 +1,6 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart'
+    show GestureRecognizer, TapGestureRecognizer;
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -40,8 +40,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// Screen readers hear "3,000 Saudi riyals" ("3,000 ريال سعودي" in Arabic),
 /// from [SDGALocalizations.amountSemanticLabel].
 ///
-/// To put an amount inside a sentence, use [SDGAAmount.span] in a
-/// `Text.rich`, or [SDGAAmount.formatWithSymbol] in a plain string.
+/// To put an amount inside a translated sentence, use [SDGAAmount.rich]; to
+/// build the sentence yourself, [SDGAAmount.span] in a `Text.rich`, or
+/// [SDGAAmount.formatWithSymbol] in a plain string.
 class SDGAAmount extends StatelessWidget {
   /// Creates an amount of money in Saudi riyals.
   const SDGAAmount(
@@ -56,6 +57,51 @@ class SDGAAmount extends StatelessWidget {
     this.textScaler,
     this.semanticsLabel,
   }) : assert(decimalDigits == null || decimalDigits >= 0);
+
+  /// A sentence with amounts in it, such as a translated message: each
+  /// `{name}` placeholder of [template] that [amounts] has a value for is
+  /// shown as that amount, like [SDGAAmount] (the Riyal sign left of the
+  /// number, in a left-to-right isolate), and the rest is plain text.
+  ///
+  /// The translation decides where the amount goes, so the same widget
+  /// serves Arabic and English:
+  ///
+  /// ```dart
+  /// // "You will pay {amount} by {date}." / "ستدفع {amount} قبل {date}."
+  /// SDGAAmount.rich(
+  ///   l10n.payBy('{amount}', dueDate), // keeps the placeholder
+  ///   amounts: {'amount': 1500},
+  ///   style: SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.defaultColor),
+  ///   amountStyle: const TextStyle(fontWeight: FontWeight.w600),
+  /// )
+  /// ```
+  ///
+  /// With `gen-l10n` or `intl`, pass the placeholder itself (`'{amount}'`)
+  /// as the message's argument so it stays in the text. Placeholders with no
+  /// entry in [amounts], and other braces, are left as they are.
+  ///
+  /// [style] is merged with the inherited [DefaultTextStyle] and applies to
+  /// the whole sentence; [amountStyle] is applied to the amounts on top of
+  /// it. [decimalDigits] works as [SDGAAmount.decimalDigits] for every
+  /// amount. Screen readers hear the sentence with each amount in words,
+  /// for example "You will pay 1,500 Saudi riyals by 18/12/2026.", unless
+  /// [semanticsLabel] replaces the whole sentence.
+  ///
+  /// [amount] is not used by this constructor and is 0.
+  const factory SDGAAmount.rich(
+    String template, {
+    Key? key,
+    required Map<String, num> amounts,
+    TextStyle? style,
+    TextStyle? amountStyle,
+    int? decimalDigits,
+    TextAlign? textAlign,
+    int? maxLines,
+    TextOverflow? overflow,
+    bool? softWrap,
+    TextScaler? textScaler,
+    String? semanticsLabel,
+  }) = _SDGAAmountRich;
 
   /// The amount, in riyals.
   final num amount;
@@ -174,12 +220,18 @@ class SDGAAmount extends StatelessWidget {
   /// amount is a left-to-right isolate, so it reads "⃁ 3,000" in Arabic
   /// sentences too, and screen readers hear [semanticsLabel] (by default
   /// "3,000 Saudi riyals", from [SDGALocalizations] at [context]).
+  ///
+  /// [recognizer] makes the amount part of a link: pass the same
+  /// [TapGestureRecognizer] as the link's other spans, and the sign and the
+  /// number respond to taps too (since 2.0.0). The recognizer is yours to
+  /// dispose.
   static InlineSpan span(
     BuildContext context,
     num amount, {
     TextStyle? style,
     int? decimalDigits,
     String? semanticsLabel,
+    GestureRecognizer? recognizer,
   }) {
     final String number = format(amount, decimalDigits: decimalDigits);
     return TextSpan(
@@ -187,16 +239,22 @@ class SDGAAmount extends StatelessWidget {
       // The isolate's start carries the label of the whole amount; the
       // sign and the number are silent so it's read once.
       text: _lri,
+      recognizer: recognizer,
       semanticsLabel:
           semanticsLabel ??
           SDGALocalizations.of(context).amountSemanticLabel(number, amount),
       children: [
-        const TextSpan(
+        TextSpan(
           text: SDGARiyal.symbol,
           style: SDGARiyal.fontStyle,
           semanticsLabel: '',
+          recognizer: recognizer,
         ),
-        TextSpan(text: '$_nbsp$number$_pdi', semanticsLabel: ''),
+        TextSpan(
+          text: '$_nbsp$number$_pdi',
+          semanticsLabel: '',
+          recognizer: recognizer,
+        ),
       ],
     );
   }
@@ -251,5 +309,65 @@ class SDGAAmount extends StatelessWidget {
       case final TextAlign other:
         return other;
     }
+  }
+}
+
+// SDGAAmount.rich: a template with amounts in it.
+class _SDGAAmountRich extends SDGAAmount {
+  const _SDGAAmountRich(
+    this.template, {
+    super.key,
+    required this.amounts,
+    super.style,
+    this.amountStyle,
+    super.decimalDigits,
+    super.textAlign,
+    super.maxLines,
+    super.overflow,
+    super.softWrap,
+    super.textScaler,
+    super.semanticsLabel,
+  }) : super(0);
+
+  final String template;
+  final Map<String, num> amounts;
+  final TextStyle? amountStyle;
+
+  // A `{name}` placeholder: letters, digits and underscores.
+  static final RegExp _placeholder = RegExp(r'\{(\w+)\}');
+
+  @override
+  Widget build(BuildContext context) {
+    final List<InlineSpan> children = <InlineSpan>[];
+    int start = 0;
+    for (final RegExpMatch match in _placeholder.allMatches(template)) {
+      final num? value = amounts[match[1]];
+      if (value == null) continue;
+      if (match.start > start) {
+        children.add(TextSpan(text: template.substring(start, match.start)));
+      }
+      children.add(
+        SDGAAmount.span(
+          context,
+          value,
+          style: amountStyle,
+          decimalDigits: decimalDigits,
+        ),
+      );
+      start = match.end;
+    }
+    if (start < template.length) {
+      children.add(TextSpan(text: template.substring(start)));
+    }
+    return Text.rich(
+      TextSpan(children: children),
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      textScaler: textScaler,
+      semanticsLabel: semanticsLabel,
+    );
   }
 }

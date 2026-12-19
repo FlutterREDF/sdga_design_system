@@ -1,10 +1,15 @@
 import 'dart:ui' show SemanticsRole;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import '../../helpers/helpers.dart';
+
+const Map<TextDirection, String> _closeLabels = {
+  TextDirection.ltr: 'Close',
+  TextDirection.rtl: 'إغلاق',
+};
 
 void main() {
   testWidgets(
@@ -139,6 +144,51 @@ void main() {
     });
   });
 
+  group('SDGAAlertDialog with only actions', () {
+    for (final scrollable in [false, true]) {
+      testWidgets('keeps just the dialog padding above the actions '
+          '(scrollable: $scrollable)', (tester) async {
+        await pumpSDGA(tester, const SizedBox());
+        showSDGADialog<void>(
+          context: scaffoldContext(tester),
+          builder: (_) => SDGAAlertDialog(
+            showCloseButton: false,
+            scrollable: scrollable,
+            actions: const [SizedBox(key: Key('action'), height: 40)],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final card = find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).boxShadow ==
+                  SDGAShadows.shadow3XL,
+        );
+        final double gap =
+            tester.getTopLeft(find.byKey(const Key('action'))).dy -
+            tester.getTopLeft(card).dy;
+        expect(gap, SDGANumbers.spacing3XL);
+      });
+    }
+
+    testWidgets('a scrollable dialog with only an icon shows the icon', (
+      tester,
+    ) async {
+      await pumpSDGA(tester, const SizedBox());
+      showSDGADialog<void>(
+        context: scaffoldContext(tester),
+        builder: (_) => const SDGAAlertDialog(
+          showCloseButton: false,
+          scrollable: true,
+          icon: Icon(Icons.info, key: Key('icon')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('icon')), findsOneWidget);
+    });
+  });
+
   group('dialog constraints', () {
     // The decorated card that SDGADialog draws.
     final card = find.byWidgetPredicate(
@@ -234,4 +284,30 @@ void main() {
       expect(size.width, 700);
     });
   });
+
+  for (final MapEntry(key: direction, value: close) in _closeLabels.entries) {
+    for (final (String name, Widget dialog) in [
+      ('SDGAAlertDialog', const SDGAAlertDialog(title: Text('T'))),
+      (
+        'SDGAContentDialog',
+        const SDGAContentDialog(showCloseButton: true, child: Text('C')),
+      ),
+    ]) {
+      testWidgets('$name close button is announced as "$close" once '
+          '(${direction.name})', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpSDGA(tester, const SizedBox(), textDirection: direction);
+        showSDGADialog<void>(
+          context: scaffoldContext(tester),
+          builder: (_) => dialog,
+        );
+        await tester.pumpAndSettle();
+        final node = tester.getSemantics(find.byType(SDGAButton));
+        expect(node, containsSemantics(isButton: true, tooltip: close));
+        // The tooltip names the button; no extra label repeats it.
+        expect(node.label, isEmpty);
+        handle.dispose();
+      });
+    }
+  }
 }

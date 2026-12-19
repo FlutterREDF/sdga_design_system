@@ -42,12 +42,11 @@ class _RenderTabBarWrapper extends RenderBox
         ContainerRenderObjectMixin<RenderBox, _TabBarParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TabBarParentData> {
   _RenderTabBarWrapper({
-    TextDirection? textDirection,
-    required int selectedIndex,
+    this._textDirection,
+    required this._selectedIndex,
     List<RenderBox>? children,
     required this.onVisibleIndicesChanged,
-  }) : _textDirection = textDirection,
-       _selectedIndex = selectedIndex {
+  }) {
     addAll(children);
   }
   void Function(Set<int> visibleIndices) onVisibleIndicesChanged;

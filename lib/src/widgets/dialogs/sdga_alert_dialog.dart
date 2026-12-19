@@ -1,10 +1,8 @@
-// Derived from Flutter 3.50.3: `AlertDialog`
-// (packages/flutter/lib/src/material/dialog.dart).
+// Derived from material_ui 1.14.0: `AlertDialog`
+// (lib/src/dialog.dart).
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -150,10 +148,10 @@ class SDGAAlertDialog extends StatelessWidget {
   ///    value is used.
   final String? semanticLabel;
 
-  /// {@macro flutter.material.dialog.insetPadding}
+  /// {@macro material_ui.dialog.insetPadding}
   final EdgeInsets? insetPadding;
 
-  /// {@macro flutter.material.dialog.alignment}
+  /// {@macro material_ui.dialog.alignment}
   final AlignmentGeometry? alignment;
 
   /// Determines whether the [title] and [content] widgets are wrapped in a
@@ -207,7 +205,10 @@ class SDGAAlertDialog extends StatelessWidget {
             ? Alignment.center
             : AlignmentDirectional.centerStart,
         child: IconTheme(
-          data: IconThemeData(color: colors.icons.defaultColor, size: 24),
+          data: IconThemeData(
+            color: colors.icons.defaultColor,
+            size: SDGAIconSizes.medium,
+          ),
           child: icon!,
         ),
       );
@@ -263,10 +264,15 @@ class SDGAAlertDialog extends StatelessWidget {
       );
     }
 
+    // The gap above the actions only separates them from the body; a dialog
+    // with only actions keeps the dialog's own padding above them.
+    final bool hasBody = icon != null || title != null || content != null;
+    final bool showActionsGap = actions != null && hasBody;
+
     List<Widget> columnChildren;
     if (scrollable) {
       columnChildren = <Widget>[
-        if (title != null || content != null)
+        if (hasBody)
           Flexible(
             child: SingleChildScrollView(
               child: Column(
@@ -281,7 +287,7 @@ class SDGAAlertDialog extends StatelessWidget {
               ),
             ),
           ),
-        if (actions != null) const SizedBox(height: SDGANumbers.spacingMD),
+        if (showActionsGap) const SizedBox(height: SDGANumbers.spacingMD),
         if (actions != null) actionsWidget!,
       ];
     } else {
@@ -289,7 +295,7 @@ class SDGAAlertDialog extends StatelessWidget {
         if (icon != null) iconWidget!,
         if (title != null) titleWidget!,
         if (content != null) Flexible(child: contentWidget!),
-        if (actions != null) const SizedBox(height: SDGANumbers.spacingMD),
+        if (showActionsGap) const SizedBox(height: SDGANumbers.spacingMD),
         if (actions != null) actionsWidget!,
       ];
     }
@@ -312,16 +318,11 @@ class SDGAAlertDialog extends StatelessWidget {
           PositionedDirectional(
             end: 18,
             top: 18,
-            child: SDGATooltip(
-              body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage: MaterialLocalizations.of(
-                context,
-              ).closeButtonTooltip,
-              child: SDGAButton.close(
-                removeBackground: true,
-                size: SDGACloseButtonSize.medium,
-                onPressed: () => Navigator.pop(context),
-              ),
+            child: SDGAButton.close(
+              removeBackground: true,
+              size: SDGACloseButtonSize.medium,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.pop(context),
             ),
           ),
       ],

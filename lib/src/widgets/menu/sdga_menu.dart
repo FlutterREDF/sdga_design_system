@@ -1,10 +1,9 @@
-// Derived from Flutter 3.50.3: `MenuAnchor`, `MenuController`, `_Submenu`, `_MenuLayout` and `_MenuPanel`
-// (packages/flutter/lib/src/material/menu_anchor.dart).
+// Derived from material_ui 1.14.0: `MenuAnchor`, `_Submenu`, `_MenuLayout`
+// and `_MenuPanel` (lib/src/menu_anchor.dart), and Flutter 3.50.0's
+// `MenuController` (packages/flutter/lib/src/widgets/raw_menu_anchor.dart).
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -31,12 +30,11 @@ const double _kBuilderMenuWidth = 240;
 /// The `child` is an optional child supplied as the [SDGAMenu.child]
 /// attribute. The child is intended to be incorporated in the result of the
 /// function.
-typedef SDGAMenuBuilder =
-    Widget Function(
-      BuildContext context,
-      SDGAMenuController controller,
-      Widget? child,
-    );
+typedef SDGAMenuBuilder = Widget Function(
+  BuildContext context,
+  SDGAMenuController controller,
+  Widget? child,
+);
 
 /// The type of builder function used by [SDGAMenu.buildItems] to build the
 /// widget that the [SDGAMenu] surrounds.
@@ -45,8 +43,10 @@ typedef SDGAMenuBuilder =
 ///
 /// The `controller` is the [MenuController] that can be used to open and close
 /// the menu with.
-typedef SDGAMenuBuildItems =
-    List<Widget> Function(BuildContext context, SDGAMenuController controller);
+typedef SDGAMenuBuildItems = List<Widget> Function(
+  BuildContext context,
+  SDGAMenuController controller,
+);
 
 /// Signature for a function that creates a widget for a given index, e.g., in a
 /// list, but may return null.
@@ -58,8 +58,10 @@ typedef SDGAMenuBuildItems =
 /// Unlike most builders, this callback can return null, indicating the index
 /// is out of range. Whether and when this is valid depends on the semantics
 /// of the builder.
-typedef SDGAMenuIndexedWidgetBuilder =
-    Widget? Function(BuildContext context, int index);
+typedef SDGAMenuIndexedWidgetBuilder = Widget? Function(
+  BuildContext context,
+  int index,
+);
 
 // Navigation shortcuts that we need to make sure are active when menus are
 // open.
@@ -132,6 +134,7 @@ class SDGAMenu extends StatefulWidget {
     this.onClose,
     this.constraints = const BoxConstraints(minWidth: 240),
     this.decoration,
+    this.semanticLabel,
     required SDGAMenuBuildItems this.buildItems,
     this.builder,
     this.child,
@@ -155,6 +158,7 @@ class SDGAMenu extends StatefulWidget {
     this.onClose,
     this.constraints = const BoxConstraints(minWidth: 240),
     this.decoration,
+    this.semanticLabel,
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
     this.itemExtent,
     this.itemCount,
@@ -245,6 +249,12 @@ class SDGAMenu extends StatefulWidget {
 
   /// The decoration of this menu
   final Decoration? decoration;
+
+  /// The semantic label of the open menu, announced by screen readers as the
+  /// name of the menu.
+  ///
+  /// Defaults to null.
+  final String? semanticLabel;
 
   /// A callback that builds the list of menu items that are the contents
   /// of the menu surrounded by this [SDGAMenu].
@@ -441,6 +451,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
                 menuChildren: children,
                 constraints: widget.constraints,
                 decoration: widget.decoration,
+                semanticLabel: widget.semanticLabel,
               );
             } else {
               if (widget.itemCount == 0) return const SizedBox();
@@ -457,6 +468,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
                 itemBuilder: widget.itemBuilder!,
                 constraints: widget.constraints,
                 decoration: widget.decoration,
+                semanticLabel: widget.semanticLabel,
               );
             }
           },
@@ -633,15 +645,6 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     return target;
   }
 
-  KeyEventResult _checkForEscape(KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape) {
-      _close();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
   /// Open the menu, optionally at a position relative to the [SDGAMenu].
   ///
   /// Call this when the menu should be shown to the user.
@@ -666,6 +669,7 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     _parent?._childChangedOpenState();
     _menuPosition = position;
     _overlayController.show();
+    _focusMenuIfAnchorUnfocused();
 
     widget.onOpen?.call();
     if (mounted &&
@@ -677,6 +681,37 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
     }
   }
 
+  // When a root menu without a childFocusNode opens while focus is outside
+  // its anchor (for example after a tap or click, which doesn't focus the
+  // button), focus the menu's scope so Escape and the arrow keys reach the
+  // menu. When the menu closes, its scope goes away and focus returns to
+  // where it was.
+  void _focusMenuIfAnchorUnfocused() {
+    if (!_isRoot || widget.childFocusNode != null) {
+      return;
+    }
+    final FocusScopeNode scope = FocusScope.of(context);
+    final BuildContext? focusedContext = scope.focusedChild?.context;
+    final bool isAnchorFocused =
+        focusedContext != null &&
+        focusedContext
+                .getInheritedWidgetOfExactType<_SDGAMenuScope>()
+                ?.anchor
+                ._root ==
+            this;
+    if (isAnchorFocused) {
+      return;
+    }
+    final FocusNode? initialFocus = FocusManager.instance.primaryFocus;
+    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted &&
+          _isOpen &&
+          FocusManager.instance.primaryFocus == initialFocus) {
+        scope.setFirstFocus(_menuScopeNode);
+      }
+    });
+  }
+
   /// Close the menu.
   ///
   /// Call this when the menu should be closed. Has no effect if the menu is
@@ -684,9 +719,6 @@ class _SDGAMenuState extends State<SDGAMenu> with WidgetsBindingObserver {
   void _close({bool inDispose = false}) {
     if (!_isOpen) {
       return;
-    }
-    if (_isRoot) {
-      FocusManager.instance.removeEarlyKeyEventHandler(_checkForEscape);
     }
     _closeChildren(inDispose: inDispose);
     // Don't hide if we're in the middle of a build.
@@ -846,6 +878,7 @@ class _Submenu extends StatelessWidget {
     required List<Widget> this.menuChildren,
     required this.constraints,
     required this.decoration,
+    required this.semanticLabel,
   }) : itemBuilder = null,
        itemCount = null,
        itemExtent = null;
@@ -860,6 +893,7 @@ class _Submenu extends StatelessWidget {
     required this.alignmentOffset,
     required this.constraints,
     required this.decoration,
+    required this.semanticLabel,
     required this.itemExtent,
     required this.itemCount,
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
@@ -875,6 +909,7 @@ class _Submenu extends StatelessWidget {
   final List<Widget>? menuChildren;
   final BoxConstraints constraints;
   final Decoration? decoration;
+  final String? semanticLabel;
   final double? itemExtent;
   final int? itemCount;
   final SDGAMenuIndexedWidgetBuilder? itemBuilder;
@@ -884,20 +919,16 @@ class _Submenu extends StatelessWidget {
     // Use the text direction of the context where the button is.
     final TextDirection textDirection = Directionality.of(context);
 
-    // Read the MediaQuery of the Overlay the menu is shown in, not of the
-    // anchor: an anchor inside a Scaffold body has the keyboard inset removed.
-    // Flutter 3.44+ propagates the Overlay's MediaQuery to OverlayPortal
-    // children automatically; this keeps keyboard avoidance working on
-    // Flutter 3.41. The menu rebuilds on metric changes (didChangeMetrics).
-    final BuildContext overlayContext =
-        Overlay.maybeOf(context)?.context ?? context;
-    final MediaQueryData mediaQuery =
-        MediaQuery.maybeOf(overlayContext) ?? MediaQuery.of(context);
+    // OverlayPortal gives the menu the Overlay's MediaQuery, not the
+    // anchor's, so the keyboard inset is there even when the anchor is in a
+    // Scaffold body (which removes it).
+    final MediaQueryData mediaQuery = MediaQuery.of(context);
     final Widget child;
     if (menuChildren != null) {
       child = _MenuPanel(
         constraints: constraints,
         decoration: decoration,
+        semanticLabel: semanticLabel,
         children: menuChildren!,
       );
     } else {
@@ -907,6 +938,7 @@ class _Submenu extends StatelessWidget {
         itemBuilder: itemBuilder!,
         constraints: constraints,
         decoration: decoration,
+        semanticLabel: semanticLabel,
       );
     }
     return ConstrainedBox(
@@ -932,18 +964,21 @@ class _Submenu extends StatelessWidget {
           child: MouseRegion(
             cursor: MouseCursor.uncontrolled,
             hitTestBehavior: HitTestBehavior.deferToChild,
-            child: FocusScope(
-              node: anchor._menuScopeNode,
-              skipTraversal: true,
-              child: Actions(
-                actions: <Type, Action<Intent>>{
-                  DirectionalFocusIntent: _MenuDirectionalFocusAction(),
-                  DismissIntent: _MenuDismissAction(
-                    controller: anchor._menuController,
-                  ),
-                },
-                child: Shortcuts(
-                  shortcuts: _kMenuTraversalShortcuts,
+            // The Actions and Shortcuts sit above the menu's FocusScope so
+            // they also handle keys while the scope itself has focus, as it
+            // does right after a tap opens the menu (see _open).
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                DirectionalFocusIntent: _MenuDirectionalFocusAction(),
+                DismissIntent: _MenuDismissAction(
+                  controller: anchor._menuController,
+                ),
+              },
+              child: Shortcuts(
+                shortcuts: _kMenuTraversalShortcuts,
+                child: FocusScope(
+                  node: anchor._menuScopeNode,
+                  skipTraversal: true,
                   child: child,
                 ),
               ),
@@ -999,9 +1034,8 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     // The menu can be at most the size of the overlay minus _kMenuViewPadding
     // pixels in each direction.
-    return BoxConstraints.loose(
-      constraints.biggest,
-    ).deflate(const EdgeInsets.all(_kMenuViewPadding));
+    return BoxConstraints.loose(constraints.biggest)
+        .deflate(const EdgeInsets.all(_kMenuViewPadding));
   }
 
   @override
@@ -1143,6 +1177,7 @@ class _MenuPanel extends StatefulWidget {
     required List<Widget> this.children,
     required this.constraints,
     required this.decoration,
+    required this.semanticLabel,
   }) : itemBuilder = null,
        itemCount = null,
        itemExtent = null;
@@ -1153,11 +1188,13 @@ class _MenuPanel extends StatefulWidget {
     required SDGAMenuIndexedWidgetBuilder this.itemBuilder,
     required this.constraints,
     required this.decoration,
+    required this.semanticLabel,
   }) : children = null;
 
   final List<Widget>? children;
   final BoxConstraints constraints;
   final Decoration? decoration;
+  final String? semanticLabel;
   final double? itemExtent;
   final int? itemCount;
   final SDGAMenuIndexedWidgetBuilder? itemBuilder;
@@ -1195,6 +1232,18 @@ class _MenuPanelState extends State<_MenuPanel> {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    // The menu is already positioned within the safe area, so it ignores the
+    // view's top and bottom padding.
+    final MediaQueryData ambientMediaQuery = MediaQuery.of(context)
+        .removePadding(removeTop: true, removeBottom: true);
+    // Scrollbar uses MediaQuery.padding as its painter padding, which would
+    // inset the thumb from the menu's edge (for example next to a notch in
+    // landscape). Remove all the padding for the Scrollbar only and restore
+    // the ambient MediaQuery for the items.
+    final MediaQueryData scrollbarMediaQuery = ambientMediaQuery.removePadding(
+      removeLeft: true,
+      removeRight: true,
+    );
 
     Widget child;
     if (widget.children != null) {
@@ -1232,10 +1281,8 @@ class _MenuPanelState extends State<_MenuPanel> {
     }
     return ConstrainedBox(
       constraints: widget.constraints,
-      child: MediaQuery.removePadding(
-        context: context,
-        removeBottom: true,
-        removeTop: true,
+      child: MediaQuery(
+        data: ambientMediaQuery,
         child: _sizeToWidth(
           DecoratedBox(
             decoration:
@@ -1254,6 +1301,7 @@ class _MenuPanelState extends State<_MenuPanel> {
               role: SemanticsRole.menu,
               container: true,
               explicitChildNodes: true,
+              label: widget.semanticLabel,
               child: _SDGAMenuPanelScope(
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(
@@ -1263,7 +1311,16 @@ class _MenuPanelState extends State<_MenuPanel> {
                   ),
                   child: PrimaryScrollController(
                     controller: scrollController,
-                    child: Scrollbar(thumbVisibility: true, child: child),
+                    child: MediaQuery(
+                      data: scrollbarMediaQuery,
+                      child: Scrollbar(
+                        thumbVisibility: true,
+                        child: MediaQuery(
+                          data: ambientMediaQuery,
+                          child: child,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

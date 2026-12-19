@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `ExpandIcon`
-// (packages/flutter/lib/src/material/expand_icon.dart).
+// Derived from material_ui 1.14.0: `ExpandIcon`
+// (lib/src/expand_icon.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 /// A widget that displays an animated expand/collapse icon.

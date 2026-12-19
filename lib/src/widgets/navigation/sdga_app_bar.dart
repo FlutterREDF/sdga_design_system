@@ -1,10 +1,8 @@
-// Derived from Flutter 3.50.3: `AppBar`
-// (packages/flutter/lib/src/material/app_bar.dart).
+// Derived from material_ui 1.14.0: `AppBar`
+// (lib/src/app_bar.dart).
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -528,7 +526,10 @@ class _SDGAAppBarState extends State<SDGAAppBar> {
           actions != null,
         ),
         child: IconTheme.merge(
-          data: IconThemeData(color: colors.icons.defaultColor, size: 20),
+          data: IconThemeData(
+            color: colors.icons.defaultColor,
+            size: SDGAIconSizes.small,
+          ),
           child: DefaultTextStyle(style: toolbarTextStyle, child: toolbar),
         ),
       ),

@@ -1,4 +1,4 @@
-// Derived from Flutter 3.50.3: `RenderFlex`
+// Derived from Flutter 3.50.0: `RenderFlex`
 // (packages/flutter/lib/src/rendering/flex.dart).
 
 part of 'sdga_stepper.dart';
@@ -47,15 +47,12 @@ class _RenderStepper extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _StepperParentData>,
         DebugOverflowIndicatorMixin {
   _RenderStepper({
-    required double padding,
-    Axis direction = Axis.horizontal,
-    TextDirection? textDirection,
-    BoxConstraints? childConstraints,
+    required this._padding,
+    this._direction = Axis.horizontal,
+    this._textDirection,
+    this._childConstraints,
     List<RenderBox>? children,
-  }) : _padding = padding,
-       _direction = direction,
-       _textDirection = textDirection,
-       _childConstraints = childConstraints {
+  }) {
     addAll(children);
   }
 

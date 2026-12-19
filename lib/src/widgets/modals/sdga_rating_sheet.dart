@@ -1,6 +1,5 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show awaitNotRequired;
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A service rating collected by [SDGARatingSheet] or [showSDGARatingSheet].
@@ -57,6 +56,7 @@ class SDGAServiceRating {
 /// if (rating == null || !context.mounted) return;
 /// await api.rateService(rating.stars, rating.comment);
 /// ```
+@awaitNotRequired
 Future<SDGAServiceRating?> showSDGARatingSheet({
   required BuildContext context,
   Widget? title,

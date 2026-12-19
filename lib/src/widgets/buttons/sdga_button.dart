@@ -1,12 +1,22 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/widgets/indicators/sdga_spinner.dart'
+    show SDGAIconThemeSpinner;
 import 'package:sdga_icons/sdga_icons.dart';
 
 part 'sdga_button_style.dart';
 
 const double _kGap = 4.0;
+
+const Duration _kLoadingFadeDuration = Duration(milliseconds: 150);
+
+const Set<WidgetState> _kLoadingIgnoredStates = <WidgetState>{
+  WidgetState.pressed,
+  WidgetState.hovered,
+};
+
+void _ignoreTap() {}
 
 /// Defines the available sizes for close buttons in the SDGA design system.
 ///
@@ -118,7 +128,11 @@ class SDGAButton extends StatelessWidget {
     this.isSemanticButton,
     this.tooltip,
     this.maxLines,
+    this.loading = false,
+    this.loadingLabel,
   }) : _type = _SDGAButtonType.button,
+       badge = null,
+       badgeLabel = null,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = null,
        fabStyle = null,
@@ -145,7 +159,11 @@ class SDGAButton extends StatelessWidget {
     this.isSemanticButton,
     this.tooltip,
     this.maxLines,
+    this.loading = false,
+    this.loadingLabel,
   }) : _type = _SDGAButtonType.destructiveButton,
+       badge = null,
+       badgeLabel = null,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = style,
        style = null,
@@ -170,6 +188,10 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.loading = false,
+    this.loadingLabel,
+    this.badge,
+    this.badgeLabel,
   }) : maxLines = null,
        _type = _SDGAButtonType.icon,
        closeSize = SDGACloseButtonSize.large,
@@ -197,8 +219,12 @@ class SDGAButton extends StatelessWidget {
     this.statesController,
     this.isSemanticButton,
     this.tooltip,
+    this.loading = false,
+    this.loadingLabel,
   }) : maxLines = null,
        _type = _SDGAButtonType.destructiveIcon,
+       badge = null,
+       badgeLabel = null,
        closeSize = SDGACloseButtonSize.large,
        destructiveStyle = style,
        style = null,
@@ -226,7 +252,11 @@ class SDGAButton extends StatelessWidget {
     this.isSemanticButton,
     this.tooltip,
     this.maxLines,
+    this.loading = false,
+    this.loadingLabel,
   }) : _type = _SDGAButtonType.fab,
+       badge = null,
+       badgeLabel = null,
        closeSize = SDGACloseButtonSize.large,
        size = SDGAWidgetSize.large,
        fabStyle = style,
@@ -254,6 +284,10 @@ class SDGAButton extends StatelessWidget {
     this.tooltip,
     this.maxLines,
   }) : _type = _SDGAButtonType.menu,
+       badge = null,
+       badgeLabel = null,
+       loading = false,
+       loadingLabel = null,
        closeSize = SDGACloseButtonSize.large,
        onColor = false,
        removeBackground = false,
@@ -280,7 +314,11 @@ class SDGAButton extends StatelessWidget {
     this.isSemanticButton,
     this.tooltip,
   }) : maxLines = null,
+       loading = false,
+       loadingLabel = null,
        _type = _SDGAButtonType.close,
+       badge = null,
+       badgeLabel = null,
        size = SDGAWidgetSize.large,
        closeSize = size,
        style = null,
@@ -322,7 +360,7 @@ class SDGAButton extends StatelessWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// {@macro flutter.material.inkwell.statesController}
+  /// {@macro material_ui.inkwell.statesController}
   final WidgetStatesController? statesController;
 
   /// Determine whether this subtree represents a button.
@@ -401,6 +439,11 @@ class SDGAButton extends StatelessWidget {
   /// in a tooltip. This string is also used for accessibility.
   ///
   /// If null, the button will not display a tooltip.
+  ///
+  /// A [SDGAButton.close] with the default "X" [icon] and no tooltip is still
+  /// announced by screen readers, with the localized
+  /// [MaterialLocalizations.closeButtonTooltip] ("Close") as its label. Give
+  /// a tooltip to use another label.
   final String? tooltip;
 
   /// The maximum number of lines for the label ([child]).
@@ -422,6 +465,75 @@ class SDGAButton extends StatelessWidget {
   /// sets its own `maxLines` wins.
   final int? maxLines;
 
+  /// Whether the button is busy with the action it started, for example
+  /// sending a form.
+  ///
+  /// While loading, a spinner replaces the label and icons, centred and in
+  /// the label's colour, and the button keeps its exact size, so nothing
+  /// around it moves. Taps, long presses and keyboard activation are
+  /// ignored, so the action can't be started twice, but the button keeps its
+  /// colours (it doesn't look disabled) and its focus. Screen readers still
+  /// read its label and "button", followed by [loadingLabel], and hear
+  /// [loadingLabel] when loading starts.
+  ///
+  /// Keep [onPressed] set while loading: a button without callbacks is
+  /// disabled as usual, and then shows the spinner in the disabled colours.
+  ///
+  /// Use it instead of swapping the button for an [SDGASpinner], which
+  /// changes the layout and drops the button's label for screen readers:
+  ///
+  /// ```dart
+  /// BlocBuilder<ApplicationCubit, ApplicationState>(
+  ///   builder: (context, state) => SDGAButton(
+  ///     loading: state.isSubmitting,
+  ///     onPressed: () => context.read<ApplicationCubit>().submit(),
+  ///     child: const Text('Submit'),
+  ///   ),
+  /// )
+  /// ```
+  ///
+  /// [SDGAButton.menu] and [SDGAButton.close] have no loading state: a menu
+  /// that loads its options shows that in the menu, and closing shouldn't
+  /// wait.
+  ///
+  /// Defaults to false.
+  final bool loading;
+
+  /// What screen readers hear after the label while [loading], and when
+  /// loading starts, for example "جارٍ الإرسال" ("Sending").
+  ///
+  /// Defaults to [SDGALocalizations.buttonLoadingLabel] ("Loading").
+  final String? loadingLabel;
+
+  /// A badge at the top end corner of an [SDGAButton.icon], usually an
+  /// [SDGABadge] with the number of unread notifications, or a dot
+  /// (`SDGABadge()`) for "something new".
+  ///
+  /// Screen readers hear the button's [tooltip] (its label) followed by
+  /// [badgeLabel]: "Notifications, 3 unread". Give the button a [tooltip],
+  /// as every icon button needs one.
+  ///
+  /// ```dart
+  /// SDGAButton.icon(
+  ///   icon: const Icon(SDGAIconsStroke.notification01),
+  ///   tooltip: 'Notifications',
+  ///   badge: unread > 0 ? SDGABadge(count: unread) : null,
+  ///   onPressed: _openNotifications,
+  /// )
+  /// ```
+  ///
+  /// Since 2.0.0.
+  final SDGABadge? badge;
+
+  /// What screen readers hear after the button's label when it has a
+  /// [badge], for example "3 غير مقروءة".
+  ///
+  /// Defaults to [SDGALocalizations.badgeCountLabel] with the badge's count
+  /// ("3 unread"), or [SDGALocalizations.badgeDotLabel] ("New") for a dot.
+  ///
+  /// Since 2.0.0.
+  final String? badgeLabel;
+
   final _SDGAButtonType _type;
 
   @override
@@ -434,9 +546,20 @@ class SDGAButton extends StatelessWidget {
       onColor,
       colors,
     );
+    final bool interactive = onPressed != null || onLongPress != null;
+    // While loading, the button looks and behaves like an idle enabled
+    // button: no pressed or hovered colours, as it can't be pressed.
+    Set<WidgetState> effective(Set<WidgetState> states) =>
+        loading ? states.difference(_kLoadingIgnoredStates) : states;
     Widget child = SDGAAction(
-      onTap: onPressed,
-      onLongPress: onLongPress,
+      // Taps are swallowed rather than removed, so the button stays enabled
+      // and focusable (and keeps its focus) while loading.
+      onTap: loading ? (interactive ? _ignoreTap : null) : onPressed,
+      onLongPress: loading ? null : onLongPress,
+      enableFeedback: !loading,
+      // No tap action for screen readers while loading.
+      excludeFromSemantics: loading,
+      mouseCursor: loading && interactive ? SystemMouseCursors.basic : null,
       autofocus: autofocus,
       onFocusChange: onFocusChange,
       canRequestFocus: canRequestFocus,
@@ -445,7 +568,7 @@ class SDGAButton extends StatelessWidget {
       statesController: statesController,
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState(
-          states,
+          effective(states),
           fallback: removeBackground
               ? SDGAColorScheme.of(context).backgrounds.white.withAlpha(0)
               : buttonStyle.background,
@@ -458,7 +581,7 @@ class SDGAButton extends StatelessWidget {
       ),
       border: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState(
-          states,
+          effective(states),
           fallback: buttonStyle.border,
           disabled: buttonStyle.borderDisabled,
           focused: buttonStyle.borderFocused,
@@ -466,7 +589,7 @@ class SDGAButton extends StatelessWidget {
       ),
       textColor: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState(
-          states,
+          effective(states),
           fallback: buttonStyle.text,
           disabled: buttonStyle.textDisabled,
           hovered: buttonStyle.textHovered ?? buttonStyle.text,
@@ -495,10 +618,33 @@ class SDGAButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: _buildContent(),
+            child: _canLoad
+                ? _SDGAButtonLoadingContent(
+                    loading: loading,
+                    spinnerSize: size == SDGAWidgetSize.small ? 16 : 20,
+                    child: _buildContent(),
+                  )
+                : _buildContent(),
           ),
         ),
       ),
+    );
+
+    // Always a Stack, so the button keeps its state (focus, hover) when a
+    // badge appears or goes away.
+    child = Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        if (badge != null)
+          PositionedDirectional(
+            top: -SDGANumbers.spacingXS,
+            end: -SDGANumbers.spacingXS,
+            // Read with the button, from badgeLabel.
+            child: IgnorePointer(child: ExcludeSemantics(child: badge!)),
+          ),
+      ],
     );
 
     if (tooltip != null) {
@@ -509,11 +655,38 @@ class SDGAButton extends StatelessWidget {
       );
     }
 
-    return MergeSemantics(
+    // The default "X" has no text, so give it the "Close" label screen
+    // readers expect, as Flutter's CloseButton does. A tooltip replaces it.
+    final String? closeLabel =
+        _type == _SDGAButtonType.close && icon == null && tooltip == null
+        ? Localizations.of<MaterialLocalizations>(
+            context,
+            MaterialLocalizations,
+          )?.closeButtonTooltip
+        : null;
+
+    final String? busyLabel = loading
+        ? loadingLabel ?? SDGALocalizations.of(context).buttonLoadingLabel
+        : null;
+    final String? effectiveBadgeLabel = badge == null
+        ? null
+        : badgeLabel ?? _defaultBadgeLabel(context, badge!.count);
+    // The value is read right after the label: "Notifications, 3 unread".
+    final String? semanticValue = switch ((effectiveBadgeLabel, busyLabel)) {
+      (final String badge, final String busy) => '$badge, $busy',
+      (final String badge, null) => badge,
+      (null, final String? busy) => busy,
+    };
+
+    child = MergeSemantics(
       child: Semantics(
         container: true,
-        enabled: onPressed != null || onLongPress != null,
+        enabled: interactive,
         button: isSemanticButton ?? true,
+        label: closeLabel,
+        // The value is read right after the label ("Submit, Loading,
+        // button"), even with hints turned off, unlike a hint.
+        value: semanticValue,
         child: DefaultTextStyle(
           style: _textStyle,
           // A label that wraps is centred, like a single line, and only as
@@ -531,7 +704,24 @@ class SDGAButton extends StatelessWidget {
         ),
       ),
     );
+
+    if (!_canLoad) return child;
+    return _SDGAButtonLoadingAnnouncer(
+      loading: loading,
+      message: busyLabel,
+      child: child,
+    );
   }
+
+  static String _defaultBadgeLabel(BuildContext context, int? count) {
+    final SDGALocalizations l10n = SDGALocalizations.of(context);
+    return count == null || count <= 0
+        ? l10n.badgeDotLabel
+        : l10n.badgeCountLabel(count);
+  }
+
+  bool get _canLoad =>
+      _type != _SDGAButtonType.menu && _type != _SDGAButtonType.close;
 
   Widget _buildContent() {
     if (_type == _SDGAButtonType.close) {
@@ -578,22 +768,28 @@ class SDGAButton extends StatelessWidget {
     if (_type == _SDGAButtonType.close) {
       switch (closeSize) {
         case SDGACloseButtonSize.xSmall:
-          return 12;
+          return SDGAIconSizes.extraExtraSmall;
         case SDGACloseButtonSize.small:
-          return 16;
+          return SDGAIconSizes.extraSmall;
         case SDGACloseButtonSize.medium:
-          return 20;
+          return SDGAIconSizes.small;
         case SDGACloseButtonSize.large:
-          return 24;
+          return SDGAIconSizes.medium;
       }
     } else {
       switch (size) {
         case SDGAWidgetSize.small:
-          return _type == _SDGAButtonType.menu ? 12 : 16;
+          return _type == _SDGAButtonType.menu
+              ? SDGAIconSizes.extraExtraSmall
+              : SDGAIconSizes.extraSmall;
         case SDGAWidgetSize.medium:
-          return _type == _SDGAButtonType.menu ? 16 : 20;
+          return _type == _SDGAButtonType.menu
+              ? SDGAIconSizes.extraSmall
+              : SDGAIconSizes.small;
         case SDGAWidgetSize.large:
-          return _type == _SDGAButtonType.menu ? 20 : 24;
+          return _type == _SDGAButtonType.menu
+              ? SDGAIconSizes.small
+              : SDGAIconSizes.medium;
       }
     }
   }
@@ -627,5 +823,130 @@ class SDGAButton extends StatelessWidget {
       case SDGAWidgetSize.large:
         return _type == _SDGAButtonType.menu ? 8 : 10;
     }
+  }
+}
+
+/// Shows a spinner over the button's content while [loading], and hides the
+/// content without taking it out of the layout or the semantics tree, so the
+/// button keeps its size and its label.
+class _SDGAButtonLoadingContent extends StatelessWidget {
+  const _SDGAButtonLoadingContent({
+    required this.loading,
+    required this.spinnerSize,
+    required this.child,
+  });
+
+  final bool loading;
+  final double spinnerSize;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        AnimatedOpacity(
+          opacity: loading ? 0 : 1,
+          duration: _kLoadingFadeDuration,
+          // The hidden label stays the button's semantic label.
+          alwaysIncludeSemantics: true,
+          child: child,
+        ),
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: _kLoadingFadeDuration,
+            child: loading
+                // Centred on the content, and allowed to be larger than a
+                // short label without growing the button.
+                ? OverflowBox(
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
+                    child: SDGAIconThemeSpinner(dimension: spinnerSize),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Announces [message] when [loading] starts.
+///
+/// Uses [SemanticsService.sendAnnouncement] where the platform supports it.
+/// Elsewhere (Android) it adds a polite live region with [message] behind
+/// the button while loading, which TalkBack reads when it appears.
+class _SDGAButtonLoadingAnnouncer extends StatefulWidget {
+  const _SDGAButtonLoadingAnnouncer({
+    required this.loading,
+    required this.message,
+    required this.child,
+  });
+
+  final bool loading;
+  final String? message;
+  final Widget child;
+
+  @override
+  State<_SDGAButtonLoadingAnnouncer> createState() =>
+      _SDGAButtonLoadingAnnouncerState();
+}
+
+class _SDGAButtonLoadingAnnouncerState
+    extends State<_SDGAButtonLoadingAnnouncer> {
+  final GlobalKey _buttonKey = GlobalKey();
+
+  // Only a change to loading is announced, not a button built loading.
+  bool _liveRegion = false;
+
+  @override
+  void didUpdateWidget(_SDGAButtonLoadingAnnouncer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.loading) {
+      _liveRegion = false;
+    } else if (!oldWidget.loading && widget.message != null) {
+      if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          widget.message!,
+          Directionality.of(context),
+        ).catchError((Object exception, StackTrace stack) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: exception,
+              stack: stack,
+              library: 'sdga_design_system',
+              context: ErrorDescription('while announcing a loading button'),
+            ),
+          );
+        });
+      } else {
+        _liveRegion = true;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget button = KeyedSubtree(key: _buttonKey, child: widget.child);
+    // The Stack is only there while the live region is, so the button's
+    // semantics node is otherwise the root of its render tree. The global
+    // key keeps the button (and its focus) when the Stack comes and goes.
+    if (!_liveRegion) return button;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        // Behind the button, so touch exploration finds the button.
+        Positioned.fill(
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            label: widget.message,
+          ),
+        ),
+        button,
+      ],
+    );
   }
 }

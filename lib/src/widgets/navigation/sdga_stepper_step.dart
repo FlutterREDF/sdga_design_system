@@ -11,6 +11,7 @@ class _Step extends StatefulWidget {
     this.direction = Axis.horizontal,
     required this.step,
     required this.index,
+    required this.stepCount,
     required this.currentIndex,
     this.selectedIndex,
     this.lastSelectedIndex,
@@ -25,6 +26,7 @@ class _Step extends StatefulWidget {
   final Axis direction;
   final SDGAStep step;
   final int index;
+  final int stepCount;
   final int currentIndex;
   final int? selectedIndex;
   final int? lastSelectedIndex;
@@ -133,6 +135,29 @@ class __StepState extends State<_Step> {
         ? SDGATextStyles.textMediumMedium
         : SDGATextStyles.textMediumRegular;
 
+    // The step the user sees (the selected step when there is one, else the
+    // current step) is a live region labelled "Step 2 of 4" before its title
+    // and description, like SDGARadialStepper: screen readers announce it when
+    // it changes, including going back to an earlier step. The other steps
+    // keep their nodes as they are, so the label isn't repeated.
+    final bool current =
+        widget.index == (widget.selectedIndex ?? widget.currentIndex);
+    return Semantics(
+      container: true,
+      liveRegion: current ? true : null,
+      label: current
+          ? SDGALocalizations.of(context)
+                .stepSemanticLabel(widget.index + 1, widget.stepCount)
+          : null,
+      child: _buildStep(context, colors, titleStyle),
+    );
+  }
+
+  Widget _buildStep(
+    BuildContext context,
+    SDGAColorScheme colors,
+    TextStyle titleStyle,
+  ) {
     return SDGAAction(
       statesController: _controller,
       onTap: widget.onSelected,
@@ -287,14 +312,12 @@ class _StepIndicator extends LeafRenderObjectWidget {
 
 class _RenderStep extends RenderBox {
   _RenderStep({
-    required _StepData data,
+    required this._data,
     required Animation<double> currentStepIndex,
     required Animation<double> selectedValue,
-    TextDirection? textDirection,
-  }) : _data = data,
-       _currentStepIndex = currentStepIndex,
-       _selectedValue = selectedValue,
-       _textDirection = textDirection {
+    this._textDirection,
+  }) : _currentStepIndex = currentStepIndex,
+       _selectedValue = selectedValue {
     currentStepIndex.addListener(_updateCurrentStepIndex);
     selectedValue.addListener(_updateSelectedValue);
     _setupParagraph();

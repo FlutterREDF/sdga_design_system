@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that displays a notification toast with customizable appearance and behavior.
@@ -53,7 +51,7 @@ class SDGANotificationToast extends StatelessWidget {
     super.key,
     this.type = SDGAAlertType.neutral,
     required this.title,
-    required this.icon,
+    this.icon,
     this.helperText,
     this.onDismissPressed,
     this.actions,
@@ -71,10 +69,15 @@ class SDGANotificationToast extends StatelessWidget {
   /// {@macro sdga.text_style}
   final Widget title;
 
-  /// The icon to be displayed before the notification's title.
+  /// The icon to be displayed before the notification's title: a plain
+  /// `Icon(SDGAIconsStroke.x)`, which the toast draws inside a circle tinted
+  /// by [type].
+  ///
+  /// When null, the toast shows [SDGAAlertType.defaultIcon] for its [type].
+  /// Since 2.0.0; it was required before.
   ///
   /// {@macro sdga.icon_style}
-  final Widget icon;
+  final Widget? icon;
 
   /// Additional information or context about the notification.
   ///
@@ -128,7 +131,7 @@ class SDGANotificationToast extends StatelessWidget {
 
   /// The screen width below which the toast uses its compact layout when
   /// [compact] is `null`.
-  static const double compactBreakpoint = 600.0;
+  static const double compactBreakpoint = SDGABreakpoints.medium;
 
   // Figma: notification-toast-v-padding.
   static const double _verticalPadding = SDGANumbers.spacingXL;
@@ -167,7 +170,7 @@ class SDGANotificationToast extends StatelessWidget {
 
     final Widget featuredIcon = SDGAFeaturedIcon(
       circular: true,
-      icon: icon,
+      icon: icon ?? Icon(type.defaultIcon),
       color: type.color,
       size: SDGAFeaturedIconSizes.medium,
       style: SDGAFeaturedIconStyle.light,

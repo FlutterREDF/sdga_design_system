@@ -1,13 +1,11 @@
-// Derived from Flutter 3.50.3: `Drawer`
-// (packages/flutter/lib/src/material/drawer.dart).
+// Derived from material_ui 1.14.0: `Drawer`
+// (lib/src/drawer.dart).
 
 import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
 
 part 'sdga_drawer_item.dart';
@@ -96,17 +94,18 @@ class SDGADrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterialLocalizations(context));
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    String? label = semanticLabel;
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        break;
-      case TargetPlatform.android:
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.windows:
-        label = semanticLabel ?? MaterialLocalizations.of(context).drawerLabel;
-    }
+    // On the web the label is also the drawer's accessible name, which a
+    // modal drawer exposed as a dialog needs, so apply it whatever the OS.
+    final String? label = kIsWeb
+        ? semanticLabel ?? MaterialLocalizations.of(context).drawerLabel
+        : switch (defaultTargetPlatform) {
+            TargetPlatform.iOS || TargetPlatform.macOS => semanticLabel,
+            TargetPlatform.android ||
+            TargetPlatform.fuchsia ||
+            TargetPlatform.linux ||
+            TargetPlatform.windows =>
+              semanticLabel ?? MaterialLocalizations.of(context).drawerLabel,
+          };
 
     Widget child = SingleChildScrollView(
       padding: EdgeInsets.only(
@@ -163,6 +162,11 @@ class SDGADrawer extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
+      // A drawer shown by a DrawerController (Scaffold.drawer) is modal, so
+      // expose it as a dialog rather than a plain named route.
+      role: DrawerController.maybeOf(context) != null
+          ? SemanticsRole.dialog
+          : null,
       label: label,
       child: ConstrainedBox(
         constraints: BoxConstraints.expand(width: width ?? _kWidth),

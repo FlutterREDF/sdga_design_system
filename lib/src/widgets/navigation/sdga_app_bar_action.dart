@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A customizable action button widget typically used within [SDGAAppBar].
@@ -35,7 +33,9 @@ class SDGAAppBarAction extends StatelessWidget {
     required Widget this.child,
     this.onPressed,
     this.tooltip,
-  }) : icon = null;
+  }) : icon = null,
+       badge = null,
+       badgeLabel = null;
 
   /// Creates an icon action that is usually used with [SDGAAppBar].
   const SDGAAppBarAction.icon({
@@ -43,7 +43,14 @@ class SDGAAppBarAction extends StatelessWidget {
     required Widget this.icon,
     this.onPressed,
     this.tooltip,
-  }) : child = null;
+    this.badge,
+    this.badgeLabel,
+  }) : assert(
+         badge == null || tooltip != null,
+         'An icon action with a badge needs a tooltip, so screen readers '
+         'hear what it is before the badge.',
+       ),
+       child = null;
 
   /// The icon to display inside the button.
   ///
@@ -76,6 +83,30 @@ class SDGAAppBarAction extends StatelessWidget {
   /// If this is null, no tooltip will be shown.
   final String? tooltip;
 
+  /// A badge on an [SDGAAppBarAction.icon], usually an [SDGABadge] with the
+  /// number of unread notifications. See [SDGAButton.badge].
+  ///
+  /// ```dart
+  /// SDGAAppBarAction.icon(
+  ///   icon: const Icon(SDGAIconsStroke.notification01),
+  ///   tooltip: 'الإشعارات',
+  ///   badge: SDGABadge(count: unread),
+  ///   onPressed: _openNotifications,
+  /// )
+  /// ```
+  ///
+  /// Screen readers hear the [tooltip] and then [badgeLabel]: "الإشعارات، 3
+  /// غير مقروءة".
+  ///
+  /// Since 2.0.0.
+  final SDGABadge? badge;
+
+  /// What screen readers hear after the [tooltip] when there is a [badge].
+  /// See [SDGAButton.badgeLabel].
+  ///
+  /// Since 2.0.0.
+  final String? badgeLabel;
+
   @override
   Widget build(BuildContext context) {
     Widget button;
@@ -85,6 +116,8 @@ class SDGAAppBarAction extends StatelessWidget {
         size: SDGAWidgetSize.medium,
         icon: icon!,
         onPressed: onPressed,
+        badge: badge,
+        badgeLabel: badgeLabel,
       );
     } else {
       button = SDGAButton(
@@ -102,6 +135,9 @@ class SDGAAppBarAction extends StatelessWidget {
         body: Text(tooltip!),
         child: button,
       );
+      // One node, so the tooltip is read with the button and its badge:
+      // "Notifications, 3 unread, button".
+      if (badge != null) button = MergeSemantics(child: button);
     }
     return button;
   }

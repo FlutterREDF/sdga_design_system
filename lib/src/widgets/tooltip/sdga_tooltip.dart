@@ -1,14 +1,12 @@
-// Derived from Flutter 3.50.3: `Tooltip`
-// (packages/flutter/lib/src/material/tooltip.dart).
+// Derived from material_ui 1.14.0: `Tooltip`
+// (lib/src/tooltip.dart).
 
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -266,6 +264,7 @@ class SDGATooltip extends StatefulWidget {
     this.onTriggered,
     this.constraints,
     this.ignorePointer = false,
+    this.showOnFocus,
     this.positionDelegate,
     required this.body,
     required this.child,
@@ -411,6 +410,19 @@ class SDGATooltip extends StatefulWidget {
   /// handled or ignored.
   final bool ignorePointer;
 
+  /// Whether the tooltip is shown when [child] receives keyboard focus.
+  ///
+  /// When true, the tooltip appears when focus moves into [child] while
+  /// [FocusManager.highlightMode] is [FocusHighlightMode.traditional], and
+  /// hides when focus leaves. Focus from touch does not show it. Pressing
+  /// Escape dismisses it without moving focus.
+  ///
+  /// If null, [TooltipThemeData.showOnFocus] of the ambient [TooltipTheme] is
+  /// used, and if that is also null, false. Set it in the app's theme
+  /// (`TooltipThemeData(showOnFocus: true)`) to show the tooltips of every
+  /// SDGA icon button, app bar action and chip on keyboard focus.
+  final bool? showOnFocus;
+
   /// A custom position delegate function for computing where the tooltip
   /// should be positioned.
   ///
@@ -483,6 +495,12 @@ class SDGATooltipState extends State<SDGATooltip>
     with SingleTickerProviderStateMixin {
   final OverlayPortalController _overlayController = OverlayPortalController();
   late bool _visible;
+
+  // Whether the child subtree currently has focus.
+  bool _hasFocus = false;
+
+  // Whether the tooltip was shown because the child gained keyboard focus.
+  bool _shownForFocus = false;
 
   Timer? _timer;
   AnimationController? _backingController;
@@ -793,6 +811,28 @@ class SDGATooltipState extends State<SDGATooltip>
     return true;
   }
 
+  void _handleFocusChange(bool hasFocus) {
+    _hasFocus = hasFocus;
+    if (!hasFocus) {
+      if (_shownForFocus) {
+        _shownForFocus = false;
+        SDGATooltip.dismissAllToolTips();
+      }
+      return;
+    }
+    if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+      return;
+    }
+    // Show after the frame so that, when focus moves between two tooltips,
+    // the dismiss from the one losing focus runs first.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _hasFocus) {
+        _shownForFocus = ensureTooltipVisible();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -841,6 +881,15 @@ class SDGATooltipState extends State<SDGATooltip>
 
     // Only check for gestures if tooltip should be visible.
     if (_visible) {
+      if (widget.showOnFocus ?? TooltipTheme.of(context).showOnFocus ?? false) {
+        result = Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onFocusChange: _handleFocusChange,
+          child: result,
+        );
+      }
       result = _ExclusiveMouseRegion(
         onEnter: _handleMouseEnter,
         onExit: _handleMouseExit,
@@ -1010,22 +1059,15 @@ class _RenderSDGATooltip extends RenderShiftedBox {
   Offset _beakAnchor = Offset.zero;
 
   _RenderSDGATooltip({
-    required bool showBeak,
-    required SDGATooltipPosition preferredPosition,
-    required Color color,
-    required Offset target,
-    required Size targetSize,
-    BoxConstraints? tooltipConstraints,
-    TooltipPositionDelegate? positionDelegate,
+    required this._showBeak,
+    required this._preferredPosition,
+    required this._color,
+    required this._target,
+    required this._targetSize,
+    this._tooltipConstraints,
+    this._positionDelegate,
     RenderBox? child,
-  }) : _showBeak = showBeak,
-       _preferredPosition = preferredPosition,
-       _color = color,
-       _target = target,
-       _targetSize = targetSize,
-       _tooltipConstraints = tooltipConstraints,
-       _positionDelegate = positionDelegate,
-       super(child);
+  }) : super(child);
 
   BoxConstraints? get tooltipConstraints => _tooltipConstraints;
   BoxConstraints? _tooltipConstraints;

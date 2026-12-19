@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `SwitchListTile`
-// (packages/flutter/lib/src/material/switch_list_tile.dart).
+// Derived from material_ui 1.14.0: `SwitchListTile`
+// (lib/src/switch_list_tile.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A list tile that contains a switch.
@@ -97,7 +95,7 @@ class SDGASwitchListTile extends StatelessWidget {
   /// You can use [Text.maxLines] to enforce the number of lines.
   final Widget? subtitle;
 
-  /// {@macro flutter.material.inkwell.onFocusChange}
+  /// {@macro cupertino_ui.inkwell.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -106,7 +104,7 @@ class SDGASwitchListTile extends StatelessWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// {@macro flutter.material.ListTile.enableFeedback}
+  /// {@macro material_ui.ListTile.enableFeedback}
   ///
   /// See also:
   ///

@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _SDGAAnimatedTween<T> extends Tween<T> {
   _SDGAAnimatedTween({super.begin, super.end, required this.lerpFunction});
@@ -74,16 +72,12 @@ class _SDGAAnimatedWidgetState<T>
 
   @override
   void forEachTween(TweenVisitor<dynamic> visitor) {
-    _value =
-        visitor(
-              _value,
-              widget.value,
-              (dynamic value) => _SDGAAnimatedTween<T>(
-                begin: value as T,
-                lerpFunction: widget.lerp,
-              ),
-            )
-            as _SDGAAnimatedTween<T>?;
+    _value = visitor(
+      _value,
+      widget.value,
+      (dynamic value) =>
+          _SDGAAnimatedTween<T>(begin: value as T, lerpFunction: widget.lerp),
+    ) as _SDGAAnimatedTween<T>?;
   }
 
   @override

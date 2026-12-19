@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 part 'sdga_tag_enums.dart';
@@ -334,6 +332,27 @@ class SDGATag extends StatelessWidget {
       return colors.tags.backgroundNeutral;
     }
     if (style == SDGATagStyle.inverted) return colors.tags.dot;
+    // In dark mode the neutral dot sits on a dark background (the page, or
+    // the dark neutral subtle tag), so it uses the light neutral icon colour.
+    if (status == SDGATagStatus.neutral && colors.isDark) {
+      return colors.tags.iconNeutral;
+    }
+    // A ghost tag has no background, so in dark mode its dot uses the icon
+    // colours for the page; tags.icon* are made for the light tag backgrounds.
+    if (style == SDGATagStyle.ghost && colors.isDark) {
+      switch (status) {
+        case SDGATagStatus.error:
+          return colors.icons.error;
+        case SDGATagStatus.success:
+          return colors.icons.success;
+        case SDGATagStatus.warning:
+          return colors.icons.warning;
+        case SDGATagStatus.info:
+          return colors.icons.info;
+        case SDGATagStatus.neutral:
+          break;
+      }
+    }
     switch (status) {
       case SDGATagStatus.neutral:
         return colors.tags.backgroundNeutral;
@@ -397,6 +416,24 @@ class SDGATag extends StatelessWidget {
         }
       }
     } else {
+      // The tags.text* colours are dark in both themes, made for the light
+      // tag backgrounds. An outline tag has no background, so in dark mode
+      // it uses the text colours for the page instead (WCAG 4.5:1).
+      if (outline && colors.isDark) {
+        switch (color) {
+          case SDGATagColor.success:
+            return colors.texts.success;
+          case SDGATagColor.error:
+            return colors.texts.error;
+          case SDGATagColor.warning:
+            return colors.texts.warning;
+          case SDGATagColor.info:
+            return colors.texts.info;
+          case SDGATagColor.neutral:
+          case SDGATagColor.onColor:
+            break;
+        }
+      }
       switch (color) {
         case SDGATagColor.neutral:
           return colors.tags.textNeutral;

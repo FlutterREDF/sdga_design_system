@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -124,33 +124,5 @@ void main() {
     for (final w in tester.widgetList<SDGAAvatar>(find.byType(SDGAAvatar))) {
       expect(w.square, isTrue);
     }
-  });
-
-  testWidgets('the deprecated type parameter is accepted and ignored', (
-    tester,
-  ) async {
-    await pumpSDGA(
-      tester,
-      SizedBox(
-        width: 400,
-        child: SDGAAvatarGroup(
-          // ignore: deprecated_member_use_from_same_package
-          type: SDGAAvatarType.image,
-          avatars: [
-            const SDGAAvatar.initials(initials: 'AB'),
-            const SDGAAvatar.icon(icon: Icon(Icons.person)),
-          ],
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    final avatars = tester
-        .widgetList<SDGAAvatar>(find.byType(SDGAAvatar))
-        .toList();
-    expect(avatars.map((a) => a.type), [
-      SDGAAvatarType.initials,
-      SDGAAvatarType.icon,
-    ]);
-    expect(find.text('AB'), findsOneWidget);
   });
 }

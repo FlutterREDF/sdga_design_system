@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -132,5 +132,31 @@ void main() {
       await touch.up();
       await tester.pumpAndSettle();
     });
+  });
+
+  testWidgets('SDGARadioListTile passes its statesController to the tile', (
+    tester,
+  ) async {
+    final controller = WidgetStatesController();
+    addTearDown(controller.dispose);
+    await pumpSDGA(
+      tester,
+      Center(
+        child: RadioGroup<int>(
+          groupValue: 0,
+          onChanged: (_) {},
+          child: SDGARadioListTile<int>(
+            value: 1,
+            statesController: controller,
+            title: const Text('A'),
+          ),
+        ),
+      ),
+    );
+    final touch = await tester.startGesture(tester.getCenter(find.text('A')));
+    await tester.pump();
+    expect(controller.value, contains(WidgetState.pressed));
+    await touch.up();
+    await tester.pumpAndSettle();
   });
 }

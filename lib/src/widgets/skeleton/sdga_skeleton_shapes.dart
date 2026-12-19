@@ -310,9 +310,8 @@ class SDGASkeletonLine extends StatelessWidget {
       );
     }
 
-    final TextStyle effectiveStyle = DefaultTextStyle.of(
-      context,
-    ).style.merge(style);
+    final TextStyle effectiveStyle = DefaultTextStyle.of(context).style
+        .merge(style);
     final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextPainter painter = TextPainter(
       text: TextSpan(text: text ?? ' ', style: effectiveStyle),

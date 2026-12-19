@@ -1,5 +1,8 @@
-// Derived from Flutter 3.50.3: `_MenuDismissAction` and `_MenuDirectionalFocusAction`
-// (packages/flutter/lib/src/material/menu_anchor.dart).
+// `_MenuDismissAction` is derived from Flutter 3.50.0's `DismissMenuAction`
+// (packages/flutter/lib/src/widgets/raw_menu_anchor.dart), and
+// `_MenuDirectionalFocusAction` from material_ui 1.14.0's
+// `_SubmenuDirectionalFocusAction` (lib/src/menu_anchor.dart).
+// `_MenuPreviousFocusAction` and `_MenuNextFocusAction` are SDGA's own.
 
 part of 'sdga_menu.dart';
 

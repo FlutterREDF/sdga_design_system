@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `Placeholder`
+// Derived from Flutter 3.50.0: `Placeholder`
 // (packages/flutter/lib/src/widgets/placeholder.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that displays a placeholder with customizable dimensions and message.

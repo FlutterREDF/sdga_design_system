@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `TabBar`
-// (packages/flutter/lib/src/material/tabs.dart).
+// Derived from material_ui 1.14.0: `TabBar`
+// (lib/src/tabs.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
@@ -395,7 +393,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
                 children: [
                   if (tab.icon != null) ...[
                     IconTheme.merge(
-                      data: const IconThemeData(size: 16),
+                      data: const IconThemeData(size: SDGAIconSizes.extraSmall),
                       child: tab.icon!,
                     ),
                     const SizedBox(width: SDGANumbers.spacingXS),

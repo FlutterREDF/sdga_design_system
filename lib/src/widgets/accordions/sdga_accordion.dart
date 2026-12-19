@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `ExpansionPanelRadio` and `ExpansionPanelList.radio`
-// (packages/flutter/lib/src/material/expansion_panel.dart).
+// Derived from material_ui 1.14.0: `ExpansionPanelRadio` and `ExpansionPanelList.radio`
+// (lib/src/expansion_panel.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
 
 part 'sdga_accordion_enums.dart';
@@ -13,8 +11,10 @@ part 'sdga_accordion_enums.dart';
 ///
 /// The position of the accordion within an [SDGAAccordionList] is given by
 /// [accordionIndex].
-typedef SDGAAccordionCallback =
-    void Function(int accordionIndex, bool isExpanded);
+typedef SDGAAccordionCallback = void Function(
+  int accordionIndex,
+  bool isExpanded,
+);
 
 /// The accordion is used to collapse and expand content to
 /// organize it more efficiently. It allows for hiding and
@@ -89,6 +89,12 @@ class SDGAAccordion<T> {
 /// );
 /// ```
 /// {@end-tool}
+///
+/// By default one accordion is open at a time: opening one closes the one
+/// that was open. Set [allowMultipleOpen] to let the user open several
+/// together, for example on a review screen or a long FAQ page where users
+/// compare sections; give the ones that start open in
+/// [initialOpenAccordionValues].
 class SDGAAccordionList<T> extends StatefulWidget {
   /// Creates an SDGAAccordionList.
   const SDGAAccordionList({
@@ -101,6 +107,8 @@ class SDGAAccordionList<T> extends StatefulWidget {
     this.animationDuration = kThemeAnimationDuration,
     this.flushPadding = false,
     this.flushEndPadding = false,
+    this.allowMultipleOpen = false,
+    this.initialOpenAccordionValues = const {},
   });
 
   /// Defines the size of this accordion's header.
@@ -110,7 +118,37 @@ class SDGAAccordionList<T> extends StatefulWidget {
   final SDGAAccordionIconAffinity iconAffinity;
 
   /// The value of the accordion that initially begins open.
+  ///
+  /// With [allowMultipleOpen], use [initialOpenAccordionValues] to open
+  /// several; the two are combined.
   final T? initialOpenAccordionValue;
+
+  /// The values of the accordions that begin open, with [allowMultipleOpen].
+  ///
+  /// Combined with [initialOpenAccordionValue]. Without [allowMultipleOpen]
+  /// it may hold at most one value (it then works like
+  /// [initialOpenAccordionValue]).
+  ///
+  /// Like [initialOpenAccordionValue], it is read when the list is first
+  /// built; later changes are ignored. To open accordions again from
+  /// outside, rebuild the list with a new [Key].
+  ///
+  /// Since 2.0.0.
+  final Set<T> initialOpenAccordionValues;
+
+  /// Whether several accordions can be open at the same time.
+  ///
+  /// Defaults to false: opening an accordion closes the one that was open,
+  /// and [expansionCallback] is called for both. When true, each accordion
+  /// opens and closes on its own, and [expansionCallback] is only called for
+  /// the accordion the user pressed.
+  ///
+  /// Turning it off while several accordions are open keeps only the first
+  /// of them (in the order of [children]) open, without calling
+  /// [expansionCallback].
+  ///
+  /// Since 2.0.0.
+  final bool allowMultipleOpen;
 
   /// The children of the accordion list. They are laid out in a similar
   /// fashion to [ListBody].
@@ -120,8 +158,8 @@ class SDGAAccordionList<T> extends StatefulWidget {
   /// is occurred. The arguments passed to the callback are the index of the
   /// pressed accordion and whether the accordion is currently expanded or not.
   ///
-  /// This callback may be called a second time if a different accordion was previously
-  /// open. The arguments passed to the second callback are the index of the accordion
+  /// Unless [allowMultipleOpen] is true, this callback may be called a
+  /// second time if a different accordion was previously open. The arguments passed to the second callback are the index of the accordion
   /// that will close and false, marking that it will be closed.
   ///
   /// This callback is useful in order to keep track of the expanded/collapsed
@@ -148,7 +186,9 @@ class SDGAAccordionList<T> extends StatefulWidget {
 }
 
 class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
-  SDGAAccordion<T>? _currentOpenAccordion;
+  /// The values of the open accordions: at most one unless
+  /// [SDGAAccordionList.allowMultipleOpen].
+  final Set<T> _openValues = <T>{};
 
   @override
   void initState() {
@@ -157,11 +197,19 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
       _allIdentifiersUnique(),
       'All SDGAAccordion<T> identifier values must be unique.',
     );
-    if (widget.initialOpenAccordionValue != null) {
-      for (final SDGAAccordion<T> accordion in widget.children) {
-        if (accordion.value == widget.initialOpenAccordionValue) {
-          _currentOpenAccordion = accordion;
-        }
+    final Set<T> initial = <T>{
+      if (widget.initialOpenAccordionValue != null)
+        widget.initialOpenAccordionValue as T,
+      ...widget.initialOpenAccordionValues,
+    };
+    assert(
+      widget.allowMultipleOpen || initial.length <= 1,
+      'Only one accordion can start open unless allowMultipleOpen is true.',
+    );
+    for (final SDGAAccordion<T> accordion in widget.children) {
+      if (initial.contains(accordion.value)) {
+        _openValues.add(accordion.value);
+        if (!widget.allowMultipleOpen) break;
       }
     }
   }
@@ -173,6 +221,14 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
       _allIdentifiersUnique(),
       'All SDGAAccordion<T> identifier values must be unique.',
     );
+    if (!widget.allowMultipleOpen && _openValues.length > 1) {
+      final SDGAAccordion<T>? first = widget.children
+          .where((accordion) => _openValues.contains(accordion.value))
+          .firstOrNull;
+      _openValues
+        ..clear()
+        ..addAll(<T>[?first?.value]);
+    }
   }
 
   bool _allIdentifiersUnique() {
@@ -185,29 +241,36 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
   }
 
   bool _isChildExpanded(int index) {
-    return _currentOpenAccordion?.value == widget.children[index].value;
+    return _openValues.contains(widget.children[index].value);
   }
 
   void _handlePressed(bool isExpanded, int index) {
     final SDGAAccordion<T> pressedChild = widget.children[index];
 
-    // If another SDGAAccordion<T> was already open, apply its
-    // expansionCallback (if any) to false, because it's closing.
-    for (
-      int childIndex = 0;
-      childIndex < widget.children.length;
-      childIndex += 1
-    ) {
-      final SDGAAccordion<T> child = widget.children[childIndex];
-      if (widget.expansionCallback != null &&
-          childIndex != index &&
-          child.value == _currentOpenAccordion?.value) {
-        widget.expansionCallback!(childIndex, false);
+    if (!widget.allowMultipleOpen) {
+      // If another SDGAAccordion<T> was already open, apply its
+      // expansionCallback (if any) to false, because it's closing.
+      for (
+        int childIndex = 0;
+        childIndex < widget.children.length;
+        childIndex += 1
+      ) {
+        final SDGAAccordion<T> child = widget.children[childIndex];
+        if (widget.expansionCallback != null &&
+            childIndex != index &&
+            _openValues.contains(child.value)) {
+          widget.expansionCallback!(childIndex, false);
+        }
       }
     }
 
     setState(() {
-      _currentOpenAccordion = isExpanded ? null : pressedChild;
+      if (!widget.allowMultipleOpen) _openValues.clear();
+      if (isExpanded) {
+        _openValues.remove(pressedChild.value);
+      } else {
+        _openValues.add(pressedChild.value);
+      }
     });
 
     widget.expansionCallback?.call(index, !isExpanded);
@@ -228,7 +291,7 @@ class _SDGAAccordionListState<T> extends State<SDGAAccordionList<T>> {
 
     for (int index = 0; index < widget.children.length; index++) {
       final SDGAAccordion<T> child = widget.children[index];
-      final bool isExpanded = child.value == _currentOpenAccordion?.value;
+      final bool isExpanded = _isChildExpanded(index);
       final String onTapHint = isExpanded
           ? localizations.expandedIconTapHint
           : localizations.collapsedIconTapHint;

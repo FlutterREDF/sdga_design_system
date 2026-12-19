@@ -1,12 +1,10 @@
-// Derived from Flutter 3.50.3: `SimpleDialog` and `SimpleDialogOption`
-// (packages/flutter/lib/src/material/dialog.dart).
+// Derived from material_ui 1.14.0: `SimpleDialog` and `SimpleDialogOption`
+// (lib/src/dialog.dart).
 
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 double _scalePadding(double textScaleFactor) {

@@ -1,7 +1,5 @@
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// Implements the basic Material Design visual layout structure with SDGA styling.
@@ -279,7 +277,7 @@ class SDGAScaffold extends StatelessWidget {
   /// [SDGAAppBar.primary], is true.
   final bool primary;
 
-  /// {@macro flutter.material.DrawerController.dragStartBehavior}
+  /// {@macro material_ui.DrawerController.dragStartBehavior}
   final DragStartBehavior drawerDragStartBehavior;
 
   /// The width of the area within which a horizontal swipe will open the

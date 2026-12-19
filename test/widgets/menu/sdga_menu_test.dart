@@ -1,7 +1,8 @@
 import 'dart:ui' show SemanticsRole, Tristate;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -78,9 +79,8 @@ void main() {
       Center(
         child: SDGAMenu.builder(
           controller: c,
-          constraints: const BoxConstraints.tightFor(
-            width: 280,
-          ).copyWith(maxHeight: 320),
+          constraints: const BoxConstraints.tightFor(width: 280)
+              .copyWith(maxHeight: 320),
           itemCount: 50,
           itemBuilder: (ctx, i) =>
               SDGAMenuItem(label: Text('i$i'), onTap: () {}),
@@ -264,6 +264,34 @@ void main() {
     expect(tester.getRect(find.text('I2')).bottom, lessThanOrEqualTo(300));
   });
 
+  testWidgets('SDGAMenu avoids the keyboard inset from a Scaffold body', (
+    tester,
+  ) async {
+    final controller = SDGAMenuController();
+    await pumpSDGA(
+      tester,
+      Scaffold(
+        body: Align(
+          alignment: const Alignment(-1, 0.3),
+          child: SDGAMenu(
+            controller: controller,
+            buildItems: (c, ctl) => [
+              for (var i = 0; i < 3; i++)
+                SDGAMenuItem(label: Text('I$i'), onTap: () {}),
+            ],
+            builder: _anchor,
+          ),
+        ),
+      ),
+      surfaceSize: const Size(800, 600),
+      mediaQuery: (m) =>
+          m.copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
+    );
+    controller.open();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('I2')).bottom, lessThanOrEqualTo(300));
+  });
+
   reviewTestWidgets(
     'Navigation L2: open SDGAMenu removed during a resize does not setState after dispose',
     (tester) async {
@@ -363,9 +391,8 @@ void main() {
 
           expect(dataOf(tester, 'Group').role, SemanticsRole.none);
           expect(
-            allSemanticsNodes(
-              tester,
-            ).where((n) => n.getSemanticsData().role == SemanticsRole.menu),
+            allSemanticsNodes(tester)
+                .where((n) => n.getSemanticsData().role == SemanticsRole.menu),
             hasLength(1),
           );
 
@@ -407,6 +434,172 @@ void main() {
       expect(data.flagsCollection.isButton, isTrue);
       expect(data.flagsCollection.isEnabled, Tristate.isTrue);
       handle.dispose();
+    });
+  });
+
+  group('material_ui 1.14.0 ports', () {
+    testWidgets('semanticLabel names the open menu', (tester) async {
+      final handle = tester.ensureSemantics();
+      final controller = SDGAMenuController();
+      await pumpSDGA(
+        tester,
+        Center(
+          child: SDGAMenu(
+            controller: controller,
+            semanticLabel: 'File actions',
+            buildItems: (c, ctl) => [
+              SDGAMenuItem(label: const Text('Copy'), onTap: () {}),
+            ],
+            builder: _anchor,
+          ),
+        ),
+      );
+      controller.open();
+      await tester.pumpAndSettle();
+      final SemanticsNode menu = tester.getSemantics(
+        find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.role == SemanticsRole.menu,
+        ),
+      );
+      expect(menu.label, 'File actions');
+      expect(menu.role, SemanticsRole.menu);
+      handle.dispose();
+    });
+
+    testWidgets('Escape closes a menu opened by a tap and focus returns', (
+      tester,
+    ) async {
+      final outside = FocusNode();
+      addTearDown(outside.dispose);
+      await pumpSDGA(
+        tester,
+        Column(
+          children: [
+            Focus(focusNode: outside, child: const SizedBox(height: 20)),
+            SDGAMenu(
+              buildItems: (c, ctl) => [
+                SDGAMenuItem(label: const Text('Copy'), onTap: () {}),
+              ],
+              builder: (c, ctl, _) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: ctl.open,
+                child: const SizedBox(key: _anchorKey, width: 40, height: 40),
+              ),
+            ),
+          ],
+        ),
+      );
+      outside.requestFocus();
+      await tester.pump();
+
+      await tester.tap(find.byKey(_anchorKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy'), findsOneWidget);
+      expect(outside.hasPrimaryFocus, isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Copy'), findsNothing);
+      expect(outside.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('arrow down reaches the items of a menu opened by a tap', (
+      tester,
+    ) async {
+      await pumpSDGA(
+        tester,
+        Center(
+          child: SDGAMenu(
+            buildItems: (c, ctl) => [
+              SDGAMenuItem(label: const Text('Copy'), onTap: () {}),
+              SDGAMenuItem(label: const Text('Paste'), onTap: () {}),
+            ],
+            builder: (c, ctl, _) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: ctl.open,
+              child: const SizedBox(key: _anchorKey, width: 40, height: 40),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_anchorKey));
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      expect(
+        find.ancestor(
+          of: find.byWidgetPredicate((w) => identical(w, focused!.widget)),
+          matching: find.byType(SDGAMenuItem),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not steal focus from a focused anchor', (tester) async {
+      final button = FocusNode();
+      addTearDown(button.dispose);
+      final controller = SDGAMenuController();
+      await pumpSDGA(
+        tester,
+        Center(
+          child: SDGAMenu(
+            controller: controller,
+            buildItems: (c, ctl) => [
+              SDGAMenuItem(label: const Text('Copy'), onTap: () {}),
+            ],
+            builder: (c, ctl, _) => Focus(
+              focusNode: button,
+              child: const SizedBox(width: 40, height: 40),
+            ),
+          ),
+        ),
+      );
+      button.requestFocus();
+      await tester.pump();
+      controller.open();
+      await tester.pumpAndSettle();
+      expect(button.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('the scrollbar ignores the safe-area padding', (tester) async {
+      await pumpSDGA(
+        tester,
+        mediaQuery: (mq) => mq.copyWith(
+          padding: const EdgeInsets.fromLTRB(30, 20, 30, 20),
+          viewPadding: const EdgeInsets.fromLTRB(30, 20, 30, 20),
+        ),
+        Center(
+          child: SDGAMenu(
+            buildItems: (c, ctl) => [
+              for (var i = 0; i < 3; i++)
+                SDGAMenuItem(label: Text('i$i'), onTap: () {}),
+            ],
+            builder: (c, ctl, _) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: ctl.open,
+              child: const SizedBox(key: _anchorKey, width: 40, height: 40),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_anchorKey));
+      await tester.pumpAndSettle();
+      final BuildContext scrollbar = tester.element(find.byType(Scrollbar));
+      expect(MediaQuery.paddingOf(scrollbar), EdgeInsets.zero);
+      // The items get the ambient padding back, less the top and bottom
+      // that the menu's position already accounts for.
+      final MediaQuery restored = tester.widget<MediaQuery>(
+        find
+            .descendant(
+              of: find.byType(Scrollbar),
+              matching: find.byType(MediaQuery),
+            )
+            .first,
+      );
+      expect(restored.data.padding, const EdgeInsets.symmetric(horizontal: 30));
     });
   });
 }

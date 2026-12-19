@@ -1,12 +1,10 @@
-// Derived from Flutter 3.50.3: `CircularProgressIndicator` and `_CircularProgressIndicatorPainter`
-// (packages/flutter/lib/src/material/progress_indicator.dart).
+// Derived from material_ui 1.14.0: `CircularProgressIndicator` and `_CircularProgressIndicatorPainter`
+// (lib/src/progress_indicator.dart).
 
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 part 'sdga_spinner_sizes.dart';
@@ -141,6 +139,70 @@ class _SDGASpinnerState extends State<SDGASpinner>
       case SDGAWidgetStyle.onColor:
         return colors.backgrounds.surfaceOnColor;
     }
+  }
+}
+
+/// A spinner painted in the ambient [IconTheme] colour, for use inside other
+/// widgets, such as a loading [SDGAButton]. It has no semantics: the widget
+/// that shows it says it is loading.
+///
+/// Not exported from the package; use [SDGASpinner].
+class SDGAIconThemeSpinner extends StatefulWidget {
+  /// Creates a spinner [dimension] wide and high.
+  const SDGAIconThemeSpinner({
+    super.key,
+    required this.dimension,
+    this.strokeWidth = 2,
+  });
+
+  /// The diameter of the spinner.
+  final double dimension;
+
+  /// The width of the spinner's stroke.
+  final double strokeWidth;
+
+  @override
+  State<SDGAIconThemeSpinner> createState() => _SDGAIconThemeSpinnerState();
+}
+
+class _SDGAIconThemeSpinnerState extends State<SDGAIconThemeSpinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    duration: const Duration(milliseconds: _kDuration),
+    vsync: this,
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color =
+        IconTheme.of(context).color ??
+        SDGAColorScheme.of(context).backgrounds.primary;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: widget.dimension,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (BuildContext context, Widget? child) {
+            return CustomPaint(
+              painter: _SpinnerPainter(
+                // The track is the same colour, faint, like the onColor
+                // style's white track.
+                backgroundColor: color.withValues(alpha: color.a * 0.3),
+                valueColor: color,
+                value: _controller.value,
+                strokeWidth: widget.strokeWidth,
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 
