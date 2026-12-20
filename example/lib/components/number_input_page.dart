@@ -30,6 +30,7 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
   bool _readOnly = false;
   bool _disabled = false;
   bool _groupDigits = false;
+  bool _clampOnBlur = true;
 
   bool get _decimal => _mode == _NumberMode.decimal;
 
@@ -59,6 +60,8 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
               showButtons: _showButtons,
               // New in 2.0: 1,500,000 grouped as it is typed.
               groupDigits: _groupDigits,
+              // New in 2.0.2: false keeps a typed value outside the bounds.
+              clampOnBlur: _clampOnBlur,
               buttonStyle: switch (_buttonStyle) {
                 _ButtonStyle.byDefault => null,
                 _ButtonStyle.solid => SDGAInputAffixStyle.solid,
@@ -95,6 +98,8 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
                 initialValue: 2,
                 min: 1,
                 max: 8,
+                // Off: a typed 12 stays 12, and the validator says why.
+                clampOnBlur: _clampOnBlur,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 decoration: SDGAInputDecoration(
                   style: _style,
@@ -213,6 +218,12 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
           _groupDigits = v;
           if (v) _bounded = false;
         }),
+      ),
+      buildSwitchProperty(
+        title: l10n.numberClampOnBlur,
+        subtitle: l10n.numberClampOnBlurHint,
+        value: _clampOnBlur,
+        onChanged: (v) => setState(() => _clampOnBlur = v),
       ),
       buildSwitchProperty(
         title: l10n.controlsReadOnly,

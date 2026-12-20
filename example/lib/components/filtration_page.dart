@@ -91,6 +91,8 @@ class _Filters {
   String minPrice = '';
   String maxPrice = '';
   DateTime? date;
+  DateTime? from;
+  DateTime? to;
   String? rating;
   double stars = 0;
 
@@ -103,13 +105,15 @@ class _Filters {
     ..minPrice = minPrice
     ..maxPrice = maxPrice
     ..date = date
+    ..from = from
+    ..to = to
     ..rating = rating
     ..stars = stars;
 
   int get count =>
       cities.length +
       tags.length +
-      [sort, status, date, rating].whereType<Object>().length +
+      [sort, status, date, from, to, rating].whereType<Object>().length +
       (score != _fullRange ? 1 : 0) +
       (num.tryParse(minPrice) != null || num.tryParse(maxPrice) != null
           ? 1
@@ -245,6 +249,16 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           lastDate: DateTime(2030),
           onChanged: (value) => update((f) => f.date = value),
         ),
+        // New in 2.0.2: either end may be left open.
+        SDGAFilterSection.dateFromTo(
+          title: l10n.filtrationPeriod,
+          start: filters.from,
+          end: filters.to,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onStartChanged: (value) => update((f) => f.from = value),
+          onEndChanged: (value) => update((f) => f.to = value),
+        ),
         SDGAFilterSection<String>.singleSelect(
           title: l10n.filtrationRating,
           options: _ratings(l10n),
@@ -265,6 +279,20 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
         ),
       ],
     );
+  }
+
+  // A made-up result total: fewer results with each applied filter.
+  static const int _pageSize = 20;
+  int _page = 1;
+  int get _total => (120 - 17 * _applied.count).clamp(0, 120);
+  int get _pageCount => (_total / _pageSize).ceil();
+  int get _currentPage => _page.clamp(1, _pageCount < 1 ? 1 : _pageCount);
+
+  ({int first, int last, int total}) _resultRange() {
+    if (_total == 0) return (first: 0, last: 0, total: 0);
+    final int first = (_currentPage - 1) * _pageSize + 1;
+    final int last = (first + _pageSize - 1).clamp(first, _total);
+    return (first: first, last: last, total: _total);
   }
 
   List<SDGAAppliedFilter> _appliedFilters() {
@@ -308,6 +336,17 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
           ),
           () => f.date = null,
         ),
+      // One chip per end, so each can be cleared on its own.
+      if (f.from != null)
+        chip(
+          l10n.filtrationFromChip(SDGADateFormat.compact(f.from!)),
+          () => f.from = null,
+        ),
+      if (f.to != null)
+        chip(
+          l10n.filtrationToChip(SDGADateFormat.compact(f.to!)),
+          () => f.to = null,
+        ),
       if (f.rating != null)
         chip(_labelOf(_ratings(l10n), f.rating!), () => f.rating = null),
       if (f.stars > 0)
@@ -337,7 +376,18 @@ class _FiltrationPageState extends BaseComponentsPageState<FiltrationPage> {
               ),
             ),
             appliedFilters: _appliedFilters(),
+            // New in 2.0.2: the page on screen, announced when it changes.
+            resultRange: _resultRange(),
           ),
+          if (_pageCount > 1) ...[
+            const SizedBox(height: SDGANumbers.spacingXL),
+            SDGAPagination(
+              size: SDGAWidgetSize.large,
+              currentPage: _currentPage,
+              totalPageCount: _pageCount,
+              onPageChange: (page) => setState(() => _page = page),
+            ),
+          ],
           if (_inlinePanel) ...[
             const SizedBox(height: SDGANumbers.spacingXL),
             // A panel placed in the layout, as a side column would be on a

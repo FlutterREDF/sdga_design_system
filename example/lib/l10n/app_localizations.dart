@@ -7192,6 +7192,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group thousands'**
   String get numberGroupDigits;
+
+  /// No description provided for @numberClampOnBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Clamp on blur'**
+  String get numberClampOnBlur;
+
+  /// No description provided for @numberClampOnBlurHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: a typed value outside the bounds stays, and the form explains it'**
+  String get numberClampOnBlurHint;
+
+  /// No description provided for @descListAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get descListAppointment;
+
+  /// No description provided for @filtrationPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get filtrationPeriod;
+
+  /// No description provided for @filtrationFromChip.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String filtrationFromChip(String date);
+
+  /// No description provided for @filtrationToChip.
+  ///
+  /// In en, this message translates to:
+  /// **'To {date}'**
+  String filtrationToChip(String date);
 }
 
 class _AppLocalizationsDelegate

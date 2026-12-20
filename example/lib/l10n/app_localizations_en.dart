@@ -3839,4 +3839,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get numberGroupDigits => 'Group thousands';
+
+  @override
+  String get numberClampOnBlur => 'Clamp on blur';
+
+  @override
+  String get numberClampOnBlurHint =>
+      'Off: a typed value outside the bounds stays, and the form explains it';
+
+  @override
+  String get descListAppointment => 'Appointment';
+
+  @override
+  String get filtrationPeriod => 'Period';
+
+  @override
+  String filtrationFromChip(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String filtrationToChip(String date) {
+    return 'To $date';
+  }
 }

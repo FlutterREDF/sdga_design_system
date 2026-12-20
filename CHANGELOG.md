@@ -5,6 +5,7 @@ New options; nothing changes for existing code.
 * **`SDGADateFormat.long`**: a date with the month as a word, `17 December 2026` / `17 ديسمبر 2026`, with `withWeekday` for `الخميس، 17 ديسمبر 2026`. A `HijriDateTime` gives `11 رجب 1448 هـ`. Western digits unless `useArabicNumerals`, and no intl locale data needed.
 * **`SDGAFilterSection.dateFromTo`**: a "from" and a "to" date field, either of which may be empty, for a date range with an open end. Each picker stops at the other date.
 * **`SDGAFilterBar.resultRange`**: "Showing 1–20 of 120" / "عرض 1–20 من 120" for numbered pages, a live region like `resultCount`. New `SDGALocalizations.filterResultRangeLabel`, with an English default for subclasses.
+* **Example**: demos of `clampOnBlur` (number input page), `dateFromTo` with one chip per end, and `resultRange` with an `SDGAPagination` (filtration page), and `SDGASaudiMobileFormatter.display` and `SDGADateFormat.long` rows (description list page).
 * **Pagination**: the docs say the default `medium` size (32 px) is below the 44 px touch target, and to pass `size: SDGAWidgetSize.large` on phones and tablets. The default stays `medium`.
 
 ## 2.0.1
