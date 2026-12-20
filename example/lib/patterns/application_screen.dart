@@ -319,16 +319,6 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
             ],
           ),
         ),
-        // The stepper doesn't announce the step; this line does.
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.patternStepOf(_step.index + 1, count, _step.title(l10n)),
-            style: SDGATextStyles.textSmallRegular.copyWith(
-              color: SDGAColorScheme.of(context).texts.secondaryParagraph,
-            ),
-          ),
-        ),
       ],
     );
   }

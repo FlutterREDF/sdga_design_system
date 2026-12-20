@@ -288,7 +288,7 @@ class _Timeline extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The stepper doesn't announce the step; this line does.
+        // A summary of where the request is, above the timeline.
         Text(
           l10n.patternStepOf(shown + 1, steps.length, steps[shown].title!),
           style: SDGATextStyles.textSmallRegular.copyWith(

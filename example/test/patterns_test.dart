@@ -302,9 +302,10 @@ void main() {
       final l10n = l10nIn(tester);
       expect(find.byType(SDGAStepper), findsOneWidget);
       expect(find.byType(SDGARadialStepper), findsNothing);
+      // The stepper announces the step itself: no extra step line.
       expect(
         find.text(l10n.patternStepOf(1, 3, l10n.patternStepDetails)),
-        findsOneWidget,
+        findsNothing,
       );
     });
 
