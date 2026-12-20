@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -88,6 +86,11 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
   bool _showLabel = true;
   bool _longLabel = false;
   bool _singleLine = false;
+  bool _loading = false;
+  bool _badge = false;
+
+  /// Menu and close buttons have no loading state.
+  bool get _canLoad => _type != _ButtonType.menu && _type != _ButtonType.close;
 
   int? get _maxLines => _longLabel && _singleLine ? 1 : null;
 
@@ -167,6 +170,7 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
     switch (_type) {
       case _ButtonType.button:
         return SDGAButton(
+          loading: _loading,
           size: _size,
           style: buttonStyle,
           onColor: _onColor,
@@ -179,6 +183,8 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
         );
       case _ButtonType.icon:
         return SDGAButton.icon(
+          loading: _loading,
+          badge: _badge ? const SDGABadge(count: 3) : null,
           icon: const Icon(SDGAIconsStroke.share08),
           tooltip: l10n.buttonsShare,
           size: _size,
@@ -189,6 +195,7 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
         );
       case _ButtonType.destructiveButton:
         return SDGAButton.destructive(
+          loading: _loading,
           size: _size,
           style: destructiveStyle,
           onColor: _onColor,
@@ -201,6 +208,7 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
         );
       case _ButtonType.destructiveIcon:
         return SDGAButton.destructiveIcon(
+          loading: _loading,
           icon: const Icon(SDGAIconsStroke.delete02),
           tooltip: l10n.delete,
           size: _size,
@@ -229,6 +237,7 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
         );
       case _ButtonType.fab:
         return SDGAButton.fab(
+          loading: _loading,
           style: fabStyle,
           onColor: _onColor,
           icon: const Icon(SDGAIconsStroke.add01),
@@ -274,6 +283,18 @@ class _ButtonsPageState extends BaseComponentsPageState<ButtonsPage> {
         value: _disabled,
         onChanged: (v) => setState(() => _disabled = v),
       ),
+      if (_canLoad)
+        buildSwitchProperty(
+          title: l10n.buttonsLoading,
+          value: _loading,
+          onChanged: (v) => setState(() => _loading = v),
+        ),
+      if (_type == _ButtonType.icon)
+        buildSwitchProperty(
+          title: l10n.buttonsBadge,
+          value: _badge,
+          onChanged: (v) => setState(() => _badge = v),
+        ),
       if (_type != _ButtonType.menu)
         buildSwitchProperty(
           title: l10n.propOnColor,

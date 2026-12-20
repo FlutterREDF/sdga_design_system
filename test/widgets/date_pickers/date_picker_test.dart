@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -22,6 +23,16 @@ List<String> _liveRegionLabels(WidgetTester tester) => [
 
 MediaQueryData Function(MediaQueryData) _announce(bool supported) =>
     (m) => m.copyWith(supportsAnnounce: supported);
+
+/// A delegate that only lets digits and slashes be typed.
+class _DigitsOnlyDelegate extends SDGAGregorianCalendarDelegate {
+  const _DigitsOnlyDelegate();
+
+  @override
+  List<TextInputFormatter>? keyboardInputFormatters(
+    MaterialLocalizations localizations,
+  ) => [FilteringTextInputFormatter.allow(RegExp('[0-9/]'))];
+}
 
 final _hFirst = HijriDateTime.fromHijri(1440, 1, 1);
 final _hLast = HijriDateTime.fromHijri(1450, 12, 1);
@@ -179,6 +190,29 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('range input fields use the delegate keyboardInputFormatters', (
+      tester,
+    ) async {
+      await pumpSDGA(
+        tester,
+        SDGADateRangePickerDialog(
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          initialEntryMode: DatePickerEntryMode.input,
+          calendarDelegate: const _DigitsOnlyDelegate(),
+        ),
+      );
+      final fields = find.byType(EditableText);
+      expect(fields, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        await tester.enterText(fields.at(i), 'ab1/2c');
+        expect(
+          tester.widget<EditableText>(fields.at(i)).controller.text,
+          '1/2',
+        );
+      }
     });
 
     reviewTestWidgets(
@@ -346,6 +380,223 @@ void main() {
     );
   });
 
+  group('SDGACalendarDatePicker accessibility', () {
+    testWidgets('a day is announced once, without repeating its number', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          currentDate: DateTime(2025, 1, 1),
+          onDateChanged: (_) {},
+        ),
+      );
+      final node = tester.getSemantics(find.text('20'));
+      expect(node.label, '20, Monday, January 20, 2025');
+      handle.dispose();
+    });
+
+    testWidgets('the year toggle reports whether the year list is expanded', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onDateChanged: (_) {},
+        ),
+      );
+      final toggle = find.bySemanticsLabel(RegExp('^Select year'));
+      expect(
+        tester.getSemantics(toggle),
+        containsSemantics(hasExpandedState: true, isExpanded: false),
+      );
+      await tester.tap(find.text('January 2025'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(toggle),
+        containsSemantics(hasExpandedState: true, isExpanded: true),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('SDGACalendarDatePicker dayBuilder and weekdayBuilder', () {
+    testWidgets('dayBuilder wraps each day and reports its states', (
+      tester,
+    ) async {
+      final details = <int, SDGACalendarDatePickerDayDetails>{};
+      DateTime? picked;
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2025, 1, 10),
+          lastDate: DateTime(2025, 1, 31),
+          onDateChanged: (d) => picked = d,
+          dayBuilder: (context, d) {
+            details[d.day.day] = d;
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                d.child,
+                if (d.day.day == 20)
+                  const Positioned(
+                    bottom: 0,
+                    child: SizedBox(key: Key('event'), width: 4, height: 4),
+                  ),
+              ],
+            );
+          },
+        ),
+      );
+      expect(details, hasLength(31));
+      expect(details[15]!.day, DateTime(2025, 1, 15));
+      expect(details[15]!.states, contains(WidgetState.selected));
+      expect(details[5]!.states, contains(WidgetState.disabled));
+      expect(details[20]!.states, isNot(contains(WidgetState.disabled)));
+      expect(find.byKey(const Key('event')), findsOneWidget);
+      expect(
+        () => details[20]!.states.add(WidgetState.focused),
+        throwsUnsupportedError,
+      );
+
+      // The day keeps its tap handling.
+      await tester.tap(find.text('20'));
+      expect(picked, DateTime(2025, 1, 20));
+    });
+
+    testWidgets('text a dayBuilder adds gets the day text style', (
+      tester,
+    ) async {
+      // Today (bold) and another day (regular), each with an added label.
+      final DateTime now = DateUtils.dateOnly(DateTime.now());
+      final DateTime other = now.day == 1
+          ? now.add(const Duration(days: 1))
+          : now.subtract(const Duration(days: 1));
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: now,
+          firstDate: DateTime(now.year - 1),
+          lastDate: DateTime(now.year + 1),
+          onDateChanged: (_) {},
+          dayBuilder: (context, d) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              d.child,
+              if (DateUtils.isSameDay(d.day, now) ||
+                  DateUtils.isSameDay(d.day, other))
+                Positioned(
+                  top: 0,
+                  child: Text(
+                    DateUtils.isSameDay(d.day, now) ? 'today' : 'other',
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+      TextStyle styleOf(String text) =>
+          DefaultTextStyle.of(tester.element(find.text(text))).style;
+      expect(styleOf('today').fontWeight, FontWeight.w700);
+      expect(styleOf('other').fontWeight, isNot(FontWeight.w700));
+      expect(
+        styleOf('other').fontSize,
+        SDGATextStyles.textMediumRegular.fontSize,
+      );
+    });
+
+    testWidgets('dayBuilder is rebuilt when a day is hovered', (tester) async {
+      final hovered = <int>{};
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2025, 1, 1),
+          lastDate: DateTime(2025, 1, 31),
+          onDateChanged: (_) {},
+          dayBuilder: (context, d) {
+            if (d.states.contains(WidgetState.hovered)) hovered.add(d.day.day);
+            return d.child;
+          },
+        ),
+      );
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.text('20')));
+      await tester.pumpAndSettle();
+      expect(hovered, contains(20));
+    });
+
+    testWidgets('Hijri dayBuilder gets HijriDateTime days', (tester) async {
+      final days = <DateTime>[];
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker.hijri(
+          initialDate: HijriDateTime.fromHijri(1446, 9, 1),
+          firstDate: _hFirst,
+          lastDate: _hLast,
+          onDateChanged: (_) {},
+          dayBuilder: (context, d) {
+            days.add(d.day);
+            return d.child;
+          },
+        ),
+      );
+      expect(days, isNotEmpty);
+      expect(days.every((d) => d is HijriDateTime), isTrue);
+      expect(days.map(_h), contains('1446/9/29'));
+    });
+
+    testWidgets('weekdayBuilder gets DateTime weekdays in display order', (
+      tester,
+    ) async {
+      final weekdays = <int>[];
+      await pumpSDGA(
+        tester,
+        SDGACalendarDatePicker(
+          initialDate: DateTime(2025, 1, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onDateChanged: (_) {},
+          weekdayBuilder: (context, d) {
+            weekdays.add(d.weekday);
+            return Text('w${d.weekday}');
+          },
+        ),
+      );
+      // English starts the week on Sunday.
+      expect(weekdays.take(7), [7, 1, 2, 3, 4, 5, 6]);
+      expect(find.text('w7'), findsOneWidget);
+    });
+
+    testWidgets('showSDGADatePicker passes the builders to the calendar', (
+      tester,
+    ) async {
+      await pumpSDGA(tester, const SizedBox());
+      showSDGADatePicker(
+        context: scaffoldContext(tester),
+        initialDate: DateTime(2025, 1, 15),
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+        dayBuilder: (context, d) => d.day.day == 20 ? const Text('x') : d.child,
+        weekdayBuilder: (context, d) => Text('w${d.weekday}'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('x'), findsOneWidget);
+      expect(find.text('w1'), findsOneWidget);
+    });
+  });
+
   group('day grid digits follow the calendar delegate', () {
     const arEG = Locale('ar', 'EG');
 
@@ -423,9 +674,10 @@ void main() {
         );
       }
 
-      // Gregorian keeps MaterialLocalizations.formatDecimal: Western under
-      // ar, Eastern under ar_EG, as in Material's own pickers.
-      final gregorianDay = locale == arEG ? '٢٠' : '20';
+      // The default SDGAGregorianCalendarDelegate writes Western digits
+      // under every Arabic locale (Material's own pickers follow
+      // formatDecimal: Western under ar, Eastern under ar_EG).
+      const gregorianDay = '20';
 
       testWidgets('calendar, Gregorian, $locale', (tester) async {
         await pumpLocale(

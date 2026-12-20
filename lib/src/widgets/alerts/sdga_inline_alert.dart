@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that displays an inline alert with customizable appearance and behavior.
@@ -41,11 +39,16 @@ class SDGAInlineAlert extends StatelessWidget {
     this.type = SDGAAlertType.neutral,
     this.coloredBackground = false,
     required this.title,
-    required this.icon,
+    this.icon,
     this.helperText,
     this.onDismissPressed,
     this.actions,
-  });
+  }) : assert(
+         icon is! SDGAFeedbackIcon && icon is! SDGAFeaturedIcon,
+         'SDGAInlineAlert.icon is drawn inside a featured circle already; '
+         'pass a plain Icon(SDGAIconsStroke.x); the alert draws the featured '
+         'circle.',
+       );
 
   /// The type of the alert.
   ///
@@ -64,8 +67,17 @@ class SDGAInlineAlert extends StatelessWidget {
 
   /// The icon to be displayed before the alert's title.
   ///
+  /// When null, the alert shows [SDGAAlertType.defaultIcon] for its [type]:
+  /// a tick for success, "!" in a circle for error, "!" in a triangle for
+  /// warning and an "i" for info and neutral. Since 2.0.0; it was required before.
+  ///
+  /// Otherwise pass a plain `Icon(SDGAIconsStroke.x)`: the alert draws it inside its
+  /// own circular [SDGAFeaturedIcon], tinted by [type]. Passing an
+  /// [SDGAFeaturedIcon] or [SDGAFeedbackIcon] would draw a circle inside the
+  /// circle, and asserts in debug mode.
+  ///
   /// {@macro sdga.icon_style}
-  final Widget icon;
+  final Widget? icon;
 
   /// Additional information or context about the alert.
   ///
@@ -83,7 +95,10 @@ class SDGAInlineAlert extends StatelessWidget {
   ///
   /// These are typically [SDGAButton] with [SDGAButton.style] set
   /// to [SDGAButtonStyle.subtle] and [SDGAButton.size] set to
-  /// [SDGAWidgetSize.small]; for example:
+  /// [SDGAWidgetSize.small] (the DGA size for alert actions). The row is
+  /// sized to the actions: it grows with the text size and wraps onto more
+  /// rows when they do not fit side by side, so larger buttons also show in
+  /// full. For example:
   ///
   /// ```dart
   /// SDGAInlineAlert(
@@ -116,7 +131,7 @@ class SDGAInlineAlert extends StatelessWidget {
         children: [
           SDGAFeaturedIcon(
             circular: true,
-            icon: icon,
+            icon: icon ?? Icon(type.defaultIcon),
             color: type.color,
             size: SDGAFeaturedIconSizes.small,
             style: SDGAFeaturedIconStyle.light,
@@ -162,20 +177,20 @@ class SDGAInlineAlert extends StatelessWidget {
         children: [
           child,
           const SizedBox(height: SDGANumbers.spacingXL),
-          SizedBox(
-            height: 32,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
-              child: ListView.separated(
-                padding: const EdgeInsetsDirectional.only(
-                  start: SDGANumbers.spacing3XL + 32,
-                ),
-                scrollDirection: Axis.horizontal,
-                itemCount: actions!.length,
-                itemBuilder: (context, index) => actions![index],
-                separatorBuilder: (context, index) =>
-                    const SizedBox(width: SDGANumbers.spacingMD),
-              ),
+          // Sized to the actions, not to a fixed 32px row, so their labels
+          // can grow with the text size (WCAG 1.4.4) and wrap onto more rows
+          // instead of clipping. Starts under the title (after the featured
+          // icon and its gap).
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 8 + SDGANumbers.spacing3XL + 32,
+              end: SDGANumbers.spacing3XL,
+            ),
+            child: Wrap(
+              spacing: SDGANumbers.spacingMD,
+              runSpacing: SDGANumbers.spacingMD,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions!,
             ),
           ),
           const SizedBox(height: SDGANumbers.spacingXL),
@@ -187,8 +202,10 @@ class SDGAInlineAlert extends StatelessWidget {
       liveRegion: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
+          // No shadow: an inline alert sits in the page flow, like the
+          // fields around it. (Only the floating SDGANotificationToast has
+          // one.)
           color: _getBackgroundColor(colors),
-          boxShadow: SDGAShadows.shadow3XL,
           borderRadius: const BorderRadius.all(
             Radius.circular(SDGANumbers.radiusMedium),
           ),

@@ -197,6 +197,17 @@ void main() {
       'controls) never mirror.',
     )
     ..writeln(
+      '- **Remove old manual flips:** since sdga_icons 1.2.0 the enter/exit '
+      'icons (`login*`, `logout01`-`logout03`, `logoutCircle*`, '
+      '`logoutSquare*`), `fileExport`/`fileImport`, '
+      '`folderExport`/`folderImport`, the incoming/outgoing call and '
+      'message icons, `checkList`, `menu02`, `menu05`, `menu11` and '
+      '`deletePutBack` are marked `[RTL]` too. Delete any '
+      '`Transform.flip` you added around them, or they flip twice. '
+      '(`logout04` is a power symbol and `logout05` points up, so they '
+      'never flip.)',
+    )
+    ..writeln(
       '- Usage: `const Icon(SDGAIconsStroke.home01)` with '
       '`import \'package:sdga_icons/sdga_icons.dart\';`.',
     )
@@ -266,11 +277,12 @@ String _line(_Icon icon, {required bool strokeOnly, required bool solidOnly}) {
 }
 
 /// `mapsLocation01` -> [maps, location]. Digits are dropped.
-List<String> _splitCamel(String name) => RegExp(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])')
-    .allMatches(name)
-    .map((m) => m[0]!.toLowerCase())
-    .where((w) => !_stopWords.contains(w))
-    .toList();
+List<String> _splitCamel(String name) =>
+    RegExp(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])')
+        .allMatches(name)
+        .map((m) => m[0]!.toLowerCase())
+        .where((w) => !_stopWords.contains(w))
+        .toList();
 
 final _iconDecl = RegExp(r'^\s*static const IconData (\w+) =');
 final _categoryDoc = RegExp(r'^\s*/// Category: (.*?)\.(?: Keywords: (.*))?$');

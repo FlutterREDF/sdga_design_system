@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
@@ -133,12 +132,24 @@ class SDGAStepper extends StatefulWidget {
   /// If a completed or upcoming step is the current step, the
   /// indicator style will change slightly to show that it is
   /// selected.
+  ///
+  /// When it is set, the selected step, not the current one, is read as
+  /// "Step 2 of 4" and is the live region, so going back to an earlier step
+  /// is announced too.
   final int? selectedStepIndex;
 
   /// The current step index.
   ///
   /// All steps before this step, will be marked as completed, and
   /// all steps after this it will be marked as upcoming.
+  ///
+  /// Unless [selectedStepIndex] is set, screen readers read the current step
+  /// as "Step 2 of 4"
+  /// ([SDGALocalizations.stepSemanticLabel]) before its title and
+  /// description. It is a live region, like [SDGARadialStepper]: when this
+  /// changes, screen readers announce the new current step. Nothing is
+  /// announced while it stays the same, so a read-only vertical stepper
+  /// showing a request's history stays quiet.
   final int currentStepIndex;
 
   /// Describes where the Step should be positioned when it should be visible within
@@ -272,6 +283,7 @@ class _SDGAStepperState extends State<SDGAStepper>
         return _Step(
           key: SaltedKey(context, index),
           index: index,
+          stepCount: widget.steps.length,
           currentStepIndex: _currentStep,
           selectedValue: _selectedStepController,
           step: widget.steps[index],

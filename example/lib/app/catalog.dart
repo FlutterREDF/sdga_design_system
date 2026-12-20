@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 /// A section of the catalog, shown as a group in the navigation and on the
@@ -42,6 +40,7 @@ class CatalogEntry {
     required this.title,
     required this.description,
     required this.builder,
+    this.isNew = false,
   });
 
   /// A stable, language-independent identifier, e.g. for tests.
@@ -51,6 +50,10 @@ class CatalogEntry {
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n) description;
   final WidgetBuilder builder;
+
+  /// Whether the page shows something added in the current release; the
+  /// catalog marks it "New".
+  final bool isNew;
 
   @override
   String toString() => 'CatalogEntry($id)';
@@ -97,6 +100,7 @@ final List<CatalogEntry> catalog = [
   // Screen patterns: whole screens built from the components.
   CatalogEntry(
     id: 'patternSignIn',
+    isNew: true,
     group: CatalogGroup.patterns,
     icon: SDGAIconsStroke.userCircle,
     title: (l) => l.pagePatternSignInTitle,
@@ -105,6 +109,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'patternServicesHome',
+    isNew: true,
     group: CatalogGroup.patterns,
     icon: SDGAIconsStroke.home01,
     title: (l) => l.pagePatternServicesHomeTitle,
@@ -121,6 +126,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'patternApplication',
+    isNew: true,
     group: CatalogGroup.patterns,
     icon: SDGAIconsStroke.noteEdit,
     title: (l) => l.pagePatternApplicationTitle,
@@ -137,6 +143,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'patternRequestList',
+    isNew: true,
     group: CatalogGroup.patterns,
     icon: SDGAIconsStroke.files01,
     title: (l) => l.pagePatternRequestListTitle,
@@ -145,6 +152,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'patternRequestDetails',
+    isNew: true,
     group: CatalogGroup.patterns,
     icon: SDGAIconsStroke.fileValidation,
     title: (l) => l.pagePatternRequestDetailsTitle,
@@ -162,6 +170,7 @@ final List<CatalogEntry> catalog = [
   // Actions
   CatalogEntry(
     id: 'buttons',
+    isNew: true,
     group: CatalogGroup.actions,
     icon: SDGAIconsStroke.cursorPointer02,
     title: (l) => l.pageButtonsTitle,
@@ -170,6 +179,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'bottomActionBar',
+    isNew: true,
     group: CatalogGroup.actions,
     icon: SDGAIconsStroke.layoutBottom,
     title: (l) => l.pageBottomActionBarTitle,
@@ -227,6 +237,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'textInput',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.textFont,
     title: (l) => l.pageTextInputTitle,
@@ -235,6 +246,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'numberInput',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.calculator,
     title: (l) => l.pageNumberInputTitle,
@@ -243,6 +255,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'otpInput',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.passwordValidation,
     title: (l) => l.pageOtpInputTitle,
@@ -259,6 +272,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'datePicker',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.calendar03,
     title: (l) => l.pageDatePickerTitle,
@@ -275,6 +289,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'formValidation',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.checkList,
     title: (l) => l.pageFormValidationTitle,
@@ -283,6 +298,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'filtration',
+    isNew: true,
     group: CatalogGroup.forms,
     icon: SDGAIconsStroke.filter,
     title: (l) => l.pageFiltrationTitle,
@@ -365,6 +381,7 @@ final List<CatalogEntry> catalog = [
   // Content display
   CatalogEntry(
     id: 'accordions',
+    isNew: true,
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.arrowUpDown,
     title: (l) => l.pageAccordionsTitle,
@@ -373,6 +390,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'amount',
+    isNew: true,
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.money01,
     title: (l) => l.pageAmountTitle,
@@ -397,6 +415,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'cards',
+    isNew: true,
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.creditCard,
     title: (l) => l.pageCardsTitle,
@@ -421,6 +440,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'descriptionList',
+    isNew: true,
     group: CatalogGroup.content,
     icon: SDGAIconsStroke.leftToRightListDash,
     title: (l) => l.pageDescriptionListTitle,
@@ -462,6 +482,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'emptyState',
+    isNew: true,
     group: CatalogGroup.feedback,
     icon: SDGAIconsStroke.folderOpen,
     title: (l) => l.pageEmptyStateTitle,
@@ -527,6 +548,7 @@ final List<CatalogEntry> catalog = [
   ),
   CatalogEntry(
     id: 'skeleton',
+    isNew: true,
     group: CatalogGroup.loading,
     icon: SDGAIconsStroke.imageComposition,
     title: (l) => l.pageSkeletonTitle,

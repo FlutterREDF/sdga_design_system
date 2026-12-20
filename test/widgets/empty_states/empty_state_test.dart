@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -107,9 +107,8 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpSDGA(tester, _state());
       expect(
-        allSemanticsNodes(
-          tester,
-        ).where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)),
+        allSemanticsNodes(tester)
+            .where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)),
         isEmpty,
       );
       handle.dispose();
@@ -131,9 +130,9 @@ void main() {
           ],
         ),
       );
-      final List<SemanticsNode> live = allSemanticsNodes(
-        tester,
-      ).where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)).toList();
+      final List<SemanticsNode> live = allSemanticsNodes(tester)
+          .where((n) => n.hasFlag(SemanticsFlag.isLiveRegion))
+          .toList();
       expect(live, hasLength(1));
       // The live region holds the title (still a heading) and the
       // description, not the action.

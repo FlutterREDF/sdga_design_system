@@ -3,23 +3,23 @@ description: Showcase of the SDGA design system.
 publish_to: 'none'
 
 environment:
-  sdk: '>=3.11.0 <4.0.0'
-  flutter: '>=3.41.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.2'
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   intl: ^0.20.2
-  sdga_icons: ^1.1.0
+  sdga_icons: ^1.2.0
   sdga_design_system:
     path: ../
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.1
+  flutter_lints: ^6.0.0
 
 flutter:
   generate: true

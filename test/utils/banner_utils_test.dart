@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -508,5 +508,53 @@ void main() {
       () => showSDGABanner(context: context, banner: _bannerWidget()),
       throwsFlutterError,
     );
+  });
+
+  testWidgets('above the Navigator, throws an error that names the fix', (
+    tester,
+  ) async {
+    late BuildContext hostContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sdgaTheme(),
+        builder: (context, child) {
+          hostContext = context;
+          return child!;
+        },
+        home: const SizedBox(),
+      ),
+    );
+    Object? error;
+    try {
+      showSDGABanner(context: hostContext, banner: _bannerWidget());
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isA<FlutterError>());
+    final String message = error.toString();
+    expect(message, contains('showSDGABanner()'));
+    expect(message, contains('the banner'));
+    expect(message, contains('MaterialApp.builder'));
+    expect(message, contains('navigatorKey.currentContext'));
+  });
+
+  testWidgets('the navigator key\'s context shows the banner', (tester) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        theme: sdgaTheme(),
+        home: const SizedBox(),
+      ),
+    );
+    final controller = showSDGABanner(
+      context: navigatorKey.currentContext!,
+      banner: _bannerWidget(),
+    );
+    await tester.pump();
+    expect(_banner, findsOneWidget);
+    controller.close();
+    await _settle(tester);
+    expect(_banner, findsNothing);
   });
 }

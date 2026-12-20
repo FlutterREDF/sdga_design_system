@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -198,9 +198,8 @@ void main() {
       fieldKey.currentState!.validate();
       await tester.pumpAndSettle();
       expect(
-        allSemanticsNodes(
-          tester,
-        ).any((n) => n.getSemanticsData().label.contains(_cityError)),
+        allSemanticsNodes(tester)
+            .any((n) => n.getSemanticsData().label.contains(_cityError)),
         isTrue,
       );
       handle.dispose();
@@ -394,9 +393,8 @@ void main() {
       fieldKey.currentState!.validate();
       await tester.pumpAndSettle();
       expect(
-        allSemanticsNodes(
-          tester,
-        ).any((n) => n.getSemanticsData().label.contains(languageError)),
+        allSemanticsNodes(tester)
+            .any((n) => n.getSemanticsData().label.contains(languageError)),
         isTrue,
       );
       handle.dispose();

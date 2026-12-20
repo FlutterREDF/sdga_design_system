@@ -1,13 +1,11 @@
-// Derived from Flutter 3.50.3: `Switch`
-// (packages/flutter/lib/src/material/switch.dart).
+// Derived from material_ui 1.14.0: `Switch`
+// (lib/src/switch.dart).
 
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import 'toggleables.dart';
@@ -108,7 +106,7 @@ class SDGASwitch extends StatefulWidget {
   /// ```
   final ValueChanged<bool>? onChanged;
 
-  /// {@macro flutter.cupertino.CupertinoSwitch.dragStartBehavior}
+  /// {@macro cupertino_ui.CupertinoSwitch.dragStartBehavior}
   final DragStartBehavior dragStartBehavior;
 
   /// {@macro flutter.widgets.Focus.focusNode}

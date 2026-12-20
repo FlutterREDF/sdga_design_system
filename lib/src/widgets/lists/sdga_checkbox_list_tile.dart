@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `CheckboxListTile`
-// (packages/flutter/lib/src/material/checkbox_list_tile.dart).
+// Derived from material_ui 1.14.0: `CheckboxListTile`
+// (lib/src/checkbox_list_tile.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that combines a list tile with a checkbox.
@@ -114,7 +112,7 @@ class SDGACheckboxListTile extends StatelessWidget {
   /// You can use [Text.maxLines] to enforce the number of lines.
   final Widget? subtitle;
 
-  /// {@macro flutter.material.inkwell.onFocusChange}
+  /// {@macro cupertino_ui.inkwell.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -123,7 +121,7 @@ class SDGACheckboxListTile extends StatelessWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// {@macro flutter.material.ListTile.enableFeedback}
+  /// {@macro material_ui.ListTile.enableFeedback}
   ///
   /// See also:
   ///
@@ -135,7 +133,7 @@ class SDGACheckboxListTile extends StatelessWidget {
   /// See [SDGAListTile.statesController].
   final WidgetStatesController? statesController;
 
-  /// {@macro flutter.material.checkbox.semanticLabel}
+  /// {@macro material_ui.checkbox.semanticLabel}
   final String? checkboxSemanticLabel;
 
   /// The style for this radio button, whether to use brand colors or neutral colors

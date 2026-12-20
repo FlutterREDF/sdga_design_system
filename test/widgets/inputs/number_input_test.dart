@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -503,6 +503,14 @@ void main() {
       expect(_text(tester), '');
     });
 
+    testWidgets('formats -0.00 as 0.00 on blur', (tester) async {
+      await _pump(tester, const _Host(initial: 3, decimalPlaces: 2));
+      await enter(tester, '-0.00');
+      tester.widget<EditableText>(_field).focusNode.unfocus();
+      await tester.pump();
+      expect(_text(tester), '0.00');
+    });
+
     testWidgets('uses a numeric keyboard', (tester) async {
       await _pump(tester, const _Host(min: -1, decimalPlaces: 2));
       expect(
@@ -762,9 +770,8 @@ void main() {
       final handle = tester.ensureSemantics();
       final values = <num?>[];
       await _pump(tester, _Host(initial: 7, max: 8, onChanged: values.add));
-      final SemanticsNode node = allSemanticsNodes(
-        tester,
-      ).firstWhere((node) => node.flagsCollection.isTextField);
+      final SemanticsNode node = allSemanticsNodes(tester)
+          .firstWhere((node) => node.flagsCollection.isTextField);
       final data = node.getSemanticsData();
       expect(data.increasedValue, '8');
       expect(data.decreasedValue, '6');
@@ -775,9 +782,8 @@ void main() {
       await tester.pump();
       expect(values, [8]);
       // At the max, increase is no longer offered.
-      final SemanticsNode after = allSemanticsNodes(
-        tester,
-      ).firstWhere((node) => node.flagsCollection.isTextField);
+      final SemanticsNode after = allSemanticsNodes(tester)
+          .firstWhere((node) => node.flagsCollection.isTextField);
       expect(
         after.getSemanticsData().hasAction(SemanticsAction.increase),
         isFalse,

@@ -34,20 +34,22 @@ Reference for `SDGAButton`, `SDGALink`, `SDGATag`, `SDGAChip`, `SDGABadge`, `SDG
 28. [SDGAAmount and the Riyal sign](#28-sdgaamount-and-the-riyal-sign)
 29. [SDGADescriptionList and SDGADescriptionItem](#29-sdgadescriptionlist-and-sdgadescriptionitem)
 30. [SDGAPageBody and SDGAPageHeading](#30-sdgapagebody-and-sdgapageheading)
+31. [SDGASectionHeading](#31-sdgasectionheading)
+32. [SDGALtrText: LTR values in RTL text](#32-sdgaltrtext-ltr-values-in-rtl-text)
 
 ---
 
 ## 1. Shared setup and enums
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke/SDGAIconsSolid are NOT re-exported
 ```
 
 - Every widget reads colours with `SDGAColorScheme.of(context)`, so the app theme must be built with `ThemeData(...).applySDGATheme()`.
 - Text style, icon size and icon colour come from `DefaultTextStyle`/`IconTheme` set by the widget. Pass a plain `Text('...')` / `Icon(SDGAIconsStroke.x)` and do not set `style`, `size` or `color` yourself.
-- Directional icons from `sdga_icons` (horizontal and diagonal arrows and chevrons, undo/redo, reply, send, help, indent, lists, …) mirror in RTL on their own (`matchTextDirection: true`, since sdga_icons 1.1.0), as Material's do. Use one icon for one meaning (`arrowLeft01` for back, `arrowRight01` for forward) and **don't** flip it yourself (no `Transform.flip`, no picking left or right from `Directionality`): that mirrors it twice. Icons with a physical direction (`textAlignLeft`, `rotateLeft01`, gestures) and `logout01`/`login01` don't mirror.
+- Directional icons from `sdga_icons` (horizontal and diagonal arrows and chevrons, undo/redo, reply, send, help, indent, lists, …) mirror in RTL on their own (`matchTextDirection: true`, since sdga_icons 1.1.0), as Material's do. Use one icon for one meaning (`arrowLeft01` for back, `arrowRight01` for forward) and **don't** flip it yourself (no `Transform.flip`, no picking left or right from `Directionality`): that mirrors it twice. Since sdga_icons 1.2.0 `logout01`/`login01`, import/export and call/message icons mirror too. Icons with a physical direction (`textAlignLeft`, `rotateLeft01`, gestures) don't mirror.
 
 | Enum | Values | Used by |
 |---|---|---|
@@ -79,6 +81,8 @@ On-colour variants (`onColor: true` or `SDGAWidgetStyle.onColor`) are for dark o
 Common params (all constructors): `onPressed`, `onLongPress`, `onHover(bool)`, `onFocusChange(bool)`, `canRequestFocus = true`, `focusNode`, `autofocus = false`, `statesController`, `isSemanticButton` (null is treated as true), `tooltip` (String, wraps in `SDGATooltip`).
 `onColor = false` and `removeBackground = false` exist on every constructor except `.menu` (forced to false there).
 `maxLines` (`int?`, default null) exists on the constructors with a label: the default, `.destructive`, `.fab` and `.menu`.
+`loading = false` and `loadingLabel` (a `String?`, not a `Widget`, because it is read to screen readers only) exist on every constructor except `.menu` and `.close` (see [Loading](#loading)).
+`badge` (`SDGABadge?`) and `badgeLabel` (`String?`) exist on `.icon` only (since 2.0.0, see [Badge](#badge)).
 
 ### Enums
 
@@ -96,10 +100,49 @@ SDGAButton(
   style: SDGAButtonStyle.primaryBrand,
   size: SDGAWidgetSize.medium,
   leadingIcon: const Icon(SDGAIconsStroke.add01),
-  onPressed: isBusy ? null : _submit,
+  loading: isSubmitting,
+  onPressed: _submit,
   child: const Text('Submit'),
 )
 ```
+
+### Badge
+
+Since 2.0.0. `SDGAButton.icon(badge: SDGABadge(count: n))` draws the badge over the button's top end corner (4 px outside it, mirrored in RTL); the button keeps its size and taps on the badge reach the button. Screen readers hear the `tooltip` and then `badgeLabel`, by default the localized "3 unread" / "3 غير مقروءة" (`SDGALocalizations.badgeCountLabel`), or "New" / "جديد" (`badgeDotLabel`) for a dot (`SDGABadge()`, count null or 0). The badge shows "99+" from 100; the label uses the real count. With `loading`, the value is "3 unread, Loading".
+
+```dart
+SDGAButton.icon(
+  style: SDGAButtonStyle.secondary,
+  icon: const Icon(SDGAIconsStroke.notification01),
+  tooltip: 'الإشعارات',
+  badge: unread > 0 ? SDGABadge(count: unread) : null,
+  onPressed: _openNotifications,
+)
+```
+
+In the app bar use `SDGAAppBarAction.icon(badge:)` ([navigation.md §3](navigation.md#3-sdgaappbaraction)). Pass `badge: null` when there is nothing unread rather than a zero count, which draws a dot.
+
+### Loading
+
+`loading: true` shows that the button's action is running (sending a form, saving). A spinner replaces the label and icons, centred and in the label's colour (white on `primaryBrand`, red on destructive `secondary`, …): 16 px on `small` buttons, 20 px otherwise, with a 150 ms cross-fade. The button keeps its exact width and height, so nothing moves.
+
+While loading, taps, long presses and Enter/Space are ignored (no double submit), but the button is **not** disabled: it keeps its colours (no pressed/hover change), stays focusable and keeps focus. Screen readers still hear the label and "button", then `loadingLabel` (default `SDGALocalizations.buttonLoadingLabel`, "Loading" / "جارٍ التحميل") as the value, with no tap action; it's announced once when loading starts.
+
+```dart
+// Cubit state → button. Keep onPressed set: the button ignores it while loading.
+BlocBuilder<ApplicationCubit, ApplicationState>(
+  builder: (context, state) => SDGAButton(
+    loading: state.isSubmitting,
+    loadingLabel: 'جارٍ الإرسال', // optional, overrides "جارٍ التحميل"
+    onPressed: () => context.read<ApplicationCubit>().submit(),
+    child: const Text('إرسال الطلب'),
+  ),
+)
+```
+
+- **Never swap the button for an `SDGASpinner`** (`isSubmitting ? SDGASpinner() : SDGAButton(...)`): the layout jumps and screen readers lose the button. Use `loading:`.
+- Don't also pass `onPressed: isSubmitting ? null : submit`: a button without callbacks is disabled, so it greys out and drops focus (it still shows the spinner, in disabled colours).
+- `.menu` and `.close` have no `loading`: a menu that loads its options shows that in the menu, and closing shouldn't wait.
 
 ### Gotchas
 - `SDGAButton.destructive*` honours `onColor`: on-colour danger labels, disabled colours and focus rings; `primary` becomes a white fill with a red label.
@@ -295,7 +338,7 @@ Stack(clipBehavior: Clip.none, children: [
 ])
 ```
 
-Gotchas: there is no positioning helper, so overlay it yourself. Text is always `texts.onColorPrimary`. Negative counts are not validated.
+Gotchas: on an icon button or app-bar action, use their `badge:` parameter (since 2.0.0, §2 [Badge](#badge)), which places it and adds "3 unread" to the button's screen-reader label; overlay it yourself only elsewhere. Text is always `texts.onColorPrimary`. Negative counts are not validated.
 
 ---
 
@@ -313,7 +356,7 @@ Gotchas: there is no positioning helper, so overlay it yourself. Text is always 
 `SDGAAvatarType`: `initials`, `icon`, `image`.
 `SDGAAvatarSizes` (outer size / icon size): `tiny` 24/16, `extraSmall` 32/24, `small` 40/32, `medium` 48/32, `large` 64/40, `extraLarge` 80/56, `huge` 120/80. All sizes draw a white border of 2px, or 4px for `huge`.
 
-`SDGAAvatarGroup({required List<SDGAAvatar> avatars, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N". (`type` is deprecated since 1.2.0 and has no effect; don't pass it.) Under unbounded width (e.g. in a `Row`) it sizes itself to fit all avatars.
+`SDGAAvatarGroup({required List<SDGAAvatar> avatars, size = SDGAAvatarSizes.tiny, stacked = true, square = false, alignment = Alignment.center})`. It shows as many avatars as fit the width; the last visible slot becomes "+N". (`type` was removed in 2.0.0.) Under unbounded width (e.g. in a `Row`) it sizes itself to fit all avatars.
 
 ```dart
 SDGAAvatarGroup(
@@ -554,6 +597,24 @@ Shapes:
 | `SDGASkeletonLine()` | `size = SDGASkeletonLineSize.large`, `width`, `widthFactor`, `lines = 1`, `lastLineWidthFactor`, `spacing = SDGANumbers.spacingLG` (12px between lines) |
 | `SDGASkeletonLine.text()` | `style`, `text`, `width`, `widthFactor`, `lines = 1`, `lastLineWidthFactor`. Sized from `style` (merged with `DefaultTextStyle`, text scale applied) so N placeholder lines take the height of N lines of text; with `text`, as wide as that sample text. |
 
+Presets (since 2.0.0), with the same `animation`, `enabled`, `baseColor`, `highlightColor`, `period` and `semanticLabel` params:
+
+| Constructor | Draws |
+|---|---|
+| `SDGASkeleton.form({int fields = 4, bool heading = false, ...})` | with `heading`, first an `SDGAPageHeading` (title line in `displayExtraSmallSemiBold`, a description line, 24 below); then per field, a label line sized like an `SDGALabel` (`textSmallRegular`, scales with text), 8 above a 40 px input box with 4 px corners; fields 16 apart; full width |
+| `SDGASkeleton.card({int lines = 3, SDGACardEffect effect = SDGACardEffect.shadow, ...})` | a real `SDGACard(effect:)` with a half-width title line and a `lines`-line paragraph (last line 60%) in the card's title/description text sizes; `lines: 0` = title only |
+
+```dart
+SDGAPageBody(
+  children: [SDGASkeleton.form(fields: 5, semanticLabel: 'جارٍ التحميل')],
+)
+
+Column(
+  spacing: SDGANumbers.spacingLG,
+  children: [for (var i = 0; i < 4; i++) SDGASkeleton.card(lines: 2)],
+)
+```
+
 | Enum | Values |
 |---|---|
 | `SDGASkeletonAnimation` | `backAndForth`, `sweep` |
@@ -644,19 +705,26 @@ Gotchas:
 
 ## 15. SDGACard
 
-**Use for** grouping related content and actions. It comes in three flavours: normal, selectable (checkbox) and expandable. Selectable and expandable cards are **stateless**: the parent owns `isSelected`/`isExpanded`.
+**Use for** grouping related content and actions. It comes in three flavours: normal, selectable (checkbox or radio) and expandable. Selectable and expandable cards are **stateless**: the parent owns `isSelected`/`isExpanded`.
 
 | Constructor | Specific params |
 |---|---|
 | `SDGACard()` | `onTap`, `primaryAction`, `secondaryAction`, `enabled = true`, `onFocusChange` (`ValueChanged<bool>?`), `focusNode`, `autofocus = false` |
-| `SDGACard.selectable()` | **required** `isSelected`, **required** `onSelectionChanged` (`ValueChanged<bool>?`; null disables the card); `onFocusChange`, `focusNode`, `autofocus = false` |
-| `SDGACard.expandable()` | **required** `isExpanded`, **required** `expandedChild`, **required** `onExpandedChanged` (null disables the card); `padExpandedChildHorizontally = true` |
+| `SDGACard.selectable()` | **required** `isSelected`, **required** `onSelectionChanged` (`ValueChanged<bool>?`; null disables the card); `indicator = SDGASelectableIndicator.checkbox` (`.radio` for a single choice); `onFocusChange`, `focusNode`, `autofocus = false`, `Widget? headerAction` (since 2.0.0; needs a `title` or `description`) |
+| `SDGACard.expandable()` | **required** `isExpanded`, **required** `expandedChild`, **required** `onExpandedChanged` (null disables the toggle); `padExpandedChildHorizontally = true`, `primaryAction`, `secondaryAction`, `Widget? headerAction` (since 2.0.0; needs a `title`) |
 
 Shared: `effect = SDGACardEffect.shadow`, `image`, `imageAspectRatio = 16/9`, `icon`, `title`, `description`, `child`, `semanticContainer = true`, `padChildHorizontally = true`.
 
 `SDGACardEffect`: `shadow`, `noShadow`, `stroke`.
 
-Layout order: image, icon, title + description, child, then (expanded child), then bottom actions (secondary before primary, in a horizontal scroll) or the expand chevron button. Title uses `textLargeBold`; description, child and expandedChild use `textMediumRegular`.
+Layout order: image, icon, title + description, child, then (expanded child), then bottom actions (secondary before primary, in a horizontal scroll) and, for an expandable card that has actions or no title, the expand icon button. Title uses `textLargeBold`; description, child and expandedChild use `textMediumRegular`.
+
+Expandable card layouts:
+- **Title, no actions** (the usual one): the card's header (image, icon, title and description, from the card's top edge) is the toggle. A 16px chevron sits at the end of the title row, centred on the title's first line (the title wraps before it); it points down when collapsed and up when expanded, like `SDGAAccordionList`. A tap on the header, or Enter/Space when it has the focus, calls `onExpandedChanged`; the whole card shows the hover, pressed and focus feedback (the focus border is the card's). The `expandedChild` opens downwards below the header and `child`. A collapsed one-line card is 60px high. Screen readers hear the header as one button named by the title and description, with the expanded state. `child` and `expandedChild` are outside the toggle, so they can hold buttons (an Edit button in the expanded content): these keep their own taps, focus and button nodes, and tapping them doesn't toggle the card.
+- **`headerAction`** (since 2.0.0): a widget in the title row, after the title and before the chevron, such as an Edit button or a status tag: "Section title · Edit · ⌄" on one row, also while collapsed (no extra bottom row). It is **not** part of the toggle: tapping it doesn't expand or collapse the card, it keeps its own focus (Tab: header, then the action) and its own button node after the header button. The rest of the header (title, description, chevron, image, icon, padding) still toggles. It is centred on the title's first line; the title and description wrap before it. An action wider than half the row (a long label, or a large text scale) goes below the title and description instead, at the start edge. With an image or icon, these are no longer part of the header button's label (they stay separate nodes). With `primaryAction`/`secondaryAction` it still sits at the end of the title row (no chevron there).
+- **With `primaryAction`/`secondaryAction`, or without a `title`**: an icon button with the chevron (down when collapsed) at the end of the bottom row, under the actions; only it toggles the card. It's announced "Expand"/"Collapse" (`MaterialLocalizations.collapsedIconTapHint`/`expandedIconTapHint`) with the expanded state.
+
+Card vs accordion: use `SDGAAccordionList` for FAQs, service conditions and required documents, independent sections the user picks from with one open at a time. Use `SDGACard.expandable` for one object with optional extra details (a request whose history can be shown). A review before submitting shows every step as an open card, or as expandable cards the user can open together, never a one-at-a-time accordion ([screen-patterns.md §5](screen-patterns.md#5-multi-step-application)), because the user must be able to check all of it.
 
 ```dart
 SDGACard.selectable(
@@ -678,14 +746,52 @@ SDGACard(
 )
 ```
 
+Review step with Edit in the title row (several sections open together):
+
+```dart
+SDGACard.expandable(
+  effect: SDGACardEffect.stroke,
+  title: const Text('بيانات مقدم الطلب'),
+  headerAction: SDGAButton(
+    style: SDGAButtonStyle.subtle,
+    size: SDGAWidgetSize.small,
+    onPressed: () => _goToStep(0),
+    child: const Text('تعديل'),
+  ),
+  isExpanded: _open.contains(0),
+  expandedChild: const ApplicantSummary(),
+  onExpandedChanged: (v) => setState(() => v ? _open.add(0) : _open.remove(0)),
+)
+```
+
+Single choice (one card of a group, such as picking a licence): `indicator: SDGASelectableIndicator.radio`; the parent keeps the selected value. In a form, prefer `SDGARadioGroupFormField.cards` (forms.md §12), which adds validation, the error, arrow keys and the radio group.
+
+```dart
+Column(spacing: SDGANumbers.spacingMD, children: [
+  for (final l in Licence.values)
+    SDGACard.selectable(
+      indicator: SDGASelectableIndicator.radio,
+      effect: SDGACardEffect.stroke,
+      title: Text(l.label),
+      isSelected: _licence == l,
+      onSelectionChanged: (_) => setState(() => _licence = l),
+    ),
+])
+```
+
 Gotchas:
+- Selectable indicator: `checkbox` (default) for picking several cards, `radio` for exactly one. A radio card only calls `onSelectionChanged(true)`, when it is not selected yet; tapping the selected card does nothing. The card is announced as a checkbox or as a radio button in a group (checked = `isSelected`). To validate the choice in a form, see `SDGARadioGroupFormField` in forms.md §12.
+- Selectable layout: when the title comes first (no `image`/`icon`), the indicator sits at the end of the title row, centred on the title's first line, and the title wraps before it (description and `child` keep the full width). Without a `title`, the `description` comes first and takes the title's place (the indicator is centred on its first line), and screen readers name the card by it. With an `image` or `icon` first, it sits in the top-end corner. It is at the end in RTL too (left in Arabic).
+- Selectable `headerAction` (since 2.0.0), such as a "View details" `SDGALink` or a small subtle `SDGAButton` (never in `child`, which is part of the card's checkbox/radio node): it sits at the end of the title row, centred on the first line, **before** the indicator ("Title · View details · ◉"), so the indicator stays at the end edge in line with the other cards'. With an `image`/`icon` the indicator stays in the corner and the action ends the title row. Like the expandable one, an action wider than half the row goes below the title and description, at the start edge: an `SDGALink` or small subtle button stays beside the title on a phone, while a medium outline button often drops below on a narrow screen or at a large text size, so pick the size on purpose. It is **not** part of the selection: tapping it doesn't select the card and doesn't show the card hovered or pressed; it keeps its own focus (Tab: the card, then the action; in a radio group an unselected card is skipped but its action isn't) and its own button/link node after the card's checkbox or radio node. The rest of the card (title, description, image, icon, `child`, padding) still selects it. With an action, the checkbox/radio node is named by the title and description only; `image`, `icon` and `child` are read as nodes of their own.
+- Long option names (a long Arabic package or plan name on a radio card) read heavy as a several-line `textLargeBold` title. Give the card a short `title` and put the full name in `description`. A lighter title style (`title: Text(name, style: SDGATextStyles.textMediumBold)`) also works, but the indicator is centred on a first line in the card's default title style (`textLargeBold`), so next to a smaller title it sits a little off; prefer `description` for long names.
 - Set `padChildHorizontally: false` when `child` contains a horizontal list, then pad the inner widgets with `SDGANumbers.spacingXL`.
 - `enabled: false` greys the card but does **not** disable `primaryAction`/`secondaryAction`. Null their `onPressed` too.
-- Expandable: a null `onExpandedChanged` disables only the chevron button; the card keeps its normal look (`enabled` stays true). The collapsed `expandedChild` is hidden from screen readers and keyboard focus, and the expanded content sits 20px below the content above it.
+- Expandable: a null `onExpandedChanged` disables only the toggle (the chevron or its button is greyed, the header or button isn't focusable or tappable and is announced as disabled; buttons in `child`/`expandedChild` still work); the card keeps its normal look (`enabled` stays true). The collapsed `expandedChild` is hidden from screen readers and keyboard focus, and the expanded content sits 20px below the content above it.
 - A normal card with `onTap` is keyboard-focusable (Tab, then Enter/Space), shows the focus border, and is announced as tappable. Without `onTap` it is not focusable, has no tap semantics and no hover/pressed feedback.
+- The `title` is announced as a heading (its own node; on a card with `onTap`, the whole tappable card is the heading, so the title stays in its label) on a normal card and on an expandable card with actions or no title. It is not a heading on a selectable card or a title-row expandable card, where it is the control's label; don't wrap it in `Semantics(header: true)` yourself.
 
 #### DGA usage
-- Use a card to group information and actions about one object or concept. Variants: default `SDGACard()`, `SDGACard.selectable()` for picking one or more items, `SDGACard.expandable()` to toggle extra content.
+- Use a card to group information and actions about one object or concept. Variants: default `SDGACard()`, `SDGACard.selectable()` for picking items (checkbox for several, `indicator: SDGASelectableIndicator.radio` for one), `SDGACard.expandable()` to toggle extra content.
 - Actionable cards must show a clear CTA: pass `primaryAction` (and optionally `secondaryAction`) instead of relying on `onTap` alone. CTAs are optional on informational cards (DGA checklist #28).
 - Use the predefined looks only: `effect` `shadow` / `noShadow` / `stroke`, with or without `image`, `icon`, `title`, `description` (DGA checklist #28).
 - The only permitted adjustments are the alignment of inner elements and the inner spacing when showing several cards together. Don't change radius, colours or borders (DGA checklist #28).
@@ -698,34 +804,43 @@ Gotchas:
 
 ## 16. SDGAAccordionList and SDGAAccordion
 
-**Use for** progressive disclosure where at most one section is open at a time.
+**Use for** progressive disclosure: one section open at a time by default, or several with `allowMultipleOpen: true`.
 
 `SDGAAccordion<T>({required Widget title, required Widget body, required T value, bool disabled = false})` is a plain data class, not a widget.
 
-`SDGAAccordionList<T>({size = SDGAWidgetSize.large, iconAffinity = SDGAAccordionIconAffinity.trailing, T? initialOpenAccordionValue, children = const [], SDGAAccordionCallback? expansionCallback, animationDuration = kThemeAnimationDuration, flushPadding = false, flushEndPadding = false})`
+`SDGAAccordionList<T>({size = SDGAWidgetSize.large, iconAffinity = SDGAAccordionIconAffinity.trailing, T? initialOpenAccordionValue, children = const [], SDGAAccordionCallback? expansionCallback, animationDuration = kThemeAnimationDuration, flushPadding = false, flushEndPadding = false, bool allowMultipleOpen = false, Set<T> initialOpenAccordionValues = const {}})`
+
+- `allowMultipleOpen` (since 2.0.0): when true, each accordion opens and closes on its own and `expansionCallback` is called only for the pressed one. `initialOpenAccordionValues` (since 2.0.0) are the ones that start open (combined with `initialOpenAccordionValue`; at most one value without `allowMultipleOpen`, asserted). Turning `allowMultipleOpen` off keeps only the first open one.
 
 - `SDGAAccordionIconAffinity`: `leading`, `trailing`.
 - Header min height: small 40, medium 48, large 56.
-- `SDGAAccordionCallback = void Function(int accordionIndex, bool isExpanded)`. When opening one, it is called first with `(oldIndex, false)`, then `(index, true)`.
+- `SDGAAccordionCallback = void Function(int accordionIndex, bool isExpanded)`. One at a time, when opening one, it is called first with `(oldIndex, false)`, then `(index, true)`.
 
 ```dart
+// Several open together: a long FAQ or a review the user compares.
+SDGAAccordionList<String>(
+  allowMultipleOpen: true,
+  initialOpenAccordionValues: const {'eligibility', 'fees'},
+  children: const [ /* SDGAAccordion(value: 'eligibility', ...), ... */ ],
+)
+
 SDGAAccordionList<int>(
   initialOpenAccordionValue: 1,
   children: const [
-    SDGAAccordion(value: 1, title: Text('Eligibility', maxLines: 1), body: Text('...')),
-    SDGAAccordion(value: 2, title: Text('Documents', maxLines: 1), body: Text('...')),
-    SDGAAccordion(value: 3, title: Text('Fees', maxLines: 1), body: Text('...'), disabled: true),
+    SDGAAccordion(value: 1, title: Text('Eligibility'), body: Text('...')),
+    SDGAAccordion(value: 2, title: Text('Documents'), body: Text('...')),
+    SDGAAccordion(value: 3, title: Text('Fees'), body: Text('...'), disabled: true),
   ],
 )
 ```
 
-Gotchas: it requires a `Material` ancestor and `MaterialLocalizations` (it asserts both). `value`s must be unique (asserted). Open state is internal; `initialOpenAccordionValue` is read only in `initState`. Use `maxLines: 1` titles. `flushEndPadding: true` makes the body's end padding match its start padding (16px, or 0 together with `flushPadding: true`).
+Gotchas: it requires a `Material` ancestor and `MaterialLocalizations` (it asserts both). `value`s must be unique (asserted). Open state is internal; `initialOpenAccordionValue` and `initialOpenAccordionValues` are read only in `initState` (give the list a new `Key` to reset it). Let titles wrap (no `maxLines`), so they stay readable at 200 % text. `flushEndPadding: true` makes the body's end padding match its start padding (16px, or 0 together with `flushPadding: true`).
 
 #### DGA usage
 - Use it to fit a lot of content into a small space through progressive disclosure (FAQs, service conditions, required documents). Keep content that every user needs visible instead of collapsed.
 - Each title must say clearly what its panel contains, since screen readers announce the header and its expand/collapse state.
 - Interactive states (Default, Hovered, Pressed, Focused, Disabled) and Expanded/Collapsed are built in; don't restyle them (DGA checklist #15). Use `disabled: true` on an `SDGAAccordion` for a section that can't be opened.
-- Only one panel can be open at a time. Several panels open together is not exposed by the package.
+- One panel at a time suits independent sections the user picks from (FAQs, conditions). For content the user checks or compares section by section (a long FAQ page, a review screen), set `allowMultipleOpen: true`. Use `SDGACard.expandable` cards instead when each section is an object with its own actions, such as a review step with an Edit button in the title row (`headerAction`, [§15](#15-sdgacard)).
 - Pick `size` to match the surrounding density (large by default; medium or small in compact layouts).
 
 ---
@@ -746,7 +861,7 @@ SDGAContentSwitcher<String>(
 )
 ```
 
-Gotchas: it is stateless, so update `selectedItem` in `onChanged`. A null `onChanged` disables it. Height is fixed at 32. `padding`/`physics` apply only when `scrollable: true`. Items are keyed by `ValueKey(item)`, so items must be unique. `scrollable: false` needs bounded width.
+Gotchas: it is stateless, so update `selectedItem` in `onChanged`. A null `onChanged` disables it. Segments are at least 32 high and grow with the text size; with `scrollable: false` the segments share the width equally while each label's longest word fits, a longer label wraps between words onto a second line (all segments grow to the same height), a segment whose longest word doesn't fit an equal share is widened to fit it, and when the words don't fit side by side (large text) the switcher scrolls with one-line labels; a word is never broken. With `scrollable: true` labels stay on one line and the segments widen. `padding` applies only when `scrollable: true`; `physics` applies to both (a filling switcher scrolls only when its words don't fit). Items are keyed by `ValueKey(item)`, so items must be unique. In an unbounded width `scrollable: false` scrolls.
 
 #### DGA usage
 - Use it to switch between related views of the same content, showing one at a time (e.g. list / map, monthly / yearly).
@@ -787,7 +902,7 @@ Gotchas: it is stateless. A null `onPageChange` disables everything. Every contr
 
 **Use for** building custom interactive surfaces with SDGA state handling (hover, pressed, focused, disabled, selected). This is the primitive behind buttons, links, cards and tabs. Prefer the higher-level widgets.
 
-`SDGAAction({child, onTap, onTapDown, onTapUp, onTapCancel, onDoubleTap, onLongPress, onSecondaryTap, onSecondaryTapUp, onSecondaryTapDown, onSecondaryTapCancel, onHighlightChanged, onHover, borderRadius, boxShadow, WidgetStateProperty<BoxBorder?>? border, WidgetStateProperty<Color?>? backgroundColor, WidgetStateProperty<Gradient?>? gradient, WidgetStateProperty<Color?>? textColor, WidgetStateProperty<TextStyle?>? textStyle, enableFeedback = true, excludeFromSemantics = false, focusNode, canRequestFocus = true, onFocusChange, autofocus = false, bool? selected, mouseCursor, statesController, animationDuration = Duration(milliseconds: 100)})`
+`SDGAAction({child, onTap, onTapDown, onTapUp, onTapCancel, onDoubleTap, onLongPress, onSecondaryTap, onSecondaryTapUp, onSecondaryTapDown, onSecondaryTapCancel, onTertiaryTapDown, onTertiaryTapUp, onTertiaryTapCancel /* middle mouse button, since 2.0.0 */, onHighlightChanged, onHover, borderRadius, boxShadow, WidgetStateProperty<BoxBorder?>? border, WidgetStateProperty<Color?>? backgroundColor, WidgetStateProperty<Gradient?>? gradient, WidgetStateProperty<Color?>? textColor, WidgetStateProperty<TextStyle?>? textStyle, enableFeedback = true, excludeFromSemantics = false, focusNode, canRequestFocus = true, onFocusChange, autofocus = false, bool? selected, mouseCursor, statesController, animationDuration = Duration(milliseconds: 100)})`
 
 ```dart
 SDGAAction(
@@ -980,6 +1095,26 @@ Gotchas:
 
 `SDGAEmptyState({required Widget icon, required Widget title, Widget? description, List<Widget> actions = const [], bool liveRegion = false, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(vertical: SDGANumbers.spacing4XL)})`
 
+Since 2.0.0:
+
+```dart
+SDGAEmptyState.error({VoidCallback? onRetry, Widget icon = const Icon(SDGAIconsStroke.alertCircle), Widget title /* localized "We couldn't load this content" */, Widget description /* localized "Check your internet connection and try again." */, Widget? retryLabel /* localized "Try again" */, List<Widget> actions = const [], bool liveRegion = true, EdgeInsetsGeometry padding = ...spacing4XL})
+SDGAEmptyState.compact({required Widget icon, required Widget title, List<Widget> actions = const [], bool liveRegion = false, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(vertical: SDGANumbers.spacingLG)})
+```
+
+- `.error`: the load-error state with localized defaults (`SDGALocalizations.emptyStateErrorTitle`, `emptyStateErrorDescription`, `emptyStateRetryLabel`: "تعذّر تحميل المحتوى", "تحقق من اتصالك بالإنترنت وحاول مرة أخرى.", "حاول مرة أخرى"). With `onRetry` a secondary `SDGAButton` with a `refresh` icon comes first, then `actions`; without it there is no button. `liveRegion` defaults to **true** (it usually replaces a skeleton). Name what failed when you can: `title: const Text('تعذّر تحميل طلباتك')`.
+- `.compact`: a one-sentence state for an empty **section** among loaded content (no documents in one card, no recent activity under an `SDGASectionHeading`): a start-aligned row with `icon` in a small (32) neutral circular featured icon, `title` in `textMediumRegular` / `texts.secondaryParagraph` (not a heading: the section's heading names it), and `actions` (usually one `SDGALink`) under the sentence. No description.
+
+```dart
+SDGAEmptyState.error(onRetry: _reload)
+
+SDGAEmptyState.compact(
+  icon: const Icon(SDGAIconsStroke.file01),
+  title: const Text('لم تُرفق أي مستندات بعد.'),
+  actions: [SDGALink(onPressed: _attach, child: const Text('إرفاق مستند'))],
+)
+```
+
 It is a centred column, at most 480 wide (`SDGAEmptyState.maxContentWidth`): `icon` in a neutral, circular, light, extra-large `SDGAFeaturedIcon` (hidden from screen readers), `title` in `textLargeSemiBold` / `texts.display` marked as a heading, `description` in `textMediumRegular` / `texts.secondaryParagraph`, then `actions` centred in a `Wrap` (they wrap onto more lines when there is no room). It is as tall as its content plus `padding`; wrap it in `Center` to centre it in a screen.
 
 ```dart
@@ -1015,7 +1150,7 @@ SDGAEmptyState(
       style: SDGAButtonStyle.secondary,
       leadingIcon: const Icon(SDGAIconsStroke.refresh),
       onPressed: _retry,
-      child: const Text('حاول مرة أخرى'),
+      child: const Text('إعادة المحاولة'),
     ),
   ],
 )
@@ -1023,12 +1158,12 @@ SDGAEmptyState(
 
 Gotchas:
 - The featured icon is always neutral; there is no colour parameter. The words say what happened (DGA #6: status colours for status). For a status the user must notice, use an `SDGAInlineAlert`.
-- No compact variant: an error next to content that did load is an `SDGAInlineAlert` with a retry in `actions:` ([overlays-and-feedback.md §10](overlays-and-feedback.md#10-sdgainlinealert)), not a small empty state. In a small section, pass a smaller `padding` (e.g. `EdgeInsets.zero`).
+- An empty section among loaded content is `SDGAEmptyState.compact`; an **error** next to content that did load is an `SDGAInlineAlert` with a retry in `actions:` ([overlays-and-feedback.md §10](overlays-and-feedback.md#10-sdgainlinealert)), not a small empty state.
 - When it appears in place of content without the user moving to it (an error that replaces a loading skeleton, "no results" after a search or filter change), set `liveRegion: true`: the title and description become a live region (`Semantics(liveRegion: true)`) and screen readers announce them. Leave it off for a state that is there when the screen opens (an empty list). If the screen already announces a result count in a live region ([screen-patterns.md §7](screen-patterns.md#7-list-with-search-filters-and-states)), don't announce twice: keep one of them.
 
 #### DGA usage
 - Every empty, no-results or error state says what to do next and offers it; none is a dead end. "Nothing here yet" and "no results" are different states with different actions (start something / clear the filters).
-- One action is usual (`secondary`, or the default primary when it is the only thing to do on the screen); two at most, e.g. "حاول مرة أخرى" and "تواصل معنا".
+- One action is usual (`secondary`, or the default primary when it is the only thing to do on the screen); two at most, e.g. "إعادة المحاولة" and "تواصل معنا".
 
 ---
 
@@ -1037,8 +1172,8 @@ Gotchas:
 **Use for** a screen's main actions: fixed to the bottom of a long screen, or at the end of a short single-task screen's content.
 
 ```dart
-SDGABottomActionBar({required List<Widget> children, double maxWidth = 720, EdgeInsetsGeometry? padding})
-SDGABottomActionBar.inline({required List<Widget> children, double maxWidth = 480, EdgeInsetsGeometry? padding})
+SDGABottomActionBar({required List<Widget> children, Widget? header, double? headerMaxHeight, double maxWidth = 720, EdgeInsetsGeometry? padding})
+SDGABottomActionBar.inline({required List<Widget> children, Widget? header, double? headerMaxHeight, double maxWidth = 480, EdgeInsetsGeometry? padding})
 ```
 
 Pass the actions (usually `SDGAButton`s) in reading order with **the primary one last**. They share a row in equal widths, the primary at the end (on the left in Arabic). When any action doesn't fit its share at its natural width (a narrow window, a long label, large text), they stack at full width with the primary **on top**, 8 apart (12 apart in a row). The actions are centred at most `maxWidth` wide.
@@ -1102,6 +1237,33 @@ SDGAScaffold(
 )
 ```
 
+**Content above the actions (`header`)**: an agreement that goes with the actions ("I reviewed the offer" above Reject / Accept) goes in `header`, not in a hand-built footer. It is laid out inside the same padding and `maxWidth` as the actions, from the start edge (right in Arabic), 16 (`spacingXL`) above them, before them in reading and focus order; the fixed bar's background, top border and home-indicator clearance wrap both. Prefer an `SDGACheckboxFormField` with a validator and the bar under the screen's `Form` over disabling Accept until it is checked: a disabled button doesn't say why, the validator's error shows under the checkbox, right above the button. The `Form` must wrap the `SDGAScaffold` (the bar is outside `body`).
+
+```dart
+Form(
+  key: _formKey,
+  child: SDGAScaffold(
+    appBar: SDGAAppBar(title: const Text('تفاصيل العرض')),
+    body: SDGAPageBody(children: [/* offer details */]),
+    bottomNavigationBar: SDGABottomActionBar(
+      header: SDGACheckboxFormField(
+        labelText: 'اطلعت على تفاصيل العرض',
+        validator: (v) => v == true ? null : 'الرجاء تأكيد الاطلاع على العرض',
+      ),
+      children: [
+        SDGAButton(style: SDGAButtonStyle.secondaryOutline, onPressed: _reject, child: const Text('رفض')),
+        SDGAButton(
+          onPressed: () { if (_formKey.currentState!.validate()) _accept(); },
+          child: const Text('قبول'),
+        ),
+      ],
+    ),
+  ),
+)
+```
+
+Keep the header short (a checkbox, one line of text): the fixed bar's height comes out of the scrolling content. `headerMaxHeight` (since 2.0.0) caps it: a taller header (a three-line consent with a policy link, or large text) scrolls on its own with a scrollbar, so the actions stay on the screen. It defaults to a quarter of the screen height (`SDGABottomActionBar.defaultHeaderMaxHeightFraction`) in the fixed bar and to no limit in `.inline` (which scrolls with the content); pass `double.infinity` for no limit. Better still, leave the policy text and link in the content and keep only the checkbox in the bar. In `.inline` under `SliverFillRemaining` it must answer intrinsic sizes like the actions (`SDGACheckboxFormField` does).
+
 Gotchas:
 - `SDGAPageBody(actions:)` gets the details below right; they matter when you build the slivers yourself.
 - Only the actions go in `SliverFillRemaining(hasScrollBody: false)`: it measures its child's intrinsic height, which the bar answers but widgets with a `LayoutBuilder` don't. Keep the content in a `SliverToBoxAdapter` before it.
@@ -1124,7 +1286,8 @@ Gotchas:
 | Member | What it gives |
 |---|---|
 | `SDGAAmount(3000)` | The widget: sign + no-break space + number |
-| `SDGAAmount.span(context, 3000, {style, decimalDigits, semanticsLabel})` | An `InlineSpan` for a `Text.rich` sentence |
+| `SDGAAmount.span(context, 3000, {style, decimalDigits, semanticsLabel, recognizer})` | An `InlineSpan` for a `Text.rich` sentence. Inside a link, pass the link's `TapGestureRecognizer` as `recognizer` so the sign and the number are tappable too (since 2.0.0) |
+| `const SDGAAmount.rich(String template, {required Map<String, num> amounts, TextStyle? style, TextStyle? amountStyle, int? decimalDigits, TextAlign? textAlign, int? maxLines, TextOverflow? overflow, bool? softWrap, TextScaler? textScaler, String? semanticsLabel})` (since 2.0.0) | A translated sentence with amounts in it: each `{name}` of `template` found in `amounts` becomes an amount span. The translation decides where the amount goes |
 | `SDGAAmount.formatWithSymbol(3000, {decimalDigits})` | A `String`, `'\u2066⃁\u00A03,000\u2069'`, for translated messages (renders in `SDGATextStyles` styles) |
 | `SDGAAmount.formatRangeWithSymbol(100, 500, {decimalDigits})` | One `String` for a range, `'\u2066⃁\u00A0100–500\u2069'` (filter chips, slider summaries); joining two `formatWithSymbol` strings puts the maximum first in RTL |
 | `SDGAAmount.semanticsLabelOf(context, 3000, {decimalDigits})` | What screen readers should hear, `'3,000 Saudi riyals'` / `'3,000 ريال سعودي'`: pass it wherever you show `formatWithSymbol` text (a slider's `semanticFormatterCallback`, `Semantics(label:)`). Not the `semanticsLabel` parameter, which overrides one amount's label |
@@ -1151,7 +1314,19 @@ Text.rich(
 
 // In an l10n placeholder ("The fee is {amount}." / "الرسوم {amount}.").
 Text(l10n.fee(SDGAAmount.formatWithSymbol(150)), style: SDGATextStyles.textMediumRegular)
+
+// A translated sentence whose amount reads "1,500 Saudi riyals" to screen
+// readers (since 2.0.0). "You will pay {amount} by {date}." /
+// "ستدفع {amount} قبل {date}.": pass the placeholder itself to keep it.
+SDGAAmount.rich(
+  l10n.payBy('{amount}', SDGADateFormat.compact(dueDate)),
+  amounts: {'amount': 1500},
+  style: SDGATextStyles.textMediumRegular.copyWith(color: colors.texts.primaryParagraph),
+  amountStyle: const TextStyle(fontWeight: FontWeight.w600),
+)
 ```
+
+`SDGAAmount.rich` (since 2.0.0): placeholders are `{name}` (letters, digits, `_`); ones missing from `amounts`, and other braces, stay as text, and a name can appear more than once. `style` is merged with the inherited `DefaultTextStyle` for the whole sentence, `amountStyle` is applied on top of it to each amount, and `decimalDigits` applies to every amount. Each amount is an `SDGAAmount.span`, so the sign stays left of its number inside Arabic text and screen readers hear the sentence with the amounts in words ("You will pay 1,500 Saudi riyals by 31/12/2026."); `semanticsLabel` replaces the whole sentence. Prefer it to `formatWithSymbol` in a translated message, which screen readers read with the bare sign. Its runtime type is a private subclass of `SDGAAmount`: in tests find it with `find.byWidgetPredicate((w) => w is SDGAAmount)`, not `find.byType(SDGAAmount)`.
 
 Rules (SAMA's Saudi Riyal Symbol Guidelines), all built in:
 - **The sign is always on the left of the number, in Arabic and English alike**, with a space: "⃁ 3,000". A negative amount keeps the sign left of the minus: "⃁ -250". Don't swap the order per locale and don't build "3,000 ⃁" for Arabic.
@@ -1164,8 +1339,36 @@ Gotchas:
 - Alignment: `textAlign` `start`/`end` (and the inherited default) follow the ambient `Directionality`, so in Arabic the amount sits on the right of its box even though it reads left to right. In a `Row` after an `Expanded` label it sits at the end on its own.
 - Semantics: screen readers hear "3,000 Saudi riyals" / "3,000 ريال سعودي" (`SDGALocalizations.amountSemanticLabel(formattedAmount, amount)`: singular "1 Saudi riyal" in English; Arabic plural forms by value: "ريال سعودي واحد", "ريالان سعوديان", "5 ريالات سعودية", "25 ريالًا سعوديًا", "100 ريال سعودي", and "1,250.50 ريال سعودي" for fractions), not the sign. `SDGAAmount.span` reads the same inside the sentence. Override per use with `semanticsLabel`. `formatWithSymbol` is plain text, so screen readers get whatever the platform makes of U+20C1: prefer the widget or the span, or give the text `SDGAAmount.semanticsLabelOf(context, amount)` as its label.
 - The sign in any SDGA text: every `SDGATextStyle` has the Riyal font as its `fontFamilyFallback` ([foundations.md §5](foundations.md#5-typography-sdgatextstyles)), so `'${SDGARiyal.symbol} 100'` renders. `SDGAAmount` and `SDGAAmount.span` set the font on the sign themselves, so they render in non-SDGA text too.
-- Migrating from an app-made Riyal font (an icon font at a private-use code point such as U+E802, a `||riyal||` placeholder replaced with a glyph or `WidgetSpan`, an `Icon(riyal)` suffix): use `SDGAAmount` for amounts, `SDGAAmount.span`/`formatWithSymbol` inside text (put `{amount}` in the message instead of the placeholder, and drop the per-language order: the sign's side no longer depends on the language), and remove the app's font. The bundled font maps only U+20C1, so replace the old private-use character (or icon) everywhere with `SDGARiyal.symbol` or the helpers above.
-- Display only, not an input. For a field that takes an amount, show the sign as an affix: `SDGAInputAffix(child: Text(SDGARiyal.symbol))` (the affix text is an SDGA style, so the fallback renders it). To keep it on the left of the number, that's the `suffix` in Arabic and the `prefix` in English.
+- Migrating from an app-made Riyal font (an icon font at a private-use code point such as U+E802, a `||riyal||` placeholder replaced with a glyph or `WidgetSpan`, an `Icon(riyal)` suffix): use `SDGAAmount` for amounts, `SDGAAmount.rich` for translated sentences (put `{amount}` in the message instead of the placeholder, and drop the per-language order: the sign's side no longer depends on the language), `SDGAAmount.span`/`formatWithSymbol` inside text you build, and remove the app's font. The bundled font maps only U+20C1, so replace the old private-use character (or icon) everywhere with `SDGARiyal.symbol` or the helpers above.
+- Display only, not an input. For a field that takes an amount, use `SDGANumberInput.amount` / `SDGANumberFormField.amount` (since 2.0.0: the sign on the left, thousands grouped, a number back), or put `const SDGARiyalAffix()` as the `prefix` of another field: it moves itself to the left in Arabic and screen readers hear "ريال سعودي" ([forms.md §6](forms.md#6-affixes), [§19](forms.md#19-sdganumberinput-and-sdganumberformfield)).
+
+### Numbers and percentages: SDGANumberFormat (since 2.0.0)
+
+For numbers that aren't money (a profit rate, a share, a count), `SDGANumberFormat` gives the convention `SDGAAmount` uses: Western digits, `.` decimal point, `,` thousands, under every locale (a `NumberFormat` of the locale gives `٦٫٩٥٪` under `ar_EG`, and apps that hand-fix it end up with "6,95%" on one screen and "3.5%" on another).
+
+```dart
+abstract final class SDGANumberFormat {
+  static String decimal(num value, {int? decimalDigits, bool grouping = true, bool useArabicNumerals = false});
+  static String percent(num value, {int? decimalDigits, bool grouping = true, bool useArabicNumerals = false});
+  static num? tryParse(String text);
+}
+
+SDGANumberFormat.percent(6.95);                    // '6.95%'  (the value is already in percent)
+SDGANumberFormat.percent(15, decimalDigits: 1);    // '15.0%'
+SDGANumberFormat.decimal(1234567.5);               // '1,234,567.5'
+SDGANumberFormat.decimal(3.14159);                 // '3.14'
+SDGANumberFormat.decimal(1234, grouping: false);   // '1234'
+SDGANumberFormat.percent(6.95, useArabicNumerals: true); // '٦٫٩٥٪'
+SDGANumberFormat.tryParse('1,234.50');             // 1234.5 (double)
+SDGANumberFormat.tryParse('١٬٥٠٠');                // 1500 (int)
+SDGANumberFormat.tryParse('\u20C1 3,000');         // 3000: the Riyal sign, spaces and bidi marks are ignored
+```
+
+- Without `decimalDigits`, up to two decimals and no trailing zeros (`3`, `3.5`, `3.14`); with it, exactly that many.
+- `percent` takes 6.95 for 6.95 %, not 0.0695 (unlike `NumberFormat.percentPattern`). The sign follows the number in Arabic too.
+- The text has no bidi marks. A negative number's minus moves to the other end in Arabic text: show it with `SDGALtrText` (§32).
+- `tryParse` reads text from a server, a deep link or the clipboard: Eastern Arabic digits, `٫`, `,`/`٬` grouping, a leading `-` or `−`. A `,` or `٬` must separate groups of three digits (`'1,5'` and `',5'` give null, not 15 or 5); null for anything else (`'1.2.3'`, `'SAR 10'`). An `int` without a decimal point, a `double` with one.
+- Dates as text: `SDGADateFormat.compact` ([dates.md §12](dates.md#12-western-vs-eastern-arabic-digits)).
 
 ## 29. SDGADescriptionList and SDGADescriptionItem
 
@@ -1174,8 +1377,8 @@ Gotchas:
 | Constructor | Params |
 |---|---|
 | `SDGADescriptionItem()` | **required** `label` (`Widget`, usually `Text`), **required** `value` (any `Widget`: `Text`, `SDGATag`, `SDGALink`, an amount), `icon` (`Widget?`), `layout` (`SDGADescriptionLayout?`) |
-| `SDGADescriptionItem.text()` | **required** `label` (`String`), **required** `value` (`String`), `valueTextDirection` (`TextDirection?`, detected when null), `icon`, `layout` |
-| `SDGADescriptionList()` | **required** `children` (`List<Widget>`), `dividers = true`, `layout = SDGADescriptionLayout.auto` |
+| `SDGADescriptionItem.text()` | **required** `label` (`String`), **required** `value` (`String?`; null or blank shows the empty text, since 2.0.0), `valueTextDirection` (`TextDirection?`, detected when null), `emptyText` (`String?`, since 2.0.0), `icon`, `layout` |
+| `SDGADescriptionList()` | **required** `children` (`List<Widget>`), `dividers = true`, `layout = SDGADescriptionLayout.auto`, `dense = false` (since 2.0.0), `emptyText` (`String?`, since 2.0.0) |
 
 `SDGADescriptionLayout`: `auto` (side by side when the row is at least `SDGADescriptionItem.stackBelowWidth` = 240 wide, scaled by the text scale; stacked otherwise), `horizontal` (label at the start edge, value at the **end** edge), `vertical` (label above value, both at the start edge). An item's `layout` wins; when null it takes the list's.
 
@@ -1209,11 +1412,13 @@ SDGACard(
 ```
 
 - **Mixed directions are handled.** The value's edge comes from the row's `Directionality`, not from the value's text, so an LTR value (IBAN, e-mail, phone, numbers) in an Arabic row sits at the left (the row's end) side by side, and at the right (the row's start) stacked. Don't wrap values in `Align`/`Text(textAlign: TextAlign.end)` yourself: `end` resolves against the *value's* direction and lands on the wrong edge. An `Align` (or `Center`) around a value also fills the whole value slot, so the row can't place the value any more and the `Align` decides in both layouts: `Align(alignment: AlignmentDirectional.centerEnd)` looks right side by side but keeps a **stacked** value at the end instead of the start, and the default `Alignment.center` centres it. Pass the value unwrapped.
+- Outside a description list (a card description, a sentence, a list tile), show such values with `SDGALtrText` (§32).
 - `.text` sets the value `Text`'s `textDirection`: RTL when its first letter is Arabic (or, with no letters, it has Arabic-Indic digits), LTR otherwise, so "+966 5…" keeps its order without `\u2066…\u2069` marks. Override with `valueTextDirection`. The same check is public as `SDGADescriptionItem.detectTextDirection(text)`. With the default constructor, give a `Text` value in another script its own `textDirection`.
 - Text values hug their longest line (`TextWidthBasis.longestLine`), so a value that wraps stays against its edge. Side by side, when label and value don't both fit on one line, the label gets at most 40% of the width (or what the value leaves) and both wrap.
 - First lines are aligned by baseline, so a tag or link value lines up with the label text.
 - Styles: label `textMediumRegular` in `texts.secondaryParagraph`, value `textMediumMedium` in `texts.defaultColor` (applied as a default text style, so `SDGATag`/`SDGALink` keep their own); `icon` is 20 px in `icons.neutral`, before the label, centred on the label's first line (also when a taller value such as a tag moves the label down), and hidden from screen readers.
-- Spacing: 16 px between label and value side by side, 4 px stacked. In a list with `dividers` (an `SDGADivider` between rows, none at the ends) each row has 12 px above and below; without dividers rows are 16 px apart.
+- Spacing: 16 px between label and value side by side, 4 px stacked. In a list with `dividers` (an `SDGADivider` between rows, none at the ends) each row has 12 px above and below; without dividers rows are 16 px apart. `dense: true` (since 2.0.0) makes both 8 (for a list inside a small card, one card per record); text and the label–value gap don't change.
+- **Empty values** (since 2.0.0): `SDGADescriptionItem.text(value: request.iban)` with a null, empty or blank value shows the item's `emptyText`, else the list's `emptyText`, else the localized "Not available" / "غير متوفر" (`SDGALocalizations.descriptionEmptyValue`), in the value style. An empty text with no letters or digits ("—", "-") is read by screen readers as the localized text. Don't map nulls to "-" yourself: `SDGADescriptionList(emptyText: '—', children: [...])`.
 - An item **on its own** (not in an `SDGADescriptionList`, e.g. rows in a plain `Column` with `SDGADivider`s between them) has the same 12 px above and below by default, so it looks like a row of a list. Pass `padding:` to change it (`EdgeInsets.zero` when you space the rows yourself); inside a list `padding` defaults to none, because the list spaces its rows.
 - Semantics: each item is one node read as "label, value". With an interactive value (`SDGALink`, a button) that node *is* the link or button, announced with the label, and activating it activates the value; so use at most one interactive widget per value (two would merge into one node with one action).
 - Supports intrinsic sizing, dry layout and dry baselines, so it works inside `SDGAAlertDialog`, `IntrinsicHeight`, `IntrinsicWidth` and a baseline-aligned `Row`.
@@ -1226,21 +1431,55 @@ SDGACard(
 
 ## 30. SDGAPageBody and SDGAPageHeading
 
-**Use for** the body of a screen and its main heading: the DGA side padding, the content centred at a maximum width, and a short screen's actions at the end of the content. Not for a long or endless list (below).
+**Use for** the body of a screen and its main heading: the DGA side padding, the content centred at a maximum width, a pinned header (search, filters, a form's progress), a short screen's actions at the end of the content, pull to refresh, content centred in the height of a welcome screen, and lazy lists (`SDGAPageBody.builder`, `SDGAPageBody.slivers`). `SDGAPageWidth` gives the same width and side padding to content outside a body.
 
 ```dart
-SDGAPageBody({required List<Widget> children, List<Widget> actions = const [], double maxWidth = SDGAPageBody.formWidth, CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.stretch, ScrollController? controller, ScrollPhysics? physics, String? restorationId})
+SDGAPageBody({required List<Widget> children, List<Widget> actions = const [], double maxWidth = SDGAPageBody.formWidth, CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.stretch, MainAxisAlignment mainAxisAlignment = MainAxisAlignment.start, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
+SDGAPageBody.builder({required NullableIndexedWidgetBuilder itemBuilder, int? itemCount /* null: endless, itemBuilder returns null after the last row */, ChildIndexGetter? findItemIndexCallback, IndexedWidgetBuilder? separatorBuilder, double maxWidth = SDGAPageBody.formWidth, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
+SDGAPageBody.slivers({required List<Widget> slivers, double maxWidth = SDGAPageBody.formWidth, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
+SDGAPageWidth({double maxWidth = SDGAPageBody.formWidth, EdgeInsetsGeometry? padding /* default: horizontalPadding at the sides */, required Widget child})
 SDGAPageHeading({required Widget title, Widget? description, Widget? leading, TextAlign textAlign = TextAlign.start, bool liveRegion = false})
 ```
 
 `SDGAPageBody` is a `CustomScrollView`: `children` in a column centred at most `maxWidth` wide, 16 at the sides below 600 wide and 32 from 600, 24 above, and 24 below when there are no `actions`. With `actions`, they follow the content in an `SDGABottomActionBar.inline(maxWidth: maxWidth)` in a `SliverFillRemaining(hasScrollBody: false)` (§27): at the bottom of a phone screen, above the keyboard, scrolling with the content when there is no room; right under the content from 600 wide. It adds the status-bar and home-indicator insets when nothing else clears them, like a `ListView`.
+
+- `header`: stays above the scroll view (doesn't scroll), 24 below the top, same side padding and `maxWidth` as the content, on the scaffold background (no divider or fill of its own). The content scrolls up to its bottom edge and is clipped there. `padding.top` is then the gap between the header and the content. Keep it short (a search field, a filter row, a stepper): it takes room from the content on a small screen, more so with the keyboard open.
+- **States under a header** (loading, empty, error, results): return one `SDGAPageBody` with the same `header` widget in every state and switch only the content; each state may use a different constructor (the default one for a skeleton or an `SDGAEmptyState`, `.builder` for the results). The header keeps its state: a focused search field keeps the focus and its text while results load. Don't wrap the body in a different parent per state (a `RefreshIndicator` in one state, a `Padding` in another), and don't give it a different key per state: the header is then rebuilt and loses the focus.
+- `headerPadding`: the space around the header, inside a box as wide as the content plus its side padding (`maxWidth + padding`'s sides), centred. Defaults to the `padding`'s sides and 24 above. For a horizontal chip row that scrolls to the screen edges: `headerPadding: const EdgeInsets.only(top: SDGANumbers.spacing3XL)` and the row's `ListView(scrollDirection: Axis.horizontal, padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context)))`, so its first chip lines up with the content. On a phone or tablet it reaches the screen edges; on a window wider than `maxWidth` plus the padding it stops where the content's padding does. A search field above the chips in the same header gets `Padding(padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context)))`.
+- `onRefresh`: pull to refresh (Flutter's `RefreshCallback`). Only the scroll view is in the `RefreshIndicator`, so the spinner comes from under the header, which stays put; the physics become `AlwaysScrollableScrollPhysics(parent: physics)` so a short or empty state can be pulled too; the spinner has the `SDGASpinner` colours (`backgrounds.primary` on `backgrounds.white`). Never wrap `SDGAPageBody` in a `RefreshIndicator` yourself: the spinner would start above the header.
+- `keyboardDismissBehavior`: passed to the scroll view; `ScrollViewKeyboardDismissBehavior.onDrag` hides the keyboard of a header search field when the results are dragged. Null follows the app's `ScrollBehavior`.
+- `mainAxisAlignment` (default constructor only): `MainAxisAlignment.center` centres the `children` in the height the screen has left, for a welcome or landing screen: above the `actions` on a phone (the actions stay at the bottom), together with the actions from 600 wide. Content that doesn't fit scrolls as with `start`. The children are measured by their intrinsic height (a `SliverFillRemaining(hasScrollBody: false)`), so a `LayoutBuilder` among them doesn't work; keep `start` then.
+- `padding`: the space around the scrolling content; defaults to `SDGAPageBody.defaultPadding(context)` (`horizontalPadding` at the sides, 24 above and below). Change only the top or bottom and keep the DGA sides with `padding: SDGAPageBody.defaultPadding(context).copyWith(top: 0)`. Safe-area insets are still added. With `actions`, the bottom isn't used (the actions keep 24 above, 16 below) but they follow the padding's sides.
+- `SDGAPageBody.builder`: rows built lazily as a `ListView.builder` / `ListView.separated` does, stretched to the content width, centred at `maxWidth`, with `semanticChildCount: itemCount` for screen readers. Content that scrolls with the list (a heading, a result count) needs `SDGAPageBody.slivers`.
+- `SDGAPageBody.slivers`: your slivers in a `SliverMainAxisGroup`, padded and centred the same way (a `LayoutBuilder` around the `CustomScrollView` adds the room beyond `maxWidth` to both sides). For a heading plus a lazy list: `[SliverToBoxAdapter(child: SDGAPageHeading(...)), SliverToBoxAdapter(child: SizedBox(height: 24)), SliverList.separated(...)]`.
+- `builder` and `slivers` have no `actions`: put a list's action in a fixed `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar`.
 
 | Member | Value | Use for |
 |---|---|---|
 | `SDGAPageBody.compactWidth` | 480 | a single task: sign in, verification code, result |
 | `SDGAPageBody.formWidth` (default) | 720 | forms, a service page, a request's details (the DGA paragraph width) |
 | `SDGAPageBody.wideWidth` | 1280 | lists, grids, the home (the DGA container width) |
-| `SDGAPageBody.horizontalPadding(context)` | 16 / 32 | the same side padding for content outside an `SDGAPageBody` (a `ListView.builder`) |
+| `SDGAPageBody.horizontalPadding(context)` | 16 / 32 | the same side padding for content outside an `SDGAPageBody` |
+| `SDGAPageBody.defaultPadding(context)` | 16 / 32 sides, 24 top and bottom | the default `padding`, to `copyWith` one side |
+
+`SDGAPageWidth` lays a child out like the content of an `SDGAPageBody` (at most `maxWidth` wide, centred, the DGA side padding outside it) for content that isn't in a scrolling body. Its height is loose: in an `Expanded` it sits at the top and a map or a `Column` fills it. A screen that mustn't scroll, such as a full-bleed map under a search field, is a plain `Column`, no `SDGAPageBody`:
+
+```dart
+SDGAScaffold(
+  appBar: SDGAAppBar(title: const Text('الفروع')),
+  body: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SDGAPageWidth(
+        maxWidth: SDGAPageBody.wideWidth,
+        padding: SDGAPageBody.defaultPadding(context).copyWith(bottom: SDGANumbers.spacingXL), // DGA sides, 24 above
+        child: BranchSearchField(controller: _search),
+      ),
+      const Expanded(child: BranchMap()), // full bleed: no SDGAPageWidth
+    ],
+  ),
+)
+```
 
 `SDGAPageHeading` is the page's main heading (not the app bar title): `title` in `displayExtraSmallSemiBold` / `texts.display`, a heading node of its own for screen readers; `description` 8 below in `textMediumRegular` / `texts.secondaryParagraph`; `leading` (an `SDGAFeaturedIcon`) 24 above, aligned like the text. `liveRegion: true` announces the title and description when the heading appears. It has no outer margin: put `SizedBox(height: SDGANumbers.spacing3XL)` between it and the content.
 
@@ -1288,16 +1527,146 @@ SDGAScaffold(
     children: [SDGAButton(onPressed: _start, child: const Text('ابدأ الخدمة'))],
   ),
 )
+
+// Long list: a pinned search, rows built as they scroll in.
+SDGAScaffold(
+  appBar: SDGAAppBar.main(title: const Text('طلباتي')),
+  body: SDGAPageBody.builder(
+    maxWidth: SDGAPageBody.wideWidth,
+    header: RequestSearchField(controller: _search),
+    itemCount: requests.length,
+    itemBuilder: (context, index) => RequestCard(requests[index]),
+    separatorBuilder: (context, index) => const SizedBox(height: SDGANumbers.spacingLG),
+  ),
+)
+
+// States under a pinned search: one body, the same header, only the content changes.
+final Widget search = RequestSearchField(controller: _search);
+return switch (state) {
+  ViewState.loading => SDGAPageBody(maxWidth: SDGAPageBody.wideWidth, header: search, children: const [RequestListSkeleton()]),
+  ViewState.empty => SDGAPageBody(maxWidth: SDGAPageBody.wideWidth, header: search, onRefresh: _reload, children: [SDGAEmptyState(...)]),
+  ViewState.data => SDGAPageBody.builder(
+    maxWidth: SDGAPageBody.wideWidth,
+    header: search,
+    onRefresh: _reload, // spinner under the search, not above it
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    itemCount: requests.length,
+    itemBuilder: (context, index) => RequestCard(requests[index]),
+  ),
+};
+
+// Welcome screen: content centred in the screen, actions at the bottom on a phone.
+SDGAPageBody(
+  maxWidth: SDGAPageBody.compactWidth,
+  mainAxisAlignment: MainAxisAlignment.center,
+  actions: [SDGAButton(onPressed: _start, child: const Text('ابدأ'))],
+  children: [SDGAPageHeading(leading: ..., title: const Text('مرحبًا بك'), textAlign: TextAlign.center)],
+)
+
+// Loading: the same body, its shape in skeletons, so nothing moves when the content arrives.
+SDGAPageBody(
+  children: [
+    SDGASkeleton(
+      semanticLabel: 'جارٍ التحميل',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SDGASkeletonLine.text(style: SDGATextStyles.displayExtraSmallSemiBold, widthFactor: 0.6), // the heading
+          const SizedBox(height: SDGANumbers.spacing3XL),
+          for (var i = 0; i < 4; i++) ...[
+            const SDGASkeletonLine(size: SDGASkeletonLineSize.small, widthFactor: 0.3), // a field's label
+            const SizedBox(height: SDGANumbers.spacingMD),
+            const SDGASkeletonBox(height: 40), // the field
+            const SizedBox(height: SDGANumbers.spacingXL),
+          ],
+        ],
+      ),
+    ),
+  ],
+)
 ```
 
 Gotchas:
-- The children are built at once, like a `SingleChildScrollView`'s. For a long or endless list, build a `ListView.builder` with `padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context))` and centre the rows at `wideWidth` yourself.
+- The default constructor builds its children at once, like a `SingleChildScrollView`'s. For a long or endless list use `SDGAPageBody.builder` or `SDGAPageBody.slivers`, not a hand-padded `ListView.builder`.
+- There is no loading constructor: the skeleton of a screen is that screen's shape, so build it from `SDGASkeleton` shapes (§13) in the same `SDGAPageBody` with the same `maxWidth` and `header` (above). A list's skeleton can be a few skeleton rows in `SDGAPageBody.builder(itemCount: 5, ...)`.
+- It is a `CustomScrollView`: in widget tests, `pump()` after `tester.ensureVisible` before tapping (foundations.md §13).
 - Don't nest it in another scroll view, and don't give it `actions` on a long screen: the fixed `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar` keeps the action in reach. The bar's default `maxWidth` (720) matches `formWidth`; give it the body's `maxWidth` when that differs, so their edges line up.
 - Children are stretched to the content width (`crossAxisAlignment`); wrap one in `Align` or `Center` to keep its own width.
 - A `Form` goes around the `SDGAPageBody`, so the actions' `validate()` reaches the fields.
 - `SDGAPageHeading` takes the full width it is given; in a `Row` give it `Expanded`.
 
 #### DGA usage
-- One `SDGAPageHeading` per screen; section headings below it are `textLargeSemiBold` with `Semantics(header: true)`.
+- One `SDGAPageHeading` per screen; section headings below it are `SDGASectionHeading` (§31).
 - Centre the heading (`textAlign: TextAlign.center`) only on a screen with a single focal point (result, verification); start-align it elsewhere ([design-guidelines.md §4.4](design-guidelines.md#44-alignment)).
 - Width by screen: compact for single tasks, form for reading and forms (lines of a comfortable length), wide for lists and grids. See [screen-patterns.md §1](screen-patterns.md#1-rules-every-screen-follows).
+
+---
+
+## 31. SDGASectionHeading
+
+Since 2.0.0. **Use for** the title of a group of cards, fields or rows inside a screen ("طلباتي", "المعلومات الشخصية"), with an optional line of help and a trailing action such as "عرض الكل".
+
+```dart
+SDGASectionHeading({required Widget title, Widget? icon, Widget? description, Widget? action, EdgeInsetsGeometry padding = const EdgeInsets.only(bottom: SDGANumbers.spacingLG)})
+// icon: decorative, 24, title colour, centred on the title's first line; the description lines up with the title
+SDGASectionHeading.stackBelowWidth // 320
+```
+
+```dart
+SDGAPageBody(
+  maxWidth: SDGAPageBody.wideWidth,
+  children: [
+    SDGASectionHeading(
+      title: const Text('طلباتي'),
+      action: SDGALink(onPressed: _openRequests, child: const Text('عرض الكل')),
+    ),
+    const RequestCard(),
+    const SizedBox(height: SDGANumbers.spacing3XL),
+    const SDGASectionHeading(
+      title: Text('الخدمات'),
+      description: Text('الخدمات الأكثر استخدامًا'),
+    ),
+    const ServicesGrid(),
+  ],
+)
+```
+
+- Title `textLargeSemiBold` / `texts.display`, a heading for screen readers (its own node, so the action and description aren't read as part of it). Description `textMediumRegular` / `texts.secondaryParagraph`, 4 below the title.
+- `action` sits at the end edge of the title's line, centred on it, 16 after the title; the title wraps in the rest. Below `stackBelowWidth` × the text scale (a narrow column, large text) the action moves under the text, at the start edge.
+- Spacing: 12 below by default (`padding`), so the section's content follows directly; leave 24 (`SDGANumbers.spacing3XL`, the `SDGAPageBody` top and bottom padding) between the end of one section and the next heading. Pass `padding: EdgeInsets.zero` when you space it yourself.
+- It needs a bounded width (it is in a column of an `SDGAPageBody`). It uses a `LayoutBuilder` when it has an `action`, so it doesn't support intrinsic sizing then (don't put it in an `IntrinsicHeight`).
+- A count ("طلباتي (3)") goes in the title text; there is no count parameter.
+- For an empty section use `SDGAEmptyState.compact` (§26) under the heading.
+
+---
+
+## 32. SDGALtrText: LTR values in RTL text
+
+Since 2.0.0. **Use for** a phone number, an e-mail, an IBAN, a national ID, a request number or a negative number shown in Arabic text, outside an `SDGADescriptionItem.text` (which handles them itself) and an `SDGAAmount`. Laid out right to left, "+966 50 123 4567" shows as "4567 123 50 966+" and "user@example.com." loses its full stop to the wrong end.
+
+```dart
+const SDGALtrText(String data, {Key? key, TextStyle? style, TextAlign? textAlign, int? maxLines,
+  TextOverflow? overflow, bool? softWrap, TextScaler? textScaler, String? semanticsLabel})
+
+static String SDGALtrText.isolate(String text)          // '\u2066$text\u2069'
+static InlineSpan SDGALtrText.span(String text, {TextStyle? style, String? semanticsLabel})
+```
+
+```dart
+// On its own line: a Text laid out left to right.
+SDGALtrText('+966 50 123 4567', style: SDGATextStyles.textMediumMedium.copyWith(color: colors.texts.defaultColor))
+
+// Inside a sentence you build.
+Text.rich(TextSpan(children: [
+  const TextSpan(text: 'أرسلنا رمز التحقق إلى '),
+  SDGALtrText.span('+966 50 123 4567'),
+]))
+
+// Inside a translated message ("We sent the code to {phone}.").
+Text(l10n.codeSentTo(SDGALtrText.isolate(phone)))
+```
+
+- The widget lays its text out left to right (`textDirection: TextDirection.ltr`), and `textAlign` `start`/`end` (and the inherited default) follow the ambient `Directionality`, so in Arabic the value lines up on the right with the text around it, as `SDGAAmount` does. Don't wrap a plain `Text(textDirection: ltr)` in `Align` yourself.
+- `span` and `isolate` wrap the text in a left-to-right isolate (U+2066 … U+2069): the value keeps its order and doesn't reorder the words around it. The isolate characters are invisible; `span`'s screen-reader text leaves them out (`semanticsLabel` defaults to the text), `isolate`'s string keeps them, so give its `Text` a `semanticsLabel` if a test or a reader trips on them.
+- Screen readers get the widget's text with a left-to-right direction. Pass `semanticsLabel` to read it differently (a phone number in groups, "050 123 4567").
+- Inputs: an LTR field is `SDGATextField(textDirection: TextDirection.ltr, ...)` ([forms.md §6](forms.md#6-affixes)); amounts use `SDGAAmount`; dates written by `SDGADateFormat.compact` are already one left-to-right run.

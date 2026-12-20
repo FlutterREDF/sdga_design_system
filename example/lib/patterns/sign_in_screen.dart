@@ -1,10 +1,5 @@
-import 'dart:async';
-
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -44,33 +39,8 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _obscure = true;
   bool _remember = false;
 
-  static const int _resendSeconds = 60;
-  Timer? _resendTimer;
-  int _resendIn = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_step == SignInStep.verification) _startResendTimer();
-  }
-
-  @override
-  void dispose() {
-    _resendTimer?.cancel();
-    super.dispose();
-  }
-
-  void _startResendTimer() {
-    _resendTimer?.cancel();
-    _resendIn = _resendSeconds;
-    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() => _resendIn--);
-      if (_resendIn <= 0) timer.cancel();
-    });
-  }
-
   void _signIn() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validateAndReveal()) return;
     if (_failNextAttempt) {
       // The sample fails once with a server error, then lets the user in.
       setState(() {
@@ -83,11 +53,10 @@ class _SignInScreenState extends State<SignInScreen> {
       _showError = false;
       _step = SignInStep.verification;
     });
-    _startResendTimer();
   }
 
   void _verify() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validateAndReveal()) return;
     Navigator.of(context).pushReplacement(patternHomeRoute());
   }
 
@@ -119,10 +88,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 actions: [
                   SDGAButton(
                     style: SDGAButtonStyle.secondaryOutline,
-                    onPressed: () {
-                      _resendTimer?.cancel();
-                      setState(() => _step = SignInStep.credentials);
-                    },
+                    onPressed: () =>
+                        setState(() => _step = SignInStep.credentials),
                     child: Text(l10n.patternCodeChangeAccount),
                   ),
                   SDGAButton(
@@ -147,7 +114,6 @@ class _SignInScreenState extends State<SignInScreen> {
       if (_showError) ...[
         SDGAInlineAlert(
           type: SDGAAlertType.error,
-          icon: const Icon(SDGAIconsStroke.alertCircle),
           title: Text(l10n.patternSignInErrorTitle),
           helperText: Text(l10n.patternSignInErrorMessage),
           onDismissPressed: () => setState(() => _showError = false),
@@ -158,25 +124,19 @@ class _SignInScreenState extends State<SignInScreen> {
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
         autofillHints: const [AutofillHints.username],
-        inputFormatters: [
-          const SDGAWesternDigitsFormatter(),
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(10),
-        ],
+        // Converts the ٠-٩ an Arabic keypad types, digits only, 10 at most.
+        inputFormatters: SDGAInputFormatters.digits(maxLength: 10),
         decoration: SDGAInputDecoration(
           label: SDGALabel(l10n.patternNationalIdLabel, required: true),
           hintText: l10n.patternNationalIdHint,
           prefixIcon: const Icon(SDGAIconsStroke.userIdVerification),
         ),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return l10n.patternNationalIdRequired;
-          }
-          if (!RegExp(r'^[12]\d{9}$').hasMatch(value)) {
-            return l10n.patternNationalIdInvalid;
-          }
-          return null;
-        },
+        // 10 digits, starting with 1 or 2, with a valid check digit.
+        validator: SDGAValidators.nationalId(
+          context,
+          errorRequiredText: l10n.patternNationalIdRequired,
+          errorInvalidText: l10n.patternNationalIdInvalid,
+        ),
       ),
       const SizedBox(height: SDGANumbers.spacingXL),
       SDGATextFormField(
@@ -238,11 +198,13 @@ class _SignInScreenState extends State<SignInScreen> {
 
   List<Widget> _buildVerification(BuildContext context) {
     final l10n = context.l10n;
-    final colors = SDGAColorScheme.of(context);
     return [
       SDGAPageHeading(
         title: Text(l10n.patternCodeHeading),
         description: Text(l10n.patternCodeIntro('0123')),
+        textAlign: TextAlign.center,
+        // Announced as the step replaces the sign in form.
+        liveRegion: true,
       ),
       const SizedBox(height: SDGANumbers.spacing3XL),
       // One cell per digit over one text field: SMS autofill, paste and
@@ -259,31 +221,17 @@ class _SignInScreenState extends State<SignInScreen> {
             : null,
       ),
       const SizedBox(height: SDGANumbers.spacingXL),
-      Semantics(
-        liveRegion: _resendIn == 0,
-        child: _resendIn > 0
-            ? Text(
-                l10n.patternCodeResendIn(_resendIn),
-                style: SDGATextStyles.textSmallRegular.copyWith(
-                  color: colors.texts.secondaryParagraph,
-                ),
-              )
-            : Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SDGALink(
-                  size: SDGALinkSize.small,
-                  onPressed: () {
-                    setState(_startResendTimer);
-                    showPatternToast(
-                      context,
-                      type: SDGAAlertType.success,
-                      icon: SDGAIconsStroke.checkmarkCircle02,
-                      title: l10n.patternCodeResent,
-                    );
-                  },
-                  child: Text(l10n.patternCodeResend),
-                ),
-              ),
+      // "Resend code in 0:59", then a link; the countdown starts when the
+      // step is shown (the code was just sent) and again after a resend.
+      SDGAOtpResend(
+        onResend: () {
+          showPatternToast(
+            context,
+            type: SDGAAlertType.success,
+            title: l10n.patternCodeResent,
+          );
+          return true; // sent: count down again
+        },
       ),
     ];
   }

@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -523,9 +523,9 @@ void main() {
             style: PaintingStyle.stroke,
             strokeWidth: 3,
             color: colors.icons.defaultColor,
-            rrect: BorderRadius.circular(
-              SDGANumbers.radiusFull,
-            ).toRRect(Offset.zero & size).inflate(2.5),
+            rrect: BorderRadius.circular(SDGANumbers.radiusFull)
+                .toRRect(Offset.zero & size)
+                .inflate(2.5),
           ),
       );
     });

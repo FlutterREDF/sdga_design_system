@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -126,7 +124,6 @@ class _AccountViewState extends State<AccountView> {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: l10n.patternAccountDeleted,
     );
     _openSignIn();
@@ -143,7 +140,7 @@ class _AccountViewState extends State<AccountView> {
     final l10n = context.l10n;
     final colors = SDGAColorScheme.of(context);
     final AppSettings? settings = AppSettings.maybeOf(context);
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final bool dark = colors.isDark;
     final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
     const Widget chevron = Icon(SDGAIconsStroke.arrowRight01);
 
@@ -176,8 +173,8 @@ class _AccountViewState extends State<AccountView> {
                       ),
                     ),
                     const SizedBox(height: SDGANumbers.spacingXS),
-                    Text(
-                      ltr('1•••••••89'),
+                    SDGALtrText(
+                      '1•••••••89',
                       semanticsLabel: l10n.patternNationalIdEndingIn('89'),
                       style: SDGATextStyles.textSmallRegular.copyWith(
                         color: colors.texts.secondaryParagraph,
@@ -291,22 +288,12 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = SDGAColorScheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: SDGANumbers.spacing4XL),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: SDGATextStyles.textSmallSemiBold.copyWith(
-                color: colors.texts.secondaryParagraph,
-              ),
-            ),
-          ),
-          const SizedBox(height: SDGANumbers.spacingMD),
+          SDGASectionHeading(title: Text(title)),
           ...children,
         ],
       ),

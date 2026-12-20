@@ -1,7 +1,6 @@
-// ignore_for_file: deprecated_member_use
-
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -614,7 +613,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get amountLabel => 'المبلغ';
 
   @override
-  String get amountHelper => 'يُحدَّد المبلغ بالكامل عند التركيز على الحقل';
+  String get amountHelper =>
+      'يُحدَّد المبلغ بالكامل عند الانتقال إلى الحقل بمفتاح Tab';
 
   @override
   String get nationalIdLabel => 'رقم الهوية الوطنية';
@@ -733,6 +733,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buttonsSingleLine => 'سطر واحد (maxLines: 1)';
+
+  @override
+  String get buttonsLoading => 'قيد التحميل';
 
   @override
   String get buttonsAllStyles => 'عرض جميع الأنماط';
@@ -1964,6 +1967,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardsTypeSelectable => 'قابلة للتحديد';
 
   @override
+  String get cardsTypeSingleChoice => 'اختيار واحد';
+
+  @override
+  String get cardsLicenceCommercial => 'رخصة تجارية';
+
+  @override
+  String get cardsLicenceProfessional => 'رخصة مهنية';
+
+  @override
+  String get cardsLicenceIndustrial => 'رخصة صناعية للمصانع والورش الحرفية';
+
+  @override
   String get cardsEffect => 'التأثير';
 
   @override
@@ -2766,14 +2781,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الرجاء إدخال رمز التحقق المكوّن من 6 أرقام';
 
   @override
-  String patternCodeResendIn(int seconds) {
-    return 'يمكنك إعادة إرسال الرمز بعد $seconds ث';
-  }
-
-  @override
-  String get patternCodeResend => 'إعادة إرسال الرمز';
-
-  @override
   String get patternCodeResent => 'تم إرسال رمز جديد';
 
   @override
@@ -3018,9 +3025,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patternMobileLabel => 'رقم الجوال';
 
   @override
-  String get patternMobileHint => '5XXXXXXXX';
-
-  @override
   String get patternMobileRequired => 'الرجاء إدخال رقم الجوال';
 
   @override
@@ -3092,6 +3096,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patternSubmit => 'إرسال الطلب';
 
   @override
+  String get patternSubmitting => 'جارٍ الإرسال';
+
+  @override
   String get patternDiscardTitle => 'هل تريد تجاهل الطلب؟';
 
   @override
@@ -3148,7 +3155,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patternViewRequest => 'عرض الطلب';
 
   @override
-  String get patternTryAgain => 'حاول مرة أخرى';
+  String get patternTryAgain => 'إعادة المحاولة';
 
   @override
   String get patternErrorCode => 'رمز الخطأ';
@@ -3190,31 +3197,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patternPeriod12Months => 'آخر 12 شهرًا';
 
   @override
-  String patternFilterApply(int count) {
-    return 'عرض النتائج ($count)';
-  }
-
-  @override
   String get patternFilterClear => 'مسح الفلاتر';
 
   @override
   String patternRemoveFilter(Object label) {
     return 'إزالة $label';
-  }
-
-  @override
-  String patternRequestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count طلب',
-      many: '$count طلبًا',
-      few: '$count طلبات',
-      two: 'طلبان',
-      one: 'طلب واحد',
-      zero: 'لا توجد طلبات',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -3790,4 +3777,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String patternNationalIdEndingIn(String digits) {
     return 'رقم الهوية المنتهي بـ $digits';
   }
+
+  @override
+  String get propDense => 'مضغوطة';
+
+  @override
+  String get propCompact => 'مصغّرة';
+
+  @override
+  String get accordionsAllowMultipleOpen => 'فتح أكثر من عنصر';
+
+  @override
+  String get cardsHeaderAction => 'إجراء في سطر العنوان';
+
+  @override
+  String amountPayByMessage(String amount, String date) {
+    return 'ستدفع $amount قبل $date.';
+  }
+
+  @override
+  String get amountFieldLabel => 'المبلغ';
+
+  @override
+  String get amountFieldHelper =>
+      'تُفصل الآلاف أثناء الكتابة، وتُقبل الأرقام العربية أيضًا.';
+
+  @override
+  String get catalogNew => 'جديد';
+
+  @override
+  String get buttonsBadge => 'شارة';
+
+  @override
+  String get skeletonExampleForm => 'نموذج (جاهز)';
+
+  @override
+  String get skeletonExampleCard => 'بطاقة (جاهزة)';
+
+  @override
+  String get datePickerMarkEvents => 'تمييز أيام المواعيد';
+
+  @override
+  String get datePickerEventDay => 'يوجد موعد';
+
+  @override
+  String get bottomBarHeader => 'موافقة فوق الأزرار';
+
+  @override
+  String get numberGroupDigits => 'تجميع الآلاف';
 }

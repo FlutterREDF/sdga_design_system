@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A widget that displays a group of avatars with customizable layout options.
@@ -19,11 +17,6 @@ class SDGAAvatarGroup extends StatelessWidget {
   const SDGAAvatarGroup({
     super.key,
     required this.avatars,
-    @Deprecated(
-      'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
-      'This feature was deprecated after v1.2.0.',
-    )
-    this.type,
     this.size = SDGAAvatarSizes.tiny,
     this.stacked = true,
     this.square = false,
@@ -38,17 +31,6 @@ class SDGAAvatarGroup extends StatelessWidget {
   /// Every avatar in [avatars] is drawn at this size, whatever size it was
   /// created with, so that the stacked overlap and the "+N" bubble line up.
   final SDGAAvatarSizes size;
-
-  /// The type of content shown by the avatars.
-  ///
-  /// This does not change the avatars: each avatar in [avatars] keeps the
-  /// content type it was created with. The value is not used for layout or
-  /// painting.
-  @Deprecated(
-    'Has no effect; the type of each avatar comes from the SDGAAvatar itself. '
-    'This feature was deprecated after v1.2.0.',
-  )
-  final SDGAAvatarType? type;
 
   /// Whether to display the avatars in a stacked layout.
   ///

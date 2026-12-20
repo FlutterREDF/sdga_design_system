@@ -1,9 +1,7 @@
-// Derived from Flutter 3.50.3: `Checkbox`
-// (packages/flutter/lib/src/material/checkbox.dart).
+// Derived from material_ui 1.14.0: `Checkbox`
+// (lib/src/checkbox.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import 'toggleables.dart';

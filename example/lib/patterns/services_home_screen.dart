@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -187,15 +185,13 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _push(Widget screen) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (context) => screen));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (context) => screen));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = SDGAColorScheme.of(context);
     final String query = _search.text.trim().toLowerCase();
     final services = ServiceKind.values
         .where((s) => s.title(l10n).toLowerCase().contains(query))
@@ -212,7 +208,6 @@ class _HomeViewState extends State<HomeView> {
         if (_showRenewal) ...[
           SDGAInlineAlert(
             type: SDGAAlertType.warning,
-            icon: const Icon(SDGAIconsStroke.alert02),
             title: Text(l10n.patternRenewalTitle),
             helperText: Text(l10n.patternRenewalMessage),
             onDismissPressed: () => setState(() => _showRenewal = false),
@@ -249,17 +244,18 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
         const SizedBox(height: SDGANumbers.spacing3XL),
-        SectionTitle(l10n.patternServicesSection),
-        const SizedBox(height: SDGANumbers.spacingXL),
+        SDGASectionHeading(title: Text(l10n.patternServicesSection)),
         if (services.isEmpty)
-          Semantics(
+          SDGAEmptyState.compact(
+            icon: const Icon(SDGAIconsStroke.search01),
+            title: Text(l10n.patternNoServices(_search.text.trim())),
             liveRegion: true,
-            child: Text(
-              l10n.patternNoServices(_search.text.trim()),
-              style: SDGATextStyles.textMediumRegular.copyWith(
-                color: colors.texts.secondaryParagraph,
+            actions: [
+              SDGALink(
+                onPressed: _search.clear,
+                child: Text(l10n.patternClearSearch),
               ),
-            ),
+            ],
           )
         else
           _ServiceGrid(
@@ -267,14 +263,13 @@ class _HomeViewState extends State<HomeView> {
             onSelected: (kind) => _push(ServicePageScreen(kind: kind)),
           ),
         const SizedBox(height: SDGANumbers.spacing4XL),
-        SectionTitle(
-          l10n.patternRecentRequests,
-          trailing: SDGALink(
+        SDGASectionHeading(
+          title: Text(l10n.patternRecentRequests),
+          action: SDGALink(
             onPressed: widget.onViewAllRequests,
             child: Text(l10n.patternViewAll),
           ),
         ),
-        const SizedBox(height: SDGANumbers.spacingXL),
         for (final request in sampleRequests.take(2)) ...[
           RequestCard(
             request: request,

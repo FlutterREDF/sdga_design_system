@@ -1,4 +1,4 @@
-// Derived from Flutter 3.50.3:
+// Derived from Flutter 3.50.0:
 // - `DraggableScrollableSheet`, `_DraggableSheetExtent`,
 //   `_DraggableScrollableSheetScrollController`,
 //   `_DraggableScrollableSheetScrollPosition` and `_SnappingSimulation`
@@ -213,17 +213,13 @@ class _ModalContainer extends SingleChildRenderObjectWidget {
 class _RenderModalContainer extends RenderShiftedBox {
   _RenderModalContainer({
     RenderBox? child,
-    required _ModalExtent extent,
-    required EdgeInsetsGeometry padding,
+    required this._extent,
+    required this._padding,
     required BoxDecoration decoration,
-    double? currentSize,
-    required TextDirection? textDirection,
-  }) : _extent = extent,
-       _padding = padding,
-       _decoration = decoration,
+    this._currentSize,
+    required this._textDirection,
+  }) : _decoration = decoration,
        _painter = decoration.createBoxPainter(),
-       _currentSize = currentSize,
-       _textDirection = textDirection,
        super(child);
 
   BoxPainter? _painter;
@@ -409,9 +405,8 @@ class _RenderModalContainer extends RenderShiftedBox {
     final BoxConstraints constraints = this.constraints;
     final EdgeInsets padding = this.padding.resolve(textDirection);
     if (child == null) {
-      size = _getInnerConstraints(
-        constraints,
-      ).constrain(Size(padding.horizontal, padding.vertical));
+      size = _getInnerConstraints(constraints)
+          .constrain(Size(padding.horizontal, padding.vertical));
       return;
     }
     // Measure the content first, so the sheet is laid out with this layout's

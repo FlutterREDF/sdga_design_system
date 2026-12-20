@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -804,6 +804,33 @@ void main() {
       controller.clear();
       await tester.pump();
       expect(fieldKey.currentState!.value, '');
+    });
+
+    testWidgets('reset goes back to the starting code after a rebuild', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: '12');
+      addTearDown(controller.dispose);
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      final changes = <String>[];
+      Widget build() => SDGAOtpFormField(
+        key: fieldKey,
+        length: 4,
+        controller: controller,
+        onChanged: changes.add,
+      );
+      await pumpSDGA(tester, build());
+      await tester.enterText(_field, '9876');
+      await tester.pump();
+      // A parent rebuild passes the controller's new text as initialValue.
+      await pumpSDGA(tester, build());
+
+      fieldKey.currentState!.reset();
+      await tester.pump();
+      expect(controller.text, '12');
+      expect(fieldKey.currentState!.value, '12');
+      expect(_text(tester), '12');
+      expect(changes.last, '12');
     });
 
     testWidgets('cleans up a controller text set before it was built', (

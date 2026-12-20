@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _NumberMode { integer, decimal }
@@ -31,6 +29,7 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
   bool _hasError = false;
   bool _readOnly = false;
   bool _disabled = false;
+  bool _groupDigits = false;
 
   bool get _decimal => _mode == _NumberMode.decimal;
 
@@ -58,6 +57,8 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
               enabled: !_disabled,
               readOnly: _readOnly,
               showButtons: _showButtons,
+              // New in 2.0: 1,500,000 grouped as it is typed.
+              groupDigits: _groupDigits,
               buttonStyle: switch (_buttonStyle) {
                 _ButtonStyle.byDefault => null,
                 _ButtonStyle.solid => SDGAInputAffixStyle.solid,
@@ -203,6 +204,15 @@ class _NumberInputPageState extends BaseComponentsPageState<NumberInputPage> {
         title: l10n.propError,
         value: _hasError,
         onChanged: (v) => setState(() => _hasError = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.numberGroupDigits,
+        value: _groupDigits,
+        // Grouping shows from 1,000, so lift the 0-10 range with it.
+        onChanged: (v) => setState(() {
+          _groupDigits = v;
+          if (v) _bounded = false;
+        }),
       ),
       buildSwitchProperty(
         title: l10n.controlsReadOnly,

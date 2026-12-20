@@ -20,8 +20,8 @@ jobs:
         include:
           # The declared minimum in pubspec.yaml (environment: flutter). Keep
           # these two in sync: this job is what keeps the minimum honest.
-          - name: 3.41.0 (minimum)
-            flutter-version: 3.41.0
+          - name: 3.50.2 (minimum)
+            flutter-version: 3.50.2
             channel: stable
           - name: stable (latest)
             flutter-version: ''
@@ -44,8 +44,8 @@ jobs:
         if: matrix.flutter-version == ''
         run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
 
-      # Infos are not fatal: newer Flutter deprecates package:flutter/material.dart,
-      # which this package keeps importing so older Flutter versions keep working.
+      # Infos are not fatal, so a new lint in a later Flutter release doesn't
+      # fail the build before the package can adapt.
       - name: Analyze package
         run: flutter analyze --no-fatal-infos lib test
 

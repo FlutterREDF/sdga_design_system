@@ -1,13 +1,11 @@
-// Derived from Flutter 3.50.3: `CalendarDatePicker`, `_MonthPicker` and `_DayPicker`
-// (packages/flutter/lib/src/material/calendar_date_picker.dart).
+// Derived from material_ui 1.14.0: `CalendarDatePicker`, `_MonthPicker` and `_DayPicker`
+// (lib/src/calendar_date_picker.dart).
 
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_design_system/src/widgets/date_pickers/calendar_day_format.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -45,6 +43,68 @@ const double _kDayPickerGridLandscapeMaxScaleFactor = 1.5;
 
 // 14 is a common font size used to compute the effective text scale.
 const double _fontSizeToScale = 14.0;
+
+/// The signature of a function that builds a widget for a day in an
+/// [SDGACalendarDatePicker].
+///
+/// The [details] contain the date, its current [WidgetState]s, and the default
+/// widget built by the date picker.
+///
+/// The date picker's semantics, focus, and tap handling are applied to the
+/// widget returned by this function, and it is drawn on top of the day's
+/// SDGA background and border.
+typedef SDGACalendarDatePickerDayBuilder = Widget Function(
+  BuildContext context,
+  SDGACalendarDatePickerDayDetails details,
+);
+
+/// Details for building a day in a [SDGACalendarDatePickerDayBuilder].
+final class SDGACalendarDatePickerDayDetails {
+  const SDGACalendarDatePickerDayDetails._({
+    required this.day,
+    required this.states,
+    required this.child,
+  });
+
+  /// The date represented by the widget.
+  ///
+  /// For a picker made with [SDGACalendarDatePicker.hijri] this is a
+  /// [HijriDateTime].
+  final DateTime day;
+
+  /// An unmodifiable snapshot of the current states of the day, such as
+  /// [WidgetState.disabled], [WidgetState.selected], or [WidgetState.hovered].
+  final Set<WidgetState> states;
+
+  /// The default widget built by the date picker: the day number.
+  final Widget child;
+}
+
+/// The signature of a function that builds a weekday header in an
+/// [SDGACalendarDatePicker].
+///
+/// The [details] contain the weekday and the default localized weekday header
+/// built by the date picker.
+typedef SDGACalendarDatePickerWeekdayBuilder = Widget Function(
+  BuildContext context,
+  SDGACalendarDatePickerWeekdayDetails details,
+);
+
+/// Details for building a weekday header in a
+/// [SDGACalendarDatePickerWeekdayBuilder].
+final class SDGACalendarDatePickerWeekdayDetails {
+  const SDGACalendarDatePickerWeekdayDetails._({
+    required this.weekday,
+    required this.child,
+  });
+
+  /// The weekday, using the same numbering as [DateTime.weekday], from
+  /// [DateTime.monday] through [DateTime.sunday].
+  final int weekday;
+
+  /// The default localized weekday header built by the date picker.
+  final Widget child;
+}
 
 /// An SDGA calendar date picker widget following the SDGA design system.
 ///
@@ -141,7 +201,9 @@ class SDGACalendarDatePicker extends StatefulWidget {
     this.onDisplayedMonthChanged,
     this.initialCalendarMode = DatePickerMode.day,
     this.selectableDayPredicate,
-    this.calendarDelegate = const GregorianCalendarDelegate(),
+    this.dayBuilder,
+    this.weekdayBuilder,
+    this.calendarDelegate = const SDGAGregorianCalendarDelegate(),
   }) : initialDate = initialDate == null
            ? null
            : calendarDelegate.dateOnly(initialDate),
@@ -178,6 +240,11 @@ class SDGACalendarDatePicker extends StatefulWidget {
   ///
   /// The [locale] (such as `'ar'` or `'en'`) sets the language of the month
   /// and weekday names. When it is null, the app's current locale is used.
+  ///
+  /// Hijri dates from 1343 to 1500 AH (1924–2077) follow the Umm al-Qura
+  /// table; a [firstDate] or [lastDate] outside it works, but the dates out
+  /// there use the arithmetic Islamic calendar and can be a day or two off
+  /// the official ones.
   factory SDGACalendarDatePicker.hijri({
     Key? key,
     required HijriDateTime? initialDate,
@@ -188,6 +255,8 @@ class SDGACalendarDatePicker extends StatefulWidget {
     ValueChanged<HijriDateTime>? onDisplayedMonthChanged,
     DatePickerMode initialCalendarMode = DatePickerMode.day,
     SelectableDayPredicate? selectableDayPredicate,
+    SDGACalendarDatePickerDayBuilder? dayBuilder,
+    SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder,
     bool useArabicNumerals = false,
     String? locale,
   }) {
@@ -198,6 +267,8 @@ class SDGACalendarDatePicker extends StatefulWidget {
       lastDate: lastDate,
       currentDate: currentDate,
       selectableDayPredicate: selectableDayPredicate,
+      dayBuilder: dayBuilder,
+      weekdayBuilder: weekdayBuilder,
       initialCalendarMode: initialCalendarMode,
       onDateChanged: (date) => onDateChanged(HijriDateTime.fromDatetime(date)),
       onDisplayedMonthChanged: onDisplayedMonthChanged != null
@@ -219,8 +290,11 @@ class SDGACalendarDatePicker extends StatefulWidget {
   /// When null, displays the [currentDate]'s month instead. The selected day
   /// will be highlighted in the calendar grid.
   ///
-  /// **Note:** Changing this after the initial build has no effect. To update
-  /// the selection, create a new picker instance by changing its [key].
+  /// **Note:** Changing this after the initial build has no effect, as with
+  /// Flutter's [CalendarDatePicker]. To update the selection, create a new
+  /// picker instance by changing its [key]: for example
+  /// `key: ValueKey(branchId)` starts a fresh picker, at the new
+  /// [initialDate], whenever another branch is chosen.
   final DateTime? initialDate;
 
   /// The earliest selectable date.
@@ -275,11 +349,33 @@ class SDGACalendarDatePicker extends StatefulWidget {
   /// Defaults to null (all dates within range are selectable).
   final SelectableDayPredicate? selectableDayPredicate;
 
+  /// {@template sdga.calendar_date_picker.dayBuilder}
+  /// An optional builder for the individual days in the calendar's day grid,
+  /// for example to mark days that have events.
+  ///
+  /// The builder is only used when the picker is displaying the day selection
+  /// interface. The SDGA background and border of the day stay as they are;
+  /// the builder replaces what is drawn inside them.
+  /// {@endtemplate}
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
+
+  /// {@template sdga.calendar_date_picker.weekdayBuilder}
+  /// An optional builder for the weekday headers in the calendar's day grid.
+  ///
+  /// The builder is only used when the picker is displaying the day selection
+  /// interface.
+  /// {@endtemplate}
+  final SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder;
+
   /// The calendar system to use for date calculations and display.
   ///
-  /// Determines how dates are formatted and calculated. Use
-  /// [GregorianCalendarDelegate] for Gregorian calendar (default) or
-  /// [HijriCalendarDelegate] for Hijri (Islamic) calendar.
+  /// Determines how dates are formatted and calculated.
+  /// [SDGAGregorianCalendarDelegate] (the default) is the Gregorian calendar
+  /// with Western digits whatever the locale; pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits. Flutter's own `GregorianCalendarDelegate()` is replaced
+  /// by the default. Use [HijriCalendarDelegate] for the Hijri (Islamic)
+  /// calendar.
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -307,7 +403,8 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
   /// [SDGACalendarDatePicker.calendarDelegate], with the app's language
   /// filled in when a [SDGACalendarDatePicker.hijri] picker has no `locale`.
   CalendarDelegate<DateTime> get _calendarDelegate {
-    final CalendarDelegate<DateTime> delegate = widget.calendarDelegate;
+    final CalendarDelegate<DateTime> delegate =
+        SDGAGregorianCalendarDelegate.resolve(widget.calendarDelegate);
     if (delegate is! _AppLocaleHijriCalendarDelegate) return delegate;
     final String locale =
         Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
@@ -505,6 +602,8 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
           onChanged: _handleDayChanged,
           onDisplayedMonthChanged: _handleMonthChanged,
           selectableDayPredicate: widget.selectableDayPredicate,
+          dayBuilder: widget.dayBuilder,
+          weekdayBuilder: widget.weekdayBuilder,
         );
       case DatePickerMode.year:
         return Padding(
@@ -528,9 +627,9 @@ class _SDGACalendarDatePickerState extends State<SDGACalendarDatePicker> {
     assert(debugCheckHasMaterialLocalizations(context));
     assert(debugCheckHasDirectionality(context));
     final double textScaleFactor =
-        MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: _kMaxTextScaleFactor).scale(_fontSizeToScale) /
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: _kMaxTextScaleFactor)
+            .scale(_fontSizeToScale) /
         _fontSizeToScale;
 
     // Scale the height of the picker area up with larger text. The size of the
@@ -649,9 +748,9 @@ class _DatePickerModeToggleButtonState
           children: <Widget>[
             Flexible(
               child: Semantics(
-                label: MaterialLocalizations.of(
-                  context,
-                ).selectYearSemanticsLabel,
+                label: MaterialLocalizations.of(context)
+                    .selectYearSemanticsLabel,
+                expanded: widget.mode == DatePickerMode.year,
                 button: true,
                 container: true,
                 child: SizedBox(
@@ -746,6 +845,8 @@ class _MonthPicker extends StatefulWidget {
     required this.onDisplayedMonthChanged,
     required this.calendarDelegate,
     this.selectableDayPredicate,
+    this.dayBuilder,
+    this.weekdayBuilder,
   }) : assert(!firstDate.isAfter(lastDate)),
        assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
        assert(selectedDate == null || !selectedDate.isAfter(lastDate));
@@ -787,7 +888,13 @@ class _MonthPicker extends StatefulWidget {
   /// Optional user supplied predicate function to customize selectable days.
   final SelectableDayPredicate? selectableDayPredicate;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// An optional builder for the individual days in the calendar's day grid.
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
+
+  /// An optional builder for the weekday headers in the calendar's day grid.
+  final SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder;
+
+  /// {@macro material_ui.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -1121,6 +1228,8 @@ class _MonthPickerState extends State<_MonthPicker> {
       lastDate: widget.lastDate,
       displayedMonth: month,
       selectableDayPredicate: widget.selectableDayPredicate,
+      dayBuilder: widget.dayBuilder,
+      weekdayBuilder: widget.weekdayBuilder,
     );
   }
 
@@ -1252,6 +1361,8 @@ class _DayPicker extends StatefulWidget {
     required this.onChanged,
     required this.calendarDelegate,
     this.selectableDayPredicate,
+    this.dayBuilder,
+    this.weekdayBuilder,
   }) : assert(!firstDate.isAfter(lastDate)),
        assert(selectedDate == null || !selectedDate.isBefore(firstDate)),
        assert(selectedDate == null || !selectedDate.isAfter(lastDate));
@@ -1283,7 +1394,13 @@ class _DayPicker extends StatefulWidget {
   /// Optional user supplied predicate function to customize selectable days.
   final SelectableDayPredicate? selectableDayPredicate;
 
-  /// {@macro flutter.material.calendar_date_picker.calendarDelegate}
+  /// An optional builder for the individual days in the calendar's day grid.
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
+
+  /// An optional builder for the weekday headers in the calendar's day grid.
+  final SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder;
+
+  /// {@macro material_ui.calendar_date_picker.calendarDelegate}
   final CalendarDelegate<DateTime> calendarDelegate;
 
   @override
@@ -1348,6 +1465,7 @@ class _DayPickerState extends State<_DayPicker> {
   ///     4 5 6 7 8 9 10
   ///
   List<Widget> _dayHeaders(
+    BuildContext context,
     TextStyle? headerStyle,
     MaterialLocalizations localizations,
   ) {
@@ -1358,11 +1476,28 @@ class _DayPickerState extends State<_DayPicker> {
       i = (i + 1) % DateTime.daysPerWeek
     ) {
       final String weekday = localizations.narrowWeekdays[i];
-      result.add(
-        ExcludeSemantics(
-          child: Center(child: Text(weekday, style: headerStyle)),
-        ),
-      );
+      if (widget.weekdayBuilder != null) {
+        final int dateTimeWeekday = i == 0 ? DateTime.sunday : i;
+        final Widget weekdayWidget = widget.weekdayBuilder!(
+          context,
+          SDGACalendarDatePickerWeekdayDetails._(
+            weekday: dateTimeWeekday,
+            child: ExcludeSemantics(child: Text(weekday)),
+          ),
+        );
+        result.add(
+          DefaultTextStyle.merge(
+            style: headerStyle,
+            child: Center(child: weekdayWidget),
+          ),
+        );
+      } else {
+        result.add(
+          ExcludeSemantics(
+            child: Center(child: Text(weekday, style: headerStyle)),
+          ),
+        );
+      }
     }
     return result;
   }
@@ -1390,7 +1525,11 @@ class _DayPickerState extends State<_DayPicker> {
       localizations,
     );
 
-    final List<Widget> dayItems = _dayHeaders(weekdayStyle, localizations);
+    final List<Widget> dayItems = _dayHeaders(
+      context,
+      weekdayStyle,
+      localizations,
+    );
     // 1-based day of month, e.g. 1-31 for January, and 1-29 for February on
     // a leap year.
     int day = -dayOffset;
@@ -1428,6 +1567,7 @@ class _DayPickerState extends State<_DayPicker> {
             onChanged: widget.onChanged,
             focusNode: _dayFocusNodes[day - 1],
             calendarDelegate: widget.calendarDelegate,
+            dayBuilder: widget.dayBuilder,
           ),
         );
       }
@@ -1465,6 +1605,7 @@ class _Day extends StatefulWidget {
     required this.onChanged,
     required this.focusNode,
     required this.calendarDelegate,
+    this.dayBuilder,
   });
 
   final DateTime day;
@@ -1474,12 +1615,21 @@ class _Day extends StatefulWidget {
   final ValueChanged<DateTime> onChanged;
   final FocusNode focusNode;
   final CalendarDelegate<DateTime> calendarDelegate;
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
 
   @override
   State<_Day> createState() => _DayState();
 }
 
 class _DayState extends State<_Day> {
+  final WidgetStatesController _statesController = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _statesController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -1518,6 +1668,31 @@ class _DayState extends State<_Day> {
       isSelected: widget.isSelectedDay,
     );
 
+    // The label below already starts with the day number, so the number drawn
+    // in the day is kept out of the semantics tree.
+    Widget dayWidget = ExcludeSemantics(child: Text(dayText, style: itemStyle));
+    if (widget.dayBuilder != null) {
+      // Text the builder adds (a dot, a count) gets the day's size and weight
+      // (bold for today), as the colour comes from the day's state.
+      dayWidget = DefaultTextStyle.merge(
+        style: itemStyle,
+        child: ListenableBuilder(
+          listenable: _statesController,
+          builder: (BuildContext context, Widget? child) {
+            return widget.dayBuilder!(
+              context,
+              SDGACalendarDatePickerDayDetails._(
+                day: widget.day,
+                states: Set<WidgetState>.unmodifiable(_statesController.value),
+                child: child!,
+              ),
+            );
+          },
+          child: dayWidget,
+        ),
+      );
+    }
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(1.0),
@@ -1530,6 +1705,7 @@ class _DayState extends State<_Day> {
                 : null,
             selected: widget.isSelectedDay,
             focusNode: widget.focusNode,
+            statesController: _statesController,
             borderRadius: const BorderRadius.all(
               Radius.circular(SDGANumbers.radiusFull),
             ),
@@ -1550,7 +1726,7 @@ class _DayState extends State<_Day> {
                 button: true,
                 selected: widget.isSelectedDay,
                 enabled: !widget.isDisabled,
-                child: Text(dayText, style: itemStyle),
+                child: dayWidget,
               ),
             ),
           ),
@@ -1568,9 +1744,9 @@ class _DayPickerGridDelegate extends SliverGridDelegate {
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final double textScaleFactor =
-        MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: 3.0).scale(_fontSizeToScale) /
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: 3.0)
+            .scale(_fontSizeToScale) /
         _fontSizeToScale;
     final double scaledRowHeight = textScaleFactor > 1.3
         ? ((textScaleFactor - 1) * 30) + _dayPickerRowHeight

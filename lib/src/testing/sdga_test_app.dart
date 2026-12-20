@@ -1,7 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/sdga_localizations.dart';
 import '../theme/sdga_theme.dart';
@@ -126,21 +123,16 @@ class SDGATestApp extends StatelessWidget {
       localizationsDelegates: [
         ...localizationsDelegates,
         SDGALocalizations.delegate,
-        // Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-        // ignore: deprecated_member_use
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        // ignore: deprecated_member_use
-        GlobalCupertinoLocalizations.delegate,
+        // material_ui's: Material, Cupertino and widgets.
+        ...GlobalMaterialLocalizations.delegates,
       ],
       builder: (context, app) {
         Widget result = app!;
         if (builder != null) result = builder!(context, result);
         if (textScale != null) {
           result = MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale!)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale!)),
             child: result,
           );
         }

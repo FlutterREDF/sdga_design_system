@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -248,6 +249,146 @@ void main() {
       tester,
     ) async {
       expect(await tapBubble(tester, ignore: true), 1);
+    });
+  });
+
+  group('showOnFocus', () {
+    Widget app({
+      required bool? showOnFocus,
+      FocusNode? node,
+      FocusNode? other,
+    }) {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SDGATooltip(
+            showOnFocus: showOnFocus,
+            body: const Text('Tip'),
+            child: Focus(
+              focusNode: node,
+              child: const SizedBox(width: 40, height: 40),
+            ),
+          ),
+          Focus(focusNode: other, child: const SizedBox(width: 40, height: 40)),
+        ],
+      );
+    }
+
+    testWidgets('shows on keyboard focus and hides when focus leaves', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final node = FocusNode();
+      final other = FocusNode();
+      addTearDown(node.dispose);
+      addTearDown(other.dispose);
+      await pumpSDGA(tester, app(showOnFocus: true, node: node, other: other));
+
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
+
+      // Stays up: a focus-shown tooltip doesn't time out.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
+
+      other.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsNothing);
+    });
+
+    testWidgets('null falls back to TooltipThemeData.showOnFocus', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpSDGA(
+        tester,
+        TooltipTheme(
+          data: const TooltipThemeData(showOnFocus: true),
+          child: app(showOnFocus: null, node: node),
+        ),
+      );
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
+
+      // Without the theme, null means false.
+      node.unfocus();
+      await tester.pumpAndSettle();
+      await pumpSDGA(tester, app(showOnFocus: null, node: node));
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsNothing);
+    });
+
+    testWidgets('Escape dismisses it without moving focus', (tester) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpSDGA(tester, app(showOnFocus: true, node: node));
+
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsNothing);
+      expect(node.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('does not show for touch focus', (tester) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpSDGA(tester, app(showOnFocus: true, node: node));
+
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsNothing);
+    });
+
+    testWidgets('defaults to null, off without a theme', (tester) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpSDGA(tester, app(showOnFocus: false, node: node));
+      expect(
+        const SDGATooltip(body: Text('x'), child: SizedBox()).showOnFocus,
+        isNull,
+      );
+
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Tip'), findsNothing);
     });
   });
 }

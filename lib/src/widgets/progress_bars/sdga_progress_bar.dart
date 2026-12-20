@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_paused_indeterminate.dart';
@@ -198,8 +196,7 @@ class SDGAProgressBar extends StatelessWidget {
   ///
   /// Defaults to [value] as a whole percentage, for example "50". Flutter
   /// reports the bar with a range of 0 to 100, so a custom value must be a
-  /// number in that range. A trailing "%" is accepted and dropped (Flutter
-  /// 3.41 rejects it).
+  /// number in that range, or a percentage such as "40%".
   final String? semanticsValue;
 
   bool get _hasFeedback => success || error;
@@ -215,7 +212,7 @@ class SDGAProgressBar extends StatelessWidget {
     // Report the target value, not the animated one, and the real value
     // rather than the full bar while success or error fills it.
     final String? effectiveSemanticsValue =
-        _withoutPercentSign(semanticsValue) ??
+        semanticsValue ??
         (clampedValue != null ? '${(clampedValue * 100).round()}' : null);
 
     final Widget? labelWidget = _buildLabel(colors, metrics);
@@ -619,8 +616,3 @@ class _PercentageLabel extends StatelessWidget {
     );
   }
 }
-
-/// Flutter checks that a progress bar's semantics value is a plain number;
-/// before Flutter 3.50 that check also rejects a trailing "%".
-String? _withoutPercentSign(String? value) =>
-    value?.trim().replaceFirst(RegExp(r'\s*%$'), '');

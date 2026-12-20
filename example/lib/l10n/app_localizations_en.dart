@@ -1,7 +1,6 @@
-// ignore_for_file: deprecated_member_use
-
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -616,7 +615,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountLabel => 'Amount';
 
   @override
-  String get amountHelper => 'Focusing the field selects the whole amount';
+  String get amountHelper => 'Tabbing into the field selects the whole amount';
 
   @override
   String get nationalIdLabel => 'National ID';
@@ -736,6 +735,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buttonsSingleLine => 'Single line (maxLines: 1)';
+
+  @override
+  String get buttonsLoading => 'Loading';
 
   @override
   String get buttonsAllStyles => 'Show all styles';
@@ -1967,6 +1969,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsTypeSelectable => 'Selectable';
 
   @override
+  String get cardsTypeSingleChoice => 'Single choice';
+
+  @override
+  String get cardsLicenceCommercial => 'Commercial licence';
+
+  @override
+  String get cardsLicenceProfessional => 'Professional licence';
+
+  @override
+  String get cardsLicenceIndustrial =>
+      'Industrial licence for factories and workshops';
+
+  @override
   String get cardsEffect => 'Effect';
 
   @override
@@ -2770,14 +2785,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter the 6-digit verification code';
 
   @override
-  String patternCodeResendIn(int seconds) {
-    return 'You can resend the code in $seconds s';
-  }
-
-  @override
-  String get patternCodeResend => 'Resend the code';
-
-  @override
   String get patternCodeResent => 'A new code was sent';
 
   @override
@@ -3022,9 +3029,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternMobileLabel => 'Mobile number';
 
   @override
-  String get patternMobileHint => '5XXXXXXXX';
-
-  @override
   String get patternMobileRequired => 'Please enter your mobile number';
 
   @override
@@ -3097,6 +3101,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patternSubmit => 'Submit';
+
+  @override
+  String get patternSubmitting => 'Submitting';
 
   @override
   String get patternDiscardTitle => 'Discard the application?';
@@ -3199,28 +3206,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternPeriod12Months => 'Last 12 months';
 
   @override
-  String patternFilterApply(int count) {
-    return 'Show results ($count)';
-  }
-
-  @override
   String get patternFilterClear => 'Clear filters';
 
   @override
   String patternRemoveFilter(Object label) {
     return 'Remove $label';
-  }
-
-  @override
-  String patternRequestCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count requests',
-      one: '1 request',
-      zero: 'No requests',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -3801,4 +3791,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String patternNationalIdEndingIn(String digits) {
     return 'National ID ending in $digits';
   }
+
+  @override
+  String get propDense => 'Dense';
+
+  @override
+  String get propCompact => 'Compact';
+
+  @override
+  String get accordionsAllowMultipleOpen => 'Several open at once';
+
+  @override
+  String get cardsHeaderAction => 'Action in the title row';
+
+  @override
+  String amountPayByMessage(String amount, String date) {
+    return 'You will pay $amount by $date.';
+  }
+
+  @override
+  String get amountFieldLabel => 'Amount';
+
+  @override
+  String get amountFieldHelper =>
+      'Thousands are grouped as you type; Arabic digits work too.';
+
+  @override
+  String get catalogNew => 'New';
+
+  @override
+  String get buttonsBadge => 'Badge';
+
+  @override
+  String get skeletonExampleForm => 'Form (preset)';
+
+  @override
+  String get skeletonExampleCard => 'Card (preset)';
+
+  @override
+  String get datePickerMarkEvents => 'Mark appointment days';
+
+  @override
+  String get datePickerEventDay => 'Has an appointment';
+
+  @override
+  String get bottomBarHeader => 'Consent above the actions';
+
+  @override
+  String get numberGroupDigits => 'Group thousands';
 }

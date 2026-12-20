@@ -1,9 +1,6 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _Mode { calendar, year, wheel, timer, dialog, rangeDialog, field }
@@ -33,6 +30,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   CupertinoTimerPickerMode _timerMode = CupertinoTimerPickerMode.hms;
   DatePickerEntryMode _entryMode = DatePickerEntryMode.calendar;
   bool _useHijri = false;
+  bool _markEvents = false;
   DateTimeRange? _selectedRange;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -47,8 +45,9 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
     locale: Localizations.localeOf(context).languageCode,
   );
 
-  String _gregorianText(DateTime date) =>
-      MaterialLocalizations.of(context).formatFullDate(date);
+  /// Formats Gregorian dates with Western digits, like the pickers do.
+  String _gregorianText(DateTime date) => const SDGAGregorianCalendarDelegate()
+      .formatFullDate(date, MaterialLocalizations.of(context));
 
   String _hijriText(DateTime date) => _hijri.formatFullDate(
     HijriDateTime.fromDatetime(date),
@@ -118,6 +117,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
                 firstDate: HijriDateTime.fromDatetime(_firstDate),
                 lastDate: HijriDateTime.fromDatetime(_lastDate),
                 onDateChanged: _onDateChanged,
+                dayBuilder: _markEvents ? _buildEventDay : null,
               )
             : SDGACalendarDatePicker(
                 key: const ValueKey('gregorian_calendar'),
@@ -125,6 +125,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
                 firstDate: _firstDate,
                 lastDate: _lastDate,
                 onDateChanged: _onDateChanged,
+                dayBuilder: _markEvents ? _buildEventDay : null,
               ),
       ),
       _Mode.year => SizedBox(
@@ -420,7 +421,46 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
           value: _useHijri,
           onChanged: (value) => setState(() => _useHijri = value),
         ),
+      if (_mode == _Mode.calendar)
+        buildSwitchProperty(
+          title: l10n.datePickerMarkEvents,
+          value: _markEvents,
+          onChanged: (value) => setState(() => _markEvents = value),
+        ),
     ];
+  }
+
+  // New in 2.0: dayBuilder. A dot under every fifth day of the month (in
+  // the calendar shown, Gregorian or Hijri) marks a sample appointment;
+  // screen readers hear it after the date. The dot adds no height, so the
+  // cell doesn't overflow with large text, and takes the day's text colour,
+  // so it follows the selected, disabled and dark states.
+  Widget _buildEventDay(
+    BuildContext context,
+    SDGACalendarDatePickerDayDetails details,
+  ) {
+    if (details.day.day % 5 != 0) return details.child;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        details.child,
+        Positioned(
+          bottom: 2,
+          child: Semantics(
+            label: l10n.datePickerEventDay,
+            child: Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: IconTheme.of(context).color,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   void _onDateChanged(DateTime date) {

@@ -13,6 +13,7 @@ const Map<String, String> _sdgaFontFamilies = {
 };
 
 Future<void>? _loading;
+bool _webNoticePrinted = false;
 
 /// Loads the fonts SDGA widgets draw with, so that tests render real glyphs.
 ///
@@ -66,7 +67,29 @@ Future<void>? _loading;
 /// Only the SDGA fonts are loaded. Text in another font family (for example
 /// an app's own font, or `Icons` from Material) still renders as boxes until
 /// the app loads it with a [FontLoader].
+///
+/// **Web.** Under `flutter test --platform chrome` this does nothing (it
+/// prints a note once and returns), because real fonts can't be used there:
+/// the web test environment draws every font family with its own test font
+/// (`FlutterTest`), whatever is loaded, and it doesn't answer asset requests,
+/// so reading `FontManifest.json` or a font from the asset bundle never
+/// completes. Text and icons in Chrome tests and their goldens are boxes.
+/// Keep golden tests with real glyphs on the Dart VM (`flutter test`); for an
+/// app whose code only runs on the web (it uses `dart:js_interop`), check the
+/// real fonts with screenshots of a web build instead, for example
+/// `flutter build web` driven by Playwright.
 Future<void> loadSDGAFonts() async {
+  if (kIsWeb) {
+    if (!_webNoticePrinted) {
+      _webNoticePrinted = true;
+      debugPrint(
+        'loadSDGAFonts() does nothing on the web: flutter test --platform '
+        'chrome draws all text with its test font. Run golden tests with real '
+        'glyphs on the Dart VM.',
+      );
+    }
+    return;
+  }
   final loading = _loading ??= _loadSDGAFonts();
   try {
     await loading;
@@ -89,9 +112,9 @@ Future<void> _loadSDGAFonts() async {
       'testWidgets sets the binding up.)',
     );
   }
-  final manifest =
-      json.decode(await rootBundle.loadString('FontManifest.json'))
-          as List<dynamic>;
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
 
   final loaded = <String>{};
   for (final entry in manifest.cast<Map<String, dynamic>>()) {

@@ -1,9 +1,15 @@
 name: sdga_design_system
 description: "A comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines."
-version: 1.5.0
+version: 2.0.0
 maintainer: OGhareeb
 homepage: https://design.dga.gov.sa/
 repository: https://github.com/FlutterREDF/sdga_design_system
+topics:
+  - design-system
+  - ui
+  - widgets
+  - hijri
+  - rtl
 screenshots:
   - description: The example app's component catalog in light and dark mode
     path: screens/screenshot_home.png
@@ -13,18 +19,16 @@ screenshots:
     path: screens/screenshot_text_input.png
 
 environment:
-  sdk: ">=3.11.0 <4.0.0"
-  flutter: ">=3.41.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.2"
 
 dependencies:
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
-  # Used only by lib/testing.dart (SDGATestApp's Material and Cupertino
-  # localizations), which the main library doesn't export.
-  flutter_localizations:
-    sdk: flutter
   intl: ^0.20.2
-  sdga_icons: ^1.1.0
+  material_ui: ^1.14.0
+  sdga_icons: ^1.2.0
 
 dev_dependencies:
   flutter_test:

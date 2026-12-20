@@ -1,14 +1,16 @@
-// Derived from Flutter 3.50.3: `TextFormField`
-// (packages/flutter/lib/src/material/text_form_field.dart).
+// Derived from material_ui 1.14.0: `TextFormField`
+// (lib/src/text_form_field.dart).
 
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/widgets/inputs/sdga_validators.dart'
+    show sdgaValidateText;
 
 export 'package:flutter/services.dart' show SmartDashesType, SmartQuotesType;
+
+part 'sdga_saudi_form_fields.dart';
 
 /// A [FormField] that contains a [SDGATextField].
 ///
@@ -30,7 +32,7 @@ export 'package:flutter/services.dart' show SmartDashesType, SmartQuotesType;
 /// If a [controller] is not specified, [initialValue] can be used to give
 /// the automatically generated controller an initial value.
 ///
-/// {@macro flutter.material.textfield.wantKeepAlive}
+/// {@macro cupertino_ui.textfield.wantKeepAlive}
 ///
 /// Remember to call [TextEditingController.dispose] of the [TextEditingController]
 /// when it is no longer needed. This will ensure any resources used by the object
@@ -132,6 +134,8 @@ class SDGATextFormField extends FormField<String> {
     ScrollController? scrollController,
     super.restorationId,
     bool enableIMEPersonalizedLearning = true,
+    bool? enableInlinePrediction,
+    EdgeInsets scrollPadding = const EdgeInsets.all(20.0),
     MouseCursor? mouseCursor,
     EditableTextContextMenuBuilder? contextMenuBuilder,
     SpellCheckConfiguration? spellCheckConfiguration,
@@ -254,6 +258,8 @@ class SDGATextFormField extends FormField<String> {
                autofillHints: autofillHints,
                scrollController: scrollController,
                enableIMEPersonalizedLearning: enableIMEPersonalizedLearning,
+               enableInlinePrediction: enableInlinePrediction,
+               scrollPadding: scrollPadding,
                mouseCursor: mouseCursor,
                contextMenuBuilder: contextMenuBuilder,
                spellCheckConfiguration: spellCheckConfiguration,
@@ -296,6 +302,15 @@ class _TextFormFieldState extends FormFieldState<String> {
       _textFormField.controller ?? _controller!.value;
 
   SDGATextFormField get _textFormField => super.widget as SDGATextFormField;
+
+  @override
+  Widget build(BuildContext context) {
+    // Before super.build, which runs an automatic validation first.
+    if (_textFormField case final _LocalizedTextFormField field) {
+      field._localizations.value = SDGALocalizations.of(context);
+    }
+    return super.build(context);
+  }
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {

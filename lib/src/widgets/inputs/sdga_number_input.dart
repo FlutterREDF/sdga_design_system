@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/src/shared/digits.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_design_system/src/widgets/inputs/input_size_metrics.dart';
+import 'package:sdga_design_system/src/widgets/inputs/sdga_input_decorator.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
 const Radius _affixRadius = Radius.circular(SDGANumbers.radiusSmall);
@@ -61,6 +60,16 @@ const Duration _kRepeatInterval = Duration(milliseconds: 100);
 /// While the field has the focus, the up and down arrow keys step the value.
 /// Holding a button down repeats its step.
 ///
+/// With [groupDigits], the whole part of the number is grouped in thousands
+/// with commas as the user types ("1,234,567.5"); the commas are not part of
+/// the value.
+///
+/// ## Amounts
+///
+/// [SDGANumberInput.amount] is a field for an amount of money in Saudi
+/// riyals: the Riyal sign ([SDGARiyalAffix]) on the left of the field in
+/// both directions, thousands grouped, two decimals and no step buttons.
+///
 /// See also:
 ///
 ///  * [SDGANumberFormField], which integrates this field with a [Form].
@@ -90,7 +99,10 @@ class SDGANumberInput extends StatefulWidget {
     this.buttonStyle,
     this.increaseButtonLabel,
     this.decreaseButtonLabel,
-  }) : assert(step > 0, 'step must be positive.'),
+    this.groupDigits = false,
+    this.scrollPadding = const EdgeInsets.all(20.0),
+  }) : _riyal = false,
+       assert(step > 0, 'step must be positive.'),
        assert(
          decimalPlaces >= 0 && decimalPlaces <= 20,
          'decimalPlaces must be between 0 and 20.',
@@ -102,6 +114,61 @@ class SDGANumberInput extends StatefulWidget {
        assert(
          decimalPlaces > 0 || step % 1 == 0,
          'step must be a whole number when decimalPlaces is 0.',
+       );
+
+  /// Creates a field for an amount of money in Saudi riyals.
+  ///
+  /// It's an [SDGANumberInput] with the Riyal sign ([SDGARiyalAffix]) on
+  /// the left of the field, in Arabic too, the whole part of the number
+  /// grouped in thousands as the user types ([groupDigits]), and no step
+  /// buttons. By default it takes amounts from 0 with up to two decimals
+  /// (halalas), reports them as [double]s and shows them with two decimals
+  /// once the field loses focus: "1,500.00". Pass `decimalPlaces: 0` for
+  /// whole riyals ([int]s).
+  ///
+  /// Eastern Arabic digits and the Arabic decimal separator are accepted,
+  /// as in every [SDGANumberInput].
+  ///
+  /// The [decoration] must not have a prefix or a suffix: the sign takes
+  /// the left one.
+  ///
+  /// ```dart
+  /// SDGANumberInput.amount(
+  ///   value: amount,
+  ///   onChanged: (num? value) => setState(() => amount = value),
+  ///   decoration: const SDGAInputDecoration(label: SDGALabel('المبلغ')),
+  /// )
+  /// ```
+  const SDGANumberInput.amount({
+    super.key,
+    this.value,
+    this.onChanged,
+    this.onSubmitted,
+    this.min = 0,
+    this.max,
+    this.decimalPlaces = 2,
+    this.decoration = const SDGAInputDecoration(),
+    this.enabled,
+    this.readOnly = false,
+    this.focusNode,
+    this.autofocus = false,
+    this.textInputAction,
+    this.textAlign = TextAlign.start,
+    this.scrollPadding = const EdgeInsets.all(20.0),
+  }) : step = 1,
+       showButtons = false,
+       buttonStyle = null,
+       increaseButtonLabel = null,
+       decreaseButtonLabel = null,
+       groupDigits = true,
+       _riyal = true,
+       assert(
+         decimalPlaces >= 0 && decimalPlaces <= 20,
+         'decimalPlaces must be between 0 and 20.',
+       ),
+       assert(
+         min == null || max == null || min <= max,
+         'min must not be greater than max.',
        );
 
   /// The number shown in the field, or null for an empty field.
@@ -116,6 +183,11 @@ class SDGANumberInput extends StatefulWidget {
   /// The value is null when the field is empty. While the user types, it can
   /// be outside [min] and [max]; it is clamped when the field loses focus or
   /// is submitted, and [onChanged] is called again if that changed it.
+  ///
+  /// So a button that reads the last value while the field still has focus,
+  /// such as "Go" in a dialog, can get an out-of-range number: clamp it
+  /// there (`value.clamp(min, max)`), or check the range in
+  /// [SDGANumberFormField.validator].
   final ValueChanged<num?>? onChanged;
 
   /// Called when the user submits the field, for example with the keyboard's
@@ -207,6 +279,29 @@ class SDGANumberInput extends StatefulWidget {
   /// "إنقاص" when the app's locale is Arabic.
   final String? decreaseButtonLabel;
 
+  /// Whether to group the whole part of the number in thousands with
+  /// commas, as the user types and once the field loses focus:
+  /// "1,234,567.5".
+  ///
+  /// The commas only show the number: [onChanged] gets the number. While it's
+  /// true, a typed `,` is still read as the decimal point, as on Arabic and
+  /// European keyboards, and pasted text such as "1,234" is read as grouped.
+  /// Defaults to false; [SDGANumberInput.amount] sets it.
+  final bool groupDigits;
+
+  /// {@macro flutter.widgets.editableText.scrollPadding}
+  ///
+  /// The default is enough above a fixed [SDGABottomActionBar] in
+  /// `SDGAScaffold.bottomNavigationBar`: the body ends at the top of the bar
+  /// (or of the keyboard), so a focused field never scrolls behind it. Raise
+  /// the bottom only when something is drawn over the scroll view, such as
+  /// a bar with `SDGAScaffold.extendBody` or one in a [Stack]: by that
+  /// widget's height.
+  final EdgeInsets scrollPadding;
+
+  // Whether the field shows the Riyal sign: set by SDGANumberInput.amount.
+  final bool _riyal;
+
   /// Whether the field accepts negative numbers: true when [min] is null or
   /// negative.
   bool get allowsNegative => min == null || min! < 0;
@@ -243,6 +338,7 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
   _NumberTextInputFormatter _createFormatter() => _NumberTextInputFormatter(
     allowNegative: widget.allowsNegative,
     decimalPlaces: widget.decimalPlaces,
+    groupDigits: widget.groupDigits,
   );
 
   @override
@@ -288,8 +384,12 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
       _focusNode.addListener(_handleFocusChanged);
     }
     if (widget.min != oldWidget.min ||
-        widget.decimalPlaces != oldWidget.decimalPlaces) {
+        widget.decimalPlaces != oldWidget.decimalPlaces ||
+        widget.groupDigits != oldWidget.groupDigits) {
       _formatter = _createFormatter();
+      if (widget.groupDigits != oldWidget.groupDigits) {
+        _setText(_format(_parse(_controller.text) ?? _value));
+      }
     }
     if (widget.value != oldWidget.value && widget.value != _value) {
       _value = widget.value == null ? null : _round(widget.value!);
@@ -324,7 +424,11 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
   // an int when that is 0, and a double without float noise otherwise.
   num _round(num value) {
     if (widget.decimalPlaces == 0) return value.round();
-    return double.parse(value.toStringAsFixed(widget.decimalPlaces));
+    final double rounded = double.parse(
+      value.toStringAsFixed(widget.decimalPlaces),
+    );
+    // -0.0 would show as "-0.00".
+    return rounded == 0 ? 0.0 : rounded;
   }
 
   num _clamp(num value) {
@@ -336,11 +440,16 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
 
   String _format(num? value) {
     if (value == null) return '';
-    if (widget.decimalPlaces == 0) return value.round().toString();
-    return value.toStringAsFixed(widget.decimalPlaces);
+    final String text = widget.decimalPlaces == 0
+        ? value.round().toString()
+        : value.toStringAsFixed(widget.decimalPlaces);
+    return widget.groupDigits ? _groupThousands(text) : text;
   }
 
-  num? _parse(String text) {
+  num? _parse(String rawText) {
+    final String text = widget.groupDigits
+        ? rawText.replaceAll(',', '')
+        : rawText;
     if (widget.decimalPlaces == 0) return int.tryParse(text);
     final double? parsed = double.tryParse(text);
     return parsed == null || !parsed.isFinite ? null : parsed;
@@ -504,6 +613,19 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
             ? SDGAInputAffixStyle.subtle
             : SDGAInputAffixStyle.solid);
     SDGAInputDecoration decoration = widget.decoration;
+    if (widget._riyal) {
+      assert(
+        decoration.prefix == null &&
+            decoration.prefixText == null &&
+            decoration.suffix == null &&
+            decoration.suffixText == null,
+        'The Riyal sign takes the prefix or suffix place, so the decoration '
+        'of SDGANumberInput.amount cannot have a prefix or a suffix.',
+      );
+      decoration = decoration.copyWith(
+        prefix: SDGARiyalAffix(style: buttonStyle),
+      );
+    }
     assert(
       !widget.showButtons ||
           (decoration.prefix == null &&
@@ -542,29 +664,35 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
         decreasedValue: decreased == null || _controller.text.isEmpty
             ? null
             : _format(decreased),
-        child: SDGATextField(
-          controller: _controller,
-          focusNode: _focusNode,
-          decoration: decoration,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          // Numbers read left to right even in Arabic, so "-5" doesn't show
-          // as "5-". The prefix and suffix keep the ambient direction.
-          textDirection: TextDirection.ltr,
-          textAlign: _physicalTextAlign(context),
-          textInputAction: widget.textInputAction,
-          keyboardType: TextInputType.numberWithOptions(
-            signed: widget.allowsNegative,
-            decimal: widget.decimalPlaces > 0,
+        // The prefix and suffix text stay in the ambient direction, like the
+        // buttons and the alignment, not in the field's LTR direction.
+        child: SDGAInputAmbientAffixes(
+          child: SDGATextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            decoration: decoration,
+            enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            autofocus: widget.autofocus,
+            // Numbers read left to right even in Arabic, so "-5" doesn't show
+            // as "5-". The prefix and suffix keep the ambient direction
+            // (SDGAInputAmbientAffixes above).
+            textDirection: TextDirection.ltr,
+            textAlign: _physicalTextAlign(context),
+            textInputAction: widget.textInputAction,
+            keyboardType: TextInputType.numberWithOptions(
+              signed: widget.allowsNegative,
+              decimal: widget.decimalPlaces > 0,
+            ),
+            autocorrect: false,
+            enableSuggestions: false,
+            smartDashesType: SmartDashesType.disabled,
+            smartQuotesType: SmartQuotesType.disabled,
+            inputFormatters: <TextInputFormatter>[_formatter],
+            scrollPadding: widget.scrollPadding,
+            onChanged: _handleTextChanged,
+            onSubmitted: _handleSubmitted,
           ),
-          autocorrect: false,
-          enableSuggestions: false,
-          smartDashesType: SmartDashesType.disabled,
-          smartQuotesType: SmartQuotesType.disabled,
-          inputFormatters: <TextInputFormatter>[_formatter],
-          onChanged: _handleTextChanged,
-          onSubmitted: _handleSubmitted,
         ),
       ),
     );
@@ -704,10 +832,17 @@ class _StepButton extends StatelessWidget {
 // becomes `.`, or is dropped as a thousands separator when
 // numberCommasGroupDigits says so (when the number also has a `.`, or a
 // paste like "1,234" has three digits after each comma).
+//
+// With [groupDigits], the old text's commas are the grouping this formatter
+// put there, so they are dropped; only commas the edit inserted are read as
+// above. Deleting a grouping comma deletes the digit before it, and the
+// result is grouped again with groupThousands, keeping the caret after the
+// same digit.
 class _NumberTextInputFormatter extends TextInputFormatter {
   _NumberTextInputFormatter({
     required this.allowNegative,
     required this.decimalPlaces,
+    this.groupDigits = false,
   }) : _pattern = RegExp(
          '^${allowNegative ? '-?' : ''}[0-9]*'
          '${decimalPlaces > 0 ? '(\\.[0-9]{0,$decimalPlaces})?' : ''}\$',
@@ -715,17 +850,23 @@ class _NumberTextInputFormatter extends TextInputFormatter {
 
   final bool allowNegative;
   final int decimalPlaces;
+  final bool groupDigits;
   final RegExp _pattern;
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
-    TextEditingValue newValue,
+    TextEditingValue value,
   ) {
+    TextEditingValue newValue = value;
+    if (groupDigits) newValue = _deleteGroupedDigit(oldValue, newValue);
     final String text = newValue.text;
+    final (int prefix, int inserted) = _insertedRange(oldValue.text, text);
+    // With groupDigits, only the commas the edit inserted can be a decimal
+    // point: the others are this formatter's grouping.
     final bool commaGroupsDigits = numberCommasGroupDigits(
-      text,
-      inserted: _insertedLength(oldValue.text, text),
+      groupDigits ? text.substring(prefix, prefix + inserted) : text,
+      inserted: inserted,
     );
     final StringBuffer buffer = StringBuffer();
     // removed[i] is how many code units before index i were dropped.
@@ -733,9 +874,10 @@ class _NumberTextInputFormatter extends TextInputFormatter {
     int dropped = 0;
     for (int i = 0; i < text.length; i++) {
       removed[i] = dropped;
+      final bool insertedHere = i >= prefix && i < prefix + inserted;
       final int unit = normalizeNumberCodeUnit(
         text.codeUnitAt(i),
-        commaGroupsDigits: commaGroupsDigits,
+        commaGroupsDigits: commaGroupsDigits || (groupDigits && !insertedHere),
       );
       if (unit == -1) {
         dropped++;
@@ -755,12 +897,19 @@ class _NumberTextInputFormatter extends TextInputFormatter {
           : double.tryParse(normalized)?.isFinite ?? false;
       if (!parses) return oldValue;
     }
-    if (normalized == text) return newValue;
+    final String result = groupDigits
+        ? _groupThousands(normalized)
+        : normalized;
+    if (result == text) return newValue;
 
-    int map(int offset) =>
-        offset < 0 ? offset : offset - removed[offset.clamp(0, text.length)];
+    int map(int offset) {
+      if (offset < 0) return offset;
+      final int inNormalized = offset - removed[offset.clamp(0, text.length)];
+      return groupDigits ? _groupedOffset(result, inNormalized) : inNormalized;
+    }
+
     return TextEditingValue(
-      text: normalized,
+      text: result,
       selection: newValue.selection.copyWith(
         baseOffset: map(newValue.selection.baseOffset),
         extentOffset: map(newValue.selection.extentOffset),
@@ -768,10 +917,45 @@ class _NumberTextInputFormatter extends TextInputFormatter {
     );
   }
 
-  // How many code units the edit from [oldText] to [newText] inserted: what
-  // is left of [newText] once the start and end it shares with [oldText] are
-  // taken away.
-  static int _insertedLength(String oldText, String newText) {
+  // When the edit only deleted one of the grouping commas (a backspace or
+  // delete next to it), deletes the digit on the other side of it too, as
+  // the comma would come straight back otherwise.
+  static TextEditingValue _deleteGroupedDigit(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final String oldText = oldValue.text;
+    final String text = newValue.text;
+    if (oldText.length != text.length + 1) return newValue;
+    final (int at, int inserted) = _insertedRange(oldText, text);
+    if (inserted != 0 || oldText.codeUnitAt(at) != 0x2C) return newValue;
+    // A backspace leaves the caret where the comma was: delete the digit
+    // before it. A forward delete: the digit after it.
+    final bool backspace =
+        oldValue.selection.isCollapsed && oldValue.selection.baseOffset > at;
+    final int digit = backspace ? at - 1 : at;
+    if (digit < 0 || digit >= text.length) return newValue;
+    return TextEditingValue(
+      text: text.substring(0, digit) + text.substring(digit + 1),
+      selection: TextSelection.collapsed(offset: digit),
+    );
+  }
+
+  // The offset in [grouped] that has [offset] characters other than commas
+  // before it, before any comma that follows them.
+  static int _groupedOffset(String grouped, int offset) {
+    int seen = 0;
+    for (int i = 0; i < grouped.length; i++) {
+      if (seen == offset) return i;
+      if (grouped.codeUnitAt(i) != 0x2C) seen++;
+    }
+    return grouped.length;
+  }
+
+  // Where the edit from [oldText] to [newText] inserted text, and how many
+  // code units: what is left of [newText] once the start and end it shares
+  // with [oldText] are taken away.
+  static (int, int) _insertedRange(String oldText, String newText) {
     int prefix = 0;
     while (prefix < oldText.length &&
         prefix < newText.length &&
@@ -785,6 +969,24 @@ class _NumberTextInputFormatter extends TextInputFormatter {
             newText.codeUnitAt(newText.length - 1 - suffix)) {
       suffix++;
     }
-    return newText.length - prefix - suffix;
+    return (prefix, newText.length - prefix - suffix);
   }
+}
+
+// [number] (an optional "-", digits, and an optional "." and decimals) with
+// commas between the thousands of its whole part: "-1234567.5" gives
+// "-1,234,567.5".
+String _groupThousands(String number) {
+  final int sign = number.startsWith('-') ? 1 : 0;
+  int end = number.indexOf('.');
+  if (end == -1) end = number.length;
+  final String whole = number.substring(sign, end);
+  if (whole.length <= 3) return number;
+  final StringBuffer buffer = StringBuffer(number.substring(0, sign));
+  for (int i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 == 0) buffer.write(',');
+    buffer.writeCharCode(whole.codeUnitAt(i));
+  }
+  buffer.write(number.substring(end));
+  return buffer.toString();
 }

@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -121,6 +119,14 @@ class _RequestListViewState extends State<RequestListView> {
     });
   }
 
+  /// Pull to refresh: reloads the list (from an error too) while the
+  /// spinner shows under the search field.
+  Future<void> _refresh() async {
+    _loadTimer?.cancel();
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (mounted) setState(() => _state = RequestListState.loaded);
+  }
+
   void _clearAll() {
     _search.clear();
     setState(() {
@@ -176,7 +182,7 @@ class _RequestListViewState extends State<RequestListView> {
             onChanged: (period) => setPanelState(() => draft.period = period),
           ),
         ],
-        applyLabel: Text(l10n.patternFilterApply(_results(draft).length)),
+        resultCount: _results(draft).length,
         onApply: () {
           setState(() => _filters = draft);
           Navigator.pop(context);
@@ -218,28 +224,33 @@ class _RequestListViewState extends State<RequestListView> {
     final bool ready = _state == RequestListState.loaded;
     return SDGAPageBody(
       maxWidth: SDGAPageBody.wideWidth,
-      children: [
-        SDGATextField(
-          controller: _search,
-          enabled: ready,
-          textInputAction: TextInputAction.search,
-          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          decoration: SDGAInputDecoration(
-            label: SDGALabel(l10n.patternSearchRequestsLabel),
-            hintText: l10n.patternSearchRequestsHint,
-            prefixIcon: const Icon(SDGAIconsStroke.search01),
-            suffixIcon: _search.text.isEmpty
-                ? null
-                : SDGAButton.icon(
-                    style: SDGAButtonStyle.transparent,
-                    size: SDGAWidgetSize.small,
-                    tooltip: l10n.patternClearSearch,
-                    icon: const Icon(SDGAIconsStroke.cancel01),
-                    onPressed: _search.clear,
-                  ),
-          ),
+      // The search stays on screen while the results scroll.
+      header: SDGATextField(
+        controller: _search,
+        enabled: ready,
+        textInputAction: TextInputAction.search,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        decoration: SDGAInputDecoration(
+          label: SDGALabel(l10n.patternSearchRequestsLabel),
+          hintText: l10n.patternSearchRequestsHint,
+          prefixIcon: const Icon(SDGAIconsStroke.search01),
+          suffixIcon: _search.text.isEmpty
+              ? null
+              : SDGAButton.icon(
+                  style: SDGAButtonStyle.transparent,
+                  size: SDGAWidgetSize.small,
+                  tooltip: l10n.patternClearSearch,
+                  icon: const Icon(SDGAIconsStroke.cancel01),
+                  onPressed: _search.clear,
+                ),
         ),
-        const SizedBox(height: SDGANumbers.spacingXL),
+      ),
+      padding: SDGAPageBody.defaultPadding(context)
+          .copyWith(top: SDGANumbers.spacingXL),
+      // On the body, not around it: the spinner shows under the search.
+      onRefresh: _refresh,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
         SDGAContentSwitcher<RequestScope>(
           items: RequestScope.values,
           selectedItem: _scope,
@@ -261,24 +272,17 @@ class _RequestListViewState extends State<RequestListView> {
             ),
           ),
           appliedFilters: _appliedFilters(),
+          // Announced when a search or filter changes the count.
+          resultCount: ready ? _results(_filters).length : null,
         ),
         const SizedBox(height: SDGANumbers.spacing3XL),
         ...switch (_state) {
           RequestListState.loading => [const _RequestListSkeleton()],
           // Nothing loaded: the whole list area says so, with a retry.
           RequestListState.error => [
-            SDGAEmptyState(
-              icon: const Icon(SDGAIconsStroke.wifiDisconnected01),
+            SDGAEmptyState.error(
               title: Text(l10n.patternLoadErrorTitle),
-              description: Text(l10n.patternLoadErrorMessage),
-              actions: [
-                SDGAButton(
-                  style: SDGAButtonStyle.secondary,
-                  leadingIcon: const Icon(SDGAIconsStroke.refresh),
-                  onPressed: _retry,
-                  child: Text(l10n.patternTryAgain),
-                ),
-              ],
+              onRetry: _retry,
             ),
           ],
           RequestListState.empty => [
@@ -304,20 +308,8 @@ class _RequestListViewState extends State<RequestListView> {
 
   List<Widget> _buildResults(BuildContext context) {
     final l10n = context.l10n;
-    final colors = SDGAColorScheme.of(context);
     final results = _results(_filters);
     return [
-      // Announced when a search or filter changes the count.
-      Semantics(
-        liveRegion: true,
-        child: Text(
-          l10n.patternRequestCount(results.length),
-          style: SDGATextStyles.textSmallMedium.copyWith(
-            color: colors.texts.secondaryParagraph,
-          ),
-        ),
-      ),
-      const SizedBox(height: SDGANumbers.spacingLG),
       if (results.isEmpty)
         SDGAEmptyState(
           icon: const Icon(SDGAIconsStroke.fileSearch),

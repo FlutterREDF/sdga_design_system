@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -61,7 +59,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: l10n.patternRequestCancelled,
     );
   }
@@ -72,7 +69,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     showPatternToast(
       context,
       type: SDGAAlertType.success,
-      icon: SDGAIconsStroke.checkmarkCircle02,
       title: l10n.patternUploaded,
       message: l10n.patternUploadedMessage,
     );
@@ -92,7 +88,8 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     final l10n = context.l10n;
     final colors = SDGAColorScheme.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final String submitted = localizations.formatMediumDate(_request.submitted);
+    final String submitted = const SDGAGregorianCalendarDelegate()
+        .formatMediumDate(_request.submitted, localizations);
     final Widget? alert = _buildAlert(context);
     return SDGAScaffold(
       appBar: SDGAAppBar(
@@ -122,8 +119,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
             alert,
           ],
           const SizedBox(height: SDGANumbers.spacing4XL),
-          SectionTitle(l10n.patternProgress),
-          const SizedBox(height: SDGANumbers.spacingXL),
+          SDGASectionHeading(title: Text(l10n.patternProgress)),
           _Timeline(status: _status, submitted: submitted),
           const SizedBox(height: SDGANumbers.spacing4XL),
           SDGACard(
@@ -163,8 +159,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
             ),
           ),
           const SizedBox(height: SDGANumbers.spacing4XL),
-          SectionTitle(l10n.patternAttachments),
-          const SizedBox(height: SDGANumbers.spacingMD),
+          SDGASectionHeading(title: Text(l10n.patternAttachments)),
           for (final (name, size) in [
             ('national-id.pdf', l10n.patternFileSizeKB('240')),
             ('site-plan.pdf', l10n.patternFileSizeMB('1.2')),
@@ -207,7 +202,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       RequestStatus.inReview => null,
       RequestStatus.actionRequired => SDGAInlineAlert(
         type: SDGAAlertType.warning,
-        icon: const Icon(SDGAIconsStroke.alert02),
         title: Text(l10n.patternActionTitle),
         helperText: Text(l10n.patternActionMessage),
         actions: [
@@ -222,7 +216,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       ),
       RequestStatus.completed => SDGAInlineAlert(
         type: SDGAAlertType.success,
-        icon: const Icon(SDGAIconsStroke.checkmarkCircle02),
         title: Text(l10n.patternCompletedTitle),
         helperText: Text(l10n.patternCompletedMessage),
         actions: [
@@ -237,7 +230,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       ),
       RequestStatus.rejected => SDGAInlineAlert(
         type: SDGAAlertType.error,
-        icon: const Icon(SDGAIconsStroke.cancelCircle),
         title: Text(l10n.patternRejectedTitle),
         helperText: Text(l10n.patternRejectedMessage),
         actions: [
@@ -254,7 +246,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
         ],
       ),
       RequestStatus.cancelled => SDGAInlineAlert(
-        icon: const Icon(SDGAIconsStroke.informationCircle),
         title: Text(l10n.patternCancelledTitle),
         helperText: Text(l10n.patternCancelledMessage),
       ),

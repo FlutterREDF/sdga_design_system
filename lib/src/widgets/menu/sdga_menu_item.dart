@@ -117,7 +117,7 @@ class SDGAMenuItem extends StatelessWidget {
   /// label and, when this is not null, this selected state.
   final bool? selected;
 
-  /// {@macro flutter.material.inkwell.onFocusChange}
+  /// {@macro cupertino_ui.inkwell.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -126,7 +126,7 @@ class SDGAMenuItem extends StatelessWidget {
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
 
-  /// {@macro flutter.material.ListTile.enableFeedback}
+  /// {@macro material_ui.ListTile.enableFeedback}
   ///
   /// See also:
   ///

@@ -1,9 +1,7 @@
 // ignore_for_file: public_member_api_docs
 
 import 'package:flutter/foundation.dart' show listEquals;
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// Represents the comprehensive color scheme for the SDGA design system.
@@ -33,12 +31,10 @@ class SDGAColorScheme {
     required this.texts,
     required this.tooltips,
     required this.isDark,
-    ChipColorScheme? chips,
-    ProgressBarColorScheme? progressBars,
-    RadialStepperColorScheme? radialSteppers,
-  }) : _chips = chips,
-       _progressBars = progressBars,
-       _radialSteppers = radialSteppers;
+    this._chips,
+    this._progressBars,
+    this._radialSteppers,
+  });
 
   /// Color scheme for alpha (transparency) values.
   final AlphaColorScheme alphas;
@@ -274,9 +270,9 @@ class SDGAColorScheme {
           'extension to your ThemeData and that the context you\'re using is '
           'within the appropriate widget hierarchy.\n'
           'You can use applySDGATheme() method on your ThemeData to apply it.\n'
-          'On Flutter 3.50 and later, use MaterialApp, Theme and ThemeData from '
-          'package:flutter/material.dart, not package:material_ui: its classes '
-          'are different types, so this package cannot see their theme.\n'
+          'Use MaterialApp, Theme and ThemeData from package:material_ui, not '
+          'package:flutter/material.dart: its classes are different types, so '
+          'this package cannot see their theme.\n'
           'The context used was:\n'
           '  $context',
         );

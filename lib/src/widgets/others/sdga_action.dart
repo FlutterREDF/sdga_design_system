@@ -1,12 +1,10 @@
-// Derived from Flutter 3.50.3: `InkResponse`
-// (packages/flutter/lib/src/material/ink_well.dart).
+// Derived from material_ui 1.14.0: `InkResponse`
+// (lib/src/ink_well.dart).
 
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 const Duration _kActivationDuration = Duration(milliseconds: 20);
@@ -42,6 +40,9 @@ class SDGAAction extends StatefulWidget {
     this.onSecondaryTapUp,
     this.onSecondaryTapDown,
     this.onSecondaryTapCancel,
+    this.onTertiaryTapUp,
+    this.onTertiaryTapDown,
+    this.onTertiaryTapCancel,
     this.onHighlightChanged,
     this.onHover,
     this.borderRadius,
@@ -102,6 +103,18 @@ class SDGAAction extends StatefulWidget {
   /// Called when the user cancels a secondary button tap that was started on
   /// this action.
   final GestureTapCallback? onSecondaryTapCancel;
+
+  /// Called when the user taps down on this action with a tertiary button
+  /// (typically the middle mouse button).
+  final GestureTapDownCallback? onTertiaryTapDown;
+
+  /// Called when the user releases a tertiary button tap that was started on
+  /// this action.
+  final GestureTapUpCallback? onTertiaryTapUp;
+
+  /// Called when the user cancels a tertiary button tap that was started on
+  /// this action.
+  final GestureTapCancelCallback? onTertiaryTapCancel;
 
   /// Called when this action either becomes highlighted or stops
   /// being highlighted.
@@ -175,7 +188,7 @@ class SDGAAction extends StatefulWidget {
   /// duplication of information.
   final bool excludeFromSemantics;
 
-  /// {@macro flutter.material.inkwell.onFocusChange}
+  /// {@macro cupertino_ui.inkwell.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
   /// {@macro flutter.widgets.Focus.autofocus}
@@ -203,7 +216,7 @@ class SDGAAction extends StatefulWidget {
   /// If this property is null, [WidgetStateMouseCursor.clickable] will be used.
   final MouseCursor? mouseCursor;
 
-  /// {@macro flutter.material.inkwell.statesController}
+  /// {@macro material_ui.inkwell.statesController}
   final WidgetStatesController? statesController;
 
   /// The animation duration for the colors and borders when the [statesController]
@@ -341,6 +354,23 @@ class _SDGAActionState extends State<SDGAAction> {
     widget.onSecondaryTapUp?.call(details);
   }
 
+  void _handleTertiaryTapDown(TapDownDetails details) {
+    _handleAnyTapDown(details);
+    widget.onTertiaryTapDown?.call(details);
+  }
+
+  void _handleTertiaryTapUp(TapUpDetails details) {
+    _updatePressed(false);
+    widget.onHighlightChanged?.call(false);
+    widget.onTertiaryTapUp?.call(details);
+  }
+
+  void _handleTertiaryTapCancel() {
+    widget.onTertiaryTapCancel?.call();
+    widget.onHighlightChanged?.call(false);
+    _updatePressed(false);
+  }
+
   void _handleTap() {
     _updatePressed(false);
     widget.onHighlightChanged?.call(false);
@@ -383,7 +413,9 @@ class _SDGAActionState extends State<SDGAAction> {
   }
 
   bool _isWidgetEnabled(SDGAAction widget) {
-    return _primaryButtonEnabled(widget) || _secondaryButtonEnabled(widget);
+    return _primaryButtonEnabled(widget) ||
+        _secondaryButtonEnabled(widget) ||
+        _tertiaryButtonEnabled(widget);
   }
 
   bool _primaryButtonEnabled(SDGAAction widget) {
@@ -400,9 +432,14 @@ class _SDGAActionState extends State<SDGAAction> {
         widget.onSecondaryTapDown != null;
   }
 
+  bool _tertiaryButtonEnabled(SDGAAction widget) {
+    return widget.onTertiaryTapUp != null || widget.onTertiaryTapDown != null;
+  }
+
   bool get enabled => _isWidgetEnabled(widget);
   bool get _primaryEnabled => _primaryButtonEnabled(widget);
   bool get _secondaryEnabled => _secondaryButtonEnabled(widget);
+  bool get _tertiaryEnabled => _tertiaryButtonEnabled(widget);
 
   void _handleMouseEnter(PointerEnterEvent event) {
     _hovering = true;
@@ -507,6 +544,13 @@ class _SDGAActionState extends State<SDGAAction> {
                 onSecondaryTap: _secondaryEnabled ? _handleSecondaryTap : null,
                 onSecondaryTapCancel: _secondaryEnabled
                     ? _handleSecondaryTapCancel
+                    : null,
+                onTertiaryTapDown: _tertiaryEnabled
+                    ? _handleTertiaryTapDown
+                    : null,
+                onTertiaryTapUp: _tertiaryEnabled ? _handleTertiaryTapUp : null,
+                onTertiaryTapCancel: _tertiaryEnabled
+                    ? _handleTertiaryTapCancel
                     : null,
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,

@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -18,6 +16,7 @@ class _DescriptionListPageState
   bool _dividers = true;
   bool _icons = false;
   bool _inCard = true;
+  bool _dense = false;
 
   // The list can be taller than the pane.
   @override
@@ -30,6 +29,7 @@ class _DescriptionListPageState
     final Widget list = SDGADescriptionList(
       layout: _layout,
       dividers: _dividers,
+      dense: _dense,
       children: [
         SDGADescriptionItem.text(
           icon: icon(SDGAIconsStroke.fileValidation),
@@ -114,6 +114,11 @@ class _DescriptionListPageState
         title: l10n.propDividers,
         value: _dividers,
         onChanged: (v) => setState(() => _dividers = v),
+      ),
+      buildSwitchProperty(
+        title: l10n.propDense,
+        value: _dense,
+        onChanged: (v) => setState(() => _dense = v),
       ),
       buildSwitchProperty(
         title: l10n.propIcon,

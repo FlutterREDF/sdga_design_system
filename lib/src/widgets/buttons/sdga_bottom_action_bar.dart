@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Scrollbar;
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/shared/max_width_box.dart';
 
 /// The main actions of a screen, side by side, or stacked with the primary
 /// action on top when they don't fit side by side.
@@ -76,15 +78,70 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 /// Give it one or two actions, three at most. Destructive actions don't
 /// belong in it: put them last in the content, after a confirmation.
+///
+/// ## Content above the actions
+///
+/// [header] is shown above the actions, inside the same padding and
+/// [maxWidth], 16 above them (`SDGANumbers.spacingXL`). The fixed bar's
+/// background, top border and home-indicator clearance wrap both. Use it
+/// for what must be done right before the actions, such as an "I reviewed
+/// the offer" checkbox above Reject and Accept.
+///
+/// Prefer an [SDGACheckboxFormField] whose validator requires the box to
+/// be checked, with the bar under the same [Form] as the screen, over an
+/// Accept button that is disabled until the box is checked: a disabled
+/// button doesn't say why it can't be pressed, while the validator's error
+/// shows under the checkbox, inside the bar, right above the button.
+///
+/// ```dart
+/// Form(
+///   key: _formKey,
+///   child: SDGAScaffold(
+///     appBar: SDGAAppBar(title: const Text('Offer details')),
+///     body: const OfferDetails(),
+///     bottomNavigationBar: SDGABottomActionBar(
+///       header: SDGACheckboxFormField(
+///         labelText: 'I reviewed the offer',
+///         validator: (bool? value) =>
+///             value == true ? null : 'Confirm that you reviewed the offer',
+///       ),
+///       children: [
+///         SDGAButton(
+///           style: SDGAButtonStyle.secondaryOutline,
+///           onPressed: _reject,
+///           child: const Text('Reject'),
+///         ),
+///         SDGAButton(
+///           onPressed: () {
+///             if (_formKey.currentState!.validate()) _accept();
+///           },
+///           child: const Text('Accept'),
+///         ),
+///       ],
+///     ),
+///   ),
+/// )
+/// ```
+///
+/// Keep the header short (a checkbox, a line of text): on a phone the fixed
+/// bar takes its height from the screen the content scrolls in. A longer
+/// header, such as a three-line agreement with a policy link, or a short one
+/// with large text, is limited to [headerMaxHeight] (by default a quarter of
+/// the screen height in the fixed bar) and scrolls on its own, so the
+/// actions stay on the screen. Better still, leave the policy text and its
+/// link in the content and keep only the checkbox in the bar.
 class SDGABottomActionBar extends StatelessWidget {
   /// Creates a bar fixed to the bottom of the screen, for
   /// `SDGAScaffold.bottomNavigationBar`.
   const SDGABottomActionBar({
     super.key,
     required this.children,
+    this.header,
+    this.headerMaxHeight,
     this.maxWidth = 720,
     this.padding,
-  }) : _inline = false;
+  }) : assert(headerMaxHeight == null || headerMaxHeight > 0),
+       _inline = false;
 
   /// Creates the actions at the end of the content, for a
   /// `SliverFillRemaining(hasScrollBody: false)` after it.
@@ -99,13 +156,44 @@ class SDGABottomActionBar extends StatelessWidget {
   const SDGABottomActionBar.inline({
     super.key,
     required this.children,
+    this.header,
+    this.headerMaxHeight,
     this.maxWidth = 480,
     this.padding,
-  }) : _inline = true;
+  }) : assert(headerMaxHeight == null || headerMaxHeight > 0),
+       _inline = true;
 
   /// The actions, usually [SDGAButton]s, in reading order with the primary
   /// action last.
   final List<Widget> children;
+
+  /// Shown above [children], e.g. an agreement checkbox.
+  ///
+  /// It may be as wide as the actions (at most [maxWidth], inside [padding]),
+  /// starts at the start edge, comes before the actions in reading and
+  /// focus order, and has 16 (`SDGANumbers.spacingXL`) between it and them.
+  /// See "Content above the actions" above.
+  final Widget? header;
+
+  /// The most height the [header] takes; a taller header scrolls on its
+  /// own, with a scrollbar, inside that height.
+  ///
+  /// Defaults to a quarter of the screen height
+  /// ([defaultHeaderMaxHeightFraction] of [MediaQueryData.size]) for the
+  /// fixed bar, so that the actions stay visible on a short phone, in
+  /// landscape and with large text, and to no limit for
+  /// [SDGABottomActionBar.inline], which scrolls with the content. Pass
+  /// [double.infinity] for no limit.
+  ///
+  /// The checkbox of a header that scrolls is still focused and validated
+  /// as usual; focusing it scrolls it into view.
+  ///
+  /// Since 2.0.0.
+  final double? headerMaxHeight;
+
+  /// The part of the screen height the [header] of the fixed bar takes at
+  /// most when [headerMaxHeight] is null: a quarter.
+  static const double defaultHeaderMaxHeightFraction = 0.25;
 
   /// The maximum width of the actions, centred in the available width.
   ///
@@ -127,7 +215,7 @@ class SDGABottomActionBar extends StatelessWidget {
 
   /// Below this window width the bar uses its phone layout (the DGA "Small"
   /// breakpoint).
-  static const double compactBreakpoint = 600;
+  static const double compactBreakpoint = SDGABreakpoints.medium;
 
   @override
   Widget build(BuildContext context) {
@@ -135,13 +223,37 @@ class SDGABottomActionBar extends StatelessWidget {
     final double side = compact
         ? SDGANumbers.spacingXL
         : SDGANumbers.spacing4XL;
-    final Widget actions = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: _SDGAActionLayout(
-        spacing: SDGANumbers.spacingLG,
-        runSpacing: SDGANumbers.spacingMD,
-        children: children,
-      ),
+    final Widget layout = _SDGAActionLayout(
+      spacing: SDGANumbers.spacingLG,
+      runSpacing: SDGANumbers.spacingMD,
+      children: children,
+    );
+    // Measures the intrinsic height (a SliverFillRemaining sizes an inline
+    // bar from it) at most maxWidth wide, as it is laid out.
+    final Widget actions = MaxWidthBox(
+      maxWidth: maxWidth,
+      child: header == null
+          ? layout
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SDGABottomActionBarHeader(
+                  maxHeight:
+                      headerMaxHeight ??
+                      (_inline
+                          ? double.infinity
+                          : MediaQuery.sizeOf(context).height *
+                                defaultHeaderMaxHeightFraction),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: header,
+                  ),
+                ),
+                const SizedBox(height: SDGANumbers.spacingXL),
+                layout,
+              ],
+            ),
     );
 
     if (_inline) {
@@ -182,6 +294,52 @@ class SDGABottomActionBar extends StatelessWidget {
                 vertical: SDGANumbers.spacingLG,
               ),
           child: Center(heightFactor: 1, child: actions),
+        ),
+      ),
+    );
+  }
+}
+
+/// The header of an [SDGABottomActionBar]: at most [maxHeight] tall, and
+/// scrolling with a scrollbar when it is taller.
+class _SDGABottomActionBarHeader extends StatefulWidget {
+  const _SDGABottomActionBarHeader({
+    required this.maxHeight,
+    required this.child,
+  });
+
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  State<_SDGABottomActionBarHeader> createState() =>
+      _SDGABottomActionBarHeaderState();
+}
+
+class _SDGABottomActionBarHeaderState
+    extends State<_SDGABottomActionBarHeader> {
+  // Its own controller, so that the header doesn't take the
+  // PrimaryScrollController of the screen's content.
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.maxHeight == double.infinity) return widget.child;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: widget.maxHeight),
+      child: Scrollbar(
+        controller: _controller,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _controller,
+          primary: false,
+          child: widget.child,
         ),
       ),
     );
@@ -235,12 +393,10 @@ class _RenderSDGAActionLayout extends RenderBox
           _SDGAActionLayoutParentData
         > {
   _RenderSDGAActionLayout({
-    required double spacing,
-    required double runSpacing,
-    required TextDirection textDirection,
-  }) : _spacing = spacing,
-       _runSpacing = runSpacing,
-       _textDirection = textDirection;
+    required this._spacing,
+    required this._runSpacing,
+    required this._textDirection,
+  });
 
   double get spacing => _spacing;
   double _spacing;

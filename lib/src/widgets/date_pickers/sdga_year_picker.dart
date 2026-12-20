@@ -1,13 +1,11 @@
-// Derived from Flutter 3.50.3: `YearPicker`
-// (packages/flutter/lib/src/material/calendar_date_picker.dart).
+// Derived from material_ui 1.14.0: `YearPicker`
+// (lib/src/calendar_date_picker.dart).
 
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
 
 const int _yearPickerColumnCount = 3;
@@ -69,7 +67,7 @@ class SDGAYearPicker extends StatefulWidget {
     required this.selectedDate,
     required this.onChanged,
     this.dragStartBehavior = DragStartBehavior.start,
-    this.calendarDelegate = const GregorianCalendarDelegate(),
+    this.calendarDelegate = const SDGAGregorianCalendarDelegate(),
   }) : assert(!firstDate.isAfter(lastDate)),
        currentDate = calendarDelegate.dateOnly(
          currentDate ?? calendarDelegate.now(),
@@ -117,7 +115,11 @@ class SDGAYearPicker extends StatefulWidget {
 
   /// The calendar system to use for year formatting and calculation.
   ///
-  /// Defaults to [GregorianCalendarDelegate]. Use [HijriCalendarDelegate]
+  /// Defaults to [SDGAGregorianCalendarDelegate], which writes Western
+  /// digits (`0`-`9`) whatever the locale; pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits. Flutter's own `GregorianCalendarDelegate()` is replaced
+  /// by the default. Use [HijriCalendarDelegate]
   /// or other implementations for alternative calendar systems.
   final CalendarDelegate<DateTime> calendarDelegate;
 
@@ -237,7 +239,8 @@ class _SDGAYearPickerState extends State<SDGAYearPicker> {
           enabled: !isDisabled,
           button: true,
           child: Text(
-            widget.calendarDelegate.formatYear(year, localizations),
+            SDGAGregorianCalendarDelegate.resolve(widget.calendarDelegate)
+                .formatYear(year, localizations),
             style: itemStyle,
           ),
         ),
@@ -280,9 +283,9 @@ class _YearPickerGridDelegate extends SliverGridDelegate {
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final double textScaleFactor =
-        MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: 3.0).scale(_fontSizeToScale) /
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: 3.0)
+            .scale(_fontSizeToScale) /
         _fontSizeToScale;
     final int scaledYearPickerColumnCount = textScaleFactor > 1.65
         ? _yearPickerColumnCount - 1

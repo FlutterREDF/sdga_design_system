@@ -49,4 +49,23 @@ void main() {
     }
     expect(value.text, '1023');
   });
+
+  group('convert', () {
+    test('converts digits and the decimal separator like the formatter', () {
+      expect(SDGAWesternDigitsFormatter.convert('٠١٢٣٤٥٦٧٨٩'), '0123456789');
+      expect(SDGAWesternDigitsFormatter.convert('۰۱۲۳۴۵۶۷۸۹'), '0123456789');
+      expect(SDGAWesternDigitsFormatter.convert('０１２'), '012');
+      expect(SDGAWesternDigitsFormatter.convert('١٢٣٫٥'), '123.5');
+      for (final String text in ['رقم ١٢ و ۳٫۴', '١٬٢٣٤', 'abc 42']) {
+        expect(SDGAWesternDigitsFormatter.convert(text), _format(text).text);
+      }
+    });
+
+    test('keeps everything else, including the thousands separator', () {
+      expect(SDGAWesternDigitsFormatter.convert(''), '');
+      expect(SDGAWesternDigitsFormatter.convert('abc 42'), 'abc 42');
+      expect(SDGAWesternDigitsFormatter.convert('١٬٢٣٤'), '1٬234');
+      expect(SDGAWesternDigitsFormatter.convert('رقم ١٢'), 'رقم 12');
+    });
+  });
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,11 +61,15 @@ class _RangeHost extends StatefulWidget {
     this.initial = const RangeValues(20, 70),
     this.divisions,
     this.log,
+    this.events,
   });
 
   final RangeValues initial;
   final int? divisions;
   final List<RangeValues>? log;
+
+  /// 'start', 'changed' and 'end' with the values, in call order.
+  final List<String>? events;
 
   @override
   State<_RangeHost> createState() => _RangeHostState();
@@ -84,8 +88,15 @@ class _RangeHostState extends State<_RangeHost> {
       values: _values,
       onChanged: (v) {
         widget.log?.add(v);
+        widget.events?.add('changed ${v.start}-${v.end}');
         setState(() => _values = v);
       },
+      onChangeStart: widget.events == null
+          ? null
+          : (v) => widget.events!.add('start ${v.start}-${v.end}'),
+      onChangeEnd: widget.events == null
+          ? null
+          : (v) => widget.events!.add('end ${v.start}-${v.end}'),
     );
   }
 }
@@ -685,6 +696,54 @@ void main() {
       });
     }
 
+    testWidgets('a keyboard edit calls onChangeStart and onChangeEnd', (
+      tester,
+    ) async {
+      final events = <String>[];
+      await _pump(tester, _RangeHost(divisions: 10, events: events));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(events, ['start 20.0-70.0', 'changed 30.0-70.0', 'end 30.0-70.0']);
+    });
+
+    testWidgets('a drag calls onChangeStart and onChangeEnd once', (
+      tester,
+    ) async {
+      final events = <String>[];
+      await _pump(tester, _RangeHost(events: events));
+      final double y = tester.getCenter(_rangeSlider).dy;
+      final TestGesture gesture = await tester.startGesture(
+        Offset(_xAt(tester, _rangeSlider, 0.7), y),
+      );
+      await gesture.moveTo(Offset(_xAt(tester, _rangeSlider, 0.8), y));
+      await gesture.moveTo(Offset(_xAt(tester, _rangeSlider, 0.9), y));
+      await gesture.up();
+      await tester.pump();
+      expect(events.where((e) => e.startsWith('start')), hasLength(1));
+      expect(events.where((e) => e.startsWith('end')), hasLength(1));
+      expect(events.first, startsWith('start'));
+      expect(events.last, startsWith('end'));
+    });
+
+    testWidgets('in directional navigation, arrows move focus until Enter', (
+      tester,
+    ) async {
+      final log = <RangeValues>[];
+      await _pump(
+        tester,
+        _RangeHost(log: log, divisions: 10),
+        mediaQuery: (m) =>
+            m.copyWith(navigationMode: NavigationMode.directional),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(log, isEmpty);
+    });
+
     testWidgets('arrow keys stop the thumbs where they meet', (tester) async {
       final log = <RangeValues>[];
       await _pump(
@@ -775,9 +834,10 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, const _RangeHost());
       expect(find.bySemanticsLabel('Price'), findsOneWidget);
-      final values = allSemanticsNodes(
-        tester,
-      ).where((n) => n.flagsCollection.isSlider).map((n) => n.value).toList();
+      final values = allSemanticsNodes(tester)
+          .where((n) => n.flagsCollection.isSlider)
+          .map((n) => n.value)
+          .toList();
       expect(values, ['20', '70']);
       handle.dispose();
     });

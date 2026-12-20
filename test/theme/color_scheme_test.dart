@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -68,20 +68,14 @@ void main() {
     },
   );
 
-  reviewTest(
-    'Foundations F3: dark links.disabled is less prominent than an enabled link',
-    () {
-      final bg = dark.backgrounds.white;
-      expect(
-        dark.links.disabled.toARGB32(),
-        isNot(SDGAColors.white.toARGB32()),
-      );
-      expect(
-        contrast(dark.links.disabled, bg),
-        lessThan(contrast(dark.links.neutral, bg)),
-      );
-    },
-  );
+  reviewTest('Foundations F3: dark links.disabled is less prominent than an enabled link', () {
+    final bg = dark.backgrounds.white;
+    expect(dark.links.disabled.toARGB32(), isNot(SDGAColors.white.toARGB32()));
+    expect(
+      contrast(dark.links.disabled, bg),
+      lessThan(contrast(dark.links.neutral, bg)),
+    );
+  });
 
   reviewTest(
     'Foundations F8: dark globals.iconDefaultOnColorDisabled is translucent',
@@ -123,23 +117,20 @@ void main() {
     },
   );
 
-  reviewTest(
-    'Foundations F11: dark stepper and borders.primaryLight use the brand palette',
-    () {
-      expect(
-        dark.steppers.buttonCompleted,
-        isInSwatch(SDGAColors.primary, 'primary'),
-      );
-      expect(
-        dark.steppers.buttonCurrent,
-        isInSwatch(SDGAColors.primary, 'primary'),
-      );
-      expect(
-        dark.borders.primaryLight,
-        isInSwatch(SDGAColors.primary, 'primary'),
-      );
-    },
-  );
+  reviewTest('Foundations F11: dark stepper and borders.primaryLight use the brand palette', () {
+    expect(
+      dark.steppers.buttonCompleted,
+      isInSwatch(SDGAColors.primary, 'primary'),
+    );
+    expect(
+      dark.steppers.buttonCurrent,
+      isInSwatch(SDGAColors.primary, 'primary'),
+    );
+    expect(
+      dark.borders.primaryLight,
+      isInSwatch(SDGAColors.primary, 'primary'),
+    );
+  });
 
   test('dark tables.boarderRowSelectedHovered is a dark neutral, like its row '
       'siblings', () {

@@ -1,12 +1,10 @@
-// Derived from Flutter 3.50.3: `SimpleDialog`
-// (packages/flutter/lib/src/material/dialog.dart).
+// Derived from material_ui 1.14.0: `SimpleDialog`
+// (lib/src/dialog.dart).
 
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 double _scalePadding(double textScaleFactor) {
@@ -262,16 +260,11 @@ class SDGAContentDialog extends StatelessWidget {
           PositionedDirectional(
             end: 12,
             top: 0,
-            child: SDGATooltip(
-              body: Text(MaterialLocalizations.of(context).closeButtonTooltip),
-              semanticMessage: MaterialLocalizations.of(
-                context,
-              ).closeButtonTooltip,
-              child: SDGAButton.close(
-                removeBackground: true,
-                size: SDGACloseButtonSize.medium,
-                onPressed: () => Navigator.pop(context),
-              ),
+            child: SDGAButton.close(
+              removeBackground: true,
+              size: SDGACloseButtonSize.medium,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.pop(context),
             ),
           ),
         ],

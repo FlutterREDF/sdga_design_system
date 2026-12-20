@@ -95,4 +95,134 @@ void main() {
       },
     );
   });
+
+  group('HijriDateFormat.parse (2.0.0)', () {
+    String h(HijriDateTime d) => '${d.hYear}/${d.hMonth}/${d.hDay}';
+    final HijriDateTime d = HijriDateTime.fromHijri(1446, 8, 15);
+
+    test('reads back what format writes', () {
+      for (final String locale in ['en', 'ar']) {
+        for (final String pattern in [
+          'dd/MM/yyyy',
+          'yyyy-MM-dd',
+          'd MMMM y',
+          'EEEE d MMMM y',
+          'MMM d, y',
+          'd MMMMM y',
+          'yyyyMMdd',
+          'ddMMyyyy',
+          'D y',
+          "d 'of' MMMM y G",
+          'QQQ d/M/y',
+        ]) {
+          final HijriDateFormat format = HijriDateFormat(pattern, locale);
+          final String text = format.format(d);
+          final HijriDateTime? parsed = format.tryParse(text);
+          // Narrow month initials repeat: they read the first month with
+          // that initial.
+          if (pattern.contains('MMMMM')) {
+            expect(parsed, isNotNull, reason: '$pattern $locale "$text"');
+            continue;
+          }
+          expect(
+            parsed == null ? null : h(parsed),
+            '1446/8/15',
+            reason: '$pattern $locale "$text"',
+          );
+        }
+      }
+    });
+
+    test('reads the time fields', () {
+      final DateTime t = HijriDateFormat('dd/MM/yyyy hh:mm:ss.SSS a')
+          .parse('15/08/1446 01:05:09.250 PM')
+          .toDateTime();
+      expect(t, DateTime(2025, 2, 14, 13, 5, 9, 250));
+      expect(HijriDateFormat('d/M/y h a').parse('15/8/1446 12 AM').hour, 0);
+      expect(
+        HijriDateFormat('d/M/y h a', 'ar').parse('15/8/1446 12 م').hour,
+        12,
+      );
+      expect(HijriDateFormat('d/M/y k').parse('15/8/1446 24').hour, 0);
+      expect(HijriDateFormat('d/M/y H').parse('15/8/1446 23').hour, 23);
+    });
+
+    test('Z reads an offset and gives UTC', () {
+      final HijriDateTime z = HijriDateFormat('yyyy-MM-dd HH:mm Z')
+          .parse('1446-08-15 13:00 +0300');
+      expect(z.isUtc, isTrue);
+      expect(z.toDateTime(), DateTime.utc(2025, 2, 14, 10));
+    });
+
+    test('utc and parseUtc', () {
+      final HijriDateFormat format = HijriDateFormat('dd/MM/yyyy');
+      expect(format.parse('15/08/1446').isUtc, isFalse);
+      expect(format.parse('15/08/1446', true).isUtc, isTrue);
+      expect(
+        format.parseUtc('15/08/1446').toDateTime(),
+        DateTime.utc(2025, 2, 14),
+      );
+    });
+
+    test('accepts Eastern digits and bidi marks', () {
+      final HijriDateFormat format = HijriDateFormat('dd/MM/yyyy', 'ar')
+        ..useNativeDigits = true;
+      expect(h(format.parse(format.format(d))), '1446/8/15');
+      expect(h(HijriDateFormat('dd/MM/yyyy').parse('١٥/٠٨/١٤٤٦')), '1446/8/15');
+      expect(
+        h(HijriDateFormat('dd\u200F/MM\u200F/y').parse('15/08/1446')),
+        '1446/8/15',
+      );
+    });
+
+    test('numbers can have fewer digits than the pattern', () {
+      expect(h(HijriDateFormat('dd/MM/yyyy').parse('5/8/1446')), '1446/8/5');
+    });
+
+    test('yy picks the century near the current Hijri year', () {
+      final int now = HijriDateTime.now().hYear;
+      final int yy = now % 100;
+      expect(
+        HijriDateFormat('dd/MM/yy')
+            .parse('01/01/${'$yy'.padLeft(2, '0')}')
+            .hYear,
+        now,
+      );
+      expect(HijriDateFormat('dd/MM/yyyy').parse('01/01/0046').hYear, 46);
+    });
+
+    test('parse rolls over and ignores trailing text, like DateFormat', () {
+      final HijriDateFormat format = HijriDateFormat('dd/MM/yyyy');
+      // Muharram 1446 has 29 days.
+      expect(h(format.parse('30/01/1446')), '1446/2/1');
+      expect(h(format.parse('15/08/1446 and more')), '1446/8/15');
+    });
+
+    test('parseStrict rejects both', () {
+      final HijriDateFormat format = HijriDateFormat('dd/MM/yyyy');
+      expect(() => format.parseStrict('30/01/1446'), throwsFormatException);
+      expect(() => format.parseStrict('15/13/1446'), throwsFormatException);
+      expect(() => format.parseStrict('15/08/1446 x'), throwsFormatException);
+      expect(format.tryParseStrict('30/01/1446'), isNull);
+      expect(h(format.parseStrict('29/01/1446')), '1446/1/29');
+      expect(
+        () =>
+            HijriDateFormat('dd/MM/yyyy HH:mm').parseStrict('15/08/1446 24:00'),
+        throwsFormatException,
+      );
+    });
+
+    test('throws on text that does not match', () {
+      final HijriDateFormat format = HijriDateFormat('d MMMM y');
+      expect(() => format.parse('15 Ramadhan 1446'), throwsFormatException);
+      expect(() => format.parse('15-Ramadan-1446'), throwsFormatException);
+      expect(format.tryParse(''), isNull);
+      expect(h(format.parse('15 Ramadan 1446')), '1446/9/15');
+    });
+
+    test('a pattern without a date gives 1 January 1970', () {
+      final DateTime t = HijriDateFormat('HH:mm').parse('09:30').toDateTime();
+      expect(t, DateTime(1970, 1, 1, 9, 30));
+    });
+  });
 }

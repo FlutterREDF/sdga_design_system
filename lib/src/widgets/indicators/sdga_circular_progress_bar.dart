@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_progress_ring.dart';
 
@@ -176,8 +174,8 @@ class SDGACircularProgressBar extends StatelessWidget {
   ///
   /// Defaults to the rounded percentage, as for [CircularProgressIndicator].
   /// When [value] is not null, it must be a number from 0 to 100, because
-  /// the bar is announced as a progress bar with that range. A trailing "%"
-  /// is accepted and dropped (Flutter 3.41 rejects it).
+  /// the bar is announced as a progress bar with that range. A percentage
+  /// such as "40%" works too.
   final String? semanticsValue;
 
   @override
@@ -198,8 +196,7 @@ class SDGACircularProgressBar extends StatelessWidget {
       startAngle: -math.pi / 2,
       semanticsLabel: semanticsLabel,
       semanticsValue:
-          _withoutPercentSign(semanticsValue) ??
-          (value == null ? null : '${_percent(value!)}'),
+          semanticsValue ?? (value == null ? null : '${_percent(value!)}'),
     );
 
     // A success or error ring without a value would be announced as 100%,
@@ -384,8 +381,3 @@ class _Metrics {
     }
   }
 }
-
-/// Flutter checks that a progress bar's semantics value is a plain number;
-/// before Flutter 3.50 that check also rejects a trailing "%".
-String? _withoutPercentSign(String? value) =>
-    value?.trim().replaceFirst(RegExp(r'\s*%$'), '');

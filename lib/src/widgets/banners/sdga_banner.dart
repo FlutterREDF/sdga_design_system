@@ -97,7 +97,7 @@ class SDGABanner extends StatelessWidget {
   // On narrow screens (Figma has no mobile variant) the inset is halved,
   // except on the dismiss button's side, which keeps room for it.
   static const double _compactHorizontalPadding = SDGANumbers.spacing3XL;
-  static const double _compactBreakpoint = 600.0;
+  static const double _compactBreakpoint = SDGABreakpoints.medium;
 
   // Figma: the content row's minimum height (a 56 px banner for one line).
   static const double _minContentHeight = 40.0;

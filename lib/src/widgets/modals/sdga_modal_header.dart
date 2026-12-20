@@ -55,8 +55,7 @@ class _ModalHeader
 
 class _RenderModalHeader extends RenderBox
     with SlottedContainerRenderObjectMixin<_HeaderSlot, RenderBox> {
-  _RenderModalHeader({required TextDirection textDirection})
-    : _textDirection = textDirection;
+  _RenderModalHeader({required this._textDirection});
 
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;

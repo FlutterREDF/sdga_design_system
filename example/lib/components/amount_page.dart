@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _AmountSize { small, medium, large }
@@ -17,6 +15,11 @@ class _AmountPageState extends BaseComponentsPageState<AmountPage> {
   num _amount = 3000;
   int? _decimalDigits;
   _AmountSize _size = _AmountSize.large;
+
+  // The amount field's helper text wraps, which the centred stage measures
+  // too short at large text sizes.
+  @override
+  bool get wrapWithFill => false;
 
   TextStyle get _style => switch (_size) {
     _AmountSize.small => SDGATextStyles.textMediumMedium,
@@ -87,6 +90,32 @@ class _AmountPageState extends BaseComponentsPageState<AmountPage> {
             l10n.amountFeeMessage(SDGAAmount.formatWithSymbol(150)),
             style: SDGATextStyles.textMediumRegular.copyWith(
               color: colors.texts.primaryParagraph,
+            ),
+          ),
+          const SizedBox(height: SDGANumbers.spacingMD),
+          // A translated sentence that places the amount itself.
+          SDGAAmount.rich(
+            l10n.amountPayByMessage(
+              '{amount}',
+              SDGADateFormat.compact(DateTime(2026, 12, 31)),
+            ),
+            amounts: {'amount': _amount},
+            decimalDigits: _decimalDigits,
+            style: SDGATextStyles.textMediumRegular.copyWith(
+              color: colors.texts.primaryParagraph,
+            ),
+            amountStyle: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: SDGANumbers.spacing2XL),
+          // An amount field: the sign on the left, grouped thousands.
+          SDGANumberInput.amount(
+            value: _amount < 0 ? null : _amount,
+            onChanged: (num? value) {
+              if (value != null) setState(() => _amount = value);
+            },
+            decoration: SDGAInputDecoration(
+              label: SDGALabel(l10n.amountFieldLabel),
+              helperText: l10n.amountFieldHelper,
             ),
           ),
           const SizedBox(height: SDGANumbers.spacing2XL),

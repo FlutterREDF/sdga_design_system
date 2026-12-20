@@ -1,7 +1,6 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -191,14 +190,13 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
 
   /// [SDGATextField.hintLocales] asks the keyboard to open in a given
   /// language, and [SDGATextField.selectAllOnFocus] selects the whole value
-  /// when the field gains focus.
+  /// when the field gains focus from the keyboard (Tab). A tap or a click
+  /// still puts the caret where it lands, as in a native field.
   ///
   /// The name and email fields have a fixed text direction on purpose (an
   /// Arabic name is always typed RTL, an email LTR), which the note above
   /// them says; their labels follow the app's language.
   Widget _buildKeyboardAndSelection() {
-    final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    const Widget riyal = SDGAInputAffix(child: Text(SDGARiyal.symbol));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,6 +235,12 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
           controller: _amountController,
           selectAllOnFocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          // Arabic-Indic digits become 0-9 first, then only digits and one
+          // decimal point with two places are let through.
+          inputFormatters: [
+            const SDGAWesternDigitsFormatter(),
+            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+          ],
           onTapOutside: (event) =>
               FocusManager.instance.primaryFocus?.unfocus(),
           decoration: SDGAInputDecoration(
@@ -244,10 +248,9 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
             size: _size,
             label: SDGALabel(l10n.amountLabel),
             helperText: l10n.amountHelper,
-            // The Riyal sign stays on the left of the number: the suffix in
-            // Arabic, the prefix in English.
-            prefix: rtl ? null : riyal,
-            suffix: rtl ? riyal : null,
+            // The Riyal sign moves itself to the left of the field in
+            // Arabic too.
+            prefix: const SDGARiyalAffix(),
           ),
         ),
       ],
@@ -308,7 +311,7 @@ class _TextInputPageState extends BaseComponentsPageState<TextInputPage> {
             child: SDGAButton(
               style: SDGAButtonStyle.primaryNeutral,
               size: SDGAWidgetSize.medium,
-              onPressed: () => _formKey.currentState?.validate(),
+              onPressed: () => _formKey.currentState?.validateAndReveal(),
               child: Text(l10n.validate),
             ),
           ),

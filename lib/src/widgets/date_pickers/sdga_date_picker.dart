@@ -1,14 +1,13 @@
-// Derived from Flutter 3.50.3: `DatePickerDialog` and `_DatePickerHeader`
-// (packages/flutter/lib/src/material/date_picker.dart).
+// Derived from material_ui 1.14.0: `DatePickerDialog` and `_DatePickerHeader`
+// (lib/src/date_picker.dart).
 
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show awaitNotRequired;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_design_system/src/widgets/date_pickers/calendar_day_format.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -72,7 +71,11 @@ double _scalePadding(double textScaleFactor) {
 ///
 /// The [firstDate] and [lastDate] define the valid date range. Both parameters
 /// use only the date portion; time fields are ignored. [initialDate] (if provided)
-/// must fall within or equal one of these boundaries.
+/// must fall within or equal one of these boundaries. With
+/// [HijriCalendarDelegate], dates before 1343 or after 1500 AH (outside
+/// 1924–2077) use the arithmetic Islamic calendar and can be a day or two off
+/// the official Umm al-Qura dates, so a Hijri [firstDate] of 1300 AH for a
+/// birth date works but is approximate before 1343.
 ///
 /// ## Entry Modes
 ///
@@ -119,6 +122,7 @@ double _scalePadding(double textScaleFactor) {
 ///  * [SDGACalendarDatePicker], the underlying calendar widget
 ///  * [SDGAInputDatePickerFormField], for date input in forms
 ///  * [HijriCalendarDelegate], for alternative calendar systems
+@awaitNotRequired
 Future<DateTime?> showSDGADatePicker({
   required BuildContext context,
   DateTime? initialDate,
@@ -143,11 +147,13 @@ Future<DateTime?> showSDGADatePicker({
   String? fieldLabelText,
   TextInputType? keyboardType,
   Offset? anchorPoint,
-  final ValueChanged<DatePickerEntryMode>? onDatePickerModeChange,
-  final Icon? switchToInputEntryModeIcon,
-  final Icon? switchToCalendarEntryModeIcon,
-  final CalendarDelegate<DateTime> calendarDelegate =
-      const GregorianCalendarDelegate(),
+  ValueChanged<DatePickerEntryMode>? onDatePickerModeChange,
+  Icon? switchToInputEntryModeIcon,
+  Icon? switchToCalendarEntryModeIcon,
+  SDGACalendarDatePickerDayBuilder? dayBuilder,
+  SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder,
+  CalendarDelegate<DateTime> calendarDelegate =
+      const SDGAGregorianCalendarDelegate(),
 }) async {
   initialDate = initialDate == null
       ? null
@@ -192,6 +198,8 @@ Future<DateTime?> showSDGADatePicker({
     onDatePickerModeChange: onDatePickerModeChange,
     switchToInputEntryModeIcon: switchToInputEntryModeIcon,
     switchToCalendarEntryModeIcon: switchToCalendarEntryModeIcon,
+    dayBuilder: dayBuilder,
+    weekdayBuilder: weekdayBuilder,
     calendarDelegate: calendarDelegate,
   );
 
@@ -290,7 +298,9 @@ class SDGADatePickerDialog extends StatefulWidget {
       horizontal: 16.0,
       vertical: 24.0,
     ),
-    this.calendarDelegate = const GregorianCalendarDelegate(),
+    this.dayBuilder,
+    this.weekdayBuilder,
+    this.calendarDelegate = const SDGAGregorianCalendarDelegate(),
   }) : initialDate = initialDate == null
            ? null
            : calendarDelegate.dateOnly(initialDate),
@@ -383,7 +393,8 @@ class SDGADatePickerDialog extends StatefulWidget {
 
   /// Hint text displayed in the date input field.
   ///
-  /// Defaults to the localized date format hint (e.g., 'mm/dd/yyyy') if null.
+  /// Defaults to the date format hint of the calendar delegate
+  /// ('dd/mm/yyyy' for the SDGA Gregorian and Hijri delegates) if null.
   final String? fieldHintText;
 
   /// Label text for the date input field.
@@ -425,9 +436,19 @@ class SDGADatePickerDialog extends StatefulWidget {
   /// Defaults to 16 pixels horizontal and 24 pixels vertical padding.
   final EdgeInsets insetPadding;
 
+  /// {@macro sdga.calendar_date_picker.dayBuilder}
+  final SDGACalendarDatePickerDayBuilder? dayBuilder;
+
+  /// {@macro sdga.calendar_date_picker.weekdayBuilder}
+  final SDGACalendarDatePickerWeekdayBuilder? weekdayBuilder;
+
   /// The calendar system to use for date selection.
   ///
-  /// Defaults to [GregorianCalendarDelegate]. Use [HijriCalendarDelegate]
+  /// Defaults to [SDGAGregorianCalendarDelegate], which writes Western
+  /// digits (`0`-`9`) whatever the locale; pass
+  /// `SDGAGregorianCalendarDelegate(useArabicNumerals: true)` for Eastern
+  /// Arabic digits. Flutter's own `GregorianCalendarDelegate()` is replaced
+  /// by the default. Use [HijriCalendarDelegate]
   /// or other implementations for alternative calendar systems.
   final CalendarDelegate<DateTime> calendarDelegate;
 
@@ -443,6 +464,11 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
       _RestorableDatePickerEntryMode(widget.initialEntryMode);
   final _RestorableAutovalidateMode _autovalidateMode =
       _RestorableAutovalidateMode(AutovalidateMode.disabled);
+
+  /// [widget]'s calendar delegate, with Flutter's own
+  /// [GregorianCalendarDelegate] replaced by [SDGAGregorianCalendarDelegate].
+  CalendarDelegate<DateTime> get _calendarDelegate =>
+      SDGAGregorianCalendarDelegate.resolve(widget.calendarDelegate);
 
   @override
   void dispose() {
@@ -617,7 +643,7 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
 
     SDGACalendarDatePicker calendarDatePicker() {
       return SDGACalendarDatePicker(
-        calendarDelegate: widget.calendarDelegate,
+        calendarDelegate: _calendarDelegate,
         key: _calendarPickerKey,
         initialDate: _selectedDate.value,
         firstDate: widget.firstDate,
@@ -626,6 +652,8 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
         onDateChanged: _handleDateChanged,
         selectableDayPredicate: widget.selectableDayPredicate,
         initialCalendarMode: widget.initialCalendarMode,
+        dayBuilder: widget.dayBuilder,
+        weekdayBuilder: widget.weekdayBuilder,
       );
     }
 
@@ -646,7 +674,7 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 2.0,
                     child: SDGAInputDatePickerFormField(
-                      calendarDelegate: widget.calendarDelegate,
+                      calendarDelegate: _calendarDelegate,
                       initialDate: _selectedDate.value,
                       firstDate: widget.firstDate,
                       lastDate: widget.lastDate,
@@ -708,7 +736,7 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
     final Widget header = _DatePickerHeader(
       titleText: _selectedDate.value == null
           ? ''
-          : widget.calendarDelegate.formatMediumDate(
+          : _calendarDelegate.formatMediumDate(
               _selectedDate.value!,
               localizations,
             ),
@@ -721,9 +749,9 @@ class _SDGADatePickerDialogState extends State<SDGADatePickerDialog>
     // Constrain the textScaleFactor to the largest supported value to prevent
     // layout issues.
     final double textScaleFactor =
-        MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: _kMaxTextScaleFactor).scale(_fontSizeToScale) /
+        MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: _kMaxTextScaleFactor)
+            .scale(_fontSizeToScale) /
         _fontSizeToScale;
     final Size dialogSize = _dialogSize(context) * textScaleFactor;
 
@@ -967,9 +995,8 @@ class _DatePickerHeader extends StatelessWidget {
             .clamp(maxScaleFactor: maxHeaderTextScaleFactor)
             .scale(_fontSizeToScale) /
         _fontSizeToScale;
-    final double scaledFontSize = MediaQuery.textScalerOf(
-      context,
-    ).scale(titleStyle?.fontSize ?? 32);
+    final double scaledFontSize = MediaQuery.textScalerOf(context)
+        .scale(titleStyle?.fontSize ?? 32);
     final double headerScaleFactor = textScaleFactor > 1
         ? textScaleFactor
         : 1.0;
@@ -984,9 +1011,8 @@ class _DatePickerHeader extends StatelessWidget {
           ? 4
           : 3,
       overflow: TextOverflow.ellipsis,
-      textScaler: MediaQuery.textScalerOf(
-        context,
-      ).clamp(maxScaleFactor: textScaleFactor),
+      textScaler: MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: textScaleFactor),
     );
 
     final double fontScaleAdjustedHeaderHeight = headerScaleFactor > 1.3

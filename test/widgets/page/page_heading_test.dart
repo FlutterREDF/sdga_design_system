@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -94,9 +94,9 @@ void main() {
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpSDGA(tester, _heading(liveRegion: true));
-      final List<SemanticsNode> live = allSemanticsNodes(
-        tester,
-      ).where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)).toList();
+      final List<SemanticsNode> live = allSemanticsNodes(tester)
+          .where((n) => n.hasFlag(SemanticsFlag.isLiveRegion))
+          .toList();
       expect(live, hasLength(1));
       final List<String> labels = <String>[];
       void collect(SemanticsNode node) {
@@ -116,9 +116,8 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pumpSDGA(tester, _heading());
       expect(
-        allSemanticsNodes(
-          tester,
-        ).where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)),
+        allSemanticsNodes(tester)
+            .where((n) => n.hasFlag(SemanticsFlag.isLiveRegion)),
         isEmpty,
       );
       handle.dispose();

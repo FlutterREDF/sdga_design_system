@@ -1,6 +1,6 @@
 import 'dart:ui' show CheckedState;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -561,6 +561,369 @@ void main() {
     });
   });
 
+  group('SDGARadioGroupFormField.cards', () {
+    const List<SDGARadioCardOption<String>> options = [
+      SDGARadioCardOption<String>(
+        value: 'home',
+        title: Text('Home delivery'),
+        description: Text('Within 3 days'),
+      ),
+      SDGARadioCardOption<String>(value: 'pickup', title: Text('Pick up')),
+      SDGARadioCardOption<String>(
+        value: 'mail',
+        title: Text('Mail'),
+        enabled: false,
+      ),
+    ];
+
+    bool selected(WidgetTester tester, String title) => tester
+        .widget<SDGACard>(find.widgetWithText(SDGACard, title))
+        .isSelected;
+
+    testWidgets('validates, selects by tap, saves and resets', (tester) async {
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      String? saved;
+      final changes = <String?>[];
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          labelText: 'Delivery',
+          options: options,
+          validator: _requiredRadio,
+          onSaved: (v) => saved = v,
+          onChanged: changes.add,
+        ),
+      );
+      expect(find.byType(SDGACard), findsNWidgets(3));
+      expect(fieldKey.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text(_radioError), findsOneWidget);
+      // The error row starts at the cards' edge.
+      expect(
+        tester.getRect(find.byType(SDGAFeedbackIcon)).left,
+        moreOrLessEquals(tester.getRect(find.byType(SDGACard).first).left + 4),
+      );
+
+      await tester.tap(find.text('Pick up'));
+      await tester.pump();
+      expect(selected(tester, 'Pick up'), isTrue);
+      expect(changes, ['pickup']);
+      // A disabled card can't be selected.
+      await tester.tap(find.text('Mail'));
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'pickup');
+      expect(fieldKey.currentState!.validate(), isTrue);
+      fieldKey.currentState!.save();
+      expect(saved, 'pickup');
+      fieldKey.currentState!.reset();
+      await tester.pump();
+      expect(selected(tester, 'Pick up'), isFalse);
+    });
+
+    testWidgets('follows value and starts from initialValue', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          options: options,
+          initialValue: 'mail',
+        ),
+      );
+      expect(selected(tester, 'Mail'), isTrue);
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(options: options, value: 'home'),
+      );
+      expect(selected(tester, 'Home delivery'), isTrue);
+    });
+
+    testWidgets('Tab focuses the selected card; the arrow keys select the '
+        'next enabled card, wrapping around', (tester) async {
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          options: options,
+          initialValue: 'pickup',
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(
+        Focus.of(tester.element(find.text('Pick up'))).hasPrimaryFocus,
+        isTrue,
+      );
+      // Mail is disabled: the next one is Home delivery, from the start.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'home');
+      expect(
+        Focus.of(tester.element(find.text('Home delivery'))).hasPrimaryFocus,
+        isTrue,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'pickup');
+    });
+
+    testWidgets('enabled: false disables every card', (tester) async {
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          enabled: false,
+          options: options,
+        ),
+      );
+      await tester.tap(find.text('Home delivery'));
+      await tester.pump();
+      expect(fieldKey.currentState!.value, isNull);
+    });
+
+    testWidgets('semantics: a named radio group of radio buttons', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          label: const SDGALabel('Delivery', required: true),
+          options: options,
+          initialValue: 'pickup',
+        ),
+      );
+      expect(find.bySemanticsLabel('Delivery'), findsOneWidget);
+      final SemanticsData home = tester
+          .getSemantics(find.widgetWithText(SDGACard, 'Home delivery'))
+          .getSemanticsData();
+      expect(home.label, contains('Home delivery'));
+      expect(home.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+      expect(home.flagsCollection.isChecked, isNot(CheckedState.isTrue));
+      final SemanticsData pickup = tester
+          .getSemantics(find.widgetWithText(SDGACard, 'Pick up'))
+          .getSemanticsData();
+      expect(pickup.flagsCollection.isChecked, CheckedState.isTrue);
+      handle.dispose();
+    });
+    testWidgets('an option key is applied to its card', (tester) async {
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          options: const [
+            SDGARadioCardOption<String>(
+              key: ValueKey('card-home'),
+              value: 'home',
+              title: Text('Home delivery'),
+            ),
+            SDGARadioCardOption<String>(
+              key: ValueKey('card-pickup'),
+              value: 'pickup',
+              title: Text('Pick up'),
+            ),
+          ],
+        ),
+      );
+      final Finder pickup = find.byKey(const ValueKey('card-pickup'));
+      expect(pickup, findsOneWidget);
+      expect(tester.widget(pickup), isA<SDGACard>());
+      await tester.tap(pickup);
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'pickup');
+      expect(tester.widget<SDGACard>(pickup).isSelected, isTrue);
+    });
+
+    testWidgets('an option without a title is named by its description', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          labelText: 'Contract',
+          options: const [
+            SDGARadioCardOption<String>(
+              value: 'a',
+              title: Text('Contract 1001'),
+              description: Text('Riyadh'),
+            ),
+            // The contract number is unknown.
+            SDGARadioCardOption<String>(
+              value: 'b',
+              description: Text('Jeddah'),
+            ),
+          ],
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('Jeddah')),
+        containsSemantics(
+          label: 'Jeddah',
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: false,
+        ),
+      );
+      await tester.tap(find.text('Jeddah'));
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'b');
+      handle.dispose();
+    });
+
+    test('an option needs a title, a description or a semanticLabel', () {
+      expect(
+        () => SDGARadioCardOption<String>(value: 'home'),
+        throwsAssertionError,
+      );
+      expect(
+        SDGARadioCardOption<String>(value: 'home', semanticLabel: 'Home'),
+        isNotNull,
+      );
+    });
+
+    testWidgets('semanticLabel names the radio, with or without text', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          labelText: 'Licence',
+          options: const [
+            SDGARadioCardOption<String>(
+              value: 'a',
+              title: Text('Licence A'),
+              description: Text('Riyadh'),
+              semanticLabel: 'Licence A, Riyadh branch',
+            ),
+            // No text at all: only an icon.
+            SDGARadioCardOption<String>(
+              key: ValueKey<String>('b'),
+              value: 'b',
+              icon: SizedBox.square(dimension: 24),
+              semanticLabel: 'Option 2 of 2',
+            ),
+          ],
+        ),
+      );
+      expect(find.bySemanticsLabel('Licence A, Riyadh branch'), findsOneWidget);
+      expect(find.bySemanticsLabel('Licence A'), findsNothing);
+      final Finder unnamed = find.bySemanticsLabel('Option 2 of 2');
+      expect(unnamed, findsOneWidget);
+      expect(
+        tester.getSemantics(unnamed),
+        containsSemantics(
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: false,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('b')));
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'b');
+      handle.dispose();
+    });
+
+    test('equal option values fail with a message that names ==', () {
+      expect(
+        () => SDGARadioGroupFormField<String>.cards(
+          options: [
+            SDGARadioCardOption<String>(value: 'a', title: const Text('A')),
+            SDGARadioCardOption<String>(value: 'a', title: const Text('B')),
+          ],
+        ),
+        throwsA(
+          isA<AssertionError>().having(
+            (e) => e.message.toString(),
+            'message',
+            contains('=='),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('a header action does not select its card; Tab reaches it '
+        'after the card, and it is a link node outside the radio button', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final fieldKey = GlobalKey<FormFieldState<String>>();
+      final List<String> opened = [];
+      await pumpSDGA(
+        tester,
+        SDGARadioGroupFormField<String>.cards(
+          key: fieldKey,
+          labelText: 'Licence',
+          initialValue: 'a',
+          options: [
+            for (final String l in ['a', 'b'])
+              SDGARadioCardOption<String>(
+                value: l,
+                title: Text('Licence $l'),
+                description: const Text('Commercial'),
+                headerAction: SDGALink(
+                  onPressed: () => opened.add(l),
+                  child: Text('Details $l'),
+                ),
+              ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Details b'));
+      await tester.pump();
+      expect(opened, ['b']);
+      expect(fieldKey.currentState!.value, 'a');
+
+      final SemanticsNode radio = tester.getSemantics(find.text('Licence b'));
+      expect(
+        radio,
+        containsSemantics(
+          label: 'Licence b\nCommercial',
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: false,
+        ),
+      );
+      final SemanticsNode link = tester.getSemantics(find.text('Details b'));
+      expect(link, containsSemantics(label: 'Details b', isLink: true));
+      for (SemanticsNode? n = link.parent; n != null; n = n.parent) {
+        expect(n.hasFlag(SemanticsFlag.hasCheckedState), isFalse);
+      }
+
+      // Tab: the selected card, then its action, then the other card's
+      // action (the unselected card is skipped, as in a radio group).
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(
+        Focus.of(tester.element(find.text('Licence a'))).hasPrimaryFocus,
+        isTrue,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(Focus.of(tester.element(find.text('Details a'))).hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(opened, ['b', 'a']);
+      expect(fieldKey.currentState!.value, 'a');
+
+      // The arrow keys still select from the focused card.
+      final FocusNode card = Focus.of(tester.element(find.text('Licence a')));
+      card.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(fieldKey.currentState!.value, 'b');
+      handle.dispose();
+    });
+  });
+
   group('SDGACheckboxFormField', () {
     testWidgets('validates, saves and resets', (tester) async {
       final formKey = GlobalKey<FormState>();
@@ -700,9 +1063,8 @@ void main() {
       final SemanticsNode node = tester.getSemantics(find.byType(SDGACheckbox));
       expect(node.getSemanticsData().flagsCollection.isChecked, isNot(true));
       expect(
-        allSemanticsNodes(
-          tester,
-        ).any((n) => n.getSemanticsData().label.contains(_checkboxError)),
+        allSemanticsNodes(tester)
+            .any((n) => n.getSemanticsData().label.contains(_checkboxError)),
         isTrue,
       );
       handle.dispose();

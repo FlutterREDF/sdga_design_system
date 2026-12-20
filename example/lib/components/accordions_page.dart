@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 class AccordionsPage extends BaseComponentsPage {
@@ -17,6 +15,7 @@ class _AccordionsPageState extends BaseComponentsPageState<AccordionsPage> {
   bool _flush = false;
   bool _flushEnd = false;
   bool _disableLast = false;
+  bool _allowMultipleOpen = false;
 
   @override
   bool get wrapWithFill => false;
@@ -33,8 +32,14 @@ class _AccordionsPageState extends BaseComponentsPageState<AccordionsPage> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: SDGANumbers.spacingMD),
       child: SDGAAccordionList(
+        // A new list when the mode changes, so the initial values apply.
+        key: ValueKey(_allowMultipleOpen),
+        allowMultipleOpen: _allowMultipleOpen,
+        initialOpenAccordionValues: _allowMultipleOpen
+            ? const {1, 2}
+            : const {},
         size: _size,
-        initialOpenAccordionValue: 1,
+        initialOpenAccordionValue: _allowMultipleOpen ? null : 1,
         iconAffinity: _affinity,
         flushPadding: _flush,
         flushEndPadding: _flushEnd,
@@ -77,6 +82,11 @@ class _AccordionsPageState extends BaseComponentsPageState<AccordionsPage> {
         title: l10n.accordionsFlushEnd,
         value: _flushEnd,
         onChanged: (value) => setState(() => _flushEnd = value),
+      ),
+      buildSwitchProperty(
+        title: l10n.accordionsAllowMultipleOpen,
+        value: _allowMultipleOpen,
+        onChanged: (value) => setState(() => _allowMultipleOpen = value),
       ),
       buildSwitchProperty(
         title: l10n.accordionsDisableLast,

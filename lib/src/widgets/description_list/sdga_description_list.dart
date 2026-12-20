@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -90,19 +88,28 @@ class SDGADescriptionItem extends StatelessWidget {
   /// letter is Arabic (or, with no letters, when it has Arabic-Indic digits),
   /// left-to-right otherwise, so numbers, dates, phone numbers, IBANs and
   /// e-mails read left to right in an Arabic row.
+  ///
+  /// When [value] is null, empty or only spaces, the row shows [emptyText]
+  /// instead, or the enclosing [SDGADescriptionList.emptyText], or the
+  /// localized "Not available" ([SDGALocalizations.descriptionEmptyValue]).
+  /// An empty text with no letters or digits, such as "—", is read by
+  /// screen readers as that localized text.
   SDGADescriptionItem.text({
     super.key,
     required String label,
-    required String value,
+    required String? value,
     TextDirection? valueTextDirection,
+    String? emptyText,
     this.icon,
     this.layout,
     this.padding,
   }) : label = Text(label),
-       value = Text(
-         value,
-         textDirection: valueTextDirection ?? detectTextDirection(value),
-       );
+       value = value == null || value.trim().isEmpty
+           ? _SDGADescriptionEmptyValue(emptyText: emptyText)
+           : Text(
+               value,
+               textDirection: valueTextDirection ?? detectTextDirection(value),
+             );
 
   /// The width below which [SDGADescriptionLayout.auto] stacks the label
   /// above the value, at the default text size.
@@ -180,7 +187,7 @@ class SDGADescriptionItem extends StatelessWidget {
     final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final SDGADescriptionLayout? listLayout = _SDGADescriptionListScope.maybeOf(
       context,
-    );
+    )?.layout;
     final SDGADescriptionLayout effectiveLayout =
         layout ?? listLayout ?? SDGADescriptionLayout.auto;
     final EdgeInsetsGeometry effectivePadding =
@@ -207,7 +214,10 @@ class SDGADescriptionItem extends StatelessWidget {
       icon: icon == null
           ? null
           : IconTheme.merge(
-              data: IconThemeData(size: 20, color: colors.icons.neutral),
+              data: IconThemeData(
+                size: SDGAIconSizes.small,
+                color: colors.icons.neutral,
+              ),
               child: ExcludeSemantics(child: icon!),
             ),
       label: DefaultTextStyle.merge(
@@ -254,41 +264,68 @@ class SDGADescriptionList extends StatelessWidget {
     required this.children,
     this.dividers = true,
     this.layout = SDGADescriptionLayout.auto,
+    this.dense = false,
+    this.emptyText,
   });
 
   /// The rows, usually [SDGADescriptionItem]s.
   final List<Widget> children;
 
   /// Whether a divider separates the rows. With dividers each row has
-  /// 12 px above and below it; without, the rows are 16 px apart. There is
-  /// no divider above the first row or below the last.
+  /// 12 px above and below it (8 when [dense]); without, the rows are 16 px
+  /// apart (8 when [dense]). There is no divider above the first row or
+  /// below the last.
   final bool dividers;
 
   /// The layout of the items that don't set their own.
   final SDGADescriptionLayout layout;
 
+  /// Whether the rows are closer together: 8 px above and below each row
+  /// with [dividers], 8 px apart without. For a list inside a small card,
+  /// such as one card per record in a list of results.
+  ///
+  /// The text and the space between a label and its value don't change.
+  ///
+  /// Since 2.0.0.
+  final bool dense;
+
+  /// What an [SDGADescriptionItem.text] in this list shows when its value
+  /// is null or empty and it has no `emptyText` of its own, for example
+  /// "—" or "غير محدد".
+  ///
+  /// When null, the localized "Not available"
+  /// ([SDGALocalizations.descriptionEmptyValue]). An empty text with no
+  /// letters or digits, such as "—", is read by screen readers as that
+  /// localized text.
+  ///
+  /// Since 2.0.0.
+  final String? emptyText;
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> rows = [];
+    final double space = dense ? SDGANumbers.spacingMD : SDGANumbers.spacingLG;
+    final double gap = dense ? SDGANumbers.spacingMD : SDGANumbers.spacingXL;
     for (var i = 0; i < children.length; i++) {
       if (dividers) {
         if (i > 0) rows.add(const SDGADivider());
         rows.add(
           Padding(
             padding: EdgeInsets.only(
-              top: i == 0 ? 0 : SDGANumbers.spacingLG,
-              bottom: i == children.length - 1 ? 0 : SDGANumbers.spacingLG,
+              top: i == 0 ? 0 : space,
+              bottom: i == children.length - 1 ? 0 : space,
             ),
             child: children[i],
           ),
         );
       } else {
-        if (i > 0) rows.add(const SizedBox(height: SDGANumbers.spacingXL));
+        if (i > 0) rows.add(SizedBox(height: gap));
         rows.add(children[i]);
       }
     }
     return _SDGADescriptionListScope(
       layout: layout,
+      emptyText: emptyText,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,17 +336,45 @@ class SDGADescriptionList extends StatelessWidget {
 }
 
 class _SDGADescriptionListScope extends InheritedWidget {
-  const _SDGADescriptionListScope({required this.layout, required super.child});
+  const _SDGADescriptionListScope({
+    required this.layout,
+    required this.emptyText,
+    required super.child,
+  });
 
   final SDGADescriptionLayout layout;
+  final String? emptyText;
 
-  static SDGADescriptionLayout? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_SDGADescriptionListScope>()
-      ?.layout;
+  static _SDGADescriptionListScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SDGADescriptionListScope>();
 
   @override
   bool updateShouldNotify(_SDGADescriptionListScope oldWidget) =>
-      layout != oldWidget.layout;
+      layout != oldWidget.layout || emptyText != oldWidget.emptyText;
+}
+
+/// The value of an [SDGADescriptionItem.text] without a value.
+class _SDGADescriptionEmptyValue extends StatelessWidget {
+  const _SDGADescriptionEmptyValue({required this.emptyText});
+
+  final String? emptyText;
+
+  // A letter or a digit in any script.
+  static final RegExp _wordCharacter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+  @override
+  Widget build(BuildContext context) {
+    final String fallback = SDGALocalizations.of(context).descriptionEmptyValue;
+    final String text =
+        emptyText ??
+        _SDGADescriptionListScope.maybeOf(context)?.emptyText ??
+        fallback;
+    return Text(
+      text,
+      // "—" alone is read as "em dash", or not at all.
+      semanticsLabel: _wordCharacter.hasMatch(text) ? null : fallback,
+    );
+  }
 }
 
 // The gap between the label and the value, side by side and stacked.
@@ -378,8 +443,11 @@ class _DescriptionLayout
 }
 
 typedef _ChildSizer = Size Function(RenderBox child, BoxConstraints c);
-typedef _ChildBaseline =
-    double? Function(RenderBox child, BoxConstraints c, TextBaseline b);
+typedef _ChildBaseline = double? Function(
+  RenderBox child,
+  BoxConstraints c,
+  TextBaseline b,
+);
 
 class _LayoutResult {
   const _LayoutResult({
@@ -400,14 +468,11 @@ class _LayoutResult {
 class _RenderDescriptionLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<_DescriptionSlot, RenderBox> {
   _RenderDescriptionLayout({
-    required SDGADescriptionLayout mode,
-    required TextDirection textDirection,
-    required TextScaler textScaler,
-    required double iconLineHeight,
-  }) : _mode = mode,
-       _textDirection = textDirection,
-       _textScaler = textScaler,
-       _iconLineHeight = iconLineHeight;
+    required this._mode,
+    required this._textDirection,
+    required this._textScaler,
+    required this._iconLineHeight,
+  });
 
   SDGADescriptionLayout get mode => _mode;
   SDGADescriptionLayout _mode;

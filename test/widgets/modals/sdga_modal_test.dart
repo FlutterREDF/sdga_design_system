@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -58,6 +58,11 @@ Future<void> _slowHandleDrag(WidgetTester tester, double dy) async {
   await g.up();
   await tester.pumpAndSettle();
 }
+
+const Map<TextDirection, String> _closeLabels = {
+  TextDirection.ltr: 'Close',
+  TextDirection.rtl: 'إغلاق',
+};
 
 void main() {
   testWidgets('modal closes after a slow drag to min with snap', (
@@ -432,4 +437,27 @@ void main() {
       expect(_sheetHeight(tester), moreOrLessEquals(minHeight, epsilon: 2));
     },
   );
+
+  for (final MapEntry(key: direction, value: close) in _closeLabels.entries) {
+    testWidgets(
+      'the close button is announced as "$close" (${direction.name})',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpSDGA(tester, const SizedBox(), textDirection: direction);
+        showSDGAModal<void>(
+          context: scaffoldContext(tester),
+          builder: (ctx, sc) => SingleChildScrollView(
+            controller: sc,
+            child: const SDGAModal(title: Text('Title'), child: SizedBox()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(close)),
+          containsSemantics(isButton: true, label: close, hasTapAction: true),
+        );
+        handle.dispose();
+      },
+    );
+  }
 }

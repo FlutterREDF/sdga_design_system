@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -304,7 +304,6 @@ void main() {
         tester,
         ProgressIndicatorTheme(
           data: const ProgressIndicatorThemeData(
-            // ignore: deprecated_member_use
             year2023: false,
             trackGap: 8,
             circularTrackPadding: EdgeInsets.all(12),
@@ -599,14 +598,13 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('drops a trailing "%" from semanticsValue', (tester) async {
-      // Flutter 3.41's progress-bar semantics check rejects "30%".
+    testWidgets('passes a percentage semanticsValue through', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(
         tester,
         const SDGACircularProgressBar(value: 0.25, semanticsValue: '30%'),
       );
-      expect(tester.getSemantics(_bar).getSemanticsData().value, '30');
+      expect(tester.getSemantics(_bar).getSemanticsData().value, '30%');
       handle.dispose();
     });
 

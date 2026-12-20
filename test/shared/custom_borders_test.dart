@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -48,45 +48,39 @@ void main() {
     },
   );
 
-  reviewTest(
-    'Foundations F12: empty circularInterval is rejected up front, not in paint',
-    () {
-      SDGADashedBorder border;
-      try {
-        // ignore: prefer_const_constructors
-        border = SDGADashedBorder(border: side, circularInterval: const []);
-      } on AssertionError {
-        return; // rejecting it at construction is fine
-      }
-      expect(() => _paint(border), returnsNormally);
-    },
-  );
+  reviewTest('Foundations F12: empty circularInterval is rejected up front, not in paint', () {
+    SDGADashedBorder border;
+    try {
+      // ignore: prefer_const_constructors
+      border = SDGADashedBorder(border: side, circularInterval: const []);
+    } on AssertionError {
+      return; // rejecting it at construction is fine
+    }
+    expect(() => _paint(border), returnsNormally);
+  });
 
-  reviewTest(
-    'Foundations F12: zero, negative or scaled-to-zero intervals do not hang paint',
-    () {
-      expect(
-        () => _paint(
-          const SDGADashedBorder(border: side, circularInterval: [0, 0]),
-        ),
-        returnsNormally,
-      );
-      expect(
-        () => _paint(
-          const SDGADashedBorder(border: side, circularInterval: [-4, 0]),
-        ),
-        returnsNormally,
-      );
-      expect(
-        () => _paint(const SDGADashedBorder(border: side).scale(0)),
-        returnsNormally,
-      );
-      expect(
-        () => _paint(
-          SDGADashedBorder.lerp(const SDGADashedBorder(border: side), null, 1)!,
-        ),
-        returnsNormally,
-      );
-    },
-  );
+  reviewTest('Foundations F12: zero, negative or scaled-to-zero intervals do not hang paint', () {
+    expect(
+      () => _paint(
+        const SDGADashedBorder(border: side, circularInterval: [0, 0]),
+      ),
+      returnsNormally,
+    );
+    expect(
+      () => _paint(
+        const SDGADashedBorder(border: side, circularInterval: [-4, 0]),
+      ),
+      returnsNormally,
+    );
+    expect(
+      () => _paint(const SDGADashedBorder(border: side).scale(0)),
+      returnsNormally,
+    );
+    expect(
+      () => _paint(
+        SDGADashedBorder.lerp(const SDGADashedBorder(border: side), null, 1)!,
+      ),
+      returnsNormally,
+    );
+  });
 }

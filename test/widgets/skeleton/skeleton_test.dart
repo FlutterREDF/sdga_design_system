@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -300,9 +300,10 @@ void main() {
         await _pump(tester, SDGASkeletonBox.square(size: size));
         expect(tester.getSize(find.byType(SDGASkeletonBox)), Size.square(size));
         // ignore: avoid_dynamic_calls
-        final BorderRadius r =
-            (_painter(tester, find.byType(SDGASkeletonBox)) as dynamic)
-                .borderRadius;
+        final BorderRadius r = (_painter(
+          tester,
+          find.byType(SDGASkeletonBox),
+        ) as dynamic).borderRadius;
         expect(r, BorderRadius.circular(radius));
       });
 

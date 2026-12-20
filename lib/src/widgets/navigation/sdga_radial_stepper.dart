@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_progress_ring.dart';
 
@@ -17,8 +15,11 @@ const double _kTextEndPadding = 16.0;
 
 /// Builds the text for step [step] (1-based) of [stepCount], for example
 /// `2 of 4`.
-typedef SDGAStepCountFormatter =
-    String Function(BuildContext context, int step, int stepCount);
+typedef SDGAStepCountFormatter = String Function(
+  BuildContext context,
+  int step,
+  int stepCount,
+);
 
 /// The five sizes of [SDGARadialStepper], from the DGA design.
 ///

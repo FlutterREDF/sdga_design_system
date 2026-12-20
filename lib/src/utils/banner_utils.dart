@@ -1,9 +1,9 @@
 import 'dart:async';
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+
+import 'root_overlay.dart';
 
 /// Why a banner shown with [showSDGABanner] closed.
 enum SDGABannerClosedReason {
@@ -100,10 +100,15 @@ class SDGABannerController {
 /// closes. With [MediaQueryData.disableAnimations] it appears and disappears
 /// at once, and the bottom line stays full.
 ///
-/// **Context.** [context] can be any context below the app's [Navigator].
+/// **Context.** [context] can be any context below the app's [Navigator],
+/// or the context of the [Navigator] itself (`navigatorKey.currentContext`).
 /// The banner uses the themes (including the SDGA theme) and the
-/// [Directionality] of [context]. Like [showDialog], it throws a
-/// [FlutterError] when [context] has no [Overlay] ancestor.
+/// [Directionality] of [context]. It throws a [FlutterError] when [context]
+/// is above the [Navigator] and so has no [Overlay], e.g. the context of a
+/// widget in [MaterialApp.builder]. An app-wide host there (one that listens
+/// to an event bus) uses an [SDGAMessenger] ([SDGAMessengerState.showBanner])
+/// or gives the [MaterialApp] a `navigatorKey` and passes
+/// `navigatorKey.currentContext!`, as shown for [showSDGANotificationToast].
 ///
 /// ```dart
 /// final SDGABannerController controller = showSDGABanner(
@@ -123,7 +128,11 @@ SDGABannerController showSDGABanner({
   bool persistent = false,
   bool showCountdown = true,
 }) {
-  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+  final (OverlayState overlay, BuildContext? themesTo) = sdgaRootOverlayOf(
+    context,
+    function: 'showSDGABanner',
+    shows: 'the banner',
+  );
   final _SDGABannerQueue queue = _SDGABannerQueue._of(overlay);
   final bool hasActions =
       banner.linkChild != null || banner.buttonChild != null;
@@ -135,7 +144,7 @@ SDGABannerController showSDGABanner({
           ? null
           : duration ?? (hasActions ? _kActionsDuration : _kDuration),
       showCountdown: showCountdown,
-      themes: InheritedTheme.capture(from: context, to: overlay.context),
+      themes: InheritedTheme.capture(from: context, to: themesTo),
       // InheritedTheme.capture doesn't carry the Directionality, and the
       // root overlay's may differ from the one of context.
       textDirection: Directionality.maybeOf(context),

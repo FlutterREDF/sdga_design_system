@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
@@ -384,7 +384,6 @@ void main() {
         MaterialApp(
           theme: sdgaTheme().copyWith(
             progressIndicatorTheme: const ProgressIndicatorThemeData(
-              // ignore: deprecated_member_use
               year2023: false,
               trackGap: 6,
               stopIndicatorRadius: 4,
@@ -592,19 +591,18 @@ void main() {
         matchesSemantics(label: 'Steps', value: '40'),
       );
 
-      // A trailing "%" is dropped: Flutter 3.41's progress-bar semantics
-      // check rejects it.
+      // A percentage is passed through as it is.
       await _pump(
         tester,
         const SDGAProgressBar(
           value: 0.5,
           semanticsLabel: 'Steps',
-          semanticsValue: '40 %',
+          semanticsValue: '40%',
         ),
       );
       expect(
         tester.getSemantics(_indicator),
-        matchesSemantics(label: 'Steps', value: '40'),
+        matchesSemantics(label: 'Steps', value: '40%'),
       );
       handle.dispose();
     });

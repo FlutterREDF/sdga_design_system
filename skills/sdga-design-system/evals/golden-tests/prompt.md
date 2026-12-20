@@ -9,7 +9,7 @@ Write golden tests for this card from our app (it uses sdga_design_system). I wa
 
 ```dart
 // lib/request_card.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 

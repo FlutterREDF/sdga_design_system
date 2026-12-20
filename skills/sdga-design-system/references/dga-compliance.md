@@ -13,6 +13,7 @@ Use it when a user asks whether a screen or app "passes DGA", wants a compliance
 6. [Essential: experience (37–43)](#6-essential-experience-3743)
 7. [Secondary (44–56)](#7-secondary-4456)
 8. [Rules that recur across components](#8-rules-that-recur-across-components)
+9. [Arabic copy checklist](#9-arabic-copy-checklist)
 
 ---
 
@@ -81,7 +82,7 @@ Two rules apply to **every** component row below:
 | 25 | Tabs | Default, Hovered, Focused, Disabled; Selected/Unselected. Clear labels, balanced across tabs | `SDGATabBar` |
 | 26 | Tags | Status colours only for status; general/classification tags in neutral or primary | `SDGATag` |
 | 27 | Footer | Grouped links with headings; mandatory official links, logos, contact info, privacy policy | Web-only; not planned for this package (N/A for apps). In apps, put the privacy policy and contact info where users expect them (drawer, settings, about) |
-| 28 | Card | Default, Hover, Focused, Disabled. Only internal alignment or inner spacing may change. Use the defined variants (content, image, shadow/no shadow). **Clickable cards need a clear CTA button**; informational cards don't | `SDGACard` (`effect: SDGACardEffect.shadow/noShadow`, `enabled`) |
+| 28 | Card | Default, Hover, Focused, Disabled. Only internal alignment or inner spacing may change. Use the defined variants (content, image, shadow/no shadow). **Clickable cards need a clear CTA button**; informational cards don't. A card that only navigates (a service, a request in a list) may be tappable as a whole (`onTap`) with a trailing chevron as its affordance; a card with content plus an action needs a visible button or link | `SDGACard` (`effect: SDGACardEffect.shadow/noShadow`, `enabled`) |
 | 29 | Navigation header | Tab/submenu states incl. Selected; responsive; external items show the external-link icon | `SDGAAppBar`, `SDGADrawer`, `SDGANavigationBar` |
 | 30 | Breadcrumb | Current page disabled; matches sitemap hierarchy | Web-only; not planned for this package (N/A for apps) |
 | 31 | Avatar | Only the three contexts: initials, image, icon | `SDGAAvatar.initials` / `.image` / `.icon` |
@@ -129,6 +130,39 @@ Distilled from the rows above; these are the most common reasons for failing:
 - **External destinations are marked** (#14, #29): external-link icon on links and navigation items that leave the app or open a browser.
 - **The right notification for the lifetime of the message** (#18): toast for transient, inline alert for persistent, banner for high-priority page-level.
 - **Modals stay small** (#19): confirmations and short input only; long forms get their own screen.
-- **Clickable cards have a CTA** (#28).
-- **Arabic first, consistent words, consistent errors** (#39, #42, #43).
+- **Clickable cards have a CTA** (#28). A card that only navigates may be tappable as a whole (`onTap`) with a trailing `arrowRight01` chevron as its affordance; a card with content plus an action needs a visible button or `SDGALink`.
+- **Arabic first, consistent words, consistent errors** (#39, #42, #43). Proofread the Arabic with §9.
 - **On Color on coloured surfaces** (#2): don't put default-styled components on brand or dark backgrounds.
+
+## 9. Arabic copy checklist
+
+High-quality Arabic wording is part of #39 and #52. These are the mistakes a proofreading pass finds most often in Arabic UI text:
+
+- **Plurals follow the number.** Arabic has six plural forms: `zero` (0), `one` (1), `two` (2), `few` (3–10, and 103–110, …), `many` (11–99, and 111–199, …) and `other` (100–102, 200, …). Give every counted string all of them:
+  - 3–10 take the plural: "3 أشهر" (not "3 شهور" or "3 شهر"), "5 أيام", "4 طلبات".
+  - 11–99 take the singular in the accusative, so masculine nouns get alef and tanween: "15 يومًا", "337 شهرًا", "11 طلبًا"; nouns ending in ة get no alef: "12 ساعة".
+  - 1 and 2 are words: "شهر واحد", "شهران" (or "شهرين" after a preposition or as an object); 100, 200, … take the singular: "100 يوم".
+- **easy_localization ignores those forms by default.** `EasyLocalization(ignorePluralRules: true)` is the default, and then every language only gets `zero`, `one`, `two` and `other`, so Arabic shows "3 شهر" and "337 شهر". Set `ignorePluralRules: false`:
+  ```dart
+  EasyLocalization(
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    path: 'assets/translations',
+    ignorePluralRules: false, // Arabic few/many
+    child: const App(),
+  )
+  ```
+- **easy_localization and `material_ui` (2.x):** `context.localizationDelegates` returns `flutter_localizations`' Material and Cupertino delegates, which only feed `material.dart`. Put `material_ui`'s first: `localizationsDelegates: [...GlobalMaterialLocalizations.delegates, ...context.localizationDelegates]` (`GlobalMaterialLocalizations` from `package:material_ui`). Keeping easy_localization's list is harmless and still serves `material.dart` widgets inside other packages.
+  ```json
+  "months": {
+    "one": "شهر واحد",
+    "two": "شهران",
+    "few": "{} أشهر",
+    "many": "{} شهرًا",
+    "other": "{} شهر"
+  }
+  ```
+  `'months'.plural(n)`. With `false`, English follows its own rules (`one` and `other`), so its `zero` text is never used: test `n == 0` and show that text with its own key. With `flutter gen-l10n` (ARB), ICU `{count, plural, few{…} many{…}}` already follows the Arabic rules. (The package's own amount label, `SDGAAmount.semanticsLabelOf`, follows these forms: "3 ريالات سعودية", "15 ريالًا سعوديًا", "100 ريال سعودي".)
+- **Status labels agree with the noun they describe.** A طلب (masculine) is "جديد", "مُسند", "معلّق", "مقبول", "مرفوض"; a فرصة or معاملة (feminine) is "جديدة", "مسندة", "معلّقة", "مقبولة", "مرفوضة". Don't share one status string between nouns of different genders: key the translation by the entity (`request.status.new`, `opportunity.status.new`).
+- **Arabic punctuation in Arabic text:** "،" (comma), "؛" (semicolon) and "؟" (question mark), not "," ";" "?": "هل تريد حذف الطلب؟". Numbers, codes and English inside the text keep theirs.
+- **Tanween on indefinite accusatives:** "اختر سببًا" (not "اختر سبب"), "أدخل رقمًا صحيحًا", "شكرًا". The fathatan goes on the letter before the alef (ـًا); write it the same way everywhere in the app.
+- **Neutral, respectful words for people.** Marital status uses the civil-record terms in the person's gender: أعزب/عزباء، متزوج/متزوجة، مطلّق/مطلّقة، أرمل/أرملة. Never colloquial or pejorative words such as "عانس"; the same goes for disability (ذوو الإعاقة) and nationality labels.

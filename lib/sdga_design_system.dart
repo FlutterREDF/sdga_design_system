@@ -11,4 +11,5 @@ export 'src/src.dart'
         SDGAInputDecoratorWrapper,
         RenderDropdownItem,
         SDGADatePickerStyles,
-        sdgaDefaultSliderFormatter;
+        sdgaDefaultSliderFormatter,
+        SDGAIconThemeSpinner;

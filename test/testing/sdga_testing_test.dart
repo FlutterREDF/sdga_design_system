@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/testing.dart';
@@ -8,6 +9,12 @@ TextPainter _layout(String text, TextStyle style) => TextPainter(
   text: TextSpan(text: text, style: style),
   textDirection: TextDirection.ltr,
 )..layout();
+
+// flutter test --platform chrome draws all text with its test font, so
+// loadSDGAFonts does nothing there and the glyph checks only run on the VM.
+const String? _vmOnly = kIsWeb
+    ? 'The web test environment draws every font with its test font'
+    : null;
 
 Future<void> _pump(WidgetTester tester, SDGATestApp app) async {
   await tester.pumpWidget(app);
@@ -71,17 +78,21 @@ void main() {
       expect(arabic.width, isNot(100));
       final plexIcon = _layout(iconText, iconStyle).computeLineMetrics().single;
       expect(plexIcon.ascent, isNot(ahemIcon.ascent));
-    });
+    }, skip: _vmOnly);
 
     test('the SDGA text styles use the loaded font', () {
       final style = SDGATextStyles.textLargeRegular;
       expect(_layout('iiii', style).width, lessThan(style.fontSize! * 2));
-    });
+    }, skip: _vmOnly);
 
     test('can be called again', () async {
       await loadSDGAFonts();
       await loadSDGAFonts();
     });
+
+    test('completes at once on the web', () async {
+      await loadSDGAFonts().timeout(const Duration(seconds: 5));
+    }, skip: !kIsWeb);
   });
 
   group('SDGATestApp', () {
@@ -185,6 +196,6 @@ void main() {
           .style
           ?.fontSize;
       expect(width, lessThan(4 * (fontSize ?? 14)));
-    });
+    }, skip: kIsWeb);
   });
 }

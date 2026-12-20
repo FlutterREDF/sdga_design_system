@@ -1,8 +1,7 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+part 'sdga_skeleton_presets.dart';
 part 'sdga_skeleton_shapes.dart';
 
 const Duration _kBackAndForthPeriod = Duration(seconds: 2);
@@ -131,6 +130,67 @@ class SDGASkeleton extends StatefulWidget {
     this.semanticLabel,
   });
 
+  /// Creates the skeleton of a form: [fields] label and input placeholders,
+  /// one below the other.
+  ///
+  /// Each field is a line the size of an [SDGALabel] (it grows with the
+  /// text size), 8 above a 40 px input box with the inputs' 4 px corners;
+  /// the fields are 16 apart, as in the package's form examples. It takes
+  /// the full width it is given.
+  ///
+  /// With [heading], the skeleton starts with an [SDGAPageHeading]: a title
+  /// line in its style and a line of description, 24 above the fields, so
+  /// a screen with a heading and a form needs one skeleton.
+  ///
+  /// ```dart
+  /// SDGASkeleton.form(fields: 4, heading: true, semanticLabel: 'Loading')
+  /// ```
+  ///
+  /// Since 2.0.0.
+  SDGASkeleton.form({
+    super.key,
+    int fields = 4,
+    bool heading = false,
+    this.animation = SDGASkeletonAnimation.backAndForth,
+    this.enabled = true,
+    this.baseColor,
+    this.highlightColor,
+    this.period,
+    this.semanticLabel,
+  }) : assert(fields > 0),
+       child = _SkeletonForm(fields: fields, heading: heading);
+
+  /// Creates the skeleton of an [SDGACard]: a card with a title line and a
+  /// paragraph of [lines] lines below it, the last one shorter.
+  ///
+  /// The card is a real [SDGACard] with the given [effect], so it has the
+  /// card's padding, corners and border or shadow; the lines are sized like
+  /// the card's title and description text. With `lines: 0` only the title
+  /// line is shown. It takes the full width it is given.
+  ///
+  /// ```dart
+  /// Column(
+  ///   spacing: SDGANumbers.spacingLG,
+  ///   children: [
+  ///     for (var i = 0; i < 3; i++) SDGASkeleton.card(lines: 2),
+  ///   ],
+  /// )
+  /// ```
+  ///
+  /// Since 2.0.0.
+  SDGASkeleton.card({
+    super.key,
+    int lines = 3,
+    SDGACardEffect effect = SDGACardEffect.shadow,
+    this.animation = SDGASkeletonAnimation.backAndForth,
+    this.enabled = true,
+    this.baseColor,
+    this.highlightColor,
+    this.period,
+    this.semanticLabel,
+  }) : assert(lines >= 0),
+       child = _SkeletonCard(lines: lines, effect: effect);
+
   /// The loading layout, built from [SDGASkeletonBox], [SDGASkeletonCircle]
   /// and [SDGASkeletonLine].
   ///
@@ -249,9 +309,8 @@ class _SDGASkeletonState extends State<SDGASkeleton>
     // the mask changes, and the boundary keeps the child from repainting.
     Widget content = RepaintBoundary(child: widget.child);
     if (sweep) {
-      final BackgroundColorScheme backgrounds = SDGAColorScheme.of(
-        context,
-      ).backgrounds;
+      final BackgroundColorScheme backgrounds = SDGAColorScheme.of(context)
+          .backgrounds;
       content = _SweepMask(
         animation: _controller,
         baseColor: widget.baseColor ?? backgrounds.neutral100,
@@ -373,9 +432,8 @@ class _SkeletonColors {
   const _SkeletonColors(this.start, this.middle, this.end);
 
   factory _SkeletonColors.of(BuildContext context, _SkeletonScope? scope) {
-    final BackgroundColorScheme backgrounds = SDGAColorScheme.of(
-      context,
-    ).backgrounds;
+    final BackgroundColorScheme backgrounds = SDGAColorScheme.of(context)
+        .backgrounds;
     final Color? base = scope?.baseColor;
     final Color? highlight = scope?.highlightColor;
     if (scope != null && scope.sweep) {

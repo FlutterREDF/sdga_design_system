@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart' show listEquals;
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A [FormField] that contains a [SDGADropdownInput.multiselect].

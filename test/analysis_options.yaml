@@ -2,8 +2,9 @@ include: ../analysis_options.yaml
 
 analyzer:
   errors:
-    # Flutter 3.47+ deprecates package:flutter/material.dart in favour of
-    # material_ui; the package (and its tests) still target the old import.
+    # Tests still use older semantics matchers (containsSemantics, hasFlag,
+    # pipelineOwner) and the progress indicators' year2023 flag, which keep
+    # working on the supported Flutter versions.
     deprecated_member_use: ignore
 
 linter:

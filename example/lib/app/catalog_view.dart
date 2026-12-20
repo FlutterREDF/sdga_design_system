@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -266,11 +264,26 @@ class _EntryCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    entry.title(l10n),
-                    style: SDGATextStyles.textMediumSemiBold.copyWith(
-                      color: colors.texts.defaultColor,
-                    ),
+                  // The tag wraps under the title with large text.
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: SDGANumbers.spacingMD,
+                    runSpacing: SDGANumbers.spacingXS,
+                    children: [
+                      Text(
+                        entry.title(l10n),
+                        style: SDGATextStyles.textMediumSemiBold.copyWith(
+                          color: colors.texts.defaultColor,
+                        ),
+                      ),
+                      if (entry.isNew)
+                        SDGATag(
+                          size: SDGATagSize.small,
+                          color: SDGATagColor.info,
+                          rounded: true,
+                          label: Text(l10n.catalogNew),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: SDGANumbers.spacingXS),
                   Text(

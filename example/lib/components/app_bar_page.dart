@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -17,7 +15,7 @@ class AppBarPage extends BaseComponentsPage {
 class _AppBarPageState extends BaseComponentsPageState<AppBarPage>
     with SingleTickerProviderStateMixin {
   // Created eagerly: a lazy controller would first be created in dispose()
-  // when the tab bar was never shown, which Flutter 3.41 rejects.
+  // when the tab bar was never shown, and a ticker can't be made then.
   late final TabController _tabController;
 
   bool _main = false;

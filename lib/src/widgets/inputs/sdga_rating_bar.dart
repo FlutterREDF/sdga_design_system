@@ -2,9 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -362,13 +360,11 @@ class _RenderRatingBar extends RenderBox
     implements MouseTrackerAnnotation {
   _RenderRatingBar({
     List<RenderBox>? children,
-    TextDirection? textDirection,
-    required double childSize,
-    required bool allowFractions,
+    this._textDirection,
+    required double this._childSize,
+    required bool this._allowFractions,
     this.onChanged,
-  }) : _textDirection = textDirection,
-       _childSize = childSize,
-       _allowFractions = allowFractions {
+  }) {
     addAll(children);
     // Take part in the gesture arena, so that a scroll which starts on the
     // stars wins and does not change the rating when the finger lifts.
@@ -724,14 +720,11 @@ class _RenderRateItem extends RenderProxyBox {
 
   _RenderRateItem({
     required this.index,
-    required double percent,
-    required Color selectedColor,
-    required Color unselectedColor,
-    required TextDirection? textDirection,
-  }) : _percent = percent,
-       _selectedColor = selectedColor,
-       _unselectedColor = unselectedColor,
-       _textDirection = textDirection;
+    required this._percent,
+    required this._selectedColor,
+    required this._unselectedColor,
+    required this._textDirection,
+  });
 
   @override
   void dispose() {

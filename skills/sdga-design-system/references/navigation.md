@@ -121,8 +121,18 @@ The DGA's Navigation Header page is written for the web header (logo, navigation
 ```dart
 const SDGAAppBarAction({Key? key, required Widget child, VoidCallback? onPressed, String? tooltip})
 // renders SDGAButton(style: transparent, size: small, child: child)
-const SDGAAppBarAction.icon({Key? key, required Widget icon, VoidCallback? onPressed, String? tooltip})
-// renders SDGAButton.icon(style: secondary, size: medium, icon: icon)
+const SDGAAppBarAction.icon({Key? key, required Widget icon, VoidCallback? onPressed, String? tooltip, SDGABadge? badge, String? badgeLabel})
+// renders SDGAButton.icon(style: secondary, size: medium, icon: icon, badge: badge, badgeLabel: badgeLabel)
+```
+- `badge` / `badgeLabel` (since 2.0.0): an unread count or dot on the icon, e.g. the notifications bell. The tooltip, button and badge are one screen-reader node: "الإشعارات، 3 غير مقروءة". See [actions-and-display.md §2 Badge](actions-and-display.md#badge).
+
+```dart
+SDGAAppBarAction.icon(
+  icon: const Icon(SDGAIconsStroke.notification01),
+  tooltip: 'الإشعارات',
+  badge: unread > 0 ? SDGABadge(count: unread) : null,
+  onPressed: _openNotifications,
+)
 ```
 - `onPressed: null` shows the action disabled.
 - `tooltip` wraps the button in `SDGATooltip(inverted: true, semanticMessage: tooltip, body: Text(tooltip))`. The default trigger is a **long press**, and the tooltip also shows on mouse hover.
@@ -152,7 +162,7 @@ const SDGADrawer({
   String? semanticLabel,             // default MaterialLocalizations.drawerLabel (non-Apple platforms)
 })
 ```
-The drawer stretches to the full height, puts the items in a `SingleChildScrollView` with 16px padding, and uses a bottom padding of `max(80, keyboard inset)`. Pass it to `SDGAScaffold.drawer` or `endDrawer`.
+Inside `Scaffold.drawer`/`endDrawer` the drawer is announced as a dialog. The drawer stretches to the full height, puts the items in a `SingleChildScrollView` with 16px padding, and uses a bottom padding of `max(80, keyboard inset)`. Pass it to `SDGAScaffold.drawer` or `endDrawer`.
 
 ### SDGADrawerHeader
 ```dart
@@ -394,7 +404,7 @@ SingleChildScrollView(           // horizontal steppers overflow; let them scrol
 - DGA step states map to `currentStepIndex`: steps before it are Completed, the step at it is Current, steps after it are Upcoming (DGA checklist #47). Advance it only when the step is actually done (validated), never on mere navigation.
 - Give each step a short `title` (a noun such as "Documents"); use `description` for an optional line of detail.
 - Make steps tappable (`onStepSelected`) only when going back to them really works. By default completed steps can be revisited and upcoming ones can't; keep it that way unless the steps are independent. Non-tappable steps are not focusable, which is what the DGA asks for.
-- Screen readers: the package does not announce each step's state (completed, current, upcoming) or the step count. Give the surrounding screen that context, for example a heading or text like "Step 2 of 3: Documents" near the stepper.
+- Screen readers: the current step is read as "Step 2 of 3" (`SDGALocalizations.stepSemanticLabel`, "الخطوة 2 من 3" in Arabic) before its title and description, and it is a live region, like `SDGARadialStepper`: when `currentStepIndex` changes, the new step is announced (since 2.0.0). Nothing is announced while the step stays the same, so a read-only vertical stepper used as a request timeline is quiet. Don't add your own live region or "Step 2 of 3" text for the stepper, or it's announced twice. The state of the other steps (completed, upcoming) is not announced.
 
 ## 8. SDGAMenu
 
@@ -409,6 +419,7 @@ const SDGAMenu({
   VoidCallback? onOpen, VoidCallback? onClose,
   BoxConstraints constraints = const BoxConstraints(minWidth: 240), // .builder: 240 wide unless width is tight
   Decoration? decoration,             // default: white, radiusMedium, shadow2XL, neutral border
+  String? semanticLabel,              // screen-reader name of the open menu (since 2.0.0)
   required SDGAMenuBuildItems buildItems,
   SDGAMenuBuilder? builder,
   Widget? child,
@@ -492,6 +503,7 @@ const SDGATooltip({
   Duration showDuration = const Duration(milliseconds: 1500),    // after touch release
   Duration exitDuration = const Duration(milliseconds: 100),     // after hover exit
   bool enableTapToDismiss = true,
+  bool? showOnFocus,               // show while the child has keyboard focus; Escape hides it; null: TooltipThemeData.showOnFocus, then false (since 2.0.0)
   TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress, // longPress | tap | manual
   bool enableFeedback = true,
   TooltipTriggeredCallback? onTriggered,
@@ -561,7 +573,7 @@ SDGATooltip(
 **Reaching the scaffold:** a `GlobalKey<ScaffoldState>` passed as `SDGAScaffold(key: ...)` is forwarded to the inner `Scaffold`, so `_scaffoldKey.currentState?.openDrawer()` works (any other key type stays on `SDGAScaffold`). Without a key, use `Scaffold.of(context)` from a context **below** it: inside the drawer's own `build`, through a `Builder`, or from `SDGADrawerHeader.onClosePressed(context)`.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 

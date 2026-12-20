@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 enum _Example {
@@ -10,7 +8,9 @@ enum _Example {
   imageContentAndButton,
   chartAndContent,
   imageProfileContentAndButton,
-  shapes;
+  shapes,
+  presetForm,
+  presetCard;
 
   String label(AppLocalizations l10n) => switch (this) {
     _Example.imageButtonAndText => l10n.skeletonExampleImageButtonText,
@@ -19,6 +19,8 @@ enum _Example {
     _Example.chartAndContent => l10n.skeletonExampleChartContent,
     _Example.imageProfileContentAndButton => l10n.skeletonExampleProfile,
     _Example.shapes => l10n.skeletonExampleShapes,
+    _Example.presetForm => l10n.skeletonExampleForm,
+    _Example.presetCard => l10n.skeletonExampleCard,
   };
 }
 
@@ -58,13 +60,28 @@ class _SkeletonPageState extends BaseComponentsPageState<SkeletonPage> {
           duration: const Duration(milliseconds: 200),
           child: _loaded
               ? const _LoadedContent(key: ValueKey('loaded'))
-              : SDGASkeleton(
-                  key: ValueKey(_example),
-                  animation: _animation,
-                  enabled: _enabled,
-                  semanticLabel: l10n.loadingLabel,
-                  child: _buildExample(),
-                ),
+              : switch (_example) {
+                  // New in 2.0: ready-made skeletons for a form and a card.
+                  _Example.presetForm => SDGASkeleton.form(
+                    key: ValueKey(_example),
+                    animation: _animation,
+                    enabled: _enabled,
+                    semanticLabel: l10n.loadingLabel,
+                  ),
+                  _Example.presetCard => SDGASkeleton.card(
+                    key: ValueKey(_example),
+                    animation: _animation,
+                    enabled: _enabled,
+                    semanticLabel: l10n.loadingLabel,
+                  ),
+                  _ => SDGASkeleton(
+                    key: ValueKey(_example),
+                    animation: _animation,
+                    enabled: _enabled,
+                    semanticLabel: l10n.loadingLabel,
+                    child: _buildExample(),
+                  ),
+                },
         ),
       ),
     );
@@ -155,6 +172,9 @@ class _SkeletonPageState extends BaseComponentsPageState<SkeletonPage> {
             SDGASkeletonBox.rectangle(size: SDGAWidgetSize.small, short: true),
           ],
         );
+      case _Example.presetForm:
+      case _Example.presetCard:
+        throw StateError('Built by SDGASkeleton.form/.card in buildContent.');
       case _Example.shapes:
         return const Column(
           crossAxisAlignment: CrossAxisAlignment.start,

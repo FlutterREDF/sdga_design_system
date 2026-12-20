@@ -1,13 +1,11 @@
-// Derived from Flutter 3.50.3: `CupertinoPicker` and `CupertinoPickerDefaultSelectionOverlay`
-// (packages/flutter/lib/src/cupertino/picker.dart).
+// Derived from cupertino_ui 1.1.8: `CupertinoPicker` and `CupertinoPickerDefaultSelectionOverlay`
+// (lib/src/picker.dart).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 // Eyeballed values comparing with a native picker to produce the right
@@ -331,6 +329,11 @@ class _SDGACupertinoPickerState extends State<SDGACupertinoPicker> {
       duration: _kCupertinoPickerTapToScrollDuration,
       curve: _kCupertinoPickerTapToScrollCurve,
     );
+    // The picker can be disposed while the animation runs (for example when
+    // its route is popped); the controller can't be read after that.
+    if (!mounted) {
+      return;
+    }
     _enableHapticFeedback = true;
     _lastHapticIndex = _effectiveController.selectedItem;
   }

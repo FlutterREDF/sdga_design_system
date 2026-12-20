@@ -2,7 +2,7 @@
 // the deprecated groupValue/onChanged API.
 import 'dart:ui' show CheckedState;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -168,70 +168,19 @@ void main() {
     expect(log, isEmpty);
   });
 
-  group('deprecated groupValue/onChanged', () {
-    testWidgets('still select a tile without a RadioGroup', (tester) async {
-      final h = tester.ensureSemantics();
-      int? value = 1;
-      await pumpSDGA(
-        tester,
-        StatefulBuilder(
-          builder: (context, setState) => Column(
-            children: [
-              for (final i in [1, 2])
-                SDGARadioListTile<int>(
-                  value: i,
-                  title: Text('Tile $i'),
-                  // ignore: deprecated_member_use_from_same_package
-                  groupValue: value,
-                  // ignore: deprecated_member_use_from_same_package
-                  onChanged: (v) => setState(() => value = v),
-                ),
-            ],
-          ),
-        ),
-      );
-      expect(_checked(tester, 'Tile 1'), isTrue);
-      await tester.tap(find.text('Tile 2'));
-      await tester.pumpAndSettle();
-      expect(value, 2);
-      expect(_checked(tester, 'Tile 2'), isTrue);
-      h.dispose();
-    });
-
-    testWidgets(
-      'inside a RadioGroup the group value wins and both callbacks run',
-      (tester) async {
-        final h = tester.ensureSemantics();
-        final groupLog = <int?>[];
-        final deprecatedLog = <int?>[];
-        await pumpSDGA(
-          tester,
-          RadioGroup<int>(
-            groupValue: 2,
-            onChanged: groupLog.add,
-            child: Column(
-              children: [
-                for (final i in [1, 2])
-                  SDGARadioListTile<int>(
-                    value: i,
-                    title: Text('Tile $i'),
-                    // ignore: deprecated_member_use_from_same_package
-                    groupValue: 1,
-                    // ignore: deprecated_member_use_from_same_package
-                    onChanged: deprecatedLog.add,
-                  ),
-              ],
-            ),
-          ),
-        );
-        expect(_checked(tester, 'Tile 2'), isTrue);
-        expect(_checked(tester, 'Tile 1'), isFalse);
-        await tester.tap(find.text('Tile 1'));
-        await tester.pumpAndSettle();
-        expect(groupLog, [1]);
-        expect(deprecatedLog, [1]);
-        h.dispose();
-      },
+  testWidgets('without a RadioGroup the tile is unselected and disabled', (
+    tester,
+  ) async {
+    final h = tester.ensureSemantics();
+    await pumpSDGA(
+      tester,
+      const SDGARadioListTile<int>(value: 1, title: Text('Tile')),
     );
+    expect(_checked(tester, 'Tile'), isFalse);
+    await tester.tap(find.text('Tile'));
+    await tester.pumpAndSettle();
+    expect(_checked(tester, 'Tile'), isFalse);
+    expect(tester.takeException(), isNull);
+    h.dispose();
   });
 }

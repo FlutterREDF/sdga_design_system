@@ -1,6 +1,5 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show awaitNotRequired;
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// Shows a modal SDGA dialog.
@@ -32,8 +31,9 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// );
 /// ```
 ///
-/// {@macro flutter.material.dialog.requestFocus}
+/// {@macro cupertino_ui.dialog.requestFocus}
 /// {@macro flutter.widgets.navigator.Route.requestFocus}
+@awaitNotRequired
 Future<T?> showSDGADialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,

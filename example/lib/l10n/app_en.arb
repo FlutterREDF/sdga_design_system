@@ -203,7 +203,7 @@
   "emailLabel": "Email address",
   "emailHelper": "The keyboard opens in English where supported",
   "amountLabel": "Amount",
-  "amountHelper": "Focusing the field selects the whole amount",
+  "amountHelper": "Tabbing into the field selects the whole amount",
   "nationalIdLabel": "National ID",
   "nationalIdHint": "10 digits",
   "nationalIdRequired": "National ID is required",
@@ -242,6 +242,7 @@
   "buttonsFabLabel": "New request",
   "buttonsShowLabel": "With label",
   "buttonsSingleLine": "Single line (maxLines: 1)",
+  "buttonsLoading": "Loading",
   "buttonsAllStyles": "Show all styles",
   "buttonsShare": "Share",
   "chipsBehavior": "Behavior",
@@ -800,6 +801,10 @@
   "cardsTypeDefault": "Default",
   "cardsTypeExpandable": "Expandable",
   "cardsTypeSelectable": "Selectable",
+  "cardsTypeSingleChoice": "Single choice",
+  "cardsLicenceCommercial": "Commercial licence",
+  "cardsLicenceProfessional": "Professional licence",
+  "cardsLicenceIndustrial": "Industrial licence for factories and workshops",
   "cardsEffect": "Effect",
   "cardsEffectShadow": "Shadow",
   "cardsEffectStroke": "Stroke",
@@ -1111,15 +1116,6 @@
   "patternCodeLabel": "Verification code",
   "patternCodeHint": "6 digits",
   "patternCodeRequired": "Please enter the 6-digit verification code",
-  "patternCodeResendIn": "You can resend the code in {seconds} s",
-  "@patternCodeResendIn": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "patternCodeResend": "Resend the code",
   "patternCodeResent": "A new code was sent",
   "patternCodeVerify": "Verify",
   "patternCodeChangeAccount": "Use another account",
@@ -1234,7 +1230,6 @@
   "patternFullName": "Full name",
   "patternFullNameHelper": "From your national ID record",
   "patternMobileLabel": "Mobile number",
-  "patternMobileHint": "5XXXXXXXX",
   "patternMobileRequired": "Please enter your mobile number",
   "patternMobileInvalid": "The mobile number must be 9 digits starting with 5, for example 512345678",
   "patternCityLabel": "City",
@@ -1257,6 +1252,7 @@
   "patternBack": "Back",
   "patternNext": "Next",
   "patternSubmit": "Submit",
+  "patternSubmitting": "Submitting",
   "patternDiscardTitle": "Discard the application?",
   "patternDiscardMessage": "The information you entered will not be saved.",
   "patternDiscard": "Discard",
@@ -1298,27 +1294,11 @@
   "patternPeriod30Days": "Last 30 days",
   "patternPeriod6Months": "Last 6 months",
   "patternPeriod12Months": "Last 12 months",
-  "patternFilterApply": "Show results ({count})",
-  "@patternFilterApply": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "patternFilterClear": "Clear filters",
   "patternRemoveFilter": "Remove {label}",
   "@patternRemoveFilter": {
     "placeholders": {
       "label": {}
-    }
-  },
-  "patternRequestCount": "{count, plural, =0{No requests} =1{1 request} other{{count} requests}}",
-  "@patternRequestCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
     }
   },
   "patternLoadingRequests": "Loading your requests",
@@ -1556,5 +1536,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "propDense": "Dense",
+  "propCompact": "Compact",
+  "accordionsAllowMultipleOpen": "Several open at once",
+  "cardsHeaderAction": "Action in the title row",
+  "amountPayByMessage": "You will pay {amount} by {date}.",
+  "@amountPayByMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amountFieldLabel": "Amount",
+  "amountFieldHelper": "Thousands are grouped as you type; Arabic digits work too.",
+  "catalogNew": "New",
+  "buttonsBadge": "Badge",
+  "skeletonExampleForm": "Form (preset)",
+  "skeletonExampleCard": "Card (preset)",
+  "datePickerMarkEvents": "Mark appointment days",
+  "datePickerEventDay": "Has an appointment",
+  "bottomBarHeader": "Consent above the actions",
+  "numberGroupDigits": "Group thousands"
 }

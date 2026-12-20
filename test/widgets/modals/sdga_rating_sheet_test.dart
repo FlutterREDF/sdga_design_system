@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -57,9 +57,8 @@ void main() {
     ) async {
       await pumpSDGA(tester, const SizedBox(), surfaceSize: _surface);
       SDGAServiceRating? rating;
-      showSDGARatingSheet(
-        context: scaffoldContext(tester),
-      ).then((value) => rating = value);
+      showSDGARatingSheet(context: scaffoldContext(tester))
+          .then((value) => rating = value);
       await tester.pumpAndSettle();
 
       await _tapStar(tester, 4);
@@ -77,9 +76,8 @@ void main() {
     testWidgets('an empty comment is null', (tester) async {
       await pumpSDGA(tester, const SizedBox(), surfaceSize: _surface);
       SDGAServiceRating? rating;
-      showSDGARatingSheet(
-        context: scaffoldContext(tester),
-      ).then((value) => rating = value);
+      showSDGARatingSheet(context: scaffoldContext(tester))
+          .then((value) => rating = value);
       await tester.pumpAndSettle();
       await _tapStar(tester, 2);
       await tester.enterText(find.byType(EditableText), '   ');
@@ -187,9 +185,8 @@ void main() {
         textDirection: TextDirection.rtl,
       );
       SDGAServiceRating? rating;
-      showSDGARatingSheet(
-        context: scaffoldContext(tester),
-      ).then((value) => rating = value);
+      showSDGARatingSheet(context: scaffoldContext(tester))
+          .then((value) => rating = value);
       await tester.pumpAndSettle();
       expect(find.text('قيّم الخدمة'), findsOneWidget);
       expect(find.text('ما مدى رضاك عن هذه الخدمة؟'), findsOneWidget);

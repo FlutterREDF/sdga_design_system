@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
@@ -209,9 +209,10 @@ void main() {
         ),
         settle: true,
       );
-      int circles() => _paintCalls(
-        find.byType(SDGAStepper),
-      ).where((c) => c.$1 == #drawCircle).length;
+      int circles() =>
+          _paintCalls(find.byType(SDGAStepper))
+              .where((c) => c.$1 == #drawCircle)
+              .length;
       // At rest every step paints exactly one indicator circle.
       expect(circles(), 4);
       count.value = 5;

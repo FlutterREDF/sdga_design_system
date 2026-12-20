@@ -1,7 +1,5 @@
 import 'package:example/example.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 import 'alert_examples.dart';
@@ -128,7 +126,6 @@ class _NotificationToastPageState
     return SDGANotificationToast(
       compact: _layout.compact,
       type: _type,
-      icon: Icon(_type.exampleIcon),
       title: Text(_type.exampleTitle(l10n)),
       helperText: _showHelperText ? Text(_type.exampleHelper(l10n)) : null,
       onDismissPressed: onDismissPressed,

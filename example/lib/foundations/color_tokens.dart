@@ -1,8 +1,6 @@
 // GENERATED from lib/src/theme/sdga_color_scheme.dart by listing each
 // sub-scheme's fields. Regenerate when tokens are added.
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// A colour token: its Dart path and how to read it from a scheme.

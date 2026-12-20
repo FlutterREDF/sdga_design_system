@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
@@ -155,6 +153,20 @@ class SDGAAppliedFilter {
 /// )
 /// ```
 ///
+/// Pass [resultCount] to show the number of results below the chips, for
+/// example "12 results", announced by screen readers when it changes. For a
+/// paged list, pass the total the server reports for the applied filters,
+/// not the number of loaded items:
+///
+/// ```dart
+/// SDGAFilterBar(
+///   button: filterButton,
+///   appliedFilters: chips,
+///   // The total of every page, from the response.
+///   resultCount: page.totalCount,
+/// )
+/// ```
+///
 /// See also:
 ///
 ///  * [SDGAFilterButton], the usual [button].
@@ -166,7 +178,8 @@ class SDGAFilterBar extends StatelessWidget {
     required this.button,
     this.appliedFilters = const <SDGAAppliedFilter>[],
     this.placement = SDGAFilterPlacement.start,
-  });
+    this.resultCount,
+  }) : assert(resultCount == null || resultCount >= 0);
 
   /// The filter button, usually an [SDGAFilterButton].
   final Widget button;
@@ -178,6 +191,22 @@ class SDGAFilterBar extends StatelessWidget {
   /// How the button and the chips line up: at the start, centred or at the
   /// end. Use the same placement for [showSDGAFilterPanel].
   final SDGAFilterPlacement placement;
+
+  /// The number of results for the applied filters, shown below the chips
+  /// as "12 results" ([SDGALocalizations.filterResultCountLabel]), or "No
+  /// results" for zero. Hidden when null, for example while the first page
+  /// loads.
+  ///
+  /// For a list the app filters itself, pass the length of the filtered
+  /// list. For a paged list, pass the total the server reports for the
+  /// applied filters (every page), not the number of items loaded so far.
+  ///
+  /// The count is formatted with [MaterialLocalizations.formatDecimal] and
+  /// is a live region, so screen readers announce the new count when the
+  /// filters change.
+  ///
+  /// Since 2.0.0.
+  final int? resultCount;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +243,21 @@ class SDGAFilterBar extends StatelessWidget {
                   deleteButtonTooltipMessage: filter.deleteButtonTooltipMessage,
                 ),
             ],
+          ),
+        ],
+        if (resultCount case final int count) ...[
+          const SizedBox(height: SDGANumbers.spacingXL),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              SDGALocalizations.of(context).filterResultCountLabel(
+                MaterialLocalizations.of(context).formatDecimal(count),
+                count,
+              ),
+              style: SDGATextStyles.textSmallRegular.copyWith(
+                color: SDGAColorScheme.of(context).texts.secondaryParagraph,
+              ),
+            ),
           ),
         ],
       ],

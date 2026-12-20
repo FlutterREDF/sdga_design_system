@@ -1,9 +1,8 @@
-// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -1203,7 +1202,7 @@ abstract class AppLocalizations {
   /// No description provided for @amountHelper.
   ///
   /// In en, this message translates to:
-  /// **'Focusing the field selects the whole amount'**
+  /// **'Tabbing into the field selects the whole amount'**
   String get amountHelper;
 
   /// No description provided for @nationalIdLabel.
@@ -1433,6 +1432,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Single line (maxLines: 1)'**
   String get buttonsSingleLine;
+
+  /// No description provided for @buttonsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get buttonsLoading;
 
   /// No description provided for @buttonsAllStyles.
   ///
@@ -3732,6 +3737,30 @@ abstract class AppLocalizations {
   /// **'Selectable'**
   String get cardsTypeSelectable;
 
+  /// No description provided for @cardsTypeSingleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Single choice'**
+  String get cardsTypeSingleChoice;
+
+  /// No description provided for @cardsLicenceCommercial.
+  ///
+  /// In en, this message translates to:
+  /// **'Commercial licence'**
+  String get cardsLicenceCommercial;
+
+  /// No description provided for @cardsLicenceProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional licence'**
+  String get cardsLicenceProfessional;
+
+  /// No description provided for @cardsLicenceIndustrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Industrial licence for factories and workshops'**
+  String get cardsLicenceIndustrial;
+
   /// No description provided for @cardsEffect.
   ///
   /// In en, this message translates to:
@@ -5232,18 +5261,6 @@ abstract class AppLocalizations {
   /// **'Please enter the 6-digit verification code'**
   String get patternCodeRequired;
 
-  /// No description provided for @patternCodeResendIn.
-  ///
-  /// In en, this message translates to:
-  /// **'You can resend the code in {seconds} s'**
-  String patternCodeResendIn(int seconds);
-
-  /// No description provided for @patternCodeResend.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend the code'**
-  String get patternCodeResend;
-
   /// No description provided for @patternCodeResent.
   ///
   /// In en, this message translates to:
@@ -5688,12 +5705,6 @@ abstract class AppLocalizations {
   /// **'Mobile number'**
   String get patternMobileLabel;
 
-  /// No description provided for @patternMobileHint.
-  ///
-  /// In en, this message translates to:
-  /// **'5XXXXXXXX'**
-  String get patternMobileHint;
-
   /// No description provided for @patternMobileRequired.
   ///
   /// In en, this message translates to:
@@ -5825,6 +5836,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submit'**
   String get patternSubmit;
+
+  /// No description provided for @patternSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting'**
+  String get patternSubmitting;
 
   /// No description provided for @patternDiscardTitle.
   ///
@@ -6012,12 +6029,6 @@ abstract class AppLocalizations {
   /// **'Last 12 months'**
   String get patternPeriod12Months;
 
-  /// No description provided for @patternFilterApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Show results ({count})'**
-  String patternFilterApply(int count);
-
   /// No description provided for @patternFilterClear.
   ///
   /// In en, this message translates to:
@@ -6029,12 +6040,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {label}'**
   String patternRemoveFilter(Object label);
-
-  /// No description provided for @patternRequestCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No requests} =1{1 request} other{{count} requests}}'**
-  String patternRequestCount(int count);
 
   /// No description provided for @patternLoadingRequests.
   ///
@@ -7097,6 +7102,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'National ID ending in {digits}'**
   String patternNationalIdEndingIn(String digits);
+
+  /// No description provided for @propDense.
+  ///
+  /// In en, this message translates to:
+  /// **'Dense'**
+  String get propDense;
+
+  /// No description provided for @propCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get propCompact;
+
+  /// No description provided for @accordionsAllowMultipleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Several open at once'**
+  String get accordionsAllowMultipleOpen;
+
+  /// No description provided for @cardsHeaderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action in the title row'**
+  String get cardsHeaderAction;
+
+  /// No description provided for @amountPayByMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will pay {amount} by {date}.'**
+  String amountPayByMessage(String amount, String date);
+
+  /// No description provided for @amountFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountFieldLabel;
+
+  /// No description provided for @amountFieldHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Thousands are grouped as you type; Arabic digits work too.'**
+  String get amountFieldHelper;
+
+  /// No description provided for @catalogNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get catalogNew;
+
+  /// No description provided for @buttonsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get buttonsBadge;
+
+  /// No description provided for @skeletonExampleForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form (preset)'**
+  String get skeletonExampleForm;
+
+  /// No description provided for @skeletonExampleCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card (preset)'**
+  String get skeletonExampleCard;
+
+  /// No description provided for @datePickerMarkEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark appointment days'**
+  String get datePickerMarkEvents;
+
+  /// No description provided for @datePickerEventDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Has an appointment'**
+  String get datePickerEventDay;
+
+  /// No description provided for @bottomBarHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent above the actions'**
+  String get bottomBarHeader;
+
+  /// No description provided for @numberGroupDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Group thousands'**
+  String get numberGroupDigits;
 }
 
 class _AppLocalizationsDelegate

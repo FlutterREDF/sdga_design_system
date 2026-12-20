@@ -1,6 +1,4 @@
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sdga_color_scheme.dart';
 
@@ -90,9 +88,9 @@ class SDGATheme extends ThemeExtension<SDGATheme> {
           'extension to your ThemeData and that the context you\'re using is '
           'within the appropriate widget hierarchy.\n'
           'You can use applySDGATheme() method on your ThemeData to apply it.\n'
-          'On Flutter 3.50 and later, use MaterialApp, Theme and ThemeData from '
-          'package:flutter/material.dart, not package:material_ui: its classes '
-          'are different types, so this package cannot see their theme.\n'
+          'Use MaterialApp, Theme and ThemeData from package:material_ui, not '
+          'package:flutter/material.dart: its classes are different types, so '
+          'this package cannot see their theme.\n'
           'The context used was:\n'
           '  $context',
         );

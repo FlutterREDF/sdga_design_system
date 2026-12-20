@@ -15,6 +15,10 @@
 /// - [SDGATestApp] wraps a widget in an SDGA-themed, localized app (light or
 ///   dark, `en` or `ar`, text scale), for `tester.pumpWidget`.
 ///
+/// Real glyphs need the Dart VM (`flutter test`). Under
+/// `flutter test --platform chrome` the web test environment draws all text
+/// with its own test font, so [loadSDGAFonts] does nothing there.
+///
 /// ```dart
 /// void main() {
 ///   setUpAll(loadSDGAFonts);

@@ -1,12 +1,10 @@
-// Derived from Flutter 3.50.3: `InputDecorator`
-// (packages/flutter/lib/src/material/input_decorator.dart).
+// Derived from material_ui 1.14.0: `InputDecorator`
+// (lib/src/input_decorator.dart).
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/src/src.dart';
 
@@ -20,8 +18,10 @@ const EdgeInsets _contentPadding = EdgeInsets.symmetric(
 const double _iconSize = 20.0;
 const double _gap = SDGANumbers.spacingMD;
 
-typedef _ChildBaselineGetter =
-    double Function(RenderBox child, BoxConstraints constraints);
+typedef _ChildBaselineGetter = double Function(
+  RenderBox child,
+  BoxConstraints constraints,
+);
 
 // Identifies the children of a _RenderDecorationElement.
 enum _DecorationSlot {
@@ -134,6 +134,7 @@ class SDGAInputDecoration {
     this.size = SDGAInputSize.large,
     this.label,
     this.labelText,
+    this.labelTextDirection,
     this.helper,
     this.helperText,
     this.helperMaxLines,
@@ -156,6 +157,7 @@ class SDGAInputDecoration {
     this.counterText,
     this.enabled = true,
     this.semanticCounterText,
+    this.supportingTextPadding,
   }) : assert(
          !(label != null && labelText != null),
          'Declaring both label and labelText is not supported.',
@@ -200,6 +202,14 @@ class SDGAInputDecoration {
   /// If a more elaborate label is required, consider using [label] instead.
   /// Only one of [label] and [labelText] can be specified.
   final String? labelText;
+
+  /// The direction to use for the [labelText].
+  ///
+  /// Use it for a label in another language than the screen, for example
+  /// an English label on an Arabic screen.
+  ///
+  /// If null, defaults to the ambient [Directionality].
+  final TextDirection? labelTextDirection;
 
   /// Optional widget that appears below the [SDGAInputDecorator.child].
   ///
@@ -366,6 +376,12 @@ class SDGAInputDecoration {
   /// See also:
   ///
   ///  * [suffixText], the equivalent but on the trailing edge.
+  ///
+  /// In a field with a text direction of its own
+  /// ([SDGATextField.textDirection], [SDGAInputDecorator.textDirection]), the
+  /// text reads in that direction and sits at the start of it: `'+966'` on
+  /// an LTR mobile number field under an Arabic locale reads "+966" and sits
+  /// on the left of the number, with no bidi marks needed.
   final String? prefixText;
 
   /// An icon that appears after the editable part of the text field and
@@ -417,6 +433,9 @@ class SDGAInputDecoration {
   /// See also:
   ///
   ///  * [prefixText], the equivalent but on the leading edge.
+  ///
+  /// Like [prefixText], it follows the field's own text direction, at the
+  /// end of it.
   final String? suffixText;
 
   /// Optional text to place below the line as a character count.
@@ -444,6 +463,20 @@ class SDGAInputDecoration {
   /// If provided, this replaces the semantic label of the [counterText].
   final String? semanticCounterText;
 
+  /// The padding around the supporting text: the helper or error and the
+  /// counter below the field.
+  ///
+  /// The top padding is the space between the field and the supporting text,
+  /// the bottom padding the space below it. The start padding moves the
+  /// helper or error in from the start edge of the field, and the end padding
+  /// moves the counter in from the end edge.
+  ///
+  /// Defaults to 8px above and below, and none on the sides, so the
+  /// supporting text lines up with the label and the field.
+  ///
+  /// Only takes effect when there is a helper, an error or a counter.
+  final EdgeInsetsGeometry? supportingTextPadding;
+
   /// Creates a copy of this input decoration with the given fields replaced
   /// by the new values.
   SDGAInputDecoration copyWith({
@@ -451,6 +484,7 @@ class SDGAInputDecoration {
     SDGAInputSize? size,
     Widget? label,
     String? labelText,
+    TextDirection? labelTextDirection,
     Widget? helper,
     String? helperText,
     int? helperMaxLines,
@@ -473,12 +507,14 @@ class SDGAInputDecoration {
     String? counterText,
     bool? enabled,
     String? semanticCounterText,
+    EdgeInsetsGeometry? supportingTextPadding,
   }) {
     return SDGAInputDecoration(
       style: style ?? this.style,
       size: size ?? this.size,
       label: label ?? this.label,
       labelText: labelText ?? this.labelText,
+      labelTextDirection: labelTextDirection ?? this.labelTextDirection,
       helper: helper ?? this.helper,
       helperText: helperText ?? this.helperText,
       helperMaxLines: helperMaxLines ?? this.helperMaxLines,
@@ -501,6 +537,8 @@ class SDGAInputDecoration {
       counterText: counterText ?? this.counterText,
       enabled: enabled ?? this.enabled,
       semanticCounterText: semanticCounterText ?? this.semanticCounterText,
+      supportingTextPadding:
+          supportingTextPadding ?? this.supportingTextPadding,
     );
   }
 
@@ -517,6 +555,7 @@ class SDGAInputDecoration {
         other.size == size &&
         other.label == label &&
         other.labelText == labelText &&
+        other.labelTextDirection == labelTextDirection &&
         other.helper == helper &&
         other.helperText == helperText &&
         other.helperMaxLines == helperMaxLines &&
@@ -538,7 +577,8 @@ class SDGAInputDecoration {
         other.counter == counter &&
         other.counterText == counterText &&
         other.enabled == enabled &&
-        other.semanticCounterText == semanticCounterText;
+        other.semanticCounterText == semanticCounterText &&
+        other.supportingTextPadding == supportingTextPadding;
   }
 
   @override
@@ -548,6 +588,7 @@ class SDGAInputDecoration {
       size,
       label,
       labelText,
+      labelTextDirection,
       helper,
       helperText,
       helperMaxLines,
@@ -570,6 +611,7 @@ class SDGAInputDecoration {
       counterText,
       enabled,
       semanticCounterText,
+      supportingTextPadding,
     ];
     return Object.hashAll(values);
   }
@@ -581,6 +623,7 @@ class SDGAInputDecoration {
       if (size != SDGAInputSize.large) 'size: $size',
       if (label != null) 'label: $label',
       if (labelText != null) 'labelText: "$labelText"',
+      if (labelTextDirection != null) 'labelTextDirection: $labelTextDirection',
       if (helper != null) 'helper: "$helper"',
       if (helperText != null) 'helperText: "$helperText"',
       if (helperMaxLines != null) 'helperMaxLines: "$helperMaxLines"',
@@ -603,6 +646,8 @@ class SDGAInputDecoration {
       if (!enabled) 'enabled: false',
       if (semanticCounterText != null)
         'semanticCounterText: $semanticCounterText',
+      if (supportingTextPadding != null)
+        'supportingTextPadding: $supportingTextPadding',
     ];
     return 'InputDecoration(${description.join(', ')})';
   }
@@ -676,6 +721,7 @@ class SDGAInputDecorator extends StatefulWidget {
     this.child,
     this.container,
     this.withinDecorator = false,
+    this.textDirection,
   });
 
   /// The text and styles to use when decorating the child.
@@ -731,7 +777,7 @@ class SDGAInputDecorator extends StatefulWidget {
   /// Typically an [EditableText] or [InkWell].
   final Widget? child;
 
-  /// {@macro flutter.material.inkwell.statesController}
+  /// {@macro material_ui.inkwell.statesController}
   final WidgetStatesController? statesController;
 
   /// The widget to be placed as a container for the input that goes behind
@@ -745,6 +791,22 @@ class SDGAInputDecorator extends StatefulWidget {
   /// This is used for [SDGADropdownInput] when it uses [SDGATextField] within itself,
   /// The decoration is already painted from the dropdown and no need to paint it again.
   final bool withinDecorator;
+
+  /// The direction of the text in the input [child], when it isn't the
+  /// ambient [Directionality] (an LTR mobile number field in an Arabic
+  /// screen).
+  ///
+  /// The [SDGAInputDecoration.prefixText] and [SDGAInputDecoration.suffixText]
+  /// are laid out in this direction: their text reads in it, the prefix text
+  /// sits at its start and the suffix text at its end. When the decoration
+  /// has one of them, a [SDGAInputDecoration.prefix] or
+  /// [SDGAInputDecoration.suffix] widget beside it changes sides with it.
+  /// The label, icons, helper and error keep the ambient direction, and so do
+  /// prefix and suffix widgets on their own.
+  ///
+  /// [SDGATextField] passes its [SDGATextField.textDirection]. If null, the
+  /// ambient direction is used.
+  final TextDirection? textDirection;
 
   @override
   State<SDGAInputDecorator> createState() => _SDGAInputDecoratorState();
@@ -973,39 +1035,79 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
                   decoration.labelText!,
                   overflow: TextOverflow.ellipsis,
                   textAlign: _textAlign,
+                  textDirection: decoration.labelTextDirection,
                 ),
           ),
         ),
       );
     }
-    if (decoration.prefix != null || decoration.prefixText != null) {
+    final TextDirection textDirection = Directionality.of(context);
+    // The prefix and suffix text follow the field's own direction: in an LTR
+    // field of an RTL screen, '+966' reads "+966" (not "966+") and sits on
+    // the left, at the start of the number. The slots change sides, so a
+    // prefix or suffix widget beside the text moves with it.
+    final TextDirection affixTextDirection = SDGAInputAmbientAffixes.of(context)
+        ? textDirection
+        : widget.textDirection ?? textDirection;
+    final bool swapAffixes =
+        affixTextDirection != textDirection &&
+        (decoration.prefixText != null || decoration.suffixText != null);
+    final Widget? startAffix =
+        decoration.prefix != null || decoration.prefixText != null
+        ? _AffixText(
+            text: decoration.prefixText,
+            textDirection: affixTextDirection,
+            style: affixStyle,
+            semanticsTag: _kPrefixSemanticsTag,
+            child: decoration.prefix,
+          )
+        : null;
+    final Widget? endAffix =
+        decoration.suffix != null || decoration.suffixText != null
+        ? _AffixText(
+            text: decoration.suffixText,
+            textDirection: affixTextDirection,
+            style: affixStyle,
+            semanticsTag: _kSuffixSemanticsTag,
+            child: decoration.suffix,
+          )
+        : null;
+    // The wrappers belong to the slots (their side of the container), so
+    // the rounded corners stay on the outer side.
+    Widget? prefixAffix = swapAffixes ? endAffix : startAffix;
+    Widget? suffixAffix = swapAffixes ? startAffix : endAffix;
+    // An SDGARiyalAffix shows on the left in both directions, as SAMA puts
+    // the sign left of the number: it moves to the other slot when its own
+    // is on the right and the other one is free.
+    final bool rtl = textDirection == TextDirection.rtl;
+    final bool riyalInPrefix =
+        (swapAffixes ? decoration.suffix : decoration.prefix) is SDGARiyalAffix;
+    final bool riyalInSuffix =
+        (swapAffixes ? decoration.prefix : decoration.suffix) is SDGARiyalAffix;
+    if ((rtl && riyalInPrefix && suffixAffix == null) ||
+        (!rtl && riyalInSuffix && prefixAffix == null)) {
+      final Widget? moved = prefixAffix;
+      prefixAffix = suffixAffix;
+      suffixAffix = moved;
+    }
+    if (prefixAffix != null) {
       prefix = SDGAInputAffixWrapper(
         isPrefix: true,
         size: decoration.size,
         containerSize: _sizes?.containerSize,
         affixSize: _sizes?.prefixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
-        child: _AffixText(
-          text: decoration.prefixText,
-          style: affixStyle,
-          semanticsTag: _kPrefixSemanticsTag,
-          child: decoration.prefix,
-        ),
+        child: prefixAffix,
       );
     }
-    if (decoration.suffix != null || decoration.suffixText != null) {
+    if (suffixAffix != null) {
       suffix = SDGAInputAffixWrapper(
         isPrefix: false,
         size: decoration.size,
         containerSize: _sizes?.containerSize,
         affixSize: _sizes?.suffixSize,
         disabled: _widgetState.contains(WidgetState.disabled),
-        child: _AffixText(
-          text: decoration.suffixText,
-          style: affixStyle,
-          semanticsTag: _kSuffixSemanticsTag,
-          child: decoration.suffix,
-        ),
+        child: suffixAffix,
       );
     }
     if (decoration.prefixIcon != null) {
@@ -1048,8 +1150,6 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
       errorMaxLines: decoration.errorMaxLines,
     );
 
-    final TextDirection textDirection = Directionality.of(context);
-
     Widget decorator = SDGAAnimatedWidget<_AnimatedDecoration?>(
       duration: _kTransitionDuration,
       lerp: _AnimatedDecoration.lerp,
@@ -1083,6 +1183,7 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
             maintainHintSize: decoration.maintainHintSize,
             maintainLabelSize: decoration.maintainLabelSize,
             size: decoration.size,
+            supportingTextPadding: _supportingTextPadding(textDirection),
           ),
           textDirection: textDirection,
           textBaseline: textBaseline,
@@ -1100,6 +1201,23 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
         error: _widgetState.contains(WidgetState.error),
         child: decorator,
       ),
+    );
+  }
+
+  // The supporting text padding in the decorator's own direction: start is
+  // the side the helper or error starts from.
+  EdgeInsetsDirectional _supportingTextPadding(TextDirection textDirection) {
+    final EdgeInsets? padding = widget.decoration.supportingTextPadding
+        ?.resolve(textDirection);
+    if (padding == null) {
+      return const EdgeInsetsDirectional.symmetric(vertical: _gap);
+    }
+    final bool ltr = textDirection == TextDirection.ltr;
+    return EdgeInsetsDirectional.fromSTEB(
+      ltr ? padding.left : padding.right,
+      padding.top,
+      ltr ? padding.right : padding.left,
+      padding.bottom,
     );
   }
 
@@ -1135,12 +1253,14 @@ class _SDGAInputDecoratorState extends State<SDGAInputDecorator>
 class _AffixText extends StatelessWidget {
   const _AffixText({
     this.text,
+    required this.textDirection,
     this.style,
     this.child,
     required this.semanticsTag,
   });
 
   final String? text;
+  final TextDirection textDirection;
   final TextStyle? style;
   final Widget? child;
   final SemanticsTag semanticsTag;
@@ -1151,7 +1271,14 @@ class _AffixText extends StatelessWidget {
       style: style,
       child: Semantics(
         tagForChildren: semanticsTag,
-        child: child ?? (text == null ? null : SDGAInputTextAffix(text!)),
+        // As SDGAInputTextAffix, with the text in the field's direction.
+        child:
+            child ??
+            (text == null
+                ? null
+                : SDGAInputAffix(
+                    child: Text(text!, textDirection: textDirection),
+                  )),
       ),
     );
   }
@@ -1221,7 +1348,7 @@ class _HelperError extends StatefulWidget {
 class _HelperErrorState extends State<_HelperError>
     with SingleTickerProviderStateMixin {
   // If the height of this widget and the counter are zero ("empty") at
-  // layout time, no space is allocated for the subtext.
+  // layout time, no space is allocated for the supporting text.
   static const Widget empty = SizedBox.shrink();
 
   late AnimationController _controller;
@@ -1487,19 +1614,15 @@ class _Decorator
 class _RenderDecoration extends RenderBox
     with SlottedContainerRenderObjectMixin<_DecorationSlot, RenderBox> {
   _RenderDecoration({
-    required _Decoration decoration,
-    required TextDirection textDirection,
-    required bool isFocused,
-    required bool expands,
-    TextAlignVertical? textAlignVertical,
+    required this._decoration,
+    required this._textDirection,
+    required this._isFocused,
+    required this._expands,
+    this._textAlignVertical,
     required this.onPointerUp,
     required this.onPointerDown,
     required this.onSizesUpdated,
-  }) : _decoration = decoration,
-       _textDirection = textDirection,
-       _textAlignVertical = textAlignVertical,
-       _isFocused = isFocused,
-       _expands = expands;
+  });
 
   bool _insideContainer = false;
   RRect _containerRRect = RRect.zero;
@@ -1659,7 +1782,10 @@ class _RenderDecoration extends RenderBox
   // The space above and below the input text inside the container.
   double get _verticalPadding => decoration.size._verticalPadding;
 
-  _SubtextSize? _computeSubtextSizes({
+  EdgeInsetsDirectional get _supportingTextPadding =>
+      decoration.supportingTextPadding;
+
+  _SupportingTextSize? _computeSupportingTextSizes({
     required BoxConstraints constraints,
     required ChildLayouter layoutChild,
     required _ChildBaselineGetter getBaseline,
@@ -1691,20 +1817,24 @@ class _RenderDecoration extends RenderBox
       return null;
     }
 
+    final double topPadding = _supportingTextPadding.top;
+    final double bottomPadding = _supportingTextPadding.bottom;
     final double ascent =
         math.max(
           counterAscent,
           getBaseline(helperError, helperErrorConstraints),
         ) +
-        _gap;
+        topPadding;
     final double bottomHeight =
-        math.max(counterAscent, helperErrorHeight) + _gap;
-    final double subtextHeight =
-        math.max(counterSize.height, helperErrorHeight) + _gap;
-    return _SubtextSize(
+        math.max(counterAscent, helperErrorHeight) + topPadding + bottomPadding;
+    final double supportingTextHeight =
+        math.max(counterSize.height, helperErrorHeight) +
+        topPadding +
+        bottomPadding;
+    return _SupportingTextSize(
       ascent: ascent,
       bottomHeight: bottomHeight,
-      subtextHeight: subtextHeight,
+      supportingTextHeight: supportingTextHeight,
     );
   }
 
@@ -1733,10 +1863,17 @@ class _RenderDecoration extends RenderBox
     final BoxConstraints containerConstraints = boxConstraints;
     BoxConstraints contentConstraints = containerConstraints;
 
-    // The helper or error text can occupy the full width less the space
-    // occupied by the icon and counter.
-    final _SubtextSize? subtextSize = _computeSubtextSizes(
-      constraints: contentConstraints,
+    // The helper or error text can occupy the full width less the
+    // supporting text padding and the space occupied by the counter.
+    final BoxConstraints supportingTextConstraints = containerConstraints
+        .deflate(
+          EdgeInsets.only(
+            left: _supportingTextPadding.start,
+            right: _supportingTextPadding.end,
+          ),
+        );
+    final _SupportingTextSize? supportingTextSize = _computeSupportingTextSizes(
+      constraints: supportingTextConstraints,
       layoutChild: layoutChild,
       getBaseline: getBaseline,
     );
@@ -1750,9 +1887,7 @@ class _RenderDecoration extends RenderBox
         ? Size.zero
         : layoutChild(suffixIcon, containerConstraints);
 
-    final double bottomHeight = subtextSize != null
-        ? subtextSize.bottomHeight + _gap
-        : 0.0;
+    final double bottomHeight = supportingTextSize?.bottomHeight ?? 0.0;
     final RenderBox? label = this.label;
     final double topHeight;
     if (label != null) {
@@ -1871,7 +2006,7 @@ class _RenderDecoration extends RenderBox
       inputConstraints: inputConstraints,
       containerHeight: containerHeight,
       baseline: inputInternalBaseline,
-      subtextSize: subtextSize,
+      supportingTextSize: supportingTextSize,
       size: Size(
         constraints.maxWidth,
         containerHeight + topHeight + bottomHeight,
@@ -1936,25 +2071,34 @@ class _RenderDecoration extends RenderBox
     final double suffixIconHeight = _minHeight(suffixIcon, width);
     final double suffixIconWidth = _minWidth(suffixIcon, suffixIconHeight);
 
+    // The label and the supporting text span the full width, as in _layout.
+    final double labelHeight = label == null
+        ? 0.0
+        : _minHeight(label, width) + _gap;
+    final double supportingTextWidth = math.max(
+      width - _supportingTextPadding.horizontal,
+      0.0,
+    );
+
     width = math.max(width - _contentPadding.horizontal, 0.0);
 
-    final double counterHeight = _minHeight(counter, width);
+    final double counterHeight = _minHeight(counter, supportingTextWidth);
     final double counterWidth = _minWidth(counter, counterHeight);
 
     final double counterPadding = counterWidth > 0
         ? SDGANumbers.spacingMD
         : 0.0;
     final double helperErrorAvailableWidth = math.max(
-      width - counterWidth - counterPadding,
+      supportingTextWidth - counterWidth - counterPadding,
       0.0,
     );
     final double helperErrorHeight = _minHeight(
       helperError,
       helperErrorAvailableWidth,
     );
-    double subtextHeight = math.max(counterHeight, helperErrorHeight);
-    if (subtextHeight > 0.0) {
-      subtextHeight += _gap;
+    double supportingTextHeight = math.max(counterHeight, helperErrorHeight);
+    if (supportingTextHeight > 0.0) {
+      supportingTextHeight += _supportingTextPadding.vertical;
     }
 
     final double prefixHeight = _minHeight(prefix, width);
@@ -1984,7 +2128,9 @@ class _RenderDecoration extends RenderBox
       suffixIconHeight,
     ].reduce(math.max);
 
-    return math.max(containerHeight, decoration.size.height) + subtextHeight;
+    return labelHeight +
+        math.max(containerHeight, decoration.size.height) +
+        supportingTextHeight;
   }
 
   @override
@@ -2081,8 +2227,8 @@ class _RenderDecoration extends RenderBox
       return box.size.width;
     }
 
-    final double subtextBaseline =
-        (layout.subtextSize?.ascent ?? 0.0) + layout.containerHeight;
+    final double supportingTextBaseline =
+        (layout.supportingTextSize?.ascent ?? 0.0) + layout.containerHeight;
     final RenderBox? counter = this.counter;
     final double helperErrorBaseline = helperError.getDistanceToBaseline(
       TextBaseline.alphabetic,
@@ -2090,19 +2236,21 @@ class _RenderDecoration extends RenderBox
     final double counterBaseline =
         counter?.getDistanceToBaseline(TextBaseline.alphabetic)! ?? 0.0;
 
+    final double startSupporting = _supportingTextPadding.start;
+    final double endSupporting = _supportingTextPadding.end;
     double start, end;
     switch (textDirection) {
       case TextDirection.ltr:
         start = 0;
         end = overallWidth;
         _boxParentData(helperError).offset = Offset(
-          start,
-          top + subtextBaseline - helperErrorBaseline,
+          start + startSupporting,
+          top + supportingTextBaseline - helperErrorBaseline,
         );
         if (counter != null) {
           _boxParentData(counter).offset = Offset(
-            end - counter.size.width,
-            top + subtextBaseline - counterBaseline,
+            end - endSupporting - counter.size.width,
+            top + supportingTextBaseline - counterBaseline,
           );
         }
         break;
@@ -2110,13 +2258,13 @@ class _RenderDecoration extends RenderBox
         start = overallWidth;
         end = 0;
         _boxParentData(helperError).offset = Offset(
-          start - helperError.size.width,
-          top + subtextBaseline - helperErrorBaseline,
+          start - startSupporting - helperError.size.width,
+          top + supportingTextBaseline - helperErrorBaseline,
         );
         if (counter != null) {
           _boxParentData(counter).offset = Offset(
-            end,
-            top + subtextBaseline - counterBaseline,
+            end + endSupporting,
+            top + supportingTextBaseline - counterBaseline,
           );
         }
     }
@@ -2363,14 +2511,14 @@ class _RenderDecorationLayout {
     required this.inputConstraints,
     required this.baseline,
     required this.containerHeight,
-    required this.subtextSize,
+    required this.supportingTextSize,
     required this.size,
   });
 
   final BoxConstraints inputConstraints;
   final double baseline;
   final double containerHeight;
-  final _SubtextSize? subtextSize;
+  final _SupportingTextSize? supportingTextSize;
   final Size size;
 }
 
@@ -2395,6 +2543,9 @@ class _Decoration {
     this.maintainHintSize = true,
     this.maintainLabelSize = false,
     this.size = SDGAInputSize.large,
+    this.supportingTextPadding = const EdgeInsetsDirectional.symmetric(
+      vertical: _gap,
+    ),
   });
 
   final Border? border;
@@ -2415,6 +2566,7 @@ class _Decoration {
   final bool maintainHintSize;
   final bool maintainLabelSize;
   final SDGAInputSize size;
+  final EdgeInsetsDirectional supportingTextPadding;
 
   @override
   bool operator ==(Object other) {
@@ -2441,7 +2593,8 @@ class _Decoration {
         other.withinDecorator == withinDecorator &&
         other.isEmpty == isEmpty &&
         other.maintainHintSize == maintainHintSize &&
-        other.maintainLabelSize == maintainLabelSize;
+        other.maintainLabelSize == maintainLabelSize &&
+        other.supportingTextPadding == supportingTextPadding;
   }
 
   @override
@@ -2463,6 +2616,7 @@ class _Decoration {
     maintainHintSize,
     maintainLabelSize,
     size,
+    supportingTextPadding,
   );
 }
 
@@ -2506,16 +2660,16 @@ class _AnimatedDecoration {
   }
 }
 
-class _SubtextSize {
-  const _SubtextSize({
+class _SupportingTextSize {
+  const _SupportingTextSize({
     required this.ascent,
     required this.bottomHeight,
-    required this.subtextHeight,
+    required this.supportingTextHeight,
   });
 
   final double ascent;
   final double bottomHeight;
-  final double subtextHeight;
+  final double supportingTextHeight;
 }
 
 class _Sizes {
@@ -2550,4 +2704,22 @@ class _Sizes {
             prefixSize == other.prefixSize &&
             suffixSize == other.suffixSize;
   }
+}
+
+/// Keeps the [SDGAInputDecoration.prefixText] and
+/// [SDGAInputDecoration.suffixText] of the [SDGAInputDecorator]s below it in
+/// the ambient direction, whatever their field's text direction.
+///
+/// Used by [SDGANumberInput], whose number reads left to right but whose
+/// alignment, buttons and affixes follow the screen. Not exported.
+class SDGAInputAmbientAffixes extends InheritedWidget {
+  /// Keeps the text affixes of the decorators below in the ambient direction.
+  const SDGAInputAmbientAffixes({super.key, required super.child});
+
+  /// Whether there is an [SDGAInputAmbientAffixes] above [context].
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SDGAInputAmbientAffixes>() != null;
+
+  @override
+  bool updateShouldNotify(SDGAInputAmbientAffixes oldWidget) => false;
 }

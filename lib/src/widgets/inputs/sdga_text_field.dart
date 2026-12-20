@@ -1,14 +1,10 @@
-// Derived from Flutter 3.50.3: `TextField`
-// (packages/flutter/lib/src/material/text_field.dart).
+// Derived from material_ui 1.14.0: `TextField`
+// (lib/src/text_field.dart).
 
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-// Kept for Flutter < 3.50 support (material_ui/cupertino_ui need 3.50).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
@@ -200,6 +196,8 @@ class SDGATextField extends StatefulWidget {
     this.stylusHandwritingEnabled =
         EditableText.defaultStylusHandwritingEnabled,
     this.enableIMEPersonalizedLearning = true,
+    this.enableInlinePrediction,
+    this.scrollPadding = const EdgeInsets.all(20.0),
     this.contextMenuBuilder = _defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.hintLocales,
@@ -235,9 +233,9 @@ class SDGATextField extends StatefulWidget {
        ),
        // Assert the following instead of setting it directly to avoid surprising the user by silently changing the value they set.
        assert(
-         !identical(textInputAction, TextInputAction.newline) ||
+         textInputAction != TextInputAction.newline ||
              maxLines == 1 ||
-             !identical(keyboardType, TextInputType.text),
+             keyboardType != TextInputType.text,
          'Use keyboardType TextInputType.multiline when using TextInputAction.newline on a multiline TextField.',
        ),
        keyboardType =
@@ -325,10 +323,16 @@ class SDGATextField extends StatefulWidget {
   /// {@macro flutter.widgets.editableText.textAlign}
   final TextAlign textAlign;
 
-  /// {@macro flutter.material.InputDecorator.textAlignVertical}
+  /// {@macro cupertino_ui.InputDecorator.textAlignVertical}
   final TextAlignVertical? textAlignVertical;
 
   /// {@macro flutter.widgets.editableText.textDirection}
+  ///
+  /// The [SDGAInputDecoration.prefixText] and
+  /// [SDGAInputDecoration.suffixText] follow it too (see
+  /// [SDGAInputDecorator.textDirection]): with `TextDirection.ltr` and
+  /// `prefixText: '+966'` under an Arabic locale, the prefix reads "+966"
+  /// on the left of the number.
   final TextDirection? textDirection;
 
   /// {@macro flutter.widgets.editableText.autofocus}
@@ -605,7 +609,7 @@ class SDGATextField extends StatefulWidget {
   /// {@macro flutter.services.AutofillConfiguration.autofillHints}
   final Iterable<String>? autofillHints;
 
-  /// {@macro flutter.material.Material.clipBehavior}
+  /// {@macro cupertino_ui.Material.clipBehavior}
   ///
   /// Defaults to [Clip.hardEdge].
   final Clip clipBehavior;
@@ -632,6 +636,19 @@ class SDGATextField extends StatefulWidget {
 
   /// {@macro flutter.services.TextInputConfiguration.enableIMEPersonalizedLearning}
   final bool enableIMEPersonalizedLearning;
+
+  /// {@macro flutter.services.TextInputConfiguration.enableInlinePrediction}
+  final bool? enableInlinePrediction;
+
+  /// {@macro flutter.widgets.editableText.scrollPadding}
+  ///
+  /// The default is enough above a fixed [SDGABottomActionBar] in
+  /// `SDGAScaffold.bottomNavigationBar`: the body ends at the top of the bar
+  /// (or of the keyboard), so a focused field never scrolls behind it. Raise
+  /// the bottom only when something is drawn over the scroll view, such as
+  /// a bar with `SDGAScaffold.extendBody` or one in a [Stack]: by that
+  /// widget's height.
+  final EdgeInsets scrollPadding;
 
   /// {@macro flutter.widgets.editableText.contentInsertionConfiguration}
   final ContentInsertionConfiguration? contentInsertionConfiguration;
@@ -1454,6 +1471,8 @@ class _SDGATextFieldState extends State<SDGATextField>
           restorationId: 'editable',
           stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
           enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
+          enableInlinePrediction: widget.enableInlinePrediction,
+          scrollPadding: widget.scrollPadding,
           contentInsertionConfiguration: widget.contentInsertionConfiguration,
           contextMenuBuilder: widget.contextMenuBuilder,
           spellCheckConfiguration: spellCheckConfiguration,
@@ -1480,6 +1499,7 @@ class _SDGATextFieldState extends State<SDGATextField>
           withinDecorator:
               context.findAncestorWidgetOfExactType<SDGAInputDecorator>() !=
               null,
+          textDirection: widget.textDirection,
           child: child,
         );
       },
@@ -1503,9 +1523,8 @@ class _SDGATextFieldState extends State<SDGATextField>
     switch (Theme.of(context).platform) {
       case TargetPlatform.iOS:
         child = CupertinoTheme(
-          data: CupertinoTheme.of(
-            context,
-          ).copyWith(primaryColor: colors.texts.primary),
+          data: CupertinoTheme.of(context)
+              .copyWith(primaryColor: colors.texts.primary),
           child: child,
         );
         break;
