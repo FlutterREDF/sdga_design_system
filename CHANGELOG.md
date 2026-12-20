@@ -1,6 +1,10 @@
 ## 2.0.2
-Docs only: no API or behaviour change.
-* **Number fields**: `max` (and `min`) change a typed value when the field loses focus, so 2,000 against `max: 1500` becomes 1,500 without a message. The skill and the `max` docs now say to leave `max` off when the limit is a rule the user should be told about (such as "not more than the amount owed") and to report it in the `validator`, with an example.
+New options; nothing changes for existing code.
+* **Number fields**: `max` (and `min`) change a typed value when the field loses focus, so 2,000 against `max: 1500` becomes 1,500 without a message. New `clampOnBlur` on `SDGANumberInput` and `SDGANumberFormField` (and their `.amount` constructors): set it to false when the limit is a rule the user should be told about (such as "not more than the amount owed"), so the value stays as typed and the `validator` explains it. The buttons and arrow keys still stop at the bounds. The skill has an example.
+* **`SDGASaudiMobileFormatter.display`**: a mobile number as the field shows it, `+966 50 123 4567` (the text as it is when it isn't a valid mobile), for review steps and profile rows. Show it in `SDGALtrText`.
+* **`SDGADateFormat.long`**: a date with the month as a word, `17 December 2026` / `17 ديسمبر 2026`, with `withWeekday` for `الخميس، 17 ديسمبر 2026`. A `HijriDateTime` gives `11 رجب 1448 هـ`. Western digits unless `useArabicNumerals`, and no intl locale data needed.
+* **`SDGAFilterSection.dateFromTo`**: a "from" and a "to" date field, either of which may be empty, for a date range with an open end. Each picker stops at the other date.
+* **`SDGAFilterBar.resultRange`**: "Showing 1–20 of 120" / "عرض 1–20 من 120" for numbered pages, a live region like `resultCount`. New `SDGALocalizations.filterResultRangeLabel`, with an English default for subclasses.
 * **Pagination**: the docs say the default `medium` size (32 px) is below the 44 px touch target, and to pass `size: SDGAWidgetSize.large` on phones and tablets. The default stays `medium`.
 
 ## 2.0.1

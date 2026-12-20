@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sdga_design_system/src/hijri/hijri_month_names.dart';
 import 'package:sdga_design_system/src/src.dart';
 
 /// Dates as text, written the way the SDGA date fields write them.
@@ -89,6 +90,109 @@ abstract final class SDGADateFormat {
         '${compact(date, useArabicNumerals: useArabicNumerals)} – $time';
     return useArabicNumerals ? _arabicDigits(text) : text;
   }
+
+  /// [date] spelled out, for example `17 December 2026`, or
+  /// `17 ديسمبر 2026` when [locale] is Arabic: for a heading, an appointment
+  /// or a greeting, where the month reads better as a word.
+  ///
+  /// With [withWeekday] it starts with the day of the week:
+  /// `Thursday, 17 December 2026` / `الخميس، 17 ديسمبر 2026`.
+  ///
+  /// A [HijriDateTime] is written with its Hijri day, month and year and an
+  /// era: `11 Rajab 1448 AH` / `11 رجب 1448 هـ`. Pass `date.toHijri()` to
+  /// show a Gregorian date in the Hijri calendar.
+  ///
+  /// The month and weekday are Arabic when [locale]'s language is `ar`, and
+  /// English otherwise (and when [locale] is null). The digits are Western
+  /// unless [useArabicNumerals] is set, as in [compact]. Unlike intl's
+  /// `DateFormat`, it needs no locale data and doesn't switch to Eastern
+  /// digits under Arabic.
+  ///
+  /// ```dart
+  /// Text(
+  ///   SDGADateFormat.long(
+  ///     appointment.date,
+  ///     locale: Localizations.localeOf(context),
+  ///     withWeekday: true,
+  ///   ),
+  /// )
+  /// ```
+  ///
+  /// Since 2.0.2.
+  static String long(
+    DateTime date, {
+    Locale? locale,
+    bool withWeekday = false,
+    bool useArabicNumerals = false,
+  }) {
+    final bool arabic = locale?.languageCode == 'ar';
+    final bool hijri = date is HijriDateTime;
+    final List<String> months = hijri
+        ? (arabic ? hijriMonthNamesAr : hijriMonthNamesEn)
+        : (arabic ? _gregorianMonthsAr : _gregorianMonthsEn);
+    String text = '${date.day} ${months[date.month - 1]} ${date.year}';
+    if (hijri) text += arabic ? ' هـ' : ' AH';
+    if (withWeekday) {
+      final String weekday = (arabic
+          ? _weekdaysAr
+          : _weekdaysEn)[date.weekday - 1];
+      text = '$weekday${arabic ? '،' : ','} $text';
+    }
+    return useArabicNumerals ? _arabicDigits(text) : text;
+  }
+
+  // cSpell: disable
+  static const List<String> _gregorianMonthsEn = <String>[
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  static const List<String> _gregorianMonthsAr = <String>[
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  // Monday first, like DateTime.weekday.
+  static const List<String> _weekdaysEn = <String>[
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  static const List<String> _weekdaysAr = <String>[
+    'الإثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+  // cSpell: enable
 
   static String _arabicDigits(String text) => String.fromCharCodes(
     text.codeUnits.map(

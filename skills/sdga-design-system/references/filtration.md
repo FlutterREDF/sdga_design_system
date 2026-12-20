@@ -121,7 +121,18 @@ SDGAFilterSection.date({Key? key, required String title, String? summary,
 SDGAFilterSection.dateRange({Key? key, required String title, String? summary,
   required DateTimeRange? value, required ValueChanged<DateTimeRange>? onChanged,
   required DateTime firstDate, required DateTime lastDate, String? hintText}) // null => 'dd/mm/yyyy'
+
+// Since 2.0.2: a "from" and a "to" date field, stacked, either may be empty
+// (an open-ended range). Each picker stops at the other date.
+SDGAFilterSection.dateFromTo({Key? key, required String title, String? summary,
+  required DateTime? start, required DateTime? end,
+  required ValueChanged<DateTime>? onStartChanged, required ValueChanged<DateTime>? onEndChanged,
+  required DateTime firstDate, required DateTime lastDate,
+  String? startLabel, String? endLabel,  // null => localized "Start Date" / "End Date"
+  String? hintText})
 ```
+
+Use `dateRange` when both ends are required, and `dateFromTo` when either may be left open (everything since a date, or up to one), for example with one applied chip per end that clears just that end (rebuild with null).
 
 What each section is built from:
 
@@ -304,7 +315,8 @@ const SDGAFilterBar({Key? key,
   required Widget button,                               // usually an SDGAFilterButton
   List<SDGAAppliedFilter> appliedFilters = const [],    // chip row hidden when empty
   SDGAFilterPlacement placement = SDGAFilterPlacement.start,
-  int? resultCount})                                    // since 2.0.0: "12 results" below the chips; hidden when null
+  int? resultCount,                                     // since 2.0.0: "12 results" below the chips; hidden when null
+  ({int first, int last, int total})? resultRange})     // since 2.0.2: "Showing 1–20 of 120"; pass one or the other
 
 const SDGAAppliedFilter({
   Key? key,                              // give each a ValueKey, so focus survives removals
@@ -319,6 +331,7 @@ const SDGAAppliedFilter({
 - Removing a chip should apply immediately (update the applied filters and the results), with no Apply step.
 - Pass `deleteButtonTooltipMessage: 'إزالة الرياض'` so the delete button announces which filter it removes, not just "Delete".
 - `resultCount` (since 2.0.0) shows the number of results 16 px below the chips (or the button), as "12 results" / "12 نتيجة" ("No results" / "لا توجد نتائج" for 0; `SDGALocalizations.filterResultCountLabel`, formatted with `formatDecimal`, `textSmallRegular` in `texts.secondaryParagraph`). It is a live region, so the new count is announced when the filters change. For a list you filter yourself pass `results.length`; for a **paged list pass the server's total** for the applied filters (every page), not the items loaded so far. Pass null to hide it (e.g. while the first page loads).
+- `resultRange` (since 2.0.2) is for numbered pages (with `SDGAPagination`): `(first: 21, last: 40, total: 120)` shows "Showing 21–40 of 120" / "عرض 21–40 من 120" (`SDGALocalizations.filterResultRangeLabel`) in the same place and style, also a live region, so a page change is announced too. `first` and `last` count from 1; a `total` of 0 shows "No results". Pass `resultCount` or `resultRange`, not both, and don't add the range as text of your own.
 
 ## 8. Recipe: a filterable list screen
 

@@ -593,6 +593,19 @@ void main() {
       );
     });
 
+    test('display gives +966 and the field grouping, or the text as is', () {
+      expect(
+        SDGASaudiMobileFormatter.display('0501234567'),
+        '+966 50 123 4567',
+      );
+      expect(
+        SDGASaudiMobileFormatter.display('٠٠٩٦٦٥٠١٢٣٤٥٦٧'),
+        '+966 50 123 4567',
+      );
+      expect(SDGASaudiMobileFormatter.display('12345'), '12345');
+      expect(SDGASaudiMobileFormatter.display(''), '');
+    });
+
     test('local gives 05XXXXXXXX', () {
       expect(SDGASaudiMobileFormatter.local('50 123 4567'), '0501234567');
       expect(SDGASaudiMobileFormatter.local('+966501234567'), '0501234567');

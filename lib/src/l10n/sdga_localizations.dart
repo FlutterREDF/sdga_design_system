@@ -413,6 +413,21 @@ abstract class SDGALocalizations {
         _ => '$formattedCount results',
       };
 
+  /// The page of results an [SDGAFilterBar] shows below the applied
+  /// filters, for example "Showing 1–20 of 120".
+  ///
+  /// [first], [last] and [total] are formatted with
+  /// [MaterialLocalizations.formatDecimal]; [totalCount] is for choosing a
+  /// plural form. Has an English default, like [filterResultCountLabel].
+  ///
+  /// Since 2.0.2.
+  String filterResultRangeLabel(
+    String first,
+    String last,
+    String total,
+    int totalCount,
+  ) => 'Showing $first–$last of $total';
+
   /// The default label of the apply button of an [SDGAFilterPanel] with a
   /// `resultCount`, for example "Show results (12)".
   ///
@@ -599,6 +614,14 @@ class SDGALocalizationsEn extends SDGALocalizations {
         1 => '1 result',
         _ => '$formattedCount results',
       };
+
+  @override
+  String filterResultRangeLabel(
+    String first,
+    String last,
+    String total,
+    int totalCount,
+  ) => 'Showing $first–$last of $total';
 
   @override
   String filterShowResultsLabel(String formattedCount, int count) =>
@@ -804,6 +827,14 @@ class SDGALocalizationsAr extends SDGALocalizations {
           _ArabicPlural.few => '$formattedCount نتائج',
           _ArabicPlural.many || _ArabicPlural.other => '$formattedCount نتيجة',
         };
+
+  @override
+  String filterResultRangeLabel(
+    String first,
+    String last,
+    String total,
+    int totalCount,
+  ) => 'عرض $first–$last من $total';
 
   @override
   String filterShowResultsLabel(String formattedCount, int count) =>

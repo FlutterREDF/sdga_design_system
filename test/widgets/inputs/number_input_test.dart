@@ -47,6 +47,7 @@ class _Host extends StatefulWidget {
     this.max,
     this.step = 1,
     this.decimalPlaces = 0,
+    this.clampOnBlur = true,
     this.enabled,
     this.readOnly = false,
     this.decoration = const SDGAInputDecoration(),
@@ -59,6 +60,7 @@ class _Host extends StatefulWidget {
   final num? max;
   final num step;
   final int decimalPlaces;
+  final bool clampOnBlur;
   final bool? enabled;
   final bool readOnly;
   final SDGAInputDecoration decoration;
@@ -83,6 +85,7 @@ class _HostState extends State<_Host> {
           max: widget.max,
           step: widget.step,
           decimalPlaces: widget.decimalPlaces,
+          clampOnBlur: widget.clampOnBlur,
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           decoration: widget.decoration,
@@ -509,6 +512,29 @@ void main() {
       tester.widget<EditableText>(_field).focusNode.unfocus();
       await tester.pump();
       expect(_text(tester), '0.00');
+    });
+
+    testWidgets('clampOnBlur: false keeps a typed value out of range', (
+      tester,
+    ) async {
+      final values = <num?>[];
+      final submitted = <num?>[];
+      await _pump(
+        tester,
+        _Host(
+          max: 1500,
+          decimalPlaces: 2,
+          clampOnBlur: false,
+          onChanged: values.add,
+          onSubmitted: submitted.add,
+        ),
+      );
+      await enter(tester, '2000.5');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(_text(tester), '2000.50');
+      expect(submitted, [2000.5]);
+      expect(values.last, 2000.5);
     });
 
     testWidgets('uses a numeric keyboard', (tester) async {

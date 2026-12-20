@@ -4,6 +4,62 @@ import 'package:intl/intl.dart' show Intl;
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 void main() {
+  group('SDGADateFormat.long', () {
+    final DateTime thursday = DateTime(2026, 12, 17);
+    test('Gregorian, English and Arabic, with or without the weekday', () {
+      expect(SDGADateFormat.long(thursday), '17 December 2026');
+      expect(
+        SDGADateFormat.long(thursday, locale: const Locale('ar', 'SA')),
+        '17 ديسمبر 2026',
+      );
+      expect(
+        SDGADateFormat.long(thursday, withWeekday: true),
+        'Thursday, 17 December 2026',
+      );
+      expect(
+        SDGADateFormat.long(
+          thursday,
+          locale: const Locale('ar'),
+          withWeekday: true,
+        ),
+        'الخميس، 17 ديسمبر 2026',
+      );
+      expect(
+        SDGADateFormat.long(
+          thursday,
+          locale: const Locale('ar'),
+          useArabicNumerals: true,
+        ),
+        '١٧ ديسمبر ٢٠٢٦',
+      );
+    });
+
+    test('Hijri dates use Hijri months and an era', () {
+      final HijriDateTime hijri = HijriDateTime.fromHijri(1448, 7, 11);
+      expect(SDGADateFormat.long(hijri), '11 Rajab 1448 AH');
+      expect(
+        SDGADateFormat.long(hijri, locale: const Locale('ar')),
+        '11 رجب 1448 هـ',
+      );
+      final String weekday = SDGADateFormat.long(
+        hijri,
+        locale: const Locale('ar'),
+        withWeekday: true,
+      );
+      expect(weekday, endsWith('، 11 رجب 1448 هـ'));
+      expect(
+        weekday,
+        startsWith(
+          SDGADateFormat.long(
+            hijri.toDateTime(),
+            locale: const Locale('ar'),
+            withWeekday: true,
+          ).split('،').first,
+        ),
+      );
+    });
+  });
+
   group('SDGADateFormat.compactDateTime', () {
     final DateTime afternoon = DateTime(2026, 12, 17, 14, 45);
     test('12-hour time with an English or Arabic marker', () {

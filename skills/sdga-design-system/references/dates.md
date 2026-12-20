@@ -672,7 +672,7 @@ So with plain Flutter widgets, a Gregorian picker under `ar` mixes Eastern digit
 
 - The default `calendarDelegate` is `const SDGAGregorianCalendarDelegate()`. Flutter's own `const GregorianCalendarDelegate()` passed to an SDGA widget is replaced by it, so `isHijri ? const HijriCalendarDelegate() : const GregorianCalendarDelegate()` keeps Western digits. A subclass of `GregorianCalendarDelegate` is used as it is: an app that subclasses Flutter's delegate (e.g. to change the first day of the week) should extend `SDGAGregorianCalendarDelegate` instead to keep Western digits.
 - The numeric date (`formatCompactDate`: field text, input text, `validateRange` errors) is `dd/MM/yyyy` in every locale, zero-padded and without bidi marks, like the Hijri one: `18/12/2026` under `en`, `ar` and `ar_EG`, and `dateHelpText` is `dd/mm/yyyy`. Under RTL it draws as one left-to-right run with the day on the left, as the Hijri field does. In the other formats only the digits change: month and day names, word order and separators still come from the locale.
-- A `formatDate` you pass to `SDGADatePickerFormField` is used as it is. **Read-only dates:** a date the user picked, or one shown for a date field (a form's review step, a summary of entered data), is `SDGADateFormat.compact(date)` (since 2.0.0, below), so it matches the field. Don't write your own `yyyy/MM/dd` or `DateFormat.yMd()` for them: the date fields write `dd/MM/yyyy`, so a form and its review step would show the same date two ways. A display-only date (a news item, "updated on" on a card) may use the month-name form the pickers use, through the delegate: `const SDGAGregorianCalendarDelegate().formatMediumDate(date, MaterialLocalizations.of(context))` (localised month names, Western digits; or `formatFullDate`, ...). A date with its time is `SDGADateFormat.compactDateTime` (below).
+- A `formatDate` you pass to `SDGADatePickerFormField` is used as it is. **Read-only dates:** a date the user picked, or one shown for a date field (a form's review step, a summary of entered data), is `SDGADateFormat.compact(date)` (since 2.0.0, below), so it matches the field. Don't write your own `yyyy/MM/dd` or `DateFormat.yMd()` for them: the date fields write `dd/MM/yyyy`, so a form and its review step would show the same date two ways. A display-only date (a news item, "updated on" on a card, an appointment) may spell the month out with `SDGADateFormat.long` (since 2.0.2, below; Gregorian or Hijri, Western digits), or use the pickers' month-name form through the delegate: `const SDGAGregorianCalendarDelegate().formatMediumDate(date, MaterialLocalizations.of(context))`. A date with its time is `SDGADateFormat.compactDateTime` (below).
 
 **`SDGADateFormat.compact` (since 2.0.0)**: the field text without a widget, a delegate or `MaterialLocalizations`.
 
@@ -681,6 +681,8 @@ abstract final class SDGADateFormat {
   static String compact(DateTime date, {bool useArabicNumerals = false});
   static String compactDateTime(DateTime date, {Locale? locale,
       bool use24HourFormat = false, bool useArabicNumerals = false});
+  static String long(DateTime date, {Locale? locale,               // since 2.0.2
+      bool withWeekday = false, bool useArabicNumerals = false});
 }
 
 SDGADateFormat.compact(DateTime(2026, 12, 18));                   // '18/12/2026'
@@ -693,7 +695,16 @@ SDGADescriptionItem.text(label: 'تاريخ التقديم', value: SDGADateForm
 SDGADateFormat.compactDateTime(sentAt.toLocal(), locale: Localizations.localeOf(context)); // '17/12/2026 – 02:45 م'
 SDGADateFormat.compactDateTime(sentAt.toLocal());                                         // '17/12/2026 – 02:45 PM'
 SDGADateFormat.compactDateTime(sentAt.toLocal(), use24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context)); // '17/12/2026 – 14:45'
+
+// Spelled out (headings, appointments, a greeting):
+final Locale locale = Localizations.localeOf(context);
+SDGADateFormat.long(date, locale: locale);                                  // '17 ديسمبر 2026'
+SDGADateFormat.long(date, locale: locale, withWeekday: true);               // 'الخميس، 17 ديسمبر 2026'
+SDGADateFormat.long(date.toHijri(), locale: locale);                        // '11 رجب 1448 هـ'
+SDGADateFormat.long(date, withWeekday: true);                               // 'Thursday, 17 December 2026'
 ```
+
+- `long` (since 2.0.2) writes the month (and with `withWeekday` the day of the week) as a word: Arabic names when `locale`'s language is `ar`, English otherwise; a `HijriDateTime` gets the Hijri month and «هـ»/AH. Western digits unless `useArabicNumerals`. Use it instead of intl's `DateFormat('EEEE d MMMM y', 'ar')`, which needs locale data and writes ٠-٩ under Arabic.
 
 - `compactDateTime` (since 2.0.0) is `compact`, an en dash and `hh:mm` with «ص»/«م» (Arabic `locale`) or AM/PM, or `HH:mm` with `use24HourFormat`. Use it instead of adding `DateFormat('hh:mm a')` to `compact` by hand. The time is written as stored, so call `toLocal()` on a server's UTC time.
 

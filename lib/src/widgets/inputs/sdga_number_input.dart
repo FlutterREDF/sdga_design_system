@@ -86,6 +86,7 @@ class SDGANumberInput extends StatefulWidget {
     this.onSubmitted,
     this.min,
     this.max,
+    this.clampOnBlur = true,
     this.step = 1,
     this.decimalPlaces = 0,
     this.decoration = const SDGAInputDecoration(),
@@ -146,6 +147,7 @@ class SDGANumberInput extends StatefulWidget {
     this.onSubmitted,
     this.min = 0,
     this.max,
+    this.clampOnBlur = true,
     this.decimalPlaces = 2,
     this.decoration = const SDGAInputDecoration(),
     this.enabled,
@@ -191,7 +193,8 @@ class SDGANumberInput extends StatefulWidget {
   final ValueChanged<num?>? onChanged;
 
   /// Called when the user submits the field, for example with the keyboard's
-  /// done button, with the value after clamping it to [min] and [max].
+  /// done button, with the value after clamping it to [min] and [max]
+  /// (as typed when [clampOnBlur] is false).
   final ValueChanged<num?>? onSubmitted;
 
   /// The smallest value allowed, or null for no lower bound.
@@ -201,11 +204,24 @@ class SDGANumberInput extends StatefulWidget {
 
   /// The largest value allowed, or null for no upper bound.
   ///
-  /// A typed value above it is lowered to it when the field loses focus. When
-  /// the limit is a rule the user should be told about (not more than the
-  /// amount owed), leave this null and check it in the form field's
-  /// validator instead, so the number the user typed isn't changed silently.
+  /// A typed value above it is lowered to it when the field loses focus,
+  /// unless [clampOnBlur] is false. When the limit is a rule the user should
+  /// be told about (not more than the amount owed), set [clampOnBlur] to
+  /// false, or leave this null, and check it in the form field's validator,
+  /// so the number the user typed isn't changed silently.
   final num? max;
+
+  /// Whether a typed value outside [min] and [max] is brought into range
+  /// when the field loses focus or is submitted. Defaults to true.
+  ///
+  /// Set it to false when the bounds are rules to explain rather than
+  /// enforce, such as "not more than the amount owed": the value stays as
+  /// typed (only rounded to [decimalPlaces]), [onChanged] and [onSubmitted]
+  /// report it, and [SDGANumberFormField.validator] can tell the user why
+  /// it's wrong. The buttons and arrow keys still stop at [min] and [max].
+  ///
+  /// Since 2.0.2.
+  final bool clampOnBlur;
 
   /// How much the buttons and the arrow keys change the value.
   ///
@@ -480,10 +496,15 @@ class _SDGANumberInputState extends State<SDGANumberInput> {
     _report(_parse(text));
   }
 
-  // Clamps what the user typed and shows it in the canonical format.
+  // Clamps (unless clampOnBlur is false) and rounds what the user typed, and
+  // shows it in the canonical format.
   void _commit() {
     final num? parsed = _parse(_controller.text);
-    final num? committed = parsed == null ? null : _clamp(parsed);
+    final num? committed = parsed == null
+        ? null
+        : widget.clampOnBlur
+        ? _clamp(parsed)
+        : _round(parsed);
     _setText(_format(committed));
     if (mounted) setState(() {});
     _report(committed);
