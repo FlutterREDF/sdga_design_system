@@ -1,3 +1,8 @@
+## 2.0.2
+Docs only: no API or behaviour change.
+* **Number fields**: `max` (and `min`) change a typed value when the field loses focus, so 2,000 against `max: 1500` becomes 1,500 without a message. The skill and the `max` docs now say to leave `max` off when the limit is a rule the user should be told about (such as "not more than the amount owed") and to report it in the `validator`, with an example.
+* **Pagination**: the docs say the default `medium` size (32 px) is below the 44 px touch target, and to pass `size: SDGAWidgetSize.large` on phones and tablets. The default stays `medium`.
+
 ## 2.0.1
 Docs only: no API or behaviour change.
 * **Skill**: `SDGAStepper` and `SDGARadialStepper` announce the step themselves, so the multi-step application pattern no longer adds a live region of its own (it made screen readers read each step twice); a visible "Step 2 of 3" line is still fine without one. New rule that an alert or toast `icon` is a plain `Icon` or left out (an `SDGAFeedbackIcon`/`SDGAFeaturedIcon` asserts at run time). `SDGAPageBody.actionsHeader` is in the signature. The `decoration:` rule names the inputs it covers. Dropdown menu rows are 36 tall (the DGA menu item), with `wrapMenuItems` for long labels. Result screens in a mini-app close back to the host. The modal and banner close buttons are documented as labelled "Close"/"إغلاق".
