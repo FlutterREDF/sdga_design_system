@@ -1402,6 +1402,15 @@ SDGANumberFormField.amount(
   onSaved: (v) => _amount = v,   // a double, or an int with decimalPlaces: 0
 )
 
+// Not more than what is owed: a rule to explain, so no `max` (see the gotchas).
+SDGANumberFormField.amount(
+  decoration: const SDGAInputDecoration(label: SDGALabel('المبلغ', required: true)),
+  validator: (v) => v == null || v == 0
+      ? 'أدخل المبلغ'
+      : v > owed ? 'المبلغ أكبر من المبلغ المستحق' : null,
+  onSaved: (v) => _amount = v,
+)
+
 // Whole riyals for an API that takes a string: no decimals, then the int's text.
 SDGANumberFormField.amount(
   decimalPlaces: 0,
@@ -1418,7 +1427,8 @@ SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
 **Gotchas**
 - Values are `num?`: an `int` when `decimalPlaces` is 0, a `double` otherwise. Convert with `.toInt()` / `.toDouble()` where you need one type. Null means the field is empty, so a required field needs a validator.
 - Input filtering: the field shows a numeric keyboard (`TextInputType.numberWithOptions`, signed when negatives are allowed, decimal when `decimalPlaces > 0`) and rejects anything that isn't a number: letters, a second separator, extra decimals, a minus sign when `min >= 0`, or a number too long to parse. Eastern Arabic (٠-٩), Persian (۰-۹) and full-width digits are accepted and shown as Western digits; the Arabic decimal separator `٫` (and `,` used as a decimal comma) becomes `.`; bidi marks and spaces are dropped. Don't rely on exact handling of pasted thousands separators. The field always displays Western digits.
-- The validator sees the number as typed, before clamping, so it can explain the bounds ("من ١ إلى ٨"). After blur the value is clamped, so an out-of-range error clears itself on the next validation. A lone `-` becomes empty on blur.
+- The validator sees the number as typed, before clamping, so it can explain the bounds ("من ١ إلى ٨"). After blur the value is clamped, so an out-of-range error clears itself on the next validation.
+- `max` (and `min`) **change a typed value** on blur: 2,000 against `max: 1500` becomes 1,500 without a word. Use them for the range a value can physically have (a quantity's stepper limits). When the limit is a rule the user must be told about, such as "not more than the amount owed", leave `max` off and report it in the `validator`, so the user reads why and corrects the number they typed (DGA: explain a wrong value, don't change it silently). A lone `-` becomes empty on blur.
 - Hold to repeat: a long press on a button repeats its step every 100 ms until release or until it hits `min`/`max`. The long press wins over the text field's own long press, so it doesn't select the text.
 - Keyboard: while the field has focus, Up and Down step the value (also through the bounds rule). The buttons are not in the Tab order and tapping one doesn't move the focus, like a native spin button. Enter submits and clamps.
 - Semantics: the text field's node gets `onIncrease` / `onDecrease` (with the next and previous values), so screen readers can adjust it like a slider (swipe up/down on Android). Each button is labelled ("Increase" / "Decrease", or "زيادة" / "إنقاص" when the app locale is Arabic); pass `increaseButtonLabel` / `decreaseButtonLabel` to be specific ("زيادة عدد المرافقين").

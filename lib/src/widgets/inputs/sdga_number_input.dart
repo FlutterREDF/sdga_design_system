@@ -200,6 +200,11 @@ class SDGANumberInput extends StatefulWidget {
   final num? min;
 
   /// The largest value allowed, or null for no upper bound.
+  ///
+  /// A typed value above it is lowered to it when the field loses focus. When
+  /// the limit is a rule the user should be told about (not more than the
+  /// amount owed), leave this null and check it in the form field's
+  /// validator instead, so the number the user typed isn't changed silently.
   final num? max;
 
   /// How much the buttons and the arrow keys change the value.
