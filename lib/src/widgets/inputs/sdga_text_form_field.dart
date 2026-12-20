@@ -51,7 +51,7 @@ part 'sdga_saudi_form_fields.dart';
 /// ```dart
 /// SDGATextFormField(
 ///   decoration: const SDGAInputDecoration(
-///     prefixIcon: Icon(Icons.person),
+///     prefixIcon: Icon(SDGAIconsStroke.user),
 ///     hintText: 'What do people call you?',
 ///     labelText: 'Name *',
 ///   ),

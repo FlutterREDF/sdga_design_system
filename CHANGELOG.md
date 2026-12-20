@@ -1,3 +1,10 @@
+## 2.0.1
+Docs only: no API or behaviour change.
+* **Skill**: `SDGAStepper` and `SDGARadialStepper` announce the step themselves, so the multi-step application pattern no longer adds a live region of its own (it made screen readers read each step twice); a visible "Step 2 of 3" line is still fine without one. New rule that an alert or toast `icon` is a plain `Icon` or left out (an `SDGAFeedbackIcon`/`SDGAFeaturedIcon` asserts at run time). `SDGAPageBody.actionsHeader` is in the signature. The `decoration:` rule names the inputs it covers. Dropdown menu rows are 36 tall (the DGA menu item), with `wrapMenuItems` for long labels. Result screens in a mini-app close back to the host. The modal and banner close buttons are documented as labelled "Close"/"إغلاق".
+* **Migration scanner**: also flags a live "Step 2 of 3" line next to an `SDGAStepper`.
+* **Dartdoc**: examples use `SDGAIconsStroke` instead of `Icons.*` and the 1.x `SDGAIcons`.
+* **Example**: the application form no longer announces each step twice from 600 wide.
+
 ## 2.0.0
 #### Upgrading from 1.1–1.5
 Jumping several versions? These are the changes that need code or golden updates; the version entries below have the details.

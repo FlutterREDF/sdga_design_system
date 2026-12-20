@@ -31,14 +31,14 @@ const double _kWidth = 320.0;
 ///   items: [
 ///     SDGADrawerItem(
 ///       label: 'Home',
-///       leading: Icon(Icons.home),
+///       leading: Icon(SDGAIconsStroke.home01),
 ///       onTap: () {
 ///         // Handle drawer item tap
 ///       },
 ///     ),
 ///     SDGADrawerItem(
 ///       label: 'Settings',
-///       leading: Icon(Icons.settings),
+///       leading: Icon(SDGAIconsStroke.settings01),
 ///       onTap: () {
 ///         // Handle drawer item tap
 ///       },

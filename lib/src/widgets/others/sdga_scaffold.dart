@@ -23,7 +23,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///     items: [
 ///       SDGADrawerItem(
 ///         label: 'Home',
-///         leading: Icon(Icons.home),
+///         leading: Icon(SDGAIconsStroke.home01),
 ///         onTap: () {
 ///           // Handle drawer item tap
 ///         },
@@ -34,7 +34,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///     onPressed: () {
 ///       // Handle FAB tap
 ///     },
-///     icon: Icon(Icons.add),
+///     icon: Icon(SDGAIconsStroke.add01),
 ///   ),
 /// )
 /// ```

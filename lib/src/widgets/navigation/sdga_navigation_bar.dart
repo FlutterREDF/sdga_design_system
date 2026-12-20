@@ -56,11 +56,11 @@ class SDGANavigationBarItem {
 ///   items: [
 ///     SDGANavigationBarItem(
 ///       title: Text('Home'),
-///       icon: Icon(Icons.home),
+///       icon: Icon(SDGAIconsStroke.home01),
 ///     ),
 ///     SDGANavigationBarItem(
 ///       title: Text('Profile'),
-///       icon: Icon(Icons.person),
+///       icon: Icon(SDGAIconsStroke.user),
 ///     ),
 ///   ],
 /// )

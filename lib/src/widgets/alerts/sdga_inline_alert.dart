@@ -103,7 +103,6 @@ class SDGAInlineAlert extends StatelessWidget {
   /// ```dart
   /// SDGAInlineAlert(
   ///   title: Text('Alert'),
-  ///   icon: Icon(Icons.info),
   ///   actions: [
   ///     SDGAButton(
   ///       style: SDGAButtonStyle.subtle,

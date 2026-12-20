@@ -239,8 +239,8 @@ class _RenderExclusiveMouseRegion extends RenderMouseRegion {
 ///   title: Text('Tooltip Title'),
 ///   body: Text('Tooltip content goes here'),
 ///   preferredPosition: SDGATooltipPosition.top,
-///   child: IconButton(
-///     icon: Icon(Icons.info),
+///   child: SDGAButton.icon(
+///     icon: Icon(SDGAIconsStroke.informationCircle),
 ///     onPressed: () {},
 ///   ),
 /// )

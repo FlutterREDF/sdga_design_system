@@ -138,9 +138,10 @@ class SDGAAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// If this is null and [automaticallyImplyLeading] is set to true, the
   /// [SDGAAppBar] will imply an appropriate widget. For example, if the [SDGAAppBar] is
   /// in a [SDGAScaffold] that also has a [Drawer], the [SDGAAppBar] will fill this
-  /// widget with an [IconButton] that opens the drawer (using [Icons.menu]). If
-  /// there's no [Drawer] and the parent [Navigator] can go back, the [SDGAAppBar]
-  /// will use a [BackButton] that calls [Navigator.maybePop].
+  /// widget with an [SDGAAppBarAction] that opens the drawer (using
+  /// [SDGAIconsStroke.menu01]). If there's no [Drawer] and the parent
+  /// [Navigator] can go back, the [SDGAAppBar] will use a back action that
+  /// calls [Navigator.maybePop].
   ///
   /// See also:
   ///

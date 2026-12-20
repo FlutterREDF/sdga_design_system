@@ -1,6 +1,6 @@
 name: sdga_design_system
 description: "A comprehensive set of UI components and design principles that adhere to the Saudi Digital Government Authority (SDGA) design guidelines."
-version: 2.0.0
+version: 2.0.1
 maintainer: OGhareeb
 homepage: https://design.dga.gov.sa/
 repository: https://github.com/FlutterREDF/sdga_design_system

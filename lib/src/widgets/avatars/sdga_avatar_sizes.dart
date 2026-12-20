@@ -8,7 +8,7 @@ part of 'sdga_avatar.dart';
 /// ```dart
 /// SDGAAvatar.icon(
 ///   size: SDGAAvatarSizes.medium,  // Creates a 48x48 avatar
-///   icon: Icon(Icons.person),
+///   icon: Icon(SDGAIconsStroke.user),
 /// )
 /// ```
 enum SDGAAvatarSizes {
