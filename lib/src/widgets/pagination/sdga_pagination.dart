@@ -61,7 +61,10 @@ class SDGAPagination extends StatelessWidget {
   /// This value must be greater than or equal to 1.
   final int totalPageCount;
 
-  /// Specifies the size of the navigation buttons.
+  /// Specifies the size of the navigation buttons: 24, 32 or 40 px.
+  ///
+  /// Defaults to [SDGAWidgetSize.medium]. On touch screens use
+  /// [SDGAWidgetSize.large], the closest to the 44 px touch target.
   final SDGAWidgetSize size;
 
   @override

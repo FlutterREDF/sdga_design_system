@@ -1182,5 +1182,11 @@
   "datePickerMarkEvents": "تمييز أيام المواعيد",
   "datePickerEventDay": "يوجد موعد",
   "bottomBarHeader": "موافقة فوق الأزرار",
-  "numberGroupDigits": "تجميع الآلاف"
+  "numberGroupDigits": "تجميع الآلاف",
+  "numberClampOnBlur": "حصر القيمة عند مغادرة الحقل",
+  "numberClampOnBlurHint": "عند الإيقاف تبقى القيمة المكتوبة خارج الحدود ويوضح النموذج الخطأ",
+  "descListAppointment": "الموعد",
+  "filtrationPeriod": "الفترة",
+  "filtrationFromChip": "من {date}",
+  "filtrationToChip": "إلى {date}"
 }

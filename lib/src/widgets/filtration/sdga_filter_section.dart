@@ -67,6 +67,8 @@ class SDGAFilterOption<T> {
 ///   fields.
 /// * [SDGAFilterSection.date] and [SDGAFilterSection.dateRange]: a date or a
 ///   date range picked from a calendar.
+/// * [SDGAFilterSection.dateFromTo]: a "from" and a "to" date, either of
+///   which may be left empty.
 /// * The default constructor: any other content (the DGA "custom content"
 ///   slot), such as an [SDGARatingBar].
 ///
@@ -357,6 +359,51 @@ class SDGAFilterSection<T> extends StatelessWidget {
          isRange: true,
          firstDate: firstDate,
          lastDate: lastDate,
+         hintText: hintText,
+       );
+
+  /// Creates a section with two date fields, one under the other: a "from"
+  /// date ([start]) and a "to" date ([end]), each of which may be left
+  /// empty. Use it to filter by a date range with an open end (everything
+  /// since a date, or up to one), which [SDGAFilterSection.dateRange] can't
+  /// hold since a [DateTimeRange] needs both.
+  ///
+  /// Each field opens [showSDGADatePicker]: the "from" picker between
+  /// [firstDate] and [end] (or [lastDate]), the "to" picker between [start]
+  /// (or [firstDate]) and [lastDate], so the two can't cross.
+  /// [onStartChanged] and [onEndChanged] report a picked date; to clear one
+  /// (for example from its applied chip), rebuild with null.
+  ///
+  /// [startLabel] and [endLabel] default to the localized
+  /// [MaterialLocalizations.dateRangeStartLabel] and
+  /// [MaterialLocalizations.dateRangeEndLabel] ("Start Date" / "End Date").
+  /// The dates are `dd/MM/yyyy` with Western digits, like
+  /// [SDGAFilterSection.date].
+  ///
+  /// Since 2.0.2.
+  SDGAFilterSection.dateFromTo({
+    super.key,
+    required this.title,
+    this.summary,
+    required DateTime? start,
+    required DateTime? end,
+    required ValueChanged<DateTime>? onStartChanged,
+    required ValueChanged<DateTime>? onEndChanged,
+    required DateTime firstDate,
+    required DateTime lastDate,
+    String? startLabel,
+    String? endLabel,
+    String? hintText,
+  }) : _contentGap = SDGANumbers.spacing2XL,
+       child = _DateFromTo(
+         start: start,
+         end: end,
+         onStartChanged: onStartChanged,
+         onEndChanged: onEndChanged,
+         firstDate: firstDate,
+         lastDate: lastDate,
+         startLabel: startLabel,
+         endLabel: endLabel,
          hintText: hintText,
        );
 
@@ -889,8 +936,10 @@ class _DateField extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     required this.hintText,
+    this.label,
   });
 
+  final String? label;
   final DateTime? date;
   final DateTimeRange? range;
   final ValueChanged<DateTime>? onDateChanged;
@@ -987,6 +1036,7 @@ class _DateFieldState extends State<_DateField> {
       enabled: enabled,
       onTap: enabled ? _pick : null,
       decoration: SDGAInputDecoration(
+        label: widget.label == null ? null : SDGALabel(widget.label!),
         hintText:
             widget.hintText ??
             const SDGAGregorianCalendarDelegate().dateHelpText(localizations),
@@ -999,6 +1049,65 @@ class _DateFieldState extends State<_DateField> {
           icon: const Icon(SDGAIconsStroke.calendar04),
         ),
       ),
+    );
+  }
+}
+
+class _DateFromTo extends StatelessWidget {
+  const _DateFromTo({
+    required this.start,
+    required this.end,
+    required this.onStartChanged,
+    required this.onEndChanged,
+    required this.firstDate,
+    required this.lastDate,
+    required this.startLabel,
+    required this.endLabel,
+    required this.hintText,
+  });
+
+  final DateTime? start;
+  final DateTime? end;
+  final ValueChanged<DateTime>? onStartChanged;
+  final ValueChanged<DateTime>? onEndChanged;
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final String? startLabel;
+  final String? endLabel;
+  final String? hintText;
+
+  @override
+  Widget build(BuildContext context) {
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
+    // Each picker stops at the other date, so the two can't cross.
+    final DateTime? start = this.start;
+    final DateTime? end = this.end;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SDGANumbers.spacingLG,
+      children: [
+        _DateField(
+          label: startLabel ?? localizations.dateRangeStartLabel,
+          date: start,
+          onDateChanged: onStartChanged,
+          firstDate: firstDate,
+          lastDate: end != null && end.isBefore(lastDate) ? end : lastDate,
+          hintText: hintText,
+        ),
+        _DateField(
+          label: endLabel ?? localizations.dateRangeEndLabel,
+          date: end,
+          onDateChanged: onEndChanged,
+          firstDate: start != null && start.isAfter(firstDate)
+              ? start
+              : firstDate,
+          lastDate: lastDate,
+          hintText: hintText,
+        ),
+      ],
     );
   }
 }

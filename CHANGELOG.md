@@ -1,3 +1,13 @@
+## 2.0.2
+New options; nothing changes for existing code.
+* **Number fields**: `max` (and `min`) change a typed value when the field loses focus, so 2,000 against `max: 1500` becomes 1,500 without a message. New `clampOnBlur` on `SDGANumberInput` and `SDGANumberFormField` (and their `.amount` constructors): set it to false when the limit is a rule the user should be told about (such as "not more than the amount owed"), so the value stays as typed and the `validator` explains it. The buttons and arrow keys still stop at the bounds. The skill has an example.
+* **`SDGASaudiMobileFormatter.display`**: a mobile number as the field shows it, `+966 50 123 4567` (the text as it is when it isn't a valid mobile), for review steps and profile rows. Show it in `SDGALtrText`.
+* **`SDGADateFormat.long`**: a date with the month as a word, `17 December 2026` / `17 ديسمبر 2026`, with `withWeekday` for `الخميس، 17 ديسمبر 2026`. A `HijriDateTime` gives `11 رجب 1448 هـ`. Western digits unless `useArabicNumerals`, and no intl locale data needed.
+* **`SDGAFilterSection.dateFromTo`**: a "from" and a "to" date field, either of which may be empty, for a date range with an open end. Each picker stops at the other date.
+* **`SDGAFilterBar.resultRange`**: "Showing 1–20 of 120" / "عرض 1–20 من 120" for numbered pages, a live region like `resultCount`. New `SDGALocalizations.filterResultRangeLabel`, with an English default for subclasses.
+* **Example**: demos of `clampOnBlur` (number input page), `dateFromTo` with one chip per end, and `resultRange` with an `SDGAPagination` (filtration page), and `SDGASaudiMobileFormatter.display` and `SDGADateFormat.long` rows (description list page).
+* **Pagination**: the docs say the default `medium` size (32 px) is below the 44 px touch target, and to pass `size: SDGAWidgetSize.large` on phones and tablets. The default stays `medium`.
+
 ## 2.0.1
 Docs only: no API or behaviour change.
 * **Skill**: `SDGAStepper` and `SDGARadialStepper` announce the step themselves, so the multi-step application pattern no longer adds a live region of its own (it made screen readers read each step twice); a visible "Step 2 of 3" line is still fine without one. New rule that an alert or toast `icon` is a plain `Icon` or left out (an `SDGAFeedbackIcon`/`SDGAFeaturedIcon` asserts at run time). `SDGAPageBody.actionsHeader` is in the signature. The `decoration:` rule names the inputs it covers. Dropdown menu rows are 36 tall (the DGA menu item), with `wrapMenuItems` for long labels. Result screens in a mini-app close back to the host. The modal and banner close buttons are documented as labelled "Close"/"إغلاق".

@@ -884,7 +884,7 @@ Button size: small 24, medium 32, large 40. It shows up to 7 page slots with "..
 SDGAPagination(
   currentPage: _page,
   totalPageCount: 99,
-  size: SDGAWidgetSize.small,
+  size: SDGAWidgetSize.large, // 40 px; the default medium is 32 px
   onPageChange: (p) => setState(() => _page = p),
 )
 ```
@@ -894,7 +894,7 @@ Gotchas: it is stateless. A null `onPageChange` disables everything. Every contr
 #### DGA usage
 - Use it to split a large result set (search results, request lists) into pages the user moves through in order.
 - It already has the DGA anatomy (previous, page items, current page, next) and states (Default, Hovered, Current page, Focused). Use it as is (DGA checklist #45).
-- On touch screens prefer `SDGAWidgetSize.large` (40 px); `small` (24) is for dense desktop tables ([design-guidelines.md §4.5](design-guidelines.md#45-touch-targets)).
+- The default `size` is `medium` (32 px), below the 44 px touch target: on phones and tablets pass `size: SDGAWidgetSize.large` (40 px, the closest size). `medium` suits a desktop page and `small` (24) dense desktop tables ([design-guidelines.md §4.5](design-guidelines.md#45-touch-targets)).
 
 ---
 

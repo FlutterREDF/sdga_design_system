@@ -3825,4 +3825,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get numberGroupDigits => 'تجميع الآلاف';
+
+  @override
+  String get numberClampOnBlur => 'حصر القيمة عند مغادرة الحقل';
+
+  @override
+  String get numberClampOnBlurHint =>
+      'عند الإيقاف تبقى القيمة المكتوبة خارج الحدود ويوضح النموذج الخطأ';
+
+  @override
+  String get descListAppointment => 'الموعد';
+
+  @override
+  String get filtrationPeriod => 'الفترة';
+
+  @override
+  String filtrationFromChip(String date) {
+    return 'من $date';
+  }
+
+  @override
+  String filtrationToChip(String date) {
+    return 'إلى $date';
+  }
 }

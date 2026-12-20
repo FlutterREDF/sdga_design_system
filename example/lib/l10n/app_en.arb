@@ -1561,5 +1561,13 @@
   "datePickerMarkEvents": "Mark appointment days",
   "datePickerEventDay": "Has an appointment",
   "bottomBarHeader": "Consent above the actions",
-  "numberGroupDigits": "Group thousands"
+  "numberGroupDigits": "Group thousands",
+  "numberClampOnBlur": "Clamp on blur",
+  "numberClampOnBlurHint": "Off: a typed value outside the bounds stays, and the form explains it",
+  "descListAppointment": "Appointment",
+  "filtrationPeriod": "Period",
+  "filtrationFromChip": "From {date}",
+  "@filtrationFromChip": {"placeholders": {"date": {"type": "String"}}},
+  "filtrationToChip": "To {date}",
+  "@filtrationToChip": {"placeholders": {"date": {"type": "String"}}}
 }

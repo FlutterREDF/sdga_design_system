@@ -1303,6 +1303,7 @@ const SDGANumberInput({Key? key,
   ValueChanged<num?>? onChanged,            // null value => field is empty
   ValueChanged<num?>? onSubmitted,          // called with the clamped value
   num? min, num? max,                       // null => unbounded; assert min <= max
+  bool clampOnBlur = true,                  // since 2.0.2: false keeps a typed value outside min/max (validate it)
   num step = 1,                             // assert > 0; whole number when decimalPlaces is 0
   int decimalPlaces = 0,                    // 0 => ints; > 0 => doubles rounded to this many places
   SDGAInputDecoration decoration = const SDGAInputDecoration(),
@@ -1320,7 +1321,7 @@ const SDGANumberInput({Key? key,
 // Since 2.0.0: an amount in Saudi riyals. The Riyal sign on the left (both
 // directions), groupDigits on, no step buttons, step 1.
 const SDGANumberInput.amount({Key? key, num? value, ValueChanged<num?>? onChanged,
-  ValueChanged<num?>? onSubmitted, num? min = 0, num? max, int decimalPlaces = 2,
+  ValueChanged<num?>? onSubmitted, num? min = 0, num? max, bool clampOnBlur = true, int decimalPlaces = 2,
   SDGAInputDecoration decoration = const SDGAInputDecoration(),   // no prefix/suffix (assert)
   bool? enabled, bool readOnly = false, FocusNode? focusNode, bool autofocus = false,
   TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
@@ -1330,7 +1331,7 @@ SDGANumberFormField({Key? key,              // not const; extends FormField<num>
   num? value,                               // held by a parent; followed when it changes (2.0.0)
   num? initialValue,                        // assert: not together with value
   ValueChanged<num?>? onChanged, ValueChanged<num?>? onSubmitted,
-  num? min, num? max, num step = 1, int decimalPlaces = 0,
+  num? min, num? max, bool clampOnBlur = true, num step = 1, int decimalPlaces = 0,
   SDGAInputDecoration decoration = const SDGAInputDecoration(),
   bool? enabled, bool readOnly = false, FocusNode? focusNode, bool autofocus = false,
   TextInputAction? textInputAction, TextAlign textAlign = TextAlign.start,
@@ -1402,6 +1403,17 @@ SDGANumberFormField.amount(
   onSaved: (v) => _amount = v,   // a double, or an int with decimalPlaces: 0
 )
 
+// Not more than what is owed: a rule to explain, so not clamped (see the gotchas).
+SDGANumberFormField.amount(
+  max: owed,
+  clampOnBlur: false,   // since 2.0.2; before, leave max off
+  decoration: const SDGAInputDecoration(label: SDGALabel('المبلغ', required: true)),
+  validator: (v) => v == null || v == 0
+      ? 'أدخل المبلغ'
+      : v > owed ? 'المبلغ أكبر من المبلغ المستحق' : null,
+  onSaved: (v) => _amount = v,
+)
+
 // Whole riyals for an API that takes a string: no decimals, then the int's text.
 SDGANumberFormField.amount(
   decimalPlaces: 0,
@@ -1418,7 +1430,9 @@ SDGANumberInput(value: _hours, min: 0, step: 0.25, decimalPlaces: 2,
 **Gotchas**
 - Values are `num?`: an `int` when `decimalPlaces` is 0, a `double` otherwise. Convert with `.toInt()` / `.toDouble()` where you need one type. Null means the field is empty, so a required field needs a validator.
 - Input filtering: the field shows a numeric keyboard (`TextInputType.numberWithOptions`, signed when negatives are allowed, decimal when `decimalPlaces > 0`) and rejects anything that isn't a number: letters, a second separator, extra decimals, a minus sign when `min >= 0`, or a number too long to parse. Eastern Arabic (٠-٩), Persian (۰-۹) and full-width digits are accepted and shown as Western digits; the Arabic decimal separator `٫` (and `,` used as a decimal comma) becomes `.`; bidi marks and spaces are dropped. Don't rely on exact handling of pasted thousands separators. The field always displays Western digits.
-- The validator sees the number as typed, before clamping, so it can explain the bounds ("من ١ إلى ٨"). After blur the value is clamped, so an out-of-range error clears itself on the next validation. A lone `-` becomes empty on blur.
+- The validator sees the number as typed, before clamping, so it can explain the bounds ("من ١ إلى ٨"). After blur the value is clamped, so an out-of-range error clears itself on the next validation.
+- `max` (and `min`) **change a typed value** on blur: 2,000 against `max: 1500` becomes 1,500 without a word. Use them for the range a value can physically have (a quantity's stepper limits). When the limit is a rule the user must be told about, such as "not more than the amount owed", pass `clampOnBlur: false` (since 2.0.2; or leave `max` off) and report it in the `validator`, so the user reads why and corrects the number they typed (DGA: explain a wrong value, don't change it silently). With `clampOnBlur: false` the value is only rounded to `decimalPlaces` on blur; the buttons and arrow keys still stop at `min`/`max`.
+- A lone `-` becomes empty on blur.
 - Hold to repeat: a long press on a button repeats its step every 100 ms until release or until it hits `min`/`max`. The long press wins over the text field's own long press, so it doesn't select the text.
 - Keyboard: while the field has focus, Up and Down step the value (also through the bounds rule). The buttons are not in the Tab order and tapping one doesn't move the focus, like a native spin button. Enter submits and clamps.
 - Semantics: the text field's node gets `onIncrease` / `onDecrease` (with the next and previous values), so screen readers can adjust it like a slider (swipe up/down on Android). Each button is labelled ("Increase" / "Decrease", or "زيادة" / "إنقاص" when the app locale is Arabic); pass `increaseButtonLabel` / `decreaseButtonLabel` to be specific ("زيادة عدد المرافقين").
@@ -1606,6 +1620,7 @@ const SDGASaudiMobileFormatter()        // "5X XXX XXXX" after a +966 prefix; dr
 static String SDGASaudiMobileFormatter.format(String text)      // '0501234567' -> '50 123 4567' (for controller text)
 static String? SDGASaudiMobileFormatter.canonical(String text)  // E.164 '+966501234567', or null when not a valid mobile
 static String? SDGASaudiMobileFormatter.local(String text)      // '0501234567', or null when not a valid mobile
+static String SDGASaudiMobileFormatter.display(String text)     // since 2.0.2: '+966 50 123 4567' as the field shows it, or text as is; show in SDGALtrText
 const SDGASaudiIbanFormatter()          // 'SA03 8000 0000 6080 1016 7519': upper case, groups of 4, SA added to bare digits, 24 chars max
 static String SDGASaudiIbanFormatter.format(String text)
 static String? SDGASaudiIbanFormatter.canonical(String text)    // 'SA0380000000608010167519', or null when not a valid IBAN
@@ -1697,6 +1712,7 @@ SDGASaudiIbanFormField(
 **Gotchas**
 - **Empty values pass** unless you give `errorRequiredText`: the "missing" message should repeat the field's label ("الرجاء إدخال رقم الجوال", §17), which only the app knows. On the two fields, an empty value without `errorRequiredText` goes to your `validator`.
 - On the fields, the built-in check runs first; your `validator` runs only when it passes, for extra rules (a number already registered). For "citizens only" or "Iqama only", use `nationalId(type:)`.
+- **Show a saved mobile the way the field showed it**: `SDGALtrText(SDGASaudiMobileFormatter.display(mobile))` (since 2.0.2) in a review step or profile row gives `+966 50 123 4567`, not `0501234567`. It has no bidi marks, so keep it in `SDGALtrText` (or `.isolate` in a sentence): in Arabic the groups would otherwise draw in reverse order. `SDGASaudiIbanFormatter.format` does the same for IBANs.
 - **The field's value is the text it shows** (`50 123 4567`, `SA03 8000 …`) in `onChanged`, `onSaved` and the controller, as for any `SDGATextFormField`. Send `canonical(value)` (`+966501234567`), or `SDGASaudiMobileFormatter.local(value)` when the API wants `05XXXXXXXX` (`local(v)?.substring(1)` for the 9 digits alone).
 - `initialValue` is formatted for you (`'0501234567'` shows `50 123 4567`). Text you put in a `controller` isn't (formatters only run on typing): `controller.text = SDGASaudiMobileFormatter.format(serverValue)`.
 - The mobile field drops a typed leading `0` (users type `05…` out of habit), so `+966` is never followed by `0`. A tenth digit is refused rather than pushing one out. `isSaudiMobile` accepts the `0` kept after the country code (`+966 050 123 4567`), as the formatter reads it. Every second digit (`50`-`59`) is accepted on purpose: some apps refuse `52`, but a number refused by mistake blocks the user while an unassigned one fails at the OTP anyway.

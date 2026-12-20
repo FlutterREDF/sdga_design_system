@@ -54,7 +54,18 @@ class _DescriptionListPageState
         SDGADescriptionItem.text(
           icon: icon(SDGAIconsStroke.smartPhone01),
           label: l10n.descListMobile,
-          value: '+966 55 123 4567',
+          // New in 2.0.2: the number as the mobile field shows it.
+          value: SDGASaudiMobileFormatter.display('0551234567'),
+        ),
+        SDGADescriptionItem.text(
+          icon: icon(SDGAIconsStroke.calendar03),
+          label: l10n.descListAppointment,
+          // New in 2.0.2: the month as a word, Western digits.
+          value: SDGADateFormat.long(
+            DateTime(2026, 12, 17),
+            locale: Localizations.localeOf(context),
+            withWeekday: true,
+          ),
         ),
         SDGADescriptionItem.text(
           icon: icon(SDGAIconsStroke.mail01),

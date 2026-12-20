@@ -94,6 +94,31 @@ class SDGASaudiMobileFormatter extends TextInputFormatter {
     return number == null ? null : '0$number';
   }
 
+  /// The Saudi mobile number in [text] as the field shows it, with the
+  /// country code: `+966 50 123 4567`. When [text] isn't a complete Saudi
+  /// mobile number, it is returned as it is.
+  ///
+  /// For read-only rows (a review step, profile details), so the number
+  /// looks the same as in the field the user typed it in. Accepts what
+  /// [canonical] accepts.
+  ///
+  /// The text has no bidi marks. In right-to-left text show it with
+  /// [SDGALtrText] (or `SDGALtrText.isolate` inside a sentence), or its
+  /// groups are drawn in reverse order:
+  ///
+  /// ```dart
+  /// SDGADescriptionItem(
+  ///   label: const Text('رقم الجوال'),
+  ///   value: SDGALtrText(SDGASaudiMobileFormatter.display(mobile)),
+  /// )
+  /// ```
+  ///
+  /// Since 2.0.2.
+  static String display(String text) {
+    final String? number = sdgaSaudiMobileNationalNumber(text);
+    return number == null ? text : '+966 ${_group(number)}';
+  }
+
   // The digits of the national number in [text], at most [length] of them.
   static String _nationalDigits(String text, {bool truncate = true}) {
     final StringBuffer buffer = StringBuffer();

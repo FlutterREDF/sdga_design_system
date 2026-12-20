@@ -167,6 +167,9 @@ class SDGAAppliedFilter {
 /// )
 /// ```
 ///
+/// For numbered pages, [resultRange] shows which results are on screen
+/// instead, for example "Showing 1–20 of 120".
+///
 /// See also:
 ///
 ///  * [SDGAFilterButton], the usual [button].
@@ -179,7 +182,12 @@ class SDGAFilterBar extends StatelessWidget {
     this.appliedFilters = const <SDGAAppliedFilter>[],
     this.placement = SDGAFilterPlacement.start,
     this.resultCount,
-  }) : assert(resultCount == null || resultCount >= 0);
+    this.resultRange,
+  }) : assert(resultCount == null || resultCount >= 0),
+       assert(
+         resultCount == null || resultRange == null,
+         'Pass resultCount or resultRange, not both.',
+       );
 
   /// The filter button, usually an [SDGAFilterButton].
   final Widget button;
@@ -207,6 +215,42 @@ class SDGAFilterBar extends StatelessWidget {
   ///
   /// Since 2.0.0.
   final int? resultCount;
+
+  /// The results on screen out of all of them, for a list in numbered pages
+  /// (with an [SDGAPagination]): shown below the chips as "Showing 1–20 of
+  /// 120" ([SDGALocalizations.filterResultRangeLabel]), or "No results"
+  /// when [total] is 0. [first] and [last] count from 1. Hidden when null.
+  ///
+  /// Like [resultCount], it's a live region, so screen readers announce it
+  /// when the page or the filters change. Pass one or the other.
+  ///
+  /// Since 2.0.2.
+  final ({int first, int last, int total})? resultRange;
+
+  String? _resultLabel(BuildContext context) {
+    final SDGALocalizations l10n = SDGALocalizations.of(context);
+    final MaterialLocalizations material = MaterialLocalizations.of(context);
+    assert(
+      resultRange == null ||
+          resultRange!.total == 0 ||
+          (1 <= resultRange!.first &&
+              resultRange!.first <= resultRange!.last &&
+              resultRange!.last <= resultRange!.total),
+      'resultRange needs 1 <= first <= last <= total, or a total of 0.',
+    );
+    if (resultRange case (:final int first, :final int last, :final int total)
+        when total > 0) {
+      return l10n.filterResultRangeLabel(
+        material.formatDecimal(first),
+        material.formatDecimal(last),
+        material.formatDecimal(total),
+        total,
+      );
+    }
+    final int? count = resultCount ?? resultRange?.total;
+    if (count == null) return null;
+    return l10n.filterResultCountLabel(material.formatDecimal(count), count);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -245,15 +289,12 @@ class SDGAFilterBar extends StatelessWidget {
             ],
           ),
         ],
-        if (resultCount case final int count) ...[
+        if (_resultLabel(context) case final String label) ...[
           const SizedBox(height: SDGANumbers.spacingXL),
           Semantics(
             liveRegion: true,
             child: Text(
-              SDGALocalizations.of(context).filterResultCountLabel(
-                MaterialLocalizations.of(context).formatDecimal(count),
-                count,
-              ),
+              label,
               style: SDGATextStyles.textSmallRegular.copyWith(
                 color: SDGAColorScheme.of(context).texts.secondaryParagraph,
               ),

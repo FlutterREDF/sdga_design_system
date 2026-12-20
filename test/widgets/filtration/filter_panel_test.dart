@@ -1205,6 +1205,65 @@ void main() {
       expect(find.text('3 نتائج'), findsOneWidget);
       handle.dispose();
     });
+
+    testWidgets('resultRange shows the page as a live region', (tester) async {
+      final handle = tester.ensureSemantics();
+      Widget bar(({int first, int last, int total})? range) => SDGAFilterBar(
+        button: SDGAFilterButton(label: const Text('Filter'), onPressed: () {}),
+        resultRange: range,
+      );
+      await pumpSDGA(tester, bar((first: 1, last: 20, total: 1250)));
+      expect(find.text('Showing 1–20 of 1,250'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Showing 1–20 of 1,250')),
+        containsSemantics(isLiveRegion: true),
+      );
+      await pumpSDGA(tester, bar((first: 0, last: 0, total: 0)));
+      expect(find.text('No results'), findsOneWidget);
+      await pumpSDGA(
+        tester,
+        bar((first: 21, last: 40, total: 120)),
+        locale: const Locale('ar'),
+      );
+      expect(find.text('عرض 21–40 من 120'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  group('SDGAFilterSection.dateFromTo', () {
+    testWidgets('two labelled fields, either may be empty, and each picker '
+        'stops at the other date', (tester) async {
+      DateTime? picked;
+      await pumpSDGA(
+        tester,
+        SDGAFilterSection.dateFromTo(
+          title: 'Date',
+          start: null,
+          end: DateTime(2026, 3, 15),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onStartChanged: (v) => picked = v,
+          onEndChanged: (_) {},
+        ),
+        surfaceSize: _phone,
+      );
+      expect(find.text('Start Date'), findsOneWidget);
+      expect(find.text('End Date'), findsOneWidget);
+      expect(find.text('15/03/2026'), findsOneWidget);
+      // Stacked, the start above the end.
+      expect(
+        tester.getTopLeft(find.text('Start Date')).dy,
+        lessThan(tester.getTopLeft(find.text('End Date')).dy),
+      );
+      await tester.tap(find.byType(SDGATextField).first);
+      await tester.pumpAndSettle();
+      final SDGADatePickerDialog dialog = tester.widget(
+        find.byType(SDGADatePickerDialog),
+      );
+      expect(dialog.lastDate, DateTime(2026, 3, 15));
+      expect(dialog.firstDate, DateTime(2020));
+      expect(picked, isNull);
+    });
   });
 
   group('SDGAFilterPanel resultCount', () {
