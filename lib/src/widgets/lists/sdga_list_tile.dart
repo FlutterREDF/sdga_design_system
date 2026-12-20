@@ -12,10 +12,10 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 /// ```dart
 /// SDGAListTile(
-///   leading: const Icon(Icons.star),
+///   leading: const Icon(SDGAIconsStroke.star),
 ///   title: const Text('List Item'),
 ///   subtitle: const Text('Description'),
-///   trailing: const Icon(Icons.arrow_forward),
+///   trailing: const Icon(SDGAIconsStroke.arrowRight01),
 ///   onTap: () => print('Tapped'),
 /// )
 /// ```

@@ -448,6 +448,7 @@ DGA "Dropdown" (checklist #13).
 - The label tells the user what the list contains ("المدينة"); `hintText` is a short prompt such as "اختر".
 - Use `helperText` for guidance and `errorText` for a failed selection, written as text ("الرجاء اختيار المدينة"), never colour alone.
 - Required states (Default, Hovered, Pressed, Focused, Read-only, Disabled) are built in: `readOnly: true` for a value that can be seen but not changed, `enabled: false` when the field does not apply (checklist #13).
+- Menu rows are at least 36 tall in every mode, the DGA menu item height: an accepted exception to the 44 px target, since a full-width row is far above WCAG 2.5.8's 24 px minimum. With `useBuilder: true` they are exactly 36, so a label that doesn't fit is cut short; add `wrapMenuItems: true` when labels are long or the text is large.
 - Only the list items are yours to change; keep the field's shape, radius, colours and spacing (checklist #13). Group long lists with `SDGADropdownItem.groupTitle`/`.divider`, and add `onFilter` (plus `useBuilder: true`) when the list is long enough to need search.
 - Keyboard and screen-reader behaviour (Up/Down, Enter, Escape, focus on the current selection, items announced with selected state) is built in; don't wrap the field in your own focus or key handlers.
 

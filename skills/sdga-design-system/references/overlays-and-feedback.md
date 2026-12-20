@@ -398,7 +398,7 @@ showSDGAModal<void>(
 #### DGA usage
 - Use a bottom sheet for the same jobs as a dialog (confirm, short feedback, a quick choice or a short action list), typically on phones. Don't build long data-entry forms in it; push a form screen (DGA checklist #19).
 - Keep `title` to one concise line that summarises the sheet; put details in `child`.
-- Keep a way out: leave `showCloseButton: true` (or a `headerTrailingAction` that closes) and `isDismissible: true` unless the user must decide. The built-in close button has no tooltip or semantics label, so screen readers hear an unlabelled button; if that matters, pass your own `headerTrailingAction` with `SDGAButton.close(tooltip: ...)`.
+- Keep a way out: leave `showCloseButton: true` (or a `headerTrailingAction` that closes) and `isDismissible: true` unless the user must decide. The built-in close button is read as "Close" ("إغلاق"), so don't add another one.
 - For a destructive action in `actions`, use `SDGAButton.destructive` and pair it with a cancel button.
 - On wide screens (tablet, desktop, web) prefer a centred `showSDGADialog` over a bottom sheet so the layout suits the device (DGA modal page, "consider all device sizes").
 

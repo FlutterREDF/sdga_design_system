@@ -89,7 +89,8 @@ enum SDGACloseButtonSize {
 ///
 /// // Icon-only button
 /// SDGAButton.icon(
-///   icon: Icon(SDGAIcons.add),
+///   icon: Icon(SDGAIconsStroke.add01),
+///   tooltip: 'Add item',
 ///   onPressed: () => print('Add item'),
 /// )
 ///

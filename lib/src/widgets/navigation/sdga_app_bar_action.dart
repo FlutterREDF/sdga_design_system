@@ -11,7 +11,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// SDGAAppBar(
 ///   actions: [
 ///     SDGAAppBarAction.icon(
-///       icon: Icon(Icons.settings),
+///       icon: Icon(SDGAIconsStroke.settings01),
 ///       tooltip: 'Settings',
 ///       onPressed: () {
 ///         // Handle action button tap
