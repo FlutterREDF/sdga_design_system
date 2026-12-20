@@ -2,7 +2,7 @@
 name: sdga-design-system
 description: Build Flutter UIs with the `sdga_design_system` package (Saudi Digital Government Authority / DGA design system, `SDGA*` widgets). Use it when writing, reviewing or fixing Flutter code that imports `package:sdga_design_system`, mentions SDGA, DGA, the Saudi government design system or "منصة/تصميم هيئة الحكومة الرقمية", wants a screen or flow (home, sign in, service page, multi-step application, request list/details, settings), form, dialog, bottom sheet, date picker (Gregorian or Hijri), app shell, filters, chips, toasts, carousels, sliders, number inputs, skeletons/progress, OTP/verification-code inputs, amounts with the Saudi Riyal sign, empty/error states, widget/golden tests or another component built "the SDGA way", asks which SDGA widget to use, asks a design question the DGA foundations answer (colour, text style, spacing, contrast, touch targets, breakpoints, icon sizes, Saudi Font), or wants a DGA checklist / Platforms Code review ("will this pass DGA?", قائمة التحقق), or the pubspec depends on it.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # SDGA Design System (Flutter)
