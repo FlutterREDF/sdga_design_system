@@ -116,5 +116,64 @@ void main() {
       );
       handle.dispose();
     });
+
+    group('join', () {
+      test('isolates every part and leaves out the empty ones', () {
+        expect(
+          SDGALtrText.join(['Sara', '', '10:30']),
+          '\u2068Sara\u2069 · \u206810:30\u2069',
+        );
+        expect(
+          SDGALtrText.join(['a', 'b'], separator: ', '),
+          '\u2068a\u2069, \u2068b\u2069',
+        );
+        expect(SDGALtrText.join(['', '']), '');
+        expect(SDGALtrText.join([]), '');
+      });
+
+      testWidgets('the parts follow each other in the direction of the text', (
+        tester,
+      ) async {
+        const parts = ['سارة', 'Sara Ahmed', '10:30', '+966 50'];
+        final String line = SDGALtrText.join(parts);
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: direction,
+              child: Center(child: Text(line)),
+            ),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.byType(RichText),
+          );
+          double middle(String part) {
+            final int start = line.indexOf(part);
+            final boxes = paragraph.getBoxesForSelection(
+              TextSelection(
+                baseOffset: start,
+                extentOffset: start + part.length,
+              ),
+            );
+            return (boxes.first.left + boxes.last.right) / 2;
+          }
+
+          final List<double> places = parts.map(middle).toList();
+          final List<double> sorted = [...places]..sort();
+          expect(
+            places,
+            direction == TextDirection.ltr ? sorted : sorted.reversed.toList(),
+          );
+          // A phone number keeps its plus on the left.
+          final int plus = line.indexOf('+');
+          double left(int offset) => paragraph
+              .getBoxesForSelection(
+                TextSelection(baseOffset: offset, extentOffset: offset + 1),
+              )
+              .single
+              .left;
+          expect(left(plus), lessThan(left(plus + 1)));
+        }
+      });
+    });
   });
 }

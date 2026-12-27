@@ -1,11 +1,11 @@
 # SDGA foundations: theme, tokens and utilities
 
-The reference for `package:sdga_design_system` foundations: theme setup, colour tokens, typography, spacing, shadows, shared enums and the dialog/modal helpers. Every name below is taken from the source (`lib/src/theme`, `lib/src/shared`, `lib/src/utils`, `lib/sdga_design_system.dart`).
+The reference for `package:sdga_design_system` foundations: theme setup, color tokens, typography, spacing, shadows, shared enums and the dialog/modal helpers. Every name below is taken from the source (`lib/src/theme`, `lib/src/shared`, `lib/src/utils`, `lib/sdga_design_system.dart`).
 
 ## Contents
 1. [Import](#1-import)
 2. [Theme setup](#2-theme-setup) (extension, `applySDGATheme`, dark mode, font, RTL/Arabic, Flutter web)
-3. [Reading colours: `SDGAColorScheme`](#3-reading-colours-sdgacolorscheme)
+3. [Reading colors: `SDGAColorScheme`](#3-reading-colors-sdgacolorscheme)
 4. [Static palettes: `SDGAColors`](#4-static-palettes-sdgacolors)
 5. [Typography: `SDGATextStyles`](#5-typography-sdgatextstyles)
 6. [Spacing and radius: `SDGANumbers` / `SDGAConstants`](#6-spacing-and-radius-sdganumbers--sdgaconstants)
@@ -45,7 +45,7 @@ MaterialApp(
   darkTheme: ThemeData.dark().applySDGATheme(),
 );
 
-// Option C: Material colours seeded from the brand colour, plus the SDGA tokens:
+// Option C: Material colors seeded from the brand color, plus the SDGA tokens:
 theme: ThemeData.from(
   colorScheme: ColorScheme.fromSeed(seedColor: SDGAColors.primary, brightness: Brightness.light),
 ).applySDGATheme(),
@@ -55,7 +55,7 @@ darkTheme: ThemeData.from(
 ```
 - `applySDGATheme()` keeps the existing extensions and appends `SDGATheme.light()` if `ThemeData.brightness == Brightness.light`, otherwise `SDGATheme.dark()`. So **brightness decides light/dark tokens**. A `ThemeData.light().applySDGATheme()` used as `darkTheme` gives light tokens.
 - `copyWith(extensions: [...])` *replaces* the extension list. If you have other extensions, include them in the same list.
-- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, the field `colorScheme`, and `SDGATheme copyWith({SDGAColorScheme? colorScheme})` (returns `SDGATheme`; `lerp` also returns `SDGATheme`). There is no public way to tweak a single token: a custom scheme means `SDGAColorScheme(...)` with the 14 required sub-schemes plus `isDark` (`chips`, `progressBars` and `radialSteppers` are optional and fall back to the light/dark defaults chosen by `isDark`), and the sub-schemes are `@protected` (§3).
+- The `SDGATheme` API is `const SDGATheme({required SDGAColorScheme colorScheme})`, `SDGATheme.light()`, `SDGATheme.dark()`, `SDGATheme.of(context)`, `SDGATheme.maybeOf(context)`, the field `colorScheme`, and `SDGATheme copyWith({SDGAColorScheme? colorScheme})` (returns `SDGATheme`; `lerp` also returns `SDGATheme`). To change single tokens (since 2.0.3), use `copyWith` on the scheme and on its groups, and pass the result to `applySDGATheme(colorScheme:)`: `theme.applySDGATheme(colorScheme: colors.copyWith(tags: colors.tags.copyWith(backgroundNeutralLight: SDGAColors.neutral.shade300)))`, with `colors` an `SDGAColorScheme.light()` or `.dark()` that matches the theme's brightness. Don't subclass a group or copy all 17 by hand. The sub-schemes are `@protected` (§3).
 - `SDGATheme`, `SDGAColorScheme` and all 17 sub-schemes have value equality (`==`/`hashCode`), so `SDGATheme.light() == SDGATheme.light()`. An inline `ThemeData.light().applySDGATheme()` in a rebuilt `build` doesn't re-animate the theme, though building `ThemeData` once is still cheaper.
 - Light/dark switching animates through `SDGATheme.lerp` → `SDGAColorScheme.lerp`. `isDark` flips at t = 0.5.
 
@@ -98,7 +98,7 @@ The theme doesn't set `scaffoldBackgroundColor`. Use `SDGAScaffold`, which defau
 - Imports: `package:material_ui` on web too, never `package:flutter/material.dart` (SKILL.md, Setup).
 - Tests: `flutter test --platform chrome` draws all text with its own test font, so `loadSDGAFonts()` does nothing there and goldens show boxes (§13.1). Real-glyph goldens need the Dart VM.
 
-## 3. Reading colours: `SDGAColorScheme`
+## 3. Reading colors: `SDGAColorScheme`
 
 ```dart
 final colors = SDGAColorScheme.of(context);      // same as SDGATheme.of(context).colorScheme
@@ -108,14 +108,14 @@ Container(color: colors.backgrounds.card,
 if (colors.isDark) { /* dark-only tweaks */ }
 ```
 The token *names* are the same in light and dark; the values switch. **Groups** (17 fields on `SDGAColorScheme`): `alphas`, `backgrounds`, `borders`, `buttons`, `chips`, `controls`, `forms`, `globals`, `icons`, `links`, `progressBars`, `radialSteppers`, `steppers`, `tables`, `tags`, `texts`, `tooltips`, plus `bool isDark`.
-The group classes (`AlphaColorScheme`, `BackgroundColorScheme`, `BorderColorScheme`, `ButtonColorScheme`, `ChipColorScheme`, `ControlsColorScheme`, `FormColorScheme`, `GlobalColorScheme`, `IconColorScheme`, `LinkColorScheme`, `ProgressBarColorScheme`, `RadialStepperColorScheme`, `StepperColorScheme`, `TableColorScheme`, `TagColorScheme`, `TextColorScheme`, `TooltipColorScheme`) each have `.light()`, `.dark()`, a const all-required constructor and `lerp`. They are marked `@protected`: read them through `SDGAColorScheme`, don't construct them.
+The group classes (`AlphaColorScheme`, `BackgroundColorScheme`, `BorderColorScheme`, `ButtonColorScheme`, `ChipColorScheme`, `ControlsColorScheme`, `FormColorScheme`, `GlobalColorScheme`, `IconColorScheme`, `LinkColorScheme`, `ProgressBarColorScheme`, `RadialStepperColorScheme`, `StepperColorScheme`, `TableColorScheme`, `TagColorScheme`, `TextColorScheme`, `TooltipColorScheme`) each have `.light()`, `.dark()`, a const constructor, `copyWith` and `lerp`. They are marked `@protected`: read them through `SDGAColorScheme`, and change them with `copyWith` instead of constructing them.
 In the unnamed `SDGAColorScheme(...)` constructor, 14 groups plus `isDark` are `required`; `chips`, `progressBars` and `radialSteppers` are optional (`ChipColorScheme?`, `ProgressBarColorScheme?`, `RadialStepperColorScheme?`) and, when omitted, the getters return the matching `.light()`/`.dark()` scheme according to `isDark`. `SDGAColorScheme.light()`/`.dark()` set all 17.
 
 Light → dark values are shown as palette shades (see §4). The tokens marked ★ are the ones the package widgets use most.
 
 **`texts`** (18): `defaultColor`★ (black → white), `display`★ (neutral800 → neutral50), `primaryParagraph` (neutral700 → neutral100), `secondaryParagraph`★ (neutral500 → neutral200), `onColorPrimary`★ (white, both), `onColorSecondary`, `onColorTertiary`, `primary` (primary600 → primary400), `primaryLight`, `primarySaFlag`, `secondary`, `secondaryLight`, `tertiary`, `tertiaryLight`, `error`, `info`, `success`, `warning` (shade700 → shade400).
 
-**`backgrounds`** (41): `white`★ (white → neutral950), `body` (neutral50 → neutral900), `card` (white → neutral800), `menu` (white → neutral800), `black` (black → white), `navHeader` (primary800), `notificationWhite`, `surfaceOnColor` (white, both), `primary`★, `primary25/50/200/400`, `secondary`, `secondary25/50`, `tertiary`, `tertiary25/50`, `saFlag`, `saFlag25/50`, `neutral25/50/100/200/300/400/800`, `error`, `info`, `success`, `warning` (each with `25`/`50` variants, e.g. `error25`, `success50`).
+**`backgrounds`** (43): `white`★ (white → neutral950), `body` (neutral50 → neutral900), `card` (white → neutral800), `cardHovered` and `cardPressed` (since 2.0.3, for a tappable card: halfway neutral100–200 / 200–300 → 800–700 / 700–600, so neutral tags and tracks on the card still show), `menu` (white → neutral800), `black` (black → white), `navHeader` (primary800), `notificationWhite`, `surfaceOnColor` (white, both), `primary`★, `primary25/50/200/400`, `secondary`, `secondary25/50`, `tertiary`, `tertiary25/50`, `saFlag`, `saFlag25/50`, `neutral25/50/100/200/300/400/800` (`neutral100` is neutral700 in dark since 2.0.3, so it shows on a card), `error`, `info`, `success`, `warning` (each with `25`/`50` variants, e.g. `error25`, `success50`).
 
 **`borders`** (25): `neutralPrimary`★ (neutral300 → neutral500), `neutralSecondary`, `neutralTertiary`, `black`★ (black → white; used for focus rings), `white`, `white40`, `disabled`, `backgroundNeutral`, `backgroundWhite`, `onColorTransparent30`, `transparent10`, `primary` (primary600 → primary300), `primaryLight`, `secondary`, `secondaryLight`, `tertiary`, `tertiaryLight`, `error`, `errorLight`, `info`, `infoLight`, `success`, `successLight`, `warning`, `warningLight`.
 
@@ -133,9 +133,9 @@ Light → dark values are shown as palette shades (see §4). The tokens marked �
 
 **`chips`** (10; `SDGAChip`): `backgroundNeutral{Default|Focused|Hovered|Selected}` (Default/Focused neutral100 → neutral800, Hovered neutral200 → neutral600, Selected neutral700 both), `backgroundOnColor{Default|Disabled|Focused|Hovered|Pressed|Selected}` (white → black; Disabled/Hovered/Pressed/Selected are white at 20/80/60/70% in light and black at the same alphas in dark). The primary style, pressed/disabled neutral states and the label use shared `backgrounds`, `texts` and `globals` tokens.
 
-**`progressBars`** (1; `SDGAProgressBar`): `fillNeutral` (neutral700 → neutral500), the fill of the neutral style; DGA uses Neutral 700 in both modes, which is near-invisible on the dark Neutral 800 track. The track, brand/success/error fills and the text use shared `backgrounds` and `texts` tokens.
+**`progressBars`** (1; `SDGAProgressBar`): `fillNeutral` (neutral700 → neutral400), the fill of the neutral style; DGA uses Neutral 700 in both modes, the color of the dark track (`backgrounds.neutral100`). In dark mode the brand fill of progress bars, spinners and sliders is `backgrounds.primary400`, and the success/error fills of `SDGAProgressBar` are `icons.success`/`icons.error`, at least 3:1 on that track. The track, the other fills and the text use shared `backgrounds` and `texts` tokens.
 
-**`radialSteppers`** (4; `SDGARadialStepper`): `track` (neutral200 → neutral800), the track of the brand and neutral styles; DGA uses Neutral 600 in dark, where the brand arc has only 1.6:1 contrast, so the dark value matches the `SDGACircularProgressBar` track instead. `trackOnColor` (white 30%), `textOnColorSecondary` (white 80%) and `textOnColorTertiary` (white 70%) serve the on-color style and stay white in both modes (DGA's on-color text tokens turn into black alphas in dark). The arc, step count, title and the brand/neutral text use shared `backgrounds`, `texts` and `steppers` tokens.
+**`radialSteppers`** (4; `SDGARadialStepper`): `track` (neutral200 → neutral800), the track of the brand and neutral styles; DGA uses Neutral 600 in dark, where the brand arc has only 1.6:1 contrast, so the dark value is darker (3.1:1). `trackOnColor` (white 30%), `textOnColorSecondary` (white 80%) and `textOnColorTertiary` (white 70%) serve the on-color style and stay white in both modes (DGA's on-color text tokens turn into black alphas in dark). The arc, step count, title and the brand/neutral text use shared `backgrounds`, `texts` and `steppers` tokens.
 
 **`tags`** (33): `background{Neutral|Error|Info|Success|Warning}` and `…Light`, `backgroundOnColor`, `border{Neutral|Error|Info|Success|Warning}` and `…Light`, `borderOnColor`, `text{Neutral|Error|Info|Success|Warning}`, `icon{Neutral|Error|Info|Success|Warning}`, `dot`.
 
@@ -166,7 +166,7 @@ All entries are `static const TextStyle`, each an `SDGATextStyle` with the bundl
 - `text` sizes: `ExtraLarge` 20/30, `Large` 18/28, `Medium` 16/24, `Small` 14/20, `ExtraSmall` 12/18, `ExtraExtraSmall` 10/14.
   (Numbers are fontSize/lineHeight px; `height` = lineHeight/fontSize.)
 
-Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallSemiBold`, `SDGATextStyles.textMediumMedium`, `SDGATextStyles.textSmallRegular`, `SDGATextStyles.textExtraExtraSmallBold`. There are no italic styles. Styles carry **no colour**, so always add one: `SDGATextStyles.textSmallRegular.copyWith(color: colors.texts.secondaryParagraph)`. Custom style with the same font: `const SDGATextStyle(fontSize: 15, fontWeight: FontWeight.w500)`.
+Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallSemiBold`, `SDGATextStyles.textMediumMedium`, `SDGATextStyles.textSmallRegular`, `SDGATextStyles.textExtraExtraSmallBold`. There are no italic styles. Styles carry **no color**, so always add one: `SDGATextStyles.textSmallRegular.copyWith(color: colors.texts.secondaryParagraph)`. Custom style with the same font: `const SDGATextStyle(fontSize: 15, fontWeight: FontWeight.w500)`.
 
 **Saudi Riyal sign.** Every `SDGATextStyle` has the bundled `SDGARiyal` font as its default `fontFamilyFallback`, so the Riyal sign (U+20C1, `SDGARiyal.symbol`) renders in any SDGA text, on the baseline, as tall as the digits and in the weight of the text (100–700). Passing your own `fontFamilyFallback` replaces it: keep `SDGARiyal.fontFamily` in the list (an `SDGATextStyle` resolves the names in the package). For other styles (a plain `ThemeData.fontFamily`, Material widgets), add `SDGARiyal.fontFamilyWithPackage` to their fallback, e.g. `ThemeData(fontFamilyFallback: [SDGARiyal.fontFamilyWithPackage])`. For amounts use `SDGAAmount` ([actions-and-display.md §28](actions-and-display.md#28-sdgaamount-and-the-riyal-sign)), which also keeps the sign on the left of the number in Arabic.
 
@@ -203,7 +203,7 @@ BorderRadius.circular(SDGANumbers.radiusMedium);
 
 ## 7. Shadows: `SDGAShadows`
 
-`static const List<BoxShadow>`, colour base `#101828` (not theme-aware). Values are `offset(x, y) blur spread alpha`:
+`static const List<BoxShadow>`, color base `#101828` (not theme-aware). Values are `offset(x, y) blur spread alpha`:
 
 | Shadow | Layers |
 |---|---|
@@ -308,14 +308,14 @@ Barrels: `src.dart` → `hijri/`, `l10n/` (`SDGALocalizations`), `shared/` (cons
 
 **Do**
 - Install `SDGATheme` (via `applySDGATheme()` or `extensions:`) on both `theme` and `darkTheme`, with the correct `brightness`.
-- Read colours with `SDGAColorScheme.of(context)` inside `build`, so they follow light/dark.
+- Read colors with `SDGAColorScheme.of(context)` inside `build`, so they follow light/dark.
 - Use `SDGATextStyles.*.copyWith(color: …)` for text, `SDGANumbers.*` for padding, gaps and radii, and `SDGAShadows.*` for elevation.
 - Use `EdgeInsetsDirectional` / `AlignmentDirectional` so layouts mirror in Arabic.
 - Use `showSDGADialog` / `showSDGAModal` rather than raw `showDialog` / `showModalBottomSheet`.
 - Build `ThemeData` once (not on every rebuild).
 
 **Don't**
-- Hard-code colours (`Color(0xFF1B8354)`, `Colors.white`, `Colors.grey`). Use tokens. `SDGAColors.*` is static and ignores dark mode, so use it only for fixed brand art.
+- Hard-code colors (`Color(0xFF1B8354)`, `Colors.white`, `Colors.grey`). Use tokens. `SDGAColors.*` is static and ignores dark mode, so use it only for fixed brand art.
 - Hard-code spacing numbers or font families (`'IBM Plex Sans Arabic'` is wrong; the family is `IBMPlexSansArabic` from package `sdga_design_system`).
 - Construct the `@protected` sub-schemes, or import `src/` paths or hidden symbols.
 - Use Material `ElevatedButton`/`TextField`/`Checkbox` where an `SDGA*` widget exists.

@@ -101,7 +101,10 @@ class SDGAIndicatorBorder extends SDGACustomBorder {
     BoxShape shape = BoxShape.rectangle,
     BorderRadius? borderRadius,
   }) {
-    final bool shouldDraw = rect.width > padding * 2;
+    // A line of no length is not drawn: its round ends would show as a dot.
+    // The tolerance is for a padding of half the width, where rounding can
+    // leave a tiny line.
+    final bool shouldDraw = rect.width - padding * 2 > 0.01;
     if (border.bottom.width > 0 && shouldDraw) {
       canvas.drawLine(
         Offset(rect.left + padding, rect.bottom - border.bottom.strokeInset),

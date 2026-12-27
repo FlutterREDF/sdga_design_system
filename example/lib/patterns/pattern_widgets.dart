@@ -20,7 +20,7 @@ bool isCompactWidth(BuildContext context) =>
 /// at least [minChildWidth] (up to [maxColumns]), [gap] apart.
 ///
 /// Each row is as high as its tallest cell and the cells stretch to it, so a
-/// card whose text wraps doesn't leave its neighbours shorter.
+/// card whose text wraps doesn't leave its neighbors shorter.
 class EqualHeightGrid extends StatelessWidget {
   const EqualHeightGrid({
     super.key,

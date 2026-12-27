@@ -308,7 +308,7 @@ class _SDGACheckboxState extends State<SDGACheckbox>
         helperText: widget.helperText,
         alertMessage: widget.alertMessage,
         alertType: widget.alertType,
-        // A read-only control is not disabled, so its label keeps its colour.
+        // A read-only control is not disabled, so its label keeps its color.
         states: widget.readonly
             ? states.difference(const <WidgetState>{WidgetState.disabled})
             : states,

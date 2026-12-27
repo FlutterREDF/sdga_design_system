@@ -23,7 +23,7 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
 
   @override
   Widget buildContent() {
-    // Targets at the start, centre and end, to see how the bubble keeps
+    // Targets at the start, center and end, to see how the bubble keeps
     // within the screen.
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingXL),
@@ -51,7 +51,7 @@ class _TooltipPageState extends BaseComponentsPageState<TooltipPage> {
     color: SDGAWidgetColor.neutral,
   );
 
-  /// Places the bubble beside the target, vertically centred on it, after
+  /// Places the bubble beside the target, vertically centered on it, after
   /// the target if it fits there and before it otherwise (in reading order).
   Offset _placeBesideTarget(TooltipPositionContext position) {
     // verticalOffset is half the target's height plus the beak's length.

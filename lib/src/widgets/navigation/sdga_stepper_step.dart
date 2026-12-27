@@ -136,7 +136,7 @@ class __StepState extends State<_Step> {
         : SDGATextStyles.textMediumRegular;
 
     // The step the user sees (the selected step when there is one, else the
-    // current step) is a live region labelled "Step 2 of 4" before its title
+    // current step) is a live region labeled "Step 2 of 4" before its title
     // and description, like SDGARadialStepper: screen readers announce it when
     // it changes, including going back to an earlier step. The other steps
     // keep their nodes as they are, so the label isn't repeated.

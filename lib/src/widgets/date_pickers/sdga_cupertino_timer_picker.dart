@@ -402,7 +402,7 @@ class _SDGACupertinoTimerPickerState extends State<SDGACupertinoTimerPicker> {
 
   // Builds a text label with scale factor 1.0 and font weight semi-bold.
   // `pickerPadding ` is the additional padding the corresponding picker has to apply
-  // around the `Text`, in order to extend its separators towards the closest
+  // around the `Text`, in order to extend its separators toward the closest
   // horizontal edge of the encompassing widget.
   Widget _buildLabel(String text, EdgeInsetsDirectional pickerPadding) {
     final EdgeInsetsDirectional padding = EdgeInsetsDirectional.only(

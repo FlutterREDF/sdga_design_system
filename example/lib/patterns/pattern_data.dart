@@ -52,7 +52,7 @@ enum RequestStatus {
   actionRequired(SDGATagStatus.warning),
   completed(SDGATagStatus.success),
   rejected(SDGATagStatus.error),
-  cancelled(SDGATagStatus.neutral);
+  canceled(SDGATagStatus.neutral);
 
   const RequestStatus(this.tagStatus);
 
@@ -67,7 +67,7 @@ enum RequestStatus {
     RequestStatus.actionRequired => l10n.patternStatusActionRequired,
     RequestStatus.completed => l10n.patternStatusCompleted,
     RequestStatus.rejected => l10n.patternStatusRejected,
-    RequestStatus.cancelled => l10n.patternStatusCancelled,
+    RequestStatus.canceled => l10n.patternStatusCancelled,
   };
 }
 
@@ -129,7 +129,7 @@ final List<ServiceRequest> sampleRequests = [
   ServiceRequest(
     number: 'REQ-2025-09310',
     kind: ServiceKind.eventPermit,
-    status: RequestStatus.cancelled,
+    status: RequestStatus.canceled,
     submitted: DateTime(2025, 10, 28),
   ),
 ];

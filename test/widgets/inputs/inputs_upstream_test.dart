@@ -1,4 +1,4 @@
-// Behaviour ported from upstream Flutter fixes (text inputs and dropdown
+// Behavior ported from upstream Flutter fixes (text inputs and dropdown
 // rows).
 import 'dart:ui' show Tristate;
 

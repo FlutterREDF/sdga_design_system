@@ -387,7 +387,7 @@ void main() {
 
   group('style', () {
     for (final config in SDGATestConfig.all) {
-      testWidgets('colours and no errors ($config)', (tester) async {
+      testWidgets('colors and no errors ($config)', (tester) async {
         await pumpSDGA(
           tester,
           _box(
@@ -569,7 +569,7 @@ void main() {
 
   group('icon', () {
     for (final TextDirection direction in TextDirection.values) {
-      testWidgets('is centred on the label line when a tag moves the label '
+      testWidgets('is centered on the label line when a tag moves the label '
           'down (${direction.name})', (tester) async {
         await pumpSDGA(
           tester,

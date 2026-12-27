@@ -122,7 +122,7 @@ class SDGANotificationToastController {
 ///
 /// **Dismissing.** The toast always shows its close button: pressing it calls
 /// [SDGANotificationToast.onDismissPressed] (if any) and closes the toast. It
-/// can also be swiped away towards [dismissDirection] (by default towards the
+/// can also be swiped away toward [dismissDirection] (by default toward the
 /// nearest screen edge: down for bottom positions, up for top ones), and
 /// closed through the screen reader's dismiss action.
 ///

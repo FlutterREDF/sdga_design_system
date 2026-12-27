@@ -222,7 +222,7 @@ void main() {
       });
     }
 
-    testWidgets('icon taller than a line at small text: centred as before', (
+    testWidgets('icon taller than a line at small text: centered as before', (
       tester,
     ) async {
       await pumpSDGA(
@@ -344,7 +344,7 @@ void main() {
     });
   });
 
-  testWidgets('visited and focused colours still apply to a wrapped label', (
+  testWidgets('visited and focused colors still apply to a wrapped label', (
     tester,
   ) async {
     final focus = FocusNode();
@@ -474,7 +474,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('inline + icon keeps the underline and state colours', (
+  testWidgets('inline + icon keeps the underline and state colors', (
     tester,
   ) async {
     await pumpSDGA(

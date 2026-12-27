@@ -131,7 +131,7 @@ DGA "Date Picker" (checklist #36). These rules apply to `showSDGADatePicker`, `s
 - Let users type the date as well as pick it: keep `initialEntryMode` at `calendar` or `input` (both show the toggle) rather than `calendarOnly`. For a date far from today, such as a birthdate, start in year mode with `initialDatePickerMode: DatePickerMode.year`.
 - Set `firstDate`/`lastDate` to the real valid range and use `selectableDayPredicate` for unavailable days, so invalid dates appear disabled instead of failing after selection.
 - Today is highlighted from `currentDate` and the selected date from `initialDate`; pass `initialDate` when there is a current value so the picker opens on it.
-- Interactive states (Default, Hovered, Pressed, Focused, Disabled) are built in (checklist #36). Don't restyle the calendar's shape, colours or spacing.
+- Interactive states (Default, Hovered, Pressed, Focused, Disabled) are built in (checklist #36). Don't restyle the calendar's shape, colors or spacing.
 - The actions are the built-in Cancel and Confirm buttons. Override the labels with `cancelText`/`confirmText` (`saveText` in the range picker) only to match your app's terminology; keep the same words everywhere.
 - In Arabic apps, use `HijriCalendarDelegate(locale: 'ar')` when the service works in Hijri dates, and show the same calendar system in the field text as in the picker.
 - The DGA Single-Month view is the dialog's month grid. The Dual-Month view (two months side by side) is not exposed by the package; the range picker shows a vertically scrolling list of months instead.
@@ -369,7 +369,7 @@ factory SDGADatePickerFormField.hijri({
   ```
 - Field text: `formatDate(value)`, else `calendarDelegate.formatCompactDate`, which is zero-padded `dd/MM/yyyy` for Gregorian in every locale (since 2.0.0: `15/01/2025` in English and Arabic, Western digits by default, `١٥/٠١/٢٠٢٥` with `SDGAGregorianCalendarDelegate(useArabicNumerals: true)`, §12) and zero-padded `dd/mm/yyyy` for Hijri (`15/08/1446`, or `١٥/٠٨/١٤٤٦` with `useArabicNumerals`). For month names pass e.g. `formatDate: (d) => const SDGAGregorianCalendarDelegate().formatShortDate(d, MaterialLocalizations.of(context))` for Gregorian (or the `HijriCalendarDelegate`'s `formatShortDate` for Hijri); a `formatDate` is used as given, so use the SDGA delegate to keep Western digits. For the locale's own numeric order instead (`1/15/2025` in en_US), pass `formatDate: (d) => SDGAWesternDigitsFormatter.convert(MaterialLocalizations.of(context).formatCompactDate(d))`; typing in input mode still reads day first unless you also pass your own delegate.
 - Decoration: `hintText` defaults to `MaterialLocalizations.datePickerHelpText` ("Select date" / "اختيار التاريخ"), `suffixIcon` to a calendar icon. Size, label, helper and error come from `decoration` like any SDGA input ([forms.md §2](forms.md#2-sdgainputdecoration)). A validator error replaces `decoration.errorText`.
-- `enabled: false` greys the field and it does not open. `readOnly: true` shows the date like a read-only text field (not greyed), stays focusable and readable, still validates and saves, and never opens the picker; screen readers hear a read-only field, not a button.
+- `enabled: false` grays the field and it does not open. `readOnly: true` shows the date like a read-only text field (not grayed), stays focusable and readable, still validates and saves, and never opens the picker; screen readers hear a read-only field, not a button.
 - Semantics: one button node whose label is the label, the date (or hint) and the helper; activating it opens the picker.
 - Pick results are `T` at runtime too: `HijriDateTime` for a Hijri delegate. Call `.toDateTime()` to store a Gregorian `DateTime`.
 
@@ -567,7 +567,7 @@ To send a date back, `HijriDateFormat('dd/MM/yyyy', 'en')` or `'yyyy-MM-dd'` wri
 const HijriCalendarDelegate({String locale = 'en', bool useArabicNumerals = false})
 ```
 
-| Method | Behaviour |
+| Method | Behavior |
 |---|---|
 | `now()` | `HijriDateTime.now()` |
 | `dateOnly(d)` | `fromHijri(d.year, d.month, d.day)`, local midnight, strips time |

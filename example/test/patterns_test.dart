@@ -12,7 +12,7 @@ import 'app_tester.dart';
 SDGALocalizations _sdga(WidgetTester tester) =>
     SDGALocalizations.of(tester.element(find.byType(SDGAScaffold).first));
 
-/// The screen patterns' behaviour: validation, the flows between screens,
+/// The screen patterns' behavior: validation, the flows between screens,
 /// their states, dialogs and filters. [pages_test.dart] already checks every
 /// pattern page builds in every theme, language and text size.
 void main() {

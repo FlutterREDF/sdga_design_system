@@ -10,7 +10,7 @@ enum ResultOutcome { success, failure }
 /// The screen after a submission: it says what happened and what comes
 /// next.
 ///
-/// Pattern: a centred focal point (a featured icon in the status colour,
+/// Pattern: a centered focal point (a featured icon in the status color,
 /// with the status also in words), a summary the user can keep (the request
 /// number, with a copy button at its end), and the next steps as one primary and one
 /// secondary action. It confirms the submission, as the DGA asks (checklist

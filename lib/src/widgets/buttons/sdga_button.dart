@@ -20,7 +20,7 @@ void _ignoreTap() {}
 
 /// Defines the available sizes for close buttons in the SDGA design system.
 ///
-/// Close buttons are specifically designed for dismissing dialogues or exiting functions.
+/// Close buttons are specifically designed for dismissing dialogs or exiting functions.
 /// The size variants ensure appropriate touch targets while maintaining visual hierarchy.
 enum SDGACloseButtonSize {
   /// Extra small close button, typically 20x20 pixels.
@@ -469,16 +469,16 @@ class SDGAButton extends StatelessWidget {
   /// Whether the button is busy with the action it started, for example
   /// sending a form.
   ///
-  /// While loading, a spinner replaces the label and icons, centred and in
-  /// the label's colour, and the button keeps its exact size, so nothing
+  /// While loading, a spinner replaces the label and icons, centered and in
+  /// the label's color, and the button keeps its exact size, so nothing
   /// around it moves. Taps, long presses and keyboard activation are
   /// ignored, so the action can't be started twice, but the button keeps its
-  /// colours (it doesn't look disabled) and its focus. Screen readers still
+  /// colors (it doesn't look disabled) and its focus. Screen readers still
   /// read its label and "button", followed by [loadingLabel], and hear
   /// [loadingLabel] when loading starts.
   ///
   /// Keep [onPressed] set while loading: a button without callbacks is
-  /// disabled as usual, and then shows the spinner in the disabled colours.
+  /// disabled as usual, and then shows the spinner in the disabled colors.
   ///
   /// Use it instead of swapping the button for an [SDGASpinner], which
   /// changes the layout and drops the button's label for screen readers:
@@ -549,7 +549,7 @@ class SDGAButton extends StatelessWidget {
     );
     final bool interactive = onPressed != null || onLongPress != null;
     // While loading, the button looks and behaves like an idle enabled
-    // button: no pressed or hovered colours, as it can't be pressed.
+    // button: no pressed or hovered colors, as it can't be pressed.
     Set<WidgetState> effective(Set<WidgetState> states) =>
         loading ? states.difference(_kLoadingIgnoredStates) : states;
     Widget child = SDGAAction(
@@ -643,7 +643,16 @@ class SDGAButton extends StatelessWidget {
             top: -SDGANumbers.spacingXS,
             end: -SDGANumbers.spacingXS,
             // Read with the button, from badgeLabel.
-            child: IgnorePointer(child: ExcludeSemantics(child: badge!)),
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                // The button doesn't grow with the text, so a badge that
+                // did would hide its icon.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.34,
+                  child: badge!,
+                ),
+              ),
+            ),
           ),
       ],
     );
@@ -690,7 +699,7 @@ class SDGAButton extends StatelessWidget {
         value: semanticValue,
         child: DefaultTextStyle(
           style: _textStyle,
-          // A label that wraps is centred, like a single line, and only as
+          // A label that wraps is centered, like a single line, and only as
           // wide as its longest line, so the icons stay next to it.
           textAlign: TextAlign.center,
           textWidthBasis: TextWidthBasis.longestLine,
@@ -858,7 +867,7 @@ class _SDGAButtonLoadingContent extends StatelessWidget {
           child: AnimatedSwitcher(
             duration: _kLoadingFadeDuration,
             child: loading
-                // Centred on the content, and allowed to be larger than a
+                // Centered on the content, and allowed to be larger than a
                 // short label without growing the button.
                 ? OverflowBox(
                     maxWidth: double.infinity,

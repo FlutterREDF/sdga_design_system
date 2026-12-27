@@ -55,7 +55,7 @@ class SDGASectionHeading extends StatelessWidget {
   final Widget title;
 
   /// An icon before the title, usually an [Icon] from `sdga_icons`, drawn
-  /// at 24 in the title's colour and centred on the title's first line.
+  /// at 24 in the title's color and centered on the title's first line.
   /// It is decorative: screen readers read only the title. The description
   /// lines up with the title, after the icon.
   final Widget? icon;
@@ -67,7 +67,7 @@ class SDGASectionHeading extends StatelessWidget {
   final Widget? description;
 
   /// A widget at the end edge of the title's line, usually an [SDGALink]
-  /// such as "View all", or a transparent small [SDGAButton]. It is centred
+  /// such as "View all", or a transparent small [SDGAButton]. It is centered
   /// on the title's line (or its lines, when the title wraps).
   ///
   /// The action keeps its own width and the title wraps in the rest, so
@@ -77,7 +77,7 @@ class SDGASectionHeading extends StatelessWidget {
   ///
   /// With an action the heading measures its width with a `LayoutBuilder`,
   /// so it can't sit where its intrinsic height is asked for, such as an
-  /// [IntrinsicHeight] or the centred children of an [SDGAPageBody].
+  /// [IntrinsicHeight] or the centered children of an [SDGAPageBody].
   final Widget? action;
 
   /// The width below which the [action] goes below the text instead of at
@@ -100,7 +100,7 @@ class SDGASectionHeading extends StatelessWidget {
     );
     if (icon != null) {
       // The icon's box is as tall as the title's first line, so the icon
-      // is centred on it however the title wraps.
+      // is centered on it however the title wraps.
       final double lineHeight = MediaQuery.textScalerOf(context)
           .scale(titleStyle.fontSize! * (titleStyle.height ?? 1));
       titleWidget = Row(

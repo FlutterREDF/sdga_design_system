@@ -102,7 +102,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// The control is considered interactive if the [onChanged] callback is
   /// non-null. If the callback is null, then the control is disabled, and
   /// non-interactive. A disabled checkbox, for example, is displayed using a
-  /// grey color and its value cannot be changed.
+  /// gray color and its value cannot be changed.
   bool get isInteractive => onChanged != null;
 
   /// Whether this control is read-only.
@@ -124,7 +124,7 @@ mixin SDGAToggleableStateMixin<S extends StatefulWidget>
   /// The control is considered interactive (see [isInteractive]) if this
   /// callback is non-null. If the callback is null, then the control is
   /// disabled, and non-interactive. A disabled checkbox, for example, is
-  /// displayed using a grey color and its value cannot be changed.
+  /// displayed using a gray color and its value cannot be changed.
   ValueChanged<bool?>? get onChanged;
 
   /// False if this control is "inactive" (not checked, off, or unselected).

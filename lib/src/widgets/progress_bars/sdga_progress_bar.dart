@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_paused_indeterminate.dart';
 import 'package:sdga_icons/sdga_icons.dart';
+import 'package:sdga_design_system/src/shared/track_fill.dart';
 
 const double _kGap = SDGANumbers.spacingXS;
 const double _kHelperGap = SDGANumbers.spacingMD;
@@ -263,12 +264,12 @@ class SDGAProgressBar extends StatelessWidget {
   }
 
   Color _fillColor(SDGAColorScheme colors) {
-    if (error) return colors.backgrounds.error;
-    if (success) return colors.backgrounds.success;
+    if (error) return colors.errorTrackFill;
+    if (success) return colors.successTrackFill;
     switch (style) {
       case SDGAWidgetStyle.brand:
       case SDGAWidgetStyle.onColor:
-        return colors.backgrounds.primary;
+        return colors.brandTrackFill;
       case SDGAWidgetStyle.neutral:
         return colors.progressBars.fillNeutral;
     }

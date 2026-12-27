@@ -116,14 +116,14 @@ class SDGADescriptionItem extends StatelessWidget {
   static const double stackBelowWidth = 240;
 
   /// What the value describes, at the start edge. Usually a [Text]; it gets
-  /// the label style (Text Medium, regular, secondary paragraph colour).
+  /// the label style (Text Medium, regular, secondary paragraph color).
   final Widget label;
 
   /// The value. Any widget; text in it gets the value style (Text Medium,
-  /// medium weight, default text colour).
+  /// medium weight, default text color).
   final Widget value;
 
-  /// An optional icon before the label, 20 px in the neutral icon colour.
+  /// An optional icon before the label, 20 px in the neutral icon color.
   final Widget? icon;
 
   /// Side by side, stacked, or chosen from the width.
@@ -207,7 +207,7 @@ class SDGADescriptionItem extends StatelessWidget {
       layout: effectiveLayout,
       textDirection: Directionality.of(context),
       textScaler: textScaler,
-      // Centres the icon on the label's first line.
+      // Centers the icon on the label's first line.
       iconLineHeight: textScaler.scale(
         labelStyle.fontSize! * labelStyle.height!,
       ),
@@ -498,7 +498,7 @@ class _RenderDescriptionLayout extends RenderBox
     markNeedsLayout();
   }
 
-  /// The height of the label's first line, which the icon is centred on.
+  /// The height of the label's first line, which the icon is centered on.
   double get iconLineHeight => _iconLineHeight;
   double _iconLineHeight;
   set iconLineHeight(double value) {
@@ -527,7 +527,7 @@ class _RenderDescriptionLayout extends RenderBox
   double _iconExtent(double iconWidth) =>
       _icon == null ? 0 : iconWidth + _kIconGap;
 
-  /// How far below the label's top the icon sits, centred on its first line.
+  /// How far below the label's top the icon sits, centered on its first line.
   double _iconInset(double iconHeight) =>
       math.max(0, (iconLineHeight - iconHeight) / 2);
 

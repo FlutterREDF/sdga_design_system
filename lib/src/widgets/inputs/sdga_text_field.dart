@@ -467,7 +467,7 @@ class SDGATextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   /// If false the text field is "disabled": it ignores taps and its
-  /// [decoration] is rendered in grey.
+  /// [decoration] is rendered in gray.
   ///
   /// If non-null this property overrides the [decoration]'s
   /// [SDGAInputDecoration.enabled] property.

@@ -136,7 +136,7 @@ void main() {
       expect(border.start.width, 8);
     });
 
-    testWidgets('centres the icon on a title without helper text', (
+    testWidgets('centers the icon on a title without helper text', (
       tester,
     ) async {
       await _pump(tester, _toastWidget(helper: false, actions: false));
@@ -192,7 +192,7 @@ void main() {
       // Padding: 16 all round.
       expect(icon.topLeft - toast.topLeft, const Offset(16, 16));
       expect(toast.right - close.right, 16);
-      // Icon and close share a row, centred on each other.
+      // Icon and close share a row, centered on each other.
       expect(close.center.dy, icon.center.dy);
       // Text below the icon row, full width.
       expect(title.top - icon.bottom, 16);
@@ -205,7 +205,7 @@ void main() {
       expect(two.top - one.bottom, 8);
       expect(two.width, one.width);
       expect(toast.bottom - two.bottom, 16);
-      // The coloured line runs along the top.
+      // The colored line runs along the top.
       final border = _decoration(tester).border! as Border;
       expect(border.top.width, 8);
       expect(border.left, BorderSide.none);
@@ -238,7 +238,7 @@ void main() {
     });
   });
 
-  group('colours', () {
+  group('colors', () {
     for (final brightness in Brightness.values) {
       testWidgets('follow the Figma tokens (${brightness.name})', (
         tester,
@@ -271,7 +271,7 @@ void main() {
       (SDGAAlertType.warning, (SDGAColorScheme c) => c.backgrounds.warning),
       (SDGAAlertType.error, (SDGAColorScheme c) => c.backgrounds.error),
     ]) {
-      testWidgets('${type.name} line colour', (tester) async {
+      testWidgets('${type.name} line color', (tester) async {
         await _pump(tester, _toastWidget(type: type));
         expect(
           (_decoration(tester).border! as BorderDirectional).start.color,

@@ -58,7 +58,7 @@ void main() {
       expect(content.top, bodyTop + 24);
     });
 
-    testWidgets('centres the content at most maxWidth wide on a desktop', (
+    testWidgets('centers the content at most maxWidth wide on a desktop', (
       tester,
     ) async {
       for (final (double maxWidth, double expected) in [
@@ -376,7 +376,9 @@ void main() {
       expect(find.byKey(header).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('is centred at the content width on a desktop', (tester) async {
+    testWidgets('is centered at the content width on a desktop', (
+      tester,
+    ) async {
       for (final dir in TextDirection.values) {
         await pumpSDGA(
           tester,
@@ -470,7 +472,7 @@ void main() {
       expect(find.byKey(const ValueKey(999)), findsNothing);
     });
 
-    testWidgets('pads and centres the rows like the default body', (
+    testWidgets('pads and centers the rows like the default body', (
       tester,
     ) async {
       for (final dir in TextDirection.values) {
@@ -601,7 +603,74 @@ void main() {
   });
 
   group('SDGAPageBody.slivers', () {
-    testWidgets('pads and centres every sliver', (tester) async {
+    Widget slivered({
+      double contentHeight = 200,
+      bool appBar = true,
+      Widget? actionsHeader,
+    }) => SDGAScaffold(
+      appBar: appBar ? SDGAAppBar(title: const Text('Title')) : null,
+      body: SDGAPageBody.slivers(
+        actions: _actions(),
+        actionsHeader: actionsHeader,
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(key: _content, height: contentHeight),
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('puts the actions at the bottom, clear of the home indicator', (
+      tester,
+    ) async {
+      const padding = EdgeInsets.only(top: 47, bottom: 34);
+      await pumpSDGA(
+        tester,
+        slivered(appBar: false),
+        scaffold: false,
+        surfaceSize: _phone,
+        mediaQuery: (data) =>
+            data.copyWith(padding: padding, viewPadding: padding),
+      );
+      final Rect next = _button(tester, 'Next');
+      expect(next.bottom, _phone.height - 34 - 16);
+      expect(_button(tester, 'Back').left, 16);
+      expect(next.right, _phone.width - 16);
+      // Nothing is pushed below the screen, so a short screen doesn't
+      // scroll.
+      final ScrollableState scrollable = tester.state(
+        find.byType(Scrollable).first,
+      );
+      expect(scrollable.position.maxScrollExtent, 0);
+    });
+
+    testWidgets('scrolls the actions 24 below long content', (tester) async {
+      await pumpSDGA(
+        tester,
+        slivered(contentHeight: 2000),
+        scaffold: false,
+        surfaceSize: _phone,
+      );
+      await tester.drag(find.byType(SDGAPageBody), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final Rect content = tester.getRect(find.byKey(_content));
+      final Rect next = _button(tester, 'Next');
+      expect(next.top, content.bottom + 24);
+      expect(next.bottom, _phone.height - 16);
+    });
+
+    testWidgets('puts actionsHeader right above the actions', (tester) async {
+      await pumpSDGA(
+        tester,
+        slivered(actionsHeader: const SizedBox(key: Key('agree'), height: 20)),
+        scaffold: false,
+        surfaceSize: _phone,
+      );
+      final Rect agree = tester.getRect(find.byKey(const Key('agree')));
+      expect(_button(tester, 'Next').top, agree.bottom + 16);
+    });
+
+    testWidgets('pads and centers every sliver', (tester) async {
       for (final (Size size, double left, double width) in [
         (_phone, 16, 390 - 32),
         (_desktop, 32, 1216),
@@ -712,7 +781,7 @@ void main() {
       expect(find.text('Row 300'), findsOneWidget);
     });
 
-    testWidgets('the centred list keeps its padding while scrolling', (
+    testWidgets('the centered list keeps its padding while scrolling', (
       tester,
     ) async {
       await pumpSDGA(
@@ -1126,7 +1195,7 @@ void main() {
         final Rect rect = tester.getRect(find.byKey(header));
         final Rect content = tester.getRect(find.byKey(_content));
         final Rect chip = tester.getRect(find.byKey(const Key('chip')));
-        // The content and its 32 side padding, centred.
+        // The content and its 32 side padding, centered.
         expect(rect.width, 1280 + 64, reason: '$dir');
         expect(rect.center.dx, wide.width / 2);
         expect(content.width, 1280);
@@ -1140,7 +1209,7 @@ void main() {
   });
 
   group('SDGAPageBody mainAxisAlignment', () {
-    Widget centred({
+    Widget centered({
       double contentHeight = 200,
       List<Widget> actions = const <Widget>[],
     }) => SDGAScaffold(
@@ -1153,8 +1222,8 @@ void main() {
       ),
     );
 
-    testWidgets('centres short content in the screen', (tester) async {
-      await pumpSDGA(tester, centred(), scaffold: false, surfaceSize: _phone);
+    testWidgets('centers short content in the screen', (tester) async {
+      await pumpSDGA(tester, centered(), scaffold: false, surfaceSize: _phone);
       final Rect body = tester.getRect(find.byType(SDGAPageBody));
       final Rect content = tester.getRect(find.byKey(_content));
       expect(content.center.dy, (body.top + 24 + body.bottom - 24) / 2);
@@ -1165,7 +1234,7 @@ void main() {
     testWidgets('keeps the actions at the bottom of a phone', (tester) async {
       await pumpSDGA(
         tester,
-        centred(actions: _actions()),
+        centered(actions: _actions()),
         scaffold: false,
         surfaceSize: _phone,
       );
@@ -1176,12 +1245,12 @@ void main() {
       expect(content.center.dy, (body.top + 24 + back.top - 24) / 2);
     });
 
-    testWidgets('centres the content with its actions from 600', (
+    testWidgets('centers the content with its actions from 600', (
       tester,
     ) async {
       await pumpSDGA(
         tester,
-        centred(actions: _actions()),
+        centered(actions: _actions()),
         scaffold: false,
         surfaceSize: _desktop,
       );
@@ -1201,7 +1270,7 @@ void main() {
     ) async {
       await pumpSDGA(
         tester,
-        centred(contentHeight: 2000, actions: _actions()),
+        centered(contentHeight: 2000, actions: _actions()),
         scaffold: false,
         surfaceSize: _phone,
       );

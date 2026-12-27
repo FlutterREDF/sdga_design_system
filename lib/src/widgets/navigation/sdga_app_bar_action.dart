@@ -129,15 +129,16 @@ class SDGAAppBarAction extends StatelessWidget {
     }
 
     if (tooltip != null) {
-      button = SDGATooltip(
-        inverted: true,
-        semanticMessage: tooltip,
-        body: Text(tooltip!),
-        child: button,
+      // One node, so the tooltip names the button, and is read with its
+      // badge: "Notifications, 3 unread, button".
+      button = MergeSemantics(
+        child: SDGATooltip(
+          inverted: true,
+          semanticMessage: tooltip,
+          body: Text(tooltip!),
+          child: button,
+        ),
       );
-      // One node, so the tooltip is read with the button and its badge:
-      // "Notifications, 3 unread, button".
-      if (badge != null) button = MergeSemantics(child: button);
     }
     return button;
   }

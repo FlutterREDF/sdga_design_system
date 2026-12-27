@@ -333,12 +333,12 @@ class SDGATag extends StatelessWidget {
     }
     if (style == SDGATagStyle.inverted) return colors.tags.dot;
     // In dark mode the neutral dot sits on a dark background (the page, or
-    // the dark neutral subtle tag), so it uses the light neutral icon colour.
+    // the dark neutral subtle tag), so it uses the light neutral icon color.
     if (status == SDGATagStatus.neutral && colors.isDark) {
       return colors.tags.iconNeutral;
     }
     // A ghost tag has no background, so in dark mode its dot uses the icon
-    // colours for the page; tags.icon* are made for the light tag backgrounds.
+    // colors for the page; tags.icon* are made for the tag backgrounds.
     if (style == SDGATagStyle.ghost && colors.isDark) {
       switch (status) {
         case SDGATagStatus.error:
@@ -416,9 +416,8 @@ class SDGATag extends StatelessWidget {
         }
       }
     } else {
-      // The tags.text* colours are dark in both themes, made for the light
-      // tag backgrounds. An outline tag has no background, so in dark mode
-      // it uses the text colours for the page instead (WCAG 4.5:1).
+      // The tags.text* colors are made for the tag backgrounds. An outline
+      // tag has none, so in dark mode it uses the text colors for the page.
       if (outline && colors.isDark) {
         switch (color) {
           case SDGATagColor.success:

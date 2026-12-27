@@ -407,11 +407,13 @@ class _SDGAButtonStyle {
               textDisabled: onColor
                   ? colors.globals.textDefaultOnColorDisabled
                   : colors.globals.textDefaultDisabled,
+              // Light greens in both modes, for the colored surface: the
+              // link colors are for the page.
               textHovered: onColor
-                  ? colors.links.primaryHovered
+                  ? SDGAColors.primary.shade400
                   : colors.buttons.backgroundPrimaryHovered,
               textPressed: onColor
-                  ? colors.links.primaryPressed
+                  ? SDGAColors.primary.shade300
                   : colors.buttons.backgroundPrimaryPressed,
               borderFocused: Border.all(
                 color: onColor ? colors.borders.white40 : colors.borders.black,
@@ -421,9 +423,9 @@ class _SDGAButtonStyle {
         }
       case _SDGAButtonType.destructiveButton:
       case _SDGAButtonType.destructiveIcon:
-        // On a coloured surface the label switches to the light "danger on
-        // colour" tokens, and the disabled colours and focus rings switch to
-        // the on-colour variants used by the standard buttons.
+        // On a colored surface the label switches to the light "danger on
+        // color" tokens, and the disabled colors and focus rings switch to
+        // the on-color variants used by the standard buttons.
         final Color dangerText = onColor
             ? colors.buttons.labelDangerPrimaryDefaultOnColor
             : colors.texts.error;
@@ -447,8 +449,8 @@ class _SDGAButtonStyle {
             : colors.borders.black;
         switch (destructiveStyle) {
           case SDGADestructiveButtonStyle.primary:
-            // Mirrors the on-colour primary buttons: a white fill with the
-            // error colour as the label.
+            // Mirrors the on-color primary buttons: a white fill with the
+            // error color as the label.
             return _SDGAButtonStyle(
               background: onColor
                   ? colors.buttons.backgroundOnColorDefault

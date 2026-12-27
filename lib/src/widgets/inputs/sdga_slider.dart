@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
+import 'package:sdga_design_system/src/shared/track_fill.dart';
 
 // The height of the slider itself (the part that reacts to touches). Figma
 // draws the row as tall as its value text (18px); 24px is the WCAG 2.2
@@ -10,7 +11,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 const double _kSliderHeight = 24.0;
 // How far the hover/drag halo reaches beyond the thumb, as SDGASwitch's.
 const double _kHaloSpread = 4.0;
-// The keyboard focus ring: 2px wide, centred 4px outside the thumb, as
+// The keyboard focus ring: 2px wide, centered 4px outside the thumb, as
 // SDGASwitch's focus border.
 const double _kFocusRingWidth = 2.0;
 const double _kFocusRingOffset = 4.0;
@@ -590,11 +591,11 @@ SliderThemeData _sliderTheme(
   // slider (`year2023: false`) all look the same.
   return SliderThemeData(
     trackHeight: metrics.trackHeight,
-    activeTrackColor: colors.backgrounds.primary,
+    activeTrackColor: colors.brandTrackFill,
     inactiveTrackColor: colors.backgrounds.neutral100,
     disabledActiveTrackColor: colors.globals.backgroundDisabledPrimary,
     disabledInactiveTrackColor: colors.globals.backgroundDisabled,
-    thumbColor: colors.backgrounds.primary,
+    thumbColor: colors.brandTrackFill,
     disabledThumbColor: colors.globals.backgroundDisabledPrimary,
     overlayColor: colors.controls.rippleEffect,
     valueIndicatorColor: colors.tooltips.backgroundDark,

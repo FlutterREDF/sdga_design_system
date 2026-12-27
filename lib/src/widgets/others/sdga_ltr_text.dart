@@ -94,6 +94,26 @@ class SDGALtrText extends StatelessWidget {
   /// ```
   static String isolate(String text) => '$_lri$text$_pdi';
 
+  /// Short facts on one line, such as a name, a time and a status, joined by
+  /// [separator]: "Sara Ahmed · 10:30 · ملغاة".
+  ///
+  /// Each part keeps its own direction, unlike with [isolate]: Arabic parts
+  /// read right to left and the others left to right, and the parts follow
+  /// each other in the direction of the [Text]. Joined as plain strings, a
+  /// Latin name in an Arabic line pulls the number after it to its other side.
+  ///
+  /// Empty parts are left out. The isolate characters around each part
+  /// (U+2068 … U+2069) are invisible.
+  ///
+  /// ```dart
+  /// Text(SDGALtrText.join([customer.name, time, l10n.canceled]))
+  /// ```
+  static String join(Iterable<String> parts, {String separator = ' · '}) =>
+      parts
+          .where((part) => part.isNotEmpty)
+          .map((part) => '$_fsi$part$_pdi')
+          .join(separator);
+
   /// A span showing [text] left to right, to put in a `Text.rich` among
   /// other text. It's [text] in a left-to-right isolate, like [isolate].
   ///
@@ -110,8 +130,9 @@ class SDGALtrText extends StatelessWidget {
     semanticsLabel: semanticsLabel ?? text,
   );
 
-  // LEFT-TO-RIGHT ISOLATE and POP DIRECTIONAL ISOLATE.
+  // LEFT-TO-RIGHT ISOLATE, FIRST STRONG ISOLATE and POP DIRECTIONAL ISOLATE.
   static const String _lri = '\u2066';
+  static const String _fsi = '\u2068';
   static const String _pdi = '\u2069';
 
   @override

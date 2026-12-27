@@ -64,7 +64,7 @@ class SDGABadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
-    final badgeStyle = _getBadgeStyle();
+    final badgeStyle = _getBadgeStyle(MediaQuery.textScalerOf(context));
 
     return Container(
       constraints: badgeStyle.constraints,
@@ -91,7 +91,7 @@ class SDGABadge extends StatelessWidget {
   }
 
   /// Returns the badge style configuration based on the count.
-  _BadgeStyle _getBadgeStyle() {
+  _BadgeStyle _getBadgeStyle(TextScaler textScaler) {
     if (count == null || count == 0) {
       // Empty badge: 12×12
       return const _BadgeStyle(
@@ -100,10 +100,16 @@ class SDGABadge extends StatelessWidget {
         showContent: false,
       );
     } else if (count! >= 1 && count! <= 9) {
-      // Single digit: 16×16
-      return const _BadgeStyle(
-        constraints: BoxConstraints.tightFor(width: 16, height: 16),
-        padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      // Single digit: 16×16, a circle that grows with the text
+      final double fontSize =
+          SDGATextStyles.textExtraExtraSmallSemiBold.fontSize!;
+      final double extra = textScaler.scale(fontSize) - fontSize;
+      return _BadgeStyle(
+        constraints: BoxConstraints.tight(
+          Size.square(16 + (extra > 0 ? extra : 0)),
+        ),
+        // The digit is centered, so this only has to leave room for it.
+        padding: const EdgeInsets.all(2),
         showContent: true,
       );
     } else {

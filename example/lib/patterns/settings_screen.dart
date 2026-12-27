@@ -18,8 +18,8 @@ class SettingsScreen extends StatelessWidget {
 
 /// The user's profile and settings.
 ///
-/// Pattern: a profile card, then grouped list tiles (switch tiles for
-/// settings that apply at once, tiles with a chevron for ones that open a
+/// Pattern: a profile card, then an [SDGAListGroup] per topic (switch tiles
+/// for settings that apply at once, tiles with a chevron for ones that open a
 /// choice, the external-link icon on links that leave the app), sign out,
 /// and account deletion last, behind a destructive confirmation. Language
 /// and dark mode here change the example app itself.
@@ -186,8 +186,9 @@ class _AccountViewState extends State<AccountView> {
             ],
           ),
         ),
-        _Section(
-          title: l10n.patternPreferences,
+        const SizedBox(height: SDGANumbers.spacing4XL),
+        SDGAListGroup(
+          title: Text(l10n.patternPreferences),
           children: [
             SDGASwitchListTile(
               leading: const Icon(SDGAIconsStroke.notification01),
@@ -215,8 +216,9 @@ class _AccountViewState extends State<AccountView> {
             ),
           ],
         ),
-        _Section(
-          title: l10n.patternSecurity,
+        const SizedBox(height: SDGANumbers.spacing4XL),
+        SDGAListGroup(
+          title: Text(l10n.patternSecurity),
           children: [
             SDGAListTile(
               leading: const Icon(SDGAIconsStroke.lockPassword),
@@ -232,8 +234,9 @@ class _AccountViewState extends State<AccountView> {
             ),
           ],
         ),
-        _Section(
-          title: l10n.patternHelp,
+        const SizedBox(height: SDGANumbers.spacing4XL),
+        SDGAListGroup(
+          title: Text(l10n.patternHelp),
           children: [
             SDGAListTile(
               leading: const Icon(SDGAIconsStroke.helpCircle),
@@ -275,28 +278,6 @@ class _AccountViewState extends State<AccountView> {
           child: Text(l10n.patternDeleteAccount),
         ),
       ],
-    );
-  }
-}
-
-/// A titled group of list tiles.
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: SDGANumbers.spacing4XL),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SDGASectionHeading(title: Text(title)),
-          ...children,
-        ],
-      ),
     );
   }
 }

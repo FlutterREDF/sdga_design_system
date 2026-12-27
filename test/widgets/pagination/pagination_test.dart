@@ -44,7 +44,7 @@ void main() {
   );
 
   reviewTestWidgets(
-    'Actions L8: every pagination control is a labelled button',
+    'Actions L8: every pagination control is a labeled button',
     (tester) async {
       final handle = tester.ensureSemantics();
       await pumpSDGA(

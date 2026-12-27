@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-/// A colour token: its Dart path and how to read it from a scheme.
+/// A color token: its Dart path and how to read it from a scheme.
 typedef ColorToken = ({String name, Color Function(SDGAColorScheme s) of});
 
 /// Every sub-scheme of [SDGAColorScheme] with its tokens, in source order.
@@ -22,6 +22,8 @@ final List<({String group, List<ColorToken> tokens})> colorTokenGroups = [
       (name: 'backgrounds.info50', of: (s) => s.backgrounds.info50),
       (name: 'backgrounds.menu', of: (s) => s.backgrounds.menu),
       (name: 'backgrounds.navHeader', of: (s) => s.backgrounds.navHeader),
+      (name: 'backgrounds.cardHovered', of: (s) => s.backgrounds.cardHovered),
+      (name: 'backgrounds.cardPressed', of: (s) => s.backgrounds.cardPressed),
       (name: 'backgrounds.neutral100', of: (s) => s.backgrounds.neutral100),
       (name: 'backgrounds.neutral200', of: (s) => s.backgrounds.neutral200),
       (name: 'backgrounds.neutral25', of: (s) => s.backgrounds.neutral25),

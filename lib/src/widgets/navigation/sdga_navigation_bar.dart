@@ -146,10 +146,14 @@ class SDGANavigationBar extends StatelessWidget {
                   : colors.links.iconNeutralVisited,
               hovered: onColor
                   ? colors.links.iconOnColorHovered
-                  : colors.links.iconNeutralHovered,
+                  // The resting color is the visited one, which hovered links
+                  // share, so a hovered item is a step further.
+                  : colors.links.iconNeutralPressed,
               disabled: onColor
                   ? colors.links.iconOnColorDisabled
-                  : colors.links.iconNeutralPressed,
+                  : colors.isDark
+                  ? SDGAColors.neutral.shade500
+                  : SDGAColors.neutral.shade400,
               selected: onColor ? colors.icons.onColor : colors.icons.primary,
               pressed: onColor
                   ? colors.links.iconOnColorPressed
@@ -211,7 +215,12 @@ class SDGANavigationBar extends StatelessWidget {
                 PositionedDirectional(
                   top: SDGANumbers.spacingMD,
                   start: SDGANumbers.spacingXS + constraints.maxWidth / 2,
-                  child: item.badge!,
+                  // The icon doesn't grow with the text, so a badge that did
+                  // would hide it.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.34,
+                    child: item.badge!,
+                  ),
                 ),
             ],
           ),

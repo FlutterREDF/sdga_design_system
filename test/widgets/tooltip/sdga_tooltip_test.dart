@@ -75,7 +75,7 @@ void main() {
             body: const Text('Tip'),
             positionDelegate: (context) {
               contexts.add(context);
-              // To the right of the target, vertically centred.
+              // To the right of the target, vertically centered.
               return Offset(
                 context.target.dx + context.targetSize.width / 2 + 6,
                 context.target.dy - context.tooltipSize.height / 2,

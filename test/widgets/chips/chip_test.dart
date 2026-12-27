@@ -651,7 +651,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the delete button has its own labelled button node', (
+    testWidgets('the delete button has its own labeled button node', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();

@@ -1,6 +1,6 @@
 part of 'sdga_drawer.dart';
 
-enum _SDGADrawerItemType { link, expandable, divider }
+enum _SDGADrawerItemType { link, expandable, divider, title }
 
 /// A widget that represent a drawer item in the [SDGADrawer].
 class SDGADrawerItem extends StatefulWidget {
@@ -44,6 +44,35 @@ class SDGADrawerItem extends StatefulWidget {
       initiallyExpanded = false,
       leading = null,
       label = null,
+      trailing = null,
+      items = null,
+      onTap = null;
+
+  /// Creates a title above the links that belong together.
+  ///
+  /// Screen readers announce it as a heading. Put a
+  /// [SDGADrawerItem.divider] before it to separate the groups:
+  ///
+  /// ```dart
+  /// SDGADrawer(
+  ///   items: [
+  ///     SDGADrawerItem.title(label: 'Services'),
+  ///     SDGADrawerItem(label: 'Requests', onTap: () {}),
+  ///     SDGADrawerItem(label: 'Appointments', onTap: () {}),
+  ///     SDGADrawerItem.divider(),
+  ///     SDGADrawerItem.title(label: 'Account'),
+  ///     SDGADrawerItem(label: 'Profile', onTap: () {}),
+  ///   ],
+  /// )
+  /// ```
+  const SDGADrawerItem.title({super.key, required String this.label})
+    : _type = _SDGADrawerItemType.title,
+      selected = false,
+      excludeTrailingFocus = true,
+      excludeLeadingFocus = true,
+      enabled = true,
+      initiallyExpanded = false,
+      leading = null,
       trailing = null,
       items = null,
       onTap = null;
@@ -172,6 +201,8 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
         );
       case _SDGADrawerItemType.divider:
         return _buildDivider(colors);
+      case _SDGADrawerItemType.title:
+        return _buildTitle(colors);
     }
   }
 
@@ -184,6 +215,30 @@ class _SDGADrawerItemState extends State<SDGADrawerItem>
       margin: const EdgeInsets.symmetric(
         vertical: SDGANumbers.spacingLG,
         horizontal: SDGANumbers.spacingXL,
+      ),
+    );
+  }
+
+  Widget _buildTitle(SDGAColorScheme colors) {
+    return Semantics(
+      container: true,
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: SDGANumbers.spacingMD,
+          horizontal: SDGANumbers.spacingXL,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            widget.label!,
+            style: SDGATextStyles.textExtraSmallSemiBold.copyWith(
+              color: _onColor
+                  ? SDGAColors.whiteAlpha.alpha80
+                  : colors.texts.secondaryParagraph,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -365,7 +420,13 @@ mixin _SDGADrawerItemStyle {
       fallback: onColor
           ? colors.texts.onColorPrimary
           : colors.texts.defaultColor,
-      selected: onColor ? colors.texts.onColorPrimary : colors.texts.primary,
+      // In light mode, a shade darker than texts.primary, which has only
+      // 3.8:1 on the gray of the selected row.
+      selected: onColor
+          ? colors.texts.onColorPrimary
+          : colors.isDark
+          ? colors.texts.primary
+          : SDGAColors.primary.shade700,
       pressed: onColor
           ? colors.texts.onColorPrimary
           : colors.texts.defaultColor,

@@ -196,7 +196,7 @@ class SDGAFilterBar extends StatelessWidget {
   /// chip row is hidden when the list is empty.
   final List<SDGAAppliedFilter> appliedFilters;
 
-  /// How the button and the chips line up: at the start, centred or at the
+  /// How the button and the chips line up: at the start, centered or at the
   /// end. Use the same placement for [showSDGAFilterPanel].
   final SDGAFilterPlacement placement;
 

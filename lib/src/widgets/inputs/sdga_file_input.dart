@@ -86,7 +86,7 @@ class SDGAFileState {
   /// When it is null, an uploading file shows only the spinner before its
   /// name, as in the DGA design. Values outside 0.0 to 1.0 are clamped.
   ///
-  /// The progress bar reports the value to screen readers, labelled with
+  /// The progress bar reports the value to screen readers, labeled with
   /// the file name.
   /// {@endtemplate}
   final double? uploadProgress;
@@ -347,7 +347,7 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// Callback function called when the user cancels the upload of a file.
   ///
   /// While a file is uploading ([SDGAFile.isUploading]), its remove button
-  /// (labelled [cancelUploadButtonTooltip], "Cancel" by default) calls this
+  /// (labeled [cancelUploadButtonTooltip], "Cancel" by default) calls this
   /// callback, so the app can stop the upload. When it is null, the button
   /// calls [onRemoveFile].
   ///
@@ -552,10 +552,15 @@ class SDGAFileInput<T> extends StatelessWidget {
     );
   }
 
+  // In dark mode the color of a card: the error text has only 3.7:1 on
+  // neutral100 there, and the track of the upload is neutral100 too.
+  Color _rowColor(SDGAColorScheme colors) =>
+      colors.isDark ? colors.backgrounds.card : colors.backgrounds.neutral100;
+
   Widget _buildMultipleContainer(SDGAColorScheme colors) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: onBrowseFile != null ? colors.backgrounds.neutral100 : null,
+        color: onBrowseFile != null ? _rowColor(colors) : null,
         border: SDGADashedBorder(
           border: BorderSide(
             width: 1.0,
@@ -785,7 +790,7 @@ class SDGAFileInput<T> extends StatelessWidget {
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState(
             states,
-            fallback: colors.backgrounds.neutral100,
+            fallback: _rowColor(colors),
             pressed: colors.backgrounds.neutral200,
             hovered: colors.backgrounds.neutral50,
           ),
@@ -796,7 +801,7 @@ class SDGAFileInput<T> extends StatelessWidget {
     } else {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.backgrounds.neutral100,
+          color: _rowColor(colors),
           borderRadius: const BorderRadius.all(
             Radius.circular(SDGANumbers.radiusSmall),
           ),

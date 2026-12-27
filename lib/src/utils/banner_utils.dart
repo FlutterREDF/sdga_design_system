@@ -75,7 +75,7 @@ class SDGABannerController {
 /// **Timing.** The banner closes by itself after [duration], which defaults
 /// to 5 seconds, or 10 seconds when the banner has a link or a button
 /// ([SDGABanner.linkChild], [SDGABanner.buttonChild]). Its bottom line counts
-/// down: it shrinks towards the start edge and is gone when the banner
+/// down: it shrinks toward the start edge and is gone when the banner
 /// closes. Set [showCountdown] to false to keep the line full instead.
 ///
 /// The countdown pauses while the pointer is over the banner or the keyboard

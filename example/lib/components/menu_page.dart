@@ -157,9 +157,9 @@ class _MenuPageState extends BaseComponentsPageState<MenuPage> {
         title: l10n.menuTrigger,
         value: _labelledTrigger ? l10n.menuTriggerButton : l10n.menuTriggerIcon,
         values: const [false, true],
-        getText: (labelled) =>
-            labelled ? l10n.menuTriggerButton : l10n.menuTriggerIcon,
-        onSelected: (labelled) => setState(() => _labelledTrigger = labelled),
+        getText: (labeled) =>
+            labeled ? l10n.menuTriggerButton : l10n.menuTriggerIcon,
+        onSelected: (labeled) => setState(() => _labelledTrigger = labeled),
       ),
       buildSwitchProperty(
         title: l10n.menuLeadingIcons,

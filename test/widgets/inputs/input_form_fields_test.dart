@@ -520,7 +520,7 @@ void main() {
       expect(fieldKey.currentState!.value!.single.filename, 'id2.png');
     });
 
-    testWidgets('a cancelled pick changes nothing', (tester) async {
+    testWidgets('a canceled pick changes nothing', (tester) async {
       final changes = <List<SDGAFile<String>>>[];
       await _pumpForm(
         tester,
@@ -634,9 +634,9 @@ void main() {
       expect(changes, isEmpty);
     });
 
-    testWidgets('cancelling an upload removes the file', (tester) async {
+    testWidgets('canceling an upload removes the file', (tester) async {
       final fieldKey = GlobalKey<FormFieldState<List<SDGAFile<String>>>>();
-      final cancelled = <SDGAFile<String>>[];
+      final canceled = <SDGAFile<String>>[];
       await _pumpForm(
         tester,
         SDGAFileInputFormField<String>.multiple(
@@ -646,12 +646,12 @@ void main() {
           ],
           label: const Text('Attachments'),
           pickFiles: () => null,
-          onCancelUpload: cancelled.add,
+          onCancelUpload: canceled.add,
         ),
       );
       await tester.tap(_button('Cancel'));
       await tester.pump();
-      expect(cancelled.single.filename, 'u.pdf');
+      expect(canceled.single.filename, 'u.pdf');
       expect(fieldKey.currentState!.value, isEmpty);
     });
 
@@ -712,7 +712,7 @@ void main() {
       expect(names(), ['a.pdf', 'x.pdf', 'y.pdf', 'c.pdf']);
     });
 
-    testWidgets('a cancelled reupload changes nothing', (tester) async {
+    testWidgets('a canceled reupload changes nothing', (tester) async {
       final fieldKey = GlobalKey<FormFieldState<List<SDGAFile<String>>>>();
       final changes = <List<SDGAFile<String>>>[];
       final failed = _failed('b.pdf');

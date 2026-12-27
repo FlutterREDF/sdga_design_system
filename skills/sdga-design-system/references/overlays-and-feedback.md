@@ -63,7 +63,7 @@ Future<T?> showSDGADialog<T>({
   bool? requestFocus,   // null = route default: the dialog takes focus
 })
 ```
-- A thin wrapper over Flutter's `showDialog` that fixes `barrierColor` to `SDGAColors.blackAlpha.alpha30`. The barrier colour can't be overridden.
+- A thin wrapper over Flutter's `showDialog` that fixes `barrierColor` to `SDGAColors.blackAlpha.alpha30`. The barrier color can't be overridden.
 - It resolves to the value passed to `Navigator.pop(context, value)`. It resolves to `null` when the user taps the barrier, presses back, or taps the built-in close button.
 - `useRootNavigator` defaults to `true`, but `showSDGAModal` defaults to `false`. Pop with the `context` that the **builder** receives, not an outer context.
 - `requestFocus: false` leaves keyboard focus on the page behind, for a non-blocking status dialog (mirrors `showDialog`).
@@ -129,7 +129,7 @@ const SDGADialog({
 - Draws a card with `colors.backgrounds.card` (theme-aware), radius 16, `SDGAShadows.shadow3XL`, and `minWidth: 280`. There is **no max width** by default; pass `constraints` to set one (it replaces the 280 minimum).
 - Handles the keyboard: the outer padding is `MediaQuery.viewInsets + insetPadding`, animated, and view insets are removed for descendants.
 - It is wrapped in a transparent `Material`, so `InkWell` and `TextField` work inside it.
-- Use it only when none of the specialised dialogs fit. It has no title, actions, close button or semantics label. It reports `semanticsRole` to assistive technologies; `SDGAAlertDialog` passes `SemanticsRole.alertDialog`, the others keep `dialog`.
+- Use it only when none of the specialized dialogs fit. It has no title, actions, close button or semantics label. It reports `semanticsRole` to assistive technologies; `SDGAAlertDialog` passes `SemanticsRole.alertDialog`, the others keep `dialog`.
 
 ---
 
@@ -146,7 +146,7 @@ const SDGAAlertDialog({
   EdgeInsets? insetPadding,
   AlignmentGeometry? alignment,
   bool scrollable = false,      // wrap icon+title+content in SingleChildScrollView
-  bool centerTitle = false,     // centres icon and title
+  bool centerTitle = false,     // centers icon and title
   bool showCloseButton = true,  // close X at top-end; pops with null
   BoxConstraints? constraints,  // passed to SDGADialog; null = minWidth 280
 })
@@ -160,11 +160,11 @@ const SDGAAlertDialog({
 
 #### DGA usage
 - Use it for a confirmation, a short piece of feedback, or a critical alert that must interrupt the flow (DGA checklist #19). For a non-blocking message use `SDGAInlineAlert` or `SDGANotificationToast` instead.
-- Give it a short `title` that summarises the decision ("Delete this file?") and a `content` that says what happens next and whether it can be undone. Write the text in Arabic first.
-- Set `icon` to an `SDGAFeaturedIcon` whose `color` matches the meaning (`SDGAWidgetColor.error` for destructive or failed, `warning`, `success`, and so on), so the type is not conveyed by text alone. See [design-guidelines.md §2.3](design-guidelines.md#23-dont-rely-on-colour-alone).
-- **Destructive confirmations**: the confirming action is `SDGAButton.destructive` (default `SDGADestructiveButtonStyle.primary`), labelled with the verb ("Delete", not "OK"), followed by a `SDGAButtonStyle.secondaryOutline` cancel button. Pass `barrierDismissible: false` so a stray tap doesn't decide, and treat `null` as cancel.
+- Give it a short `title` that summarizes the decision ("Delete this file?") and a `content` that says what happens next and whether it can be undone. Write the text in Arabic first.
+- Set `icon` to an `SDGAFeaturedIcon` whose `color` matches the meaning (`SDGAWidgetColor.error` for destructive or failed, `warning`, `success`, and so on), so the type is not conveyed by text alone. See [design-guidelines.md §2.3](design-guidelines.md#23-dont-rely-on-color-alone).
+- **Destructive confirmations**: the confirming action is `SDGAButton.destructive` (default `SDGADestructiveButtonStyle.primary`), labeled with the verb ("Delete", not "OK"), followed by a `SDGAButtonStyle.secondaryOutline` cancel button. Pass `barrierDismissible: false` so a stray tap doesn't decide, and treat `null` as cancel.
 - Keep the button order the same in every dialog of the app (primary first, since actions stack) (DGA checklist #56).
-- Keep the close X (`showCloseButton: true`) when the dialog can be cancelled; it already has a localised tooltip and semantics label. Esc also closes it, but only while `barrierDismissible` is true; system back closes it either way unless you add a `PopScope`.
+- Keep the close X (`showCloseButton: true`) when the dialog can be canceled; it already has a localized tooltip and semantics label. Esc also closes it, but only while `barrierDismissible` is true; system back closes it either way unless you add a `PopScope`.
 - Focus handling comes from the route: focus moves into the dialog, is trapped there while it is open, and returns to the opener on pop. Don't pass `requestFocus: false` for a dialog that asks for a decision.
 - Make it work on phones and desktops: cap the width with `constraints` on wide screens and set `scrollable: true` when the content can grow at large text scales.
 
@@ -269,7 +269,7 @@ final String? lang = await showSDGADialog<String>(
 ```
 - It has no actions and no close button. Dismissing it returns `null`.
 - Prefer `SDGASimpleDialogOption`, which has SDGA hover, pressed and focus styling, over Material's `SimpleDialogOption`, even though the class doc example uses the latter.
-- A disabled option (`onPressed: null`) renders with the disabled text colour and has no tap action.
+- A disabled option (`onPressed: null`) renders with the disabled text color and has no tap action.
 
 #### DGA usage
 - Use it only for a short, quick choice (a handful of options). Long or searchable lists belong on their own screen or in `showSDGAModal` with a list (DGA checklist #19).
@@ -323,7 +323,7 @@ final String? choice = await showSDGAModal<String>(
 );
 ```
 Gotchas:
-- `isDismissible: false` only blocks barrier taps. To make a modal truly non-dismissible, also pass `shouldCloseOnMinExtent: false`; that is honoured for touch drags and for the desktop/web grab-handle drag (it snaps back to the minimum).
+- `isDismissible: false` only blocks barrier taps. To make a modal truly non-dismissible, also pass `shouldCloseOnMinExtent: false`; that is honored for touch drags and for the desktop/web grab-handle drag (it snaps back to the minimum).
 - **Keyboard**: the sheet lifts itself above the on-screen keyboard (`SDGADraggableScrollable` pads by `viewInsets.bottom` and removes that inset for its content). Don't add your own `viewInsets` padding, or it is applied twice.
 - **Safe area**: `useSafeArea: true` keeps the sheet clear of the status bar and cutouts, so a tall modal stops 56 px below the status bar.
 - It doesn't expose `routeSettings` or `padding`. For those, call `showModalBottomSheet` with the same flags and `SDGADraggableScrollable` directly.
@@ -372,7 +372,7 @@ const SDGAModal({
   ScrollController? scrollController,  // only with pinActions; default: the enclosing sheet's
 })
 ```
-- Layout from top to bottom: grab handle (36x4), a header row with leading action, centred title and trailing action or close button, the body, then the actions.
+- Layout from top to bottom: grab handle (36x4), a header row with leading action, centered title and trailing action or close button, the body, then the actions.
 - `actionsDirection: Axis.vertical` (default) gives a stretched `Column` with 8 px gaps. `Axis.horizontal` gives a `Row` where each action is `Expanded`.
 - **`pinActions`**: by default the whole modal sits in your scroll view, so with long content the actions scroll out of sight. With `pinActions: true` the modal scrolls its header and `child` itself, and the actions stay at the bottom below a divider, above the keyboard and the safe area. Don't wrap it in a scroll view then; the content uses the enclosing `SDGADraggableScrollable`'s controller (or `scrollController`), so dragging the content still drags the sheet. It needs a bounded height, which the sheet gives it. Use it for long content with a required decision, such as terms with an "Accept" button.
 
@@ -397,10 +397,10 @@ showSDGAModal<void>(
 
 #### DGA usage
 - Use a bottom sheet for the same jobs as a dialog (confirm, short feedback, a quick choice or a short action list), typically on phones. Don't build long data-entry forms in it; push a form screen (DGA checklist #19).
-- Keep `title` to one concise line that summarises the sheet; put details in `child`.
+- Keep `title` to one concise line that summarizes the sheet; put details in `child`.
 - Keep a way out: leave `showCloseButton: true` (or a `headerTrailingAction` that closes) and `isDismissible: true` unless the user must decide. The built-in close button is read as "Close" ("إغلاق"), so don't add another one.
 - For a destructive action in `actions`, use `SDGAButton.destructive` and pair it with a cancel button.
-- On wide screens (tablet, desktop, web) prefer a centred `showSDGADialog` over a bottom sheet so the layout suits the device (DGA modal page, "consider all device sizes").
+- On wide screens (tablet, desktop, web) prefer a centered `showSDGADialog` over a bottom sheet so the layout suits the device (DGA modal page, "consider all device sizes").
 
 ---
 
@@ -440,7 +440,7 @@ if (_showError)
   ),
 ```
 - Dismissal is your job. `onDismissPressed` only fires the callback, so remove the widget from the tree yourself.
-- It has an 8 px start border coloured by `type`, a radius of 8 and no shadow: it sits flat in the page flow (only the floating `SDGANotificationToast` has a shadow). It is wrapped in `Semantics(liveRegion: true)`, so screen readers announce it when it appears.
+- It has an 8 px start border colored by `type`, a radius of 8 and no shadow: it sits flat in the page flow (only the floating `SDGANotificationToast` has a shadow). It is wrapped in `Semantics(liveRegion: true)`, so screen readers announce it when it appears.
 - `icon` is optional (since 2.0.0): left out, it is `type.defaultIcon`. Pass a plain `Icon(SDGAIconsStroke.x)` only for a different glyph: the alert draws the featured circle itself, so an `SDGAFeaturedIcon` or `SDGAFeedbackIcon` would draw a circle inside the circle (it asserts in debug mode). Code migrated from 1.x often passes one; drop that `icon:` line.
 - Actions sit in a `Wrap` under the title, 8 px apart, sized to the buttons: they grow with the text size (to 200 %, DGA/WCAG 1.4.4) and move onto another row when they don't fit side by side. Use small subtle buttons (the DGA size). Pass a bounded width: the widget uses `Expanded` internally, so it can't go in an unbounded-width `Row`.
 
@@ -448,7 +448,7 @@ if (_showError)
 - Use it for persistent messages that stay until the condition changes: form-level errors, the status of an ongoing task, a warning about the current page (DGA checklist #18). For a passing confirmation use `SDGANotificationToast`; for a high-priority page-wide notice use `SDGABanner`.
 - Place it at the top of the main content area, or directly above the section it is about, not floating over content.
 - Pick `type` by meaning: `info` for supplementary info or system updates, `success` for a completed action, `warning` for a problem that needs action, `error` for a failure that must be corrected, `neutral` for general acknowledgements. The icon follows the `type` (`type.defaultIcon`); pass `icon` only when a different glyph says more (a lock, a clock).
-- `coloredBackground` false or true are both DGA styles ("without" and "with background colour"); pick one per app and use it consistently (DGA checklist #56).
+- `coloredBackground` false or true are both DGA styles ("without" and "with background color"); pick one per app and use it consistently (DGA checklist #56).
 - Write a short `title` that states what happened and a `helperText` that says what to do next. Clear, concise wording, Arabic first.
 - Actions are for actionable alerts only: one or two `SDGAButtonStyle.subtle` or `SDGAButtonStyle.transparent` buttons at `SDGAWidgetSize.small` (DGA calls these ghost or tertiary).
 - Make actionable alerts closeable: pass `onDismissPressed` and remove the alert in it (DGA checklist #18). Leave it out only for alerts that must stay until the problem is fixed.
@@ -471,8 +471,8 @@ const SDGANotificationToast({
 })
 ```
 - It follows DGA's notification toast: a 40px featured icon, on `backgrounds.notificationWhite` with `shadow3XL`, and no `coloredBackground` option. It has two layouts:
-  - **Desktop** (screens 600px wide or more): icon, text and close button in one row, `actions` in a row below the text (wrapping onto more rows), and an 8px coloured line along the start edge. DGA uses small `SDGAButtonStyle.subtle` buttons here.
-  - **Compact / mobile** (narrower screens): icon and close button in a row above the text, `actions` stacked at full width, and the coloured line along the top. DGA uses medium `SDGAButtonStyle.secondary` buttons here.
+  - **Desktop** (screens 600px wide or more): icon, text and close button in one row, `actions` in a row below the text (wrapping onto more rows), and an 8px colored line along the start edge. DGA uses small `SDGAButtonStyle.subtle` buttons here.
+  - **Compact / mobile** (narrower screens): icon and close button in a row above the text, `actions` stacked at full width, and the colored line along the top. DGA uses medium `SDGAButtonStyle.secondary` buttons here.
   - `compact: true`/`false` forces one layout. When you pass actions, pick their style from the same test: `final compact = MediaQuery.sizeOf(context).width < SDGANotificationToast.compactBreakpoint;`.
 
 ### Showing it
@@ -485,7 +485,7 @@ SDGANotificationToastController showSDGANotificationToast({
   bool persistent = false,            // true: no timer, stays until closed
   SDGAToastPosition? position,        // null: bottomCenter compact, bottomEnd otherwise
   EdgeInsetsGeometry? margin,         // null: 16 compact, 24 otherwise (from the safe area)
-  DismissDirection? dismissDirection, // null: towards the nearest edge
+  DismissDirection? dismissDirection, // null: toward the nearest edge
 })
 ```
 ```dart
@@ -653,7 +653,7 @@ showSDGABanner(
 );
 ```
 - The DGA "Notification" (banner) shown for a while instead of in the layout: full width, just below the status bar, sliding down over the app bar. It works like `showSDGANotificationToast`: the root `Overlay`, one at a time (a queue separate from toasts'), the same controller API (`close()`, `closed` with an `SDGABannerClosedReason`, `isShowing`), the same pauses (hover, keyboard focus, screen reader), and the context's themes and `Directionality`. From a host above the `Navigator`, pass `navigatorKey.currentContext!` as in the toast recipe above.
-- The bottom line counts down: it shrinks towards the start edge and is gone when the banner closes. While paused it fills up again, and the full `duration` restarts on resume. It stays full when `persistent`, with a screen reader, with `disableAnimations`, or with `showCountdown: false`.
+- The bottom line counts down: it shrinks toward the start edge and is gone when the banner closes. While paused it fills up again, and the full `duration` restarts on resume. It stays full when `persistent`, with a screen reader, with `disableAnimations`, or with `showCountdown: false`.
 - The close button is always shown; pressing it calls the banner's `onDismissPressed`, if any, then closes. It can also be swiped up. The link and button don't close it: call `controller.close()` from their callbacks.
 - Use it for short-lived, page-level notices. A message the user must keep seeing belongs in an `SDGABanner` in the page (or an `SDGAInlineAlert`); a result of the user's own action (saved, sent) is a toast.
 
@@ -664,7 +664,7 @@ showSDGABanner(
 ```dart
 enum SDGAAlertType { neutral, success, info, warning, error }  // each has `.color` (SDGAWidgetColor)
 ```
-Used by `SDGAInlineAlert.type` and `SDGANotificationToast.type`. It sets the featured-icon colour, the start-border colour, and the tinted background and border when `coloredBackground: true`. All colours come from `SDGAColorScheme.of(context)`, so they follow light and dark themes automatically.
+Used by `SDGAInlineAlert.type` and `SDGANotificationToast.type`. It sets the featured-icon color, the start-border color, and the tinted background and border when `coloredBackground: true`. All colors come from `SDGAColorScheme.of(context)`, so they follow light and dark themes automatically.
 
 Related enums: `SDGACloseButtonSize { xSmall(20), small(24), medium(32), large(40) }` is used internally for close buttons. `SDGAWidgetSize` and `SDGAButtonStyle` are for action buttons. `SDGAFeaturedIconSizes`, `SDGAFeaturedIconStyle` and `SDGAWidgetColor` are for dialog icons.
 
@@ -676,7 +676,7 @@ Related enums: `SDGACloseButtonSize { xSmall(20), small(24), medium(32), large(4
 - **Pop with the builder's context** (`ctx`). `showSDGADialog` uses the root navigator, while `showSDGAModal` uses the nearest one.
 - After an `await`, check `if (!context.mounted) return;` before using `context` again.
 - Dialogs need `MaterialLocalizations` (a `MaterialApp` with localizations delegates) and a `SDGATheme` or `SDGAColorScheme` in scope.
-- Barrier colour is fixed (`blackAlpha.alpha30`) in both helpers.
+- Barrier color is fixed (`blackAlpha.alpha30`) in both helpers.
 - Don't nest `SDGAAlertDialog` actions in a `Row`, because they are already stacked. Use `SDGAContentDialog` for side-by-side buttons.
 - Dark mode needs nothing from you. Every surface reads `SDGAColorScheme` (`backgrounds.card`, `backgrounds.menu`, `backgrounds.white`, and the `*25` tints). Avoid hard-coding `Colors.white` inside these containers.
 

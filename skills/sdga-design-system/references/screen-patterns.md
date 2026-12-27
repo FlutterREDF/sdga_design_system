@@ -24,14 +24,14 @@ Widget APIs are not repeated here; follow the links to the widget references.
 ## 1. Rules every screen follows
 
 **Frame**
-- Every screen is an `SDGAScaffold` with an `SDGAAppBar`. Top-level destinations (the tabs of the shell) use `SDGAAppBar.main` (large title aligned to the start, no back button); screens pushed from them use the default constructor (small centred title, implied back arrow). The title names where the user is and is the same label as the navigation item that leads there (DGA #49). A subtitle can carry context, such as the request number or "New application".
+- Every screen is an `SDGAScaffold` with an `SDGAAppBar`. Top-level destinations (the tabs of the shell) use `SDGAAppBar.main` (large title aligned to the start, no back button); screens pushed from them use the default constructor (small centered title, implied back arrow). The title names where the user is and is the same label as the navigation item that leads there (DGA #49). A subtitle can carry context, such as the request number or "New application".
 - Page background: `SDGAScaffold` defaults to `backgrounds.white`. Screens built from cards (home, lists) read better on `backgrounds.body`, which the cards stand out from: `SDGAScaffold(backgroundColor: SDGAColorScheme.of(context).backgrounds.body, ...)`.
-- Body: one scroll view, the DGA container padding on the sides (16 below 600 wide, 32 from 600), and the content centred with a maximum width: 480 for sign-in and result screens, 720 for forms, detail and reading pages (the DGA paragraph width), 1280 for the home and lists. `SDGAPageBody` does all of this ([actions-and-display.md §30](actions-and-display.md#30-sdgapagebody-and-sdgapageheading)); pick its `maxWidth` from `SDGAPageBody.compactWidth` (480), `formWidth` (720, the default) or `wideWidth` (1280). See [design-guidelines.md §4.2–4.3](design-guidelines.md#42-containers-and-widths).
+- Body: one scroll view, the DGA container padding on the sides (16 below 600 wide, 32 from 600), and the content centered with a maximum width: 480 for sign-in and result screens, 720 for forms, detail and reading pages (the DGA paragraph width), 1280 for the home and lists. `SDGAPageBody` does all of this ([actions-and-display.md §30](actions-and-display.md#30-sdgapagebody-and-sdgapageheading)); pick its `maxWidth` from `SDGAPageBody.compactWidth` (480), `formWidth` (720, the default) or `wideWidth` (1280). See [design-guidelines.md §4.2–4.3](design-guidelines.md#42-containers-and-widths).
 
 ```dart
 SDGAScaffold(
   appBar: SDGAAppBar(title: const Text('تفاصيل الطلب')),
-  body: SDGAPageBody( // side padding by breakpoint, 24 above and below, centred at most 720 wide
+  body: SDGAPageBody( // side padding by breakpoint, 24 above and below, centered at most 720 wide
     children: [
       SDGAPageHeading(
         title: const Text('رخصة بناء'),
@@ -44,12 +44,12 @@ SDGAScaffold(
 )
 ```
 
-It builds its children at once, like a `SingleChildScrollView`. For a long or endless list use `SDGAPageBody.builder(itemCount:, itemBuilder:, separatorBuilder:)` (lazy rows) or `SDGAPageBody.slivers(slivers: [...])` (a heading above a `SliverList`); both pad and centre like the default constructor. Something that must stay on screen while the content scrolls (search, filter row, a form's progress) goes in `header`; to change the gap below it or the top or bottom space, `padding: SDGAPageBody.defaultPadding(context).copyWith(top: …)` keeps the DGA sides. A header that reaches the screen edges (a horizontal chip row) takes `headerPadding: const EdgeInsets.only(top: SDGANumbers.spacing3XL)` and gives its `ListView` `padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context))`, so the first chip lines up with the content. Pull to refresh is `onRefresh:` on the body (never a `RefreshIndicator` around it: the spinner would start above the header). A welcome or landing screen centres its content in the screen with `mainAxisAlignment: MainAxisAlignment.center` (the `actions` stay at the bottom on a phone). Content that mustn't scroll (a full-bleed map under a search field) is a plain `Column` with the parts that line up with the content in `SDGAPageWidth(maxWidth: …, child: …)`.
+It builds its children at once, like a `SingleChildScrollView`. For a long or endless list use `SDGAPageBody.builder(itemCount:, itemBuilder:, separatorBuilder:)` (lazy rows) or `SDGAPageBody.slivers(slivers: [...])` (a heading above a `SliverList`); both pad and center like the default constructor. Something that must stay on screen while the content scrolls (search, filter row, a form's progress) goes in `header`; to change the gap below it or the top or bottom space, `padding: SDGAPageBody.defaultPadding(context).copyWith(top: …)` keeps the DGA sides. A header that reaches the screen edges (a horizontal chip row) takes `headerPadding: const EdgeInsets.only(top: SDGANumbers.spacing3XL)` and gives its `ListView` `padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context))`, so the first chip lines up with the content. Pull to refresh is `onRefresh:` on the body (never a `RefreshIndicator` around it: the spinner would start above the header). A welcome or landing screen centers its content in the screen with `mainAxisAlignment: MainAxisAlignment.center` (the `actions` stay at the bottom on a phone). Content that mustn't scroll (a full-bleed map under a search field) is a plain `Column` with the parts that line up with the content in `SDGAPageWidth(maxWidth: …, child: …)`.
 
 **Hierarchy**
 - One screen heading in `SDGATextStyles.displayExtraSmallSemiBold` (`texts.display`) with an optional lead paragraph in `textMediumRegular` (`texts.secondaryParagraph`): `SDGAPageHeading(title:, description:)`, which also marks the title as a heading for screen readers. Leave `spacing3XL` below it. Section headings: `SDGASectionHeading(title:, description:, action:)` (since 2.0.0; `textLargeSemiBold`, a heading for screen readers, an optional "عرض الكل" link), with `spacing3XL` between sections.
 - Spacing: `spacingMD` between a heading and its paragraph, `spacingXL` between fields or cards, `spacing3XL`–`spacing4XL` between sections. Never raw numbers (DGA #4).
-- Decorative icons larger than 24 px are `SDGAFeaturedIcon(color: SDGAWidgetColor.neutral)`; status colours only for status (DGA #6).
+- Decorative icons larger than 24 px are `SDGAFeaturedIcon(color: SDGAWidgetColor.neutral)`; status colors only for status (DGA #6).
 
 **Actions**
 - One primary action per screen (`SDGAButton`, default `primaryBrand`); the others `secondaryOutline`, `secondary`, `subtle` or `transparent`. Cards in a list or grid get lower-emphasis actions.
@@ -85,7 +85,7 @@ SDGAScaffold(
 
 A long screen keeps `actions` empty and puts the fixed bar in the scaffold: `SDGAScaffold(body: SDGAPageBody(children: [...]), bottomNavigationBar: SDGABottomActionBar(children: [...]))`.
 
-If you need your own slivers, build the same by hand: the content in a `SliverPadding` + `SliverToBoxAdapter`, then `SliverFillRemaining(hasScrollBody: false, child: SDGABottomActionBar.inline(maxWidth: 480, children: [...]))`. Keep the content in the `SliverToBoxAdapter` and only the actions in `SliverFillRemaining`: `SliverFillRemaining(hasScrollBody: false)` measures its child's intrinsic height, which `SDGABottomActionBar` answers but many widgets (anything with a `LayoutBuilder`) don't. Don't wrap it in a `SliverPadding` either (the padding ends up below the screen); the bar has its own padding (`padding:` to change it).
+If you need your own slivers, use `SDGAPageBody.slivers(slivers: [...], actions: [...])` (since 2.0.3). Only in a `CustomScrollView` of your own, build the same by hand: the content in a `SliverPadding` + `SliverToBoxAdapter`, then `SliverFillRemaining(hasScrollBody: false, child: SDGABottomActionBar.inline(maxWidth: 480, children: [...]))`. Keep the content in the `SliverToBoxAdapter` and only the actions in `SliverFillRemaining`: `SliverFillRemaining(hasScrollBody: false)` measures its child's intrinsic height, which `SDGABottomActionBar` answers but many widgets (anything with a `LayoutBuilder`) don't. Don't wrap it in a `SliverPadding` either (the padding ends up below the screen); the bar has its own padding (`padding:` to change it).
 
 - Destructive or irreversible actions (cancel a request, delete the account, discard an application) are `SDGAButton.destructive` and open a confirmation `SDGAAlertDialog` first: a `SDGAButton.destructive` with the verb, then a `secondaryOutline` way back, `barrierDismissible: false` ([overlays-and-feedback.md §4](overlays-and-feedback.md#4-sdgaalertdialog)). Put them last on the screen, not in the bottom bar.
 
@@ -95,8 +95,8 @@ If you need your own slivers, build the same by hand: the content in a `SliverPa
 
 **Right to left**
 - `EdgeInsetsDirectional`, `AlignmentDirectional`, `CrossAxisAlignment.start`. Arrows and chevrons from `sdga_icons` mirror on their own in RTL (arrows and chevrons since sdga_icons 1.1.0; login/logout, import/export and calls since 1.2.0): use `arrowRight01` for "forward" and `arrowLeft01` for "back" in both languages, and don't flip them yourself.
-- Text that mixes a number with symbols ("+966 512345678", a masked ID "1•••••••89") is reordered in Arabic text. Show it left to right with `SDGALtrText('+966 $mobile')` on its own, `SDGALtrText.span(...)` inside a `Text.rich`, or `SDGALtrText.isolate(...)` inside a string (`Text('أُرسل الرمز إلى ${SDGALtrText.isolate('+966 $mobile')}')`); don't type the isolate characters by hand.
-- Dates: a date the user picked, or one shown for a date field (the review step, a summary of entered data), is `SDGADateFormat.compact(date)` (`dd/MM/yyyy`, like the field). A display-only date may use the month-name form `const SDGAGregorianCalendarDelegate().formatMediumDate(date, MaterialLocalizations.of(context))` (localised month names, Western digits, like the SDGA pickers); a date with its time is `SDGADateFormat.compactDateTime`. `MaterialLocalizations`' date formatters alone write ٠-٩ under every Arabic locale ([dates.md §12](dates.md#12-western-vs-eastern-arabic-digits)). Request numbers and other codes stay as they are.
+- Text that mixes a number with symbols ("+966 512345678", a masked ID "1•••••••89") is reordered in Arabic text. Show it left to right with `SDGALtrText('+966 $mobile')` on its own, `SDGALtrText.span(...)` inside a `Text.rich`, or `SDGALtrText.isolate(...)` inside a string (`Text('أُرسل الرمز إلى ${SDGALtrText.isolate('+966 $mobile')}')`); don't type the isolate characters by hand. Short facts on one line (a name, a time, a status) are `Text(SDGALtrText.join([name, time, status]))` (since 2.0.3), not `'$name · $time'`: each part keeps its own direction, so a Latin name in an Arabic line doesn't pull the time to its other side. It skips empty parts.
+- Dates: a date the user picked, or one shown for a date field (the review step, a summary of entered data), is `SDGADateFormat.compact(date)` (`dd/MM/yyyy`, like the field). A display-only date may use the month-name form `const SDGAGregorianCalendarDelegate().formatMediumDate(date, MaterialLocalizations.of(context))` (localized month names, Western digits, like the SDGA pickers); a date with its time is `SDGADateFormat.compactDateTime`. `MaterialLocalizations`' date formatters alone write ٠-٩ under every Arabic locale ([dates.md §12](dates.md#12-western-vs-eastern-arabic-digits)). Request numbers and other codes stay as they are.
 
 **States.** Design every screen that loads data in four states: loaded, loading (a skeleton of the loaded layout), empty (`SDGAEmptyState`: a neutral featured icon, a title, a line of help and the action that fills it) and error (`SDGAEmptyState` with a retry action when nothing could load; an `SDGAInlineAlert` with the retry when the problem sits next to content that did load). Each says what to do next; none is a dead end.
 
@@ -224,7 +224,7 @@ SDGATextFormField(
 )
 ```
 
-**Verification code step.** Same screen, a second state: an `SDGAPageHeading` (centred, `liveRegion: true` so the new step is announced), the masked destination ("…المنتهي بـ 0123"), an `SDGAOtpInput` (forms.md §20; 6 digits, `AutofillHints.oneTimeCode` by default, `onCompleted` verifies, the wrong-code message in `decoration.errorText`), a resend countdown (`SDGAOtpResend`, forms.md §20: "إعادة إرسال الرمز بعد 0:42", then a link whose `onResend` confirms with a toast and returns `true` to count down again), and the same `SDGAPageBody(maxWidth: SDGAPageBody.compactWidth, actions: [...])` with "استخدام حساب آخر" (`secondaryOutline`) and Verify (primary). The actions ride above the keyboard the code field opens, so the user can verify without closing it. Verify replaces the route with the app shell (`pushReplacement`), so back doesn't return to the code. Verify checks for all 6 digits first ("أدخل الرمز المكوّن من 6 أرقام" in `errorText`), and while the code is being checked it gets `onPressed: null` and `onCompleted` is ignored, so the code isn't sent twice.
+**Verification code step.** Same screen, a second state: an `SDGAPageHeading` (centered, `liveRegion: true` so the new step is announced), the masked destination ("…المنتهي بـ 0123"), an `SDGAOtpInput` (forms.md §20; 6 digits, `AutofillHints.oneTimeCode` by default, `onCompleted` verifies, the wrong-code message in `decoration.errorText`), a resend countdown (`SDGAOtpResend`, forms.md §20: "إعادة إرسال الرمز بعد 0:42", then a link whose `onResend` confirms with a toast and returns `true` to count down again), and the same `SDGAPageBody(maxWidth: SDGAPageBody.compactWidth, actions: [...])` with "استخدام حساب آخر" (`secondaryOutline`) and Verify (primary). The actions ride above the keyboard the code field opens, so the user can verify without closing it. Verify replaces the route with the app shell (`pushReplacement`), so back doesn't return to the code. Verify checks for all 6 digits first ("أدخل الرمز المكوّن من 6 أرقام" in `errorText`), and while the code is being checked it gets `onPressed: null` and `onCompleted` is ignored, so the code isn't sent twice.
 
 Don't put sign-in fields in a dialog or bottom sheet (DGA #19).
 
@@ -289,7 +289,7 @@ Example: `application_screen.dart`. Steps: details → documents → review.
 Rules:
 - **All answers live in the screen's state** (controllers, fields), not in the step widgets, so going back and forth keeps them. Give text fields a `controller`; give the `SDGADropdownFormField` `initialValue: state.value` (or `value:` when the parent holds the choice, e.g. a bloc) and copy `onSelected` into your state too.
 - **`Form` around the `SDGAScaffold`**, not in `body`: the actions and the consent are in the fixed bar, outside the body, and submit has to validate them too.
-- **Hidden steps still validate.** Fields kept in the tree while hidden (an `AnimatedSwitcher` or cross-fade between steps, an `IndexedStack`, `Offstage`, the neighbouring pages a `PageView` keeps) still run their validators on `validate()`, so "التالي" fails on a step the user can't see. Build only the current step (answers in the screen's state), or make the other steps' validators return null, or give each step its own `Form` ([forms.md §17](forms.md#17-recipe-a-validated-form)).
+- **Hidden steps still validate.** Fields kept in the tree while hidden (an `AnimatedSwitcher` or cross-fade between steps, an `IndexedStack`, `Offstage`, the neighboring pages a `PageView` keeps) still run their validators on `validate()`, so "التالي" fails on a step the user can't see. Build only the current step (answers in the screen's state), or make the other steps' validators return null, or give each step its own `Form` ([forms.md §17](forms.md#17-recipe-a-validated-form)).
 - **Advance only when the step validates** (`_formKey.currentState!.validateAndReveal()`, which also scrolls to the first invalid field and focuses it, forms.md §17); the stepper's `currentStepIndex` means "done up to here" (DGA #47). After a step change, jump the scroll view to the top (`_scroll.jumpTo(0)` with the `controller` given to `SDGAPageBody`).
 - **Errors that belong to no text field** (no file attached, files still uploading) go in the control's own helper slot: `SDGAFileInput(helperText: error == null ? Text(hint) : SDGAInputHelper(error, error: true))`.
 - **Uploads**: show each file as `SDGAFile(isUploading: true, uploadProgress: p)` while it uploads, and don't let the user continue until all are done.
@@ -400,9 +400,9 @@ Example: `result_screen.dart`. The confirmation the DGA asks for after a submiss
 | Summary | a `SDGACard(effect: stroke)` with an `SDGADescriptionList`: request number, service, date, expected decision (failure: the service and an error code) |
 | Extra | a `subtle` "نسخ رقم الطلب" button: `Clipboard.setData` + a success toast |
 | Actions | at the end of the content (`SDGAPageBody(actions: [...])`, [§1](#1-rules-every-screen-follows)); success: "عرض الطلب" (`secondaryOutline`) + "العودة إلى الرئيسية" (primary); failure: "العودة إلى الرئيسية" + "إعادة المحاولة" (primary; reopens the form at the review step with the answers kept). In a mini-app inside a host app (such as Tawakkalna) with no home of its own, "العودة إلى الرئيسية" becomes the host's close ("إغلاق", ending the mini-app), and a success screen may add the rating invite above it |
-| Rating (success) | below the summary, a centred question ("كيف كانت تجربتك مع هذه الخدمة؟") and a `secondary` "قيّم الخدمة" button (or an `SDGALink` "قيّم الخدمة") that opens `showSDGARatingSheet` ([overlays-and-feedback.md §14](overlays-and-feedback.md#14-showsdgaratingsheet-and-sdgaratingsheet)); when it returns a rating, the app sends it, shows a success toast and replaces the invite with a success `SDGAInlineAlert` (DGA #32, #40) |
+| Rating (success) | below the summary, a centered question ("كيف كانت تجربتك مع هذه الخدمة؟") and a `secondary` "قيّم الخدمة" button (or an `SDGALink` "قيّم الخدمة") that opens `showSDGARatingSheet` ([overlays-and-feedback.md §14](overlays-and-feedback.md#14-showsdgaratingsheet-and-sdgaratingsheet)); when it returns a rating, the app sends it, shows a success toast and replaces the invite with a success `SDGAInlineAlert` (DGA #32, #40) |
 
-Centre this screen (a single focal point, [design-guidelines.md §4.4](design-guidelines.md#44-alignment)); start-align everything else.
+Center this screen (a single focal point, [design-guidelines.md §4.4](design-guidelines.md#44-alignment)); start-align everything else.
 
 ---
 
@@ -447,7 +447,7 @@ States:
     ),
   ],
   ListState.empty => [
-    SDGAEmptyState( // centred neutral featured icon, title, one line, an action
+    SDGAEmptyState( // centered neutral featured icon, title, one line, an action
       icon: const Icon(SDGAIconsStroke.folderOpen),
       title: const Text('لا توجد لديك طلبات بعد'),
       description: const Text('تظهر هنا الطلبات التي تقدمها مع حالتها.'),
@@ -481,7 +481,7 @@ Example: `request_details_screen.dart`.
 | What now | one `SDGAInlineAlert` by status: warning + the action that unblocks it ("رفع"), error + the reason and "التقديم مجددًا", success + "تنزيل", neutral after a cancellation; none while it's simply in review |
 | Timeline | a section heading, a text line "الخطوة 2 من 4: قيد المراجعة", then `SDGAStepper(direction: Axis.vertical, style: SDGAStepperStyle.dot, currentStepIndex: …, steps: …)` with the dates and "بانتظار إجراء منك" as step descriptions |
 | Details | a `SDGACard(effect: stroke, title: …)` with an `SDGADescriptionList` of `SDGADescriptionItem.text`s (number, service, date, fee, city); LTR values such as the request number need no marks |
-| Attachments | `SDGAListTile(leading: Icon(pdf01), title: name, subtitle: size, trailing: SDGAButton.icon(tooltip: 'تنزيل $name', …))` |
+| Attachments | an `SDGAListGroup(title: Text('المرفقات'), children: …)` of `SDGAListTile(leading: Icon(pdf01), title: name, subtitle: size, trailing: SDGAButton.icon(tooltip: 'تنزيل $name', …))` |
 | Destructive | after a divider, at the end: `SDGAButton.destructive(style: SDGADestructiveButtonStyle.secondaryOutline)` "إلغاء الطلب" → confirmation dialog → update the status, success toast |
 
 ```dart
@@ -499,7 +499,7 @@ SDGAStepper(
 
 The page opens at the top: a stepper doesn't scroll the page to its current step when it is built (only its own scroll view when the step is hidden; [navigation.md §7](navigation.md#7-sdgastepper)). Package versions before 1.5.0 did: there, pass `scrollAlignment: 1`, and wrap the stepper in `Align(alignment: AlignmentDirectional.centerStart)` so its steps sit on the right in RTL.
 
-A finished request (completed, rejected, cancelled) shows every step as completed (`currentStepIndex: steps.length`), with its outcome as the last step's title.
+A finished request (completed, rejected, canceled) shows every step as completed (`currentStepIndex: steps.length`), with its outcome as the last step's title.
 
 ---
 
@@ -510,7 +510,7 @@ Example: `settings_screen.dart`. The body is an `SDGAPageBody()` (720). As a des
 | Region | Widget |
 |---|---|
 | Profile | `SDGACard(effect: stroke, primaryAction: SDGAButton(style: secondaryOutline, size: medium, …))` with `SDGAAvatar.initials(size: SDGAAvatarSizes.large)`, the name and the masked national ID (`SDGALtrText`, or `SDGALtrText.isolate(...)` inside a string) |
-| Groups | an `SDGASectionHeading(title: …)` per group (a heading for screen readers), then its tiles |
+| Groups | an `SDGAListGroup(title: Text(…), children: [tiles])` per topic ([forms.md §15](forms.md#15-list-tiles)): the heading, the card and the dividers; `spacing4XL` between groups. Not tiles in an `SDGACard` |
 | Settings that apply at once | `SDGASwitchListTile` (notifications, dark mode, biometrics) |
 | Settings that open a choice | `SDGAListTile(subtitle: current value, trailing: Icon(SDGAIconsStroke.arrowRight01), onTap: …)`; a short choice opens a `showSDGAModal` with a `RadioGroup` of `SDGARadioListTile`s (language: each name in its own language, "العربية" / "English") |
 | Links that leave the app | `SDGAListTile(trailing: Icon(SDGAIconsStroke.linkSquare01))` with a `semanticsLabel` saying so (privacy policy, DGA #41) |

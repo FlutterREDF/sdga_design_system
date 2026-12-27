@@ -3083,6 +3083,12 @@ abstract class AppLocalizations {
   /// **'Verified'**
   String get drawerVerified;
 
+  /// No description provided for @drawerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and help'**
+  String get drawerAccount;
+
   /// No description provided for @drawerPassports.
   ///
   /// In en, this message translates to:
@@ -3092,7 +3098,7 @@ abstract class AppLocalizations {
   /// No description provided for @drawerLicences.
   ///
   /// In en, this message translates to:
-  /// **'Driving licences'**
+  /// **'Driving licenses'**
   String get drawerLicences;
 
   /// No description provided for @drawerVehicles.
@@ -3602,7 +3608,7 @@ abstract class AppLocalizations {
   /// No description provided for @accordionsA5.
   ///
   /// In en, this message translates to:
-  /// **'Call the unified number 199099 or chat with us from the help centre.'**
+  /// **'Call the unified number 199099 or chat with us from the help center.'**
   String get accordionsA5;
 
   /// No description provided for @avatarsTypeInitials.
@@ -3746,19 +3752,19 @@ abstract class AppLocalizations {
   /// No description provided for @cardsLicenceCommercial.
   ///
   /// In en, this message translates to:
-  /// **'Commercial licence'**
+  /// **'Commercial license'**
   String get cardsLicenceCommercial;
 
   /// No description provided for @cardsLicenceProfessional.
   ///
   /// In en, this message translates to:
-  /// **'Professional licence'**
+  /// **'Professional license'**
   String get cardsLicenceProfessional;
 
   /// No description provided for @cardsLicenceIndustrial.
   ///
   /// In en, this message translates to:
-  /// **'Industrial licence for factories and workshops'**
+  /// **'Industrial license for factories and workshops'**
   String get cardsLicenceIndustrial;
 
   /// No description provided for @cardsEffect.
@@ -3910,6 +3916,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checkbox'**
   String get listTypeCheckbox;
+
+  /// No description provided for @listTypeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group in a card'**
+  String get listTypeGroup;
+
+  /// No description provided for @listTypeLongGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Long list in a card'**
+  String get listTypeLongGroup;
+
+  /// No description provided for @listGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get listGroupTitle;
 
   /// No description provided for @listShowDescription.
   ///
@@ -4436,7 +4460,7 @@ abstract class AppLocalizations {
   /// No description provided for @modalsSectionBody.
   ///
   /// In en, this message translates to:
-  /// **'Appointments can be changed up to 24 hours in advance. Missed appointments are cancelled automatically, and a new one can be booked from the app.'**
+  /// **'Appointments can be changed up to 24 hours in advance. Missed appointments are canceled automatically, and a new one can be booked from the app.'**
   String get modalsSectionBody;
 
   /// No description provided for @modalsConfirm.
@@ -5006,7 +5030,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternServiceShopLicence.
   ///
   /// In en, this message translates to:
-  /// **'Shop licence'**
+  /// **'Shop license'**
   String get patternServiceShopLicence;
 
   /// No description provided for @patternServiceEventPermit.
@@ -5030,7 +5054,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternServiceShopLicenceDescription.
   ///
   /// In en, this message translates to:
-  /// **'Issue or renew the licence of a shop or commercial activity.'**
+  /// **'Issue or renew the license of a shop or commercial activity.'**
   String get patternServiceShopLicenceDescription;
 
   /// No description provided for @patternServiceEventPermitDescription.
@@ -5078,7 +5102,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternStatusCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Cancelled'**
+  /// **'Canceled'**
   String get patternStatusCancelled;
 
   /// No description provided for @patternCityRiyadh.
@@ -5354,7 +5378,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternNotification2Title.
   ///
   /// In en, this message translates to:
-  /// **'Your shop licence was issued'**
+  /// **'Your shop license was issued'**
   String get patternNotification2Title;
 
   /// No description provided for @patternNotification2Time.
@@ -5390,7 +5414,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternRenewalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your shop licence expires in 14 days'**
+  /// **'Your shop license expires in 14 days'**
   String get patternRenewalTitle;
 
   /// No description provided for @patternRenewalMessage.
@@ -6206,7 +6230,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternCancelledTitle.
   ///
   /// In en, this message translates to:
-  /// **'You cancelled this request'**
+  /// **'You canceled this request'**
   String get patternCancelledTitle;
 
   /// No description provided for @patternCancelledMessage.
@@ -6266,7 +6290,7 @@ abstract class AppLocalizations {
   /// No description provided for @patternRequestCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Request cancelled'**
+  /// **'Request canceled'**
   String get patternRequestCancelled;
 
   /// No description provided for @patternPropStatus.

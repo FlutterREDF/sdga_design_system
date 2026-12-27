@@ -70,7 +70,7 @@ void main() {
   );
 
   reviewTestWidgets(
-    'Overlays L9: disabled SDGASimpleDialogOption uses the disabled text colour',
+    'Overlays L9: disabled SDGASimpleDialogOption uses the disabled text color',
     (tester) async {
       await pumpSDGA(
         tester,
@@ -89,7 +89,7 @@ void main() {
     },
   );
 
-  testWidgets('enabled SDGASimpleDialogOption uses the default text colour', (
+  testWidgets('enabled SDGASimpleDialogOption uses the default text color', (
     tester,
   ) async {
     await pumpSDGA(

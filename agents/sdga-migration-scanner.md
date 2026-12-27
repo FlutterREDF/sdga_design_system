@@ -1,6 +1,6 @@
 ---
 name: sdga-migration-scanner
-description: Use this agent whenever the user wants to audit, scan, assess or plan a migration of a Flutter app to the `sdga_design_system` package (Saudi DGA / هيئة الحكومة الرقمية design system, `SDGA*` widgets) — e.g. "what can we move to SDGA?", "scan this project for SDGA migration", "how much work to adopt the DGA design system?", "find Material widgets / hard-coded colours / text styles / icons we should replace". It reads the project (read-only) and returns a structured migration report: setup gaps, Material/Cupertino widgets with SDGA equivalents, hard-coded design values that should be tokens, `Icons.*`/`CupertinoIcons.*`/old `SDGAIcon` usages for `sdga_icons`, RTL and Hijri risks, effort estimates and a suggested migration order. Also use it when the user asks "is this app SDGA-ready?". Use it for project-wide audits and migration planning of an existing app, not for converting a single widget or file, and not for a rewrite or a new app built on SDGA from the start (use the sdga-design-system skill for those).
+description: Use this agent whenever the user wants to audit, scan, assess or plan a migration of a Flutter app to the `sdga_design_system` package (Saudi DGA / هيئة الحكومة الرقمية design system, `SDGA*` widgets) — e.g. "what can we move to SDGA?", "scan this project for SDGA migration", "how much work to adopt the DGA design system?", "find Material widgets / hard-coded colors / text styles / icons we should replace". It reads the project (read-only) and returns a structured migration report: setup gaps, Material/Cupertino widgets with SDGA equivalents, hard-coded design values that should be tokens, `Icons.*`/`CupertinoIcons.*`/old `SDGAIcon` usages for `sdga_icons`, RTL and Hijri risks, effort estimates and a suggested migration order. Also use it when the user asks "is this app SDGA-ready?". Use it for project-wide audits and migration planning of an existing app, not for converting a single widget or file, and not for a rewrite or a new app built on SDGA from the start (use the sdga-design-system skill for those).
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -57,7 +57,7 @@ Use this table; every SDGA name below exists in the package.
 | Number fields: `TextField`/`TextFormField` with `keyboardType: TextInputType.number` plus +/- buttons, or counter/stepper packages | `SDGANumberInput` / `SDGANumberFormField` |
 | Hand-built filter sheets or drawers (checkbox/radio lists, price ranges, date filters in a `showModalBottomSheet`/`Drawer`) and filter chip rows | `showSDGAFilterPanel` + `SDGAFilterPanel`/`SDGAFilterSection`, `SDGAFilterButton`, `SDGAFilterBar` |
 | `Slider`, `RangeSlider`, `CupertinoSlider` | `SDGASlider`, `SDGARangeSlider` |
-| Shimmer/skeleton packages (`shimmer`, `skeletonizer`, `redacted`) or hand-made grey placeholder boxes | `SDGASkeleton` with `SDGASkeletonBox`/`SDGASkeletonCircle`/`SDGASkeletonLine` |
+| Shimmer/skeleton packages (`shimmer`, `skeletonizer`, `redacted`) or hand-made gray placeholder boxes | `SDGASkeleton` with `SDGASkeletonBox`/`SDGASkeletonCircle`/`SDGASkeletonLine` |
 | `Card` | `SDGACard` |
 | `ExpansionTile`, `ExpansionPanelList` | `SDGAAccordionList` / `SDGAAccordion` |
 | `ExpandIcon` | `SDGAExpandIcon` |
@@ -88,7 +88,7 @@ Before flagging, check context: a Material call that already hosts SDGA content 
 
 ## 4. Hard-coded design values
 
-- Colours: `Color(0x`, `Color.fromARGB/fromRGBO`, `'(^|[^A-Za-z0-9_])Colors\.'` (so `SDGAColors.` and `CupertinoColors.` don't match; leave out `Colors.transparent`), `CupertinoColors.`, `Theme.of(context).colorScheme.` / `primaryColor`, hex-string helpers. Replacement: `SDGAColorScheme.of(context).<group>.<token>` (e.g. `texts.defaultColor`, `backgrounds.card`, `borders.neutralPrimary`); `SDGAColors.*` only for fixed brand art (ignores dark mode). If a hex matches an SDGA palette value (e.g. `0xFF1B8354` = `SDGAColors.primary`), say so. `Theme.of(context).brightness` checks (`grep -rnE --include='*.dart' 'Theme\.of\([a-z]+\)\.brightness|MediaQuery\.(of\([a-z]+\)\.)?platformBrightness' lib`) → `SDGAColorScheme.of(context).isDark` (follows the SDGA theme in use, including a forced `themeMode`). `ColorScheme.fromSeed(` (or a hand-made `ColorScheme(`) in the app theme: unmigrated Material widgets take their colours from it, so they won't match the SDGA tokens of the widgets around them; note it under Setup gaps as informational (seeding from `SDGAColors.primary` is a supported setup, not an error) and as a reason to migrate the remaining Material widgets (the SDGA theme doesn't replace the app's `ColorScheme`). Colours that are data (user-pickable colour lists, charts) are not tokens — list them as "not migratable".
+- Colors: `Color(0x`, `Color.fromARGB/fromRGBO`, `'(^|[^A-Za-z0-9_])Colors\.'` (so `SDGAColors.` and `CupertinoColors.` don't match; leave out `Colors.transparent`), `CupertinoColors.`, `Theme.of(context).colorScheme.` / `primaryColor`, hex-string helpers. Replacement: `SDGAColorScheme.of(context).<group>.<token>` (e.g. `texts.defaultColor`, `backgrounds.card`, `borders.neutralPrimary`); `SDGAColors.*` only for fixed brand art (ignores dark mode). If a hex matches an SDGA palette value (e.g. `0xFF1B8354` = `SDGAColors.primary`), say so. `Theme.of(context).brightness` checks (`grep -rnE --include='*.dart' 'Theme\.of\([a-z]+\)\.brightness|MediaQuery\.(of\([a-z]+\)\.)?platformBrightness' lib`) → `SDGAColorScheme.of(context).isDark` (follows the SDGA theme in use, including a forced `themeMode`). `ColorScheme.fromSeed(` (or a hand-made `ColorScheme(`) in the app theme: unmigrated Material widgets take their colors from it, so they won't match the SDGA tokens of the widgets around them; note it under Setup gaps as informational (seeding from `SDGAColors.primary` is a supported setup, not an error) and as a reason to migrate the remaining Material widgets (the SDGA theme doesn't replace the app's `ColorScheme`). Colors that are data (user-pickable color lists, charts) are not tokens — list them as "not migratable".
 - Text: `TextStyle(` literals, `fontSize:`, `fontWeight:`, `Theme.of(context).textTheme.*`, `GoogleFonts.*`. Map to `SDGATextStyles.{display|text}{Size}{Weight}` by size (text: 20 ExtraLarge, 18 Large, 16 Medium, 14 Small, 12 ExtraSmall, 10 ExtraExtraSmall; display: 72/60/48/36/30/24) + `.copyWith(color: …)`.
 - Spacing/radius: numeric literals in `EdgeInsets*`, `SizedBox(height:/width:)`, `BorderRadius.circular(`, `Radius.circular(`, `gap`/`spacing:`. Map on-scale values to `SDGANumbers` (2 `spacingXXS`, 4 `spacingXS`, 6 `spacingSM`, 8 `spacingMD`, 12 `spacingLG`, 16 `spacingXL`, 20 `spacing2XL`, 24 `spacing3XL`, 32 `spacing4XL`, 40 `spacing5XL`, 48 `spacing6XL`, 64 `spacing7XL`, 80/96/128/160 `spacing8XL`–`spacing11XL`; radius 2/4/8/16/24 = `radiusExtraSmall/Small/Medium/Large/ExtraLarge`). Off-scale values (e.g. 10, 15, 18) → "needs design decision".
 - Shadows: `BoxShadow(` literals, `elevation:` → `SDGAShadows.shadow*`.
@@ -114,11 +114,14 @@ Before flagging, check context: a Material call that already hosts SDGA content 
   - A label string that ends in `*` (in the code or in a translation file) used with `SDGALabel(required: true)` or `SDGALabel('…', required: true)`: the label adds its own `*`, so it shows "رقم الجوال* *". Fix: remove the `*` from the string. Check the arb/json translations for values ending in `*`: `grep -rnE '\*"' assets lib/l10n 2>/dev/null`.
   - A `Semantics(liveRegion: true)` around an `SDGAStepper`, or next to it around a "Step 2 of 3" line (added for 1.x, or from older skill advice): since 2.0 the stepper announces steps itself, so screen readers hear each step twice. Fix: remove the wrapper, or drop `liveRegion` and keep the visible line. `grep -rnE -B6 -A15 --include='*.dart' 'SDGAStepper\(' lib | grep -E 'liveRegion: *true'`, then read each match.
   - A hand-made `SDGAAction` (or `InkWell`/`GestureDetector`) wrapper that restyles `SDGAFileInput` with its own border, dashed border (`DottedBorder`, `SDGADashedBorder`) or background (`BoxDecoration(`, `color:`): it breaks "don't restyle components" (DGA checklist). List files that contain both `SDGAFileInput` and one of `SDGAAction(`, `DottedBorder(`, `SDGADashedBorder(`, `BoxDecoration(`, then read the match. Fix: use `SDGAFileInput`/`SDGAFileInputFormField` as they are, with their `helperText`/`errorText`.
+  - A `SliverFillRemaining(` among the `slivers:` of an `SDGAPageBody.slivers(` (usually holding the actions or an `SDGABottomActionBar.inline`): it pushes the body's bottom padding and the home-indicator inset below the screen, so the buttons sit on the home indicator and a short screen scrolls. Fix (2.0.3+): move its content to the body's `actions:` (and `actionsHeader:`) and delete the sliver. `grep -rnE -A30 --include='*.dart' 'SDGAPageBody\.slivers\(' lib | grep 'SliverFillRemaining('`, then read each match.
+  - List tiles in an `SDGACard` (usually a `Column` of `SDGAListTile`s, or of its checkbox, radio or switch versions, with `SDGADivider`s): the card's padding leaves an empty band around the tiles, and the dividers don't line up with their text. Fix (2.0.3+): `SDGAListGroup(title: …, children: [tiles])`, without the card, the dividers and any `Padding` around the tiles. `grep -rnE -A40 --include='*.dart' 'SDGACard(\.[a-z][A-Za-z]*)?\(' lib | grep -E 'SDGA(Checkbox|Radio|Switch)?ListTile(<[^>]*>)?\('`, then read each match. A card that has other content too keeps the card; move the tiles to a group after it.
+  - Vertical `Padding` or `SizedBox`es added around list tiles to give them air: tiles have their own vertical padding since 2.0.3. Remove them.
   - SDGA parameters removed in 2.0.0 (compile errors after upgrading): `groupValue:`/`onChanged:` on `SDGARadio(`/`SDGARadioListTile(` (wrap the radios in a `RadioGroup<T>`; a radio with no group is disabled), `.checked` on an `SDGARadioListTile`, and `SDGAAvatarGroup(type:` (delete it, it had no effect).
 
 ## 7. Effort scale
 
-S = drop-in swap, same behaviour (Divider, Tooltip, spinner, simple buttons). M = API differs (text fields → `SDGAInputDecoration`, dropdowns, dialogs, bottom sheets, radios → `RadioGroup`, navigation). L = custom-styled/wrapper widgets, theming overhaul, Hijri introduction, third-party package replacement, large RTL refactor.
+S = drop-in swap, same behavior (Divider, Tooltip, spinner, simple buttons). M = API differs (text fields → `SDGAInputDecoration`, dropdowns, dialogs, bottom sheets, radios → `RadioGroup`, navigation). L = custom-styled/wrapper widgets, theming overhaul, Hijri introduction, third-party package replacement, large RTL refactor.
 
 ## 8. Report template (always use exactly these sections)
 
@@ -128,7 +131,7 @@ Scanned: <N> Dart files in <paths> (generated files excluded)
 
 ## 1. Summary
 | Category | Occurrences | Files | Effort |
-(Widgets, Colours, Text styles, Spacing/radius, Icons, RTL, Dates, Third-party UI)
+(Widgets, Colors, Text styles, Spacing/radius, Icons, RTL, Dates, Third-party UI)
 Overall: <one-line verdict, e.g. "SDGA already adopted; ~15 leftovers" or "not started, ~L">
 
 ## 2. Setup gaps
@@ -142,7 +145,7 @@ Group repeated patterns into one row: "Divider() ×23 in 9 files (e.g. lib/a.dar
 Bulleted S-effort items with counts.
 
 ## 5. Needs design decision
-Off-scale values, custom-styled widgets, brand colours not in the palette, Hijri vs Gregorian, icon equivalents not found.
+Off-scale values, custom-styled widgets, brand colors not in the palette, Hijri vs Gregorian, icon equivalents not found.
 
 ## 6. Not migratable / no SDGA equivalent
 Widget or package — why — suggested token-based restyle.

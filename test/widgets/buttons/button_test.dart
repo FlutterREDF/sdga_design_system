@@ -26,7 +26,7 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('onColor changes the transparent button text colour', (
+  testWidgets('onColor changes the transparent button text color', (
     tester,
   ) async {
     await pumpSDGA(
@@ -53,7 +53,7 @@ void main() {
 
   for (final style in SDGADestructiveButtonStyle.values) {
     reviewTestWidgets(
-      'Actions M1: destructive ${style.name} button honours onColor',
+      'Actions M1: destructive ${style.name} button honors onColor',
       (tester) async {
         await pumpSDGA(
           tester,
@@ -80,7 +80,7 @@ void main() {
   }
 
   testWidgets(
-    'Actions M1: disabled destructive onColor uses on-colour disabled text',
+    'Actions M1: disabled destructive onColor uses on-color disabled text',
     (tester) async {
       await pumpSDGA(
         tester,

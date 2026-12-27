@@ -4,6 +4,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
+import 'sdga_list_group_scope.dart';
+
 /// A customized list tile widget that displays a row of content with optional leading and trailing widgets.
 ///
 /// This widget provides a standard list tile layout that can include leading icons,
@@ -19,6 +21,11 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///   onTap: () => print('Tapped'),
 /// )
 /// ```
+///
+/// The tile has 8 above and below its text (6 around a taller [leading] or
+/// [trailing] widget) and is at least 44 high. For tiles in a card, with
+/// dividers between them, use an [SDGAListGroup] rather than an [SDGACard],
+/// whose padding would add to the tiles'.
 class SDGAListTile extends StatelessWidget {
   /// Creates a list tile.
   const SDGAListTile({
@@ -136,9 +143,14 @@ class SDGAListTile extends StatelessWidget {
   /// Defaults to true.
   final bool internalAddSemanticForOnTap;
 
+  // Around the whole row. The text has 8 (2 more), but a one-line tile with
+  // a 32 high switch stays 44, like the tiles beside it.
+  static const double _verticalPadding = SDGANumbers.spacingSM;
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
+    final SDGAListGroupScope? group = SDGAListGroupScope.maybeOf(context);
     final TextStyle mainStyle = SDGATextStyles.textMediumMedium.copyWith(
       color: enabled
           ? colors.texts.defaultColor
@@ -183,9 +195,9 @@ class SDGAListTile extends StatelessWidget {
     }
 
     return SDGAAction(
-      borderRadius: const BorderRadius.all(
-        Radius.circular(SDGANumbers.radiusSmall),
-      ),
+      borderRadius:
+          group?.borderRadius ??
+          const BorderRadius.all(Radius.circular(SDGANumbers.radiusSmall)),
       border: WidgetStateProperty.resolveWith(
         (states) => SDGAUtils.resolveWidgetState<Border?>(
           states,
@@ -219,8 +231,14 @@ class SDGAListTile extends StatelessWidget {
         child: SafeArea(
           top: false,
           bottom: false,
-          minimum: const EdgeInsets.symmetric(
-            horizontal: SDGANumbers.spacingMD,
+          // The card around a group clears the notch, not its tiles.
+          left: group == null,
+          right: group == null,
+          minimum: EdgeInsets.symmetric(
+            horizontal: group == null
+                ? SDGANumbers.spacingMD
+                : SDGANumbers.spacingXL,
+            vertical: _verticalPadding,
           ),
           child: SDGAAnimatedWidget<IconThemeData>(
             duration: kThemeChangeDuration,
@@ -243,12 +261,20 @@ class SDGAListTile extends StatelessWidget {
                 ],
                 Expanded(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [titleText, ?subtitleText],
+                    // 44 with the vertical padding.
+                    constraints: const BoxConstraints(
+                      minHeight: 44 - 2 * _verticalPadding,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: SDGANumbers.spacingMD - _verticalPadding,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [titleText, ?subtitleText],
+                      ),
                     ),
                   ),
                 ),

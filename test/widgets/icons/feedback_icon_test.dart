@@ -25,7 +25,7 @@ void main() {
   }
 
   reviewTestWidgets(
-    'Actions M9: feedback icon ring colour follows the dark theme',
+    'Actions M9: feedback icon ring color follows the dark theme',
     (tester) async {
       await pumpSDGA(tester, const SDGAFeedbackIcon(addRing: true));
       final Color? lightRing = _painter(tester).ringColor;

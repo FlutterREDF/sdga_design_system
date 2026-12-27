@@ -321,7 +321,7 @@ class HijriDateTime extends DateTime {
     assert(month != 0);
     if (day < 1) day = 1;
 
-    // Months outside 1..12 roll into the neighbouring years, and days past
+    // Months outside 1..12 roll into the neighboring years, and days past
     // the end of the month roll into the following month.
     final int jdn = _hijriMonthStart((year - 1) * 12 + (month - 1)) + day - 1;
     final DateTime g = _jdnToGregorian(jdn);

@@ -70,7 +70,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// ```
 ///
 /// Unlike the `value` parameter of Material's [DropdownButtonFormField],
-/// which was only the initial value (and is deprecated in favour of
+/// which was only the initial value (and is deprecated in favor of
 /// `initialValue`), [value] here follows the parent.
 ///
 /// When [enabled] is false, the dropdown is disabled and the form field is

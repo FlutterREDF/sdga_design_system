@@ -16,7 +16,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 /// Leave 24 (`SDGANumbers.spacing3XL`) between it and the content below.
 ///
-/// On a result or verification screen, centre it, put the outcome's
+/// On a result or verification screen, center it, put the outcome's
 /// [SDGAFeaturedIcon] in [leading], and set [liveRegion] so screen readers
 /// announce the outcome:
 ///

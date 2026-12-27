@@ -1619,6 +1619,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drawerVerified => 'موثّق';
 
   @override
+  String get drawerAccount => 'الحساب والمساعدة';
+
+  @override
   String get drawerPassports => 'الجوازات';
 
   @override
@@ -2065,6 +2068,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listTypeCheckbox => 'مربع اختيار';
+
+  @override
+  String get listTypeGroup => 'مجموعة في بطاقة';
+
+  @override
+  String get listTypeLongGroup => 'قائمة طويلة في بطاقة';
+
+  @override
+  String get listGroupTitle => 'التفضيلات';
 
   @override
   String get listShowDescription => 'الوصف';

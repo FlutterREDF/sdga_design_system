@@ -59,7 +59,7 @@ class SDGACheckboxGroupOption<T> {
 ///
 /// The [validator]'s error is shown once for the whole group, below the
 /// checkboxes, with the alert style of [SDGACheckbox.layout]'s
-/// `alertMessage`: an error icon and the message in the error colour,
+/// `alertMessage`: an error icon and the message in the error color,
 /// lined up with the checkbox labels. To show a custom widget instead,
 /// provide [errorBuilder].
 ///

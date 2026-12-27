@@ -4,11 +4,11 @@
 
 **Desktop vs mobile.** The DGA website documents the desktop/web Figma kit. This package's widgets were designed from the DGA mobile Figma kit. The foundations (palette, type scale, spacing scale, icon set) are shared, but component sizes, shadows and some variants differ. Where this file and the package disagree, follow the package in app code; the maintainer decides whether the package should change.
 
-Use this when choosing colours, type, spacing or elevation for app screens, when reviewing a design for accessibility, or when a user asks "what does the DGA guideline say about X".
+Use this when choosing colors, type, spacing or elevation for app screens, when reviewing a design for accessibility, or when a user asks "what does the DGA guideline say about X".
 
 ## Contents
-1. [Colour](#1-colour) (palettes and their roles, the neutral-first rule, semantic colours, gradients)
-2. [Contrast and accessible colour pairs](#2-contrast-and-accessible-colour-pairs)
+1. [Color](#1-color) (palettes and their roles, the neutral-first rule, semantic colors, gradients)
+2. [Contrast and accessible color pairs](#2-contrast-and-accessible-color-pairs)
 3. [Typography](#3-typography) (display vs text, weights, the Saudi Font)
 4. [Layout, spacing and breakpoints](#4-layout-spacing-and-breakpoints)
 5. [Iconography](#5-iconography)
@@ -18,20 +18,20 @@ Use this when choosing colours, type, spacing or elevation for app screens, when
 
 ---
 
-## 1. Colour
+## 1. Color
 
 ### 1.1 Principles
-- **Colour serves a purpose.** Every use of colour should support a message or status the user can identify. Colour for decoration only is discouraged.
-- **Start neutral.** Build surfaces from neutrals (`backgrounds.white`, `.body`, `.card`) so that the few coloured elements (primary action, status) stand out. Large coloured areas make a screen confusing and harder to scan.
-- **Don't overuse dark colours** on unimportant elements; it makes the interface crowded.
-- **Be consistent.** The same colour must mean the same thing across the app.
+- **Color serves a purpose.** Every use of color should support a message or status the user can identify. Color for decoration only is discouraged.
+- **Start neutral.** Build surfaces from neutrals (`backgrounds.white`, `.body`, `.card`) so that the few colored elements (primary action, status) stand out. Large colored areas make a screen confusing and harder to scan.
+- **Don't overuse dark colors** on unimportant elements; it makes the interface crowded.
+- **Be consistent.** The same color must mean the same thing across the app.
 
 ### 1.2 Palettes and what they are for
 
 | DGA palette | Meaning / use | Package swatch | Typical tokens |
 |---|---|---|---|
 | Neutral (black, white, grays) | Surfaces, text, layout, borders, state changes | `SDGAColors.neutral`, `.black`, `.white` | `backgrounds.white/body/card`, `texts.*Paragraph`, `borders.neutral*` |
-| Primary (green) | Brand identity: primary actions, selected states, links, key highlights. Symbolises growth, unity and the Saudi flag. | `SDGAColors.primary` (base 600 `#1B8354`) | `backgrounds.primary`, `texts.primary`, `buttons.backgroundPrimary*`, `links.primary*` |
+| Primary (green) | Brand identity: primary actions, selected states, links, key highlights. Symbolizes growth, unity and the Saudi flag. | `SDGAColors.primary` (base 600 `#1B8354`) | `backgrounds.primary`, `texts.primary`, `buttons.backgroundPrimary*`, `links.primary*` |
 | Secondary: Gold | Accent for emphasis, prestige, exclusivity. Use sparingly. | `SDGAColors.secondaryGold` | `backgrounds.secondary*`, `texts.secondary*` |
 | Secondary: Lavender | Soft accent for contrast or elegance. Use judiciously. | `SDGAColors.tertiaryLavender` (base **500**) | `backgrounds.tertiary*`, `texts.tertiary*` |
 | Semantic: Error (red) | Errors, validation failures, destructive actions | `SDGAColors.red` | `texts.error`, `backgrounds.error/error50`, `borders.error`, `SDGAAlertType.error` |
@@ -39,10 +39,10 @@ Use this when choosing colours, type, spacing or elevation for app screens, when
 | Semantic: Info (blue) | Neutral information, tips, notices | `SDGAColors.blue` | `texts.info`, `backgrounds.info50`, `SDGAAlertType.info` |
 | Semantic: Success (green) | Completed actions, positive outcomes | `SDGAColors.green` | `texts.success`, `backgrounds.success50`, `SDGAAlertType.success` |
 
-Rules for semantic colours:
-- **Match the meaning exactly.** A critical failure is `error`, never `info`; an informational note is never red. Prefer `SDGAAlertType` / `SDGAWidgetColor` on alert, toast, card and icon widgets over picking colours by hand.
-- **Never use semantic colours for decoration**, e.g. a green card background just because it looks nice. Use primary/secondary for brand accents.
-- **Pair colour with another cue** (icon, text, shape). `SDGAInlineAlert`, `SDGANotificationToast` and `SDGAFeedbackIcon` already do this; keep their icons on.
+Rules for semantic colors:
+- **Match the meaning exactly.** A critical failure is `error`, never `info`; an informational note is never red. Prefer `SDGAAlertType` / `SDGAWidgetColor` on alert, toast, card and icon widgets over picking colors by hand.
+- **Never use semantic colors for decoration**, e.g. a green card background just because it looks nice. Use primary/secondary for brand accents.
+- **Pair color with another cue** (icon, text, shape). `SDGAInlineAlert`, `SDGANotificationToast` and `SDGAFeedbackIcon` already do this; keep their icons on.
 - Success green (`SDGAColors.green`, `#079455`) is **not** the brand green (`SDGAColors.primary`, `#1B8354`). Use `primary` for brand, `success` for status.
 
 ### 1.3 Gradients
@@ -51,7 +51,7 @@ The DGA palette includes gradients for hero and marketing backgrounds. The packa
 ### 1.4 Tokens over hex
 The DGA site says every palette value is a global token and every contextual use is an alias token. In this package: `SDGAColors.*` = global tokens (static, ignore dark mode); `SDGAColorScheme.of(context).*` = alias tokens (light/dark aware). App code should use alias tokens.
 
-## 2. Contrast and accessible colour pairs
+## 2. Contrast and accessible color pairs
 
 ### 2.1 Required ratios (WCAG 2.1, which the DGA targets at level AA)
 
@@ -77,7 +77,7 @@ The rule of thumb is too loose at the edges. Computed against this package's pal
 - neutral 600: 7.36 | 7.05 | 6.69 | 5.95 | 5.04. Safe on every light neutral.
 - neutral 700 (`texts.primaryParagraph`) and darker: ≥ 6.9:1 everywhere up to neutral 300.
 
-**White text on coloured fills.** `backgrounds.primary/secondary/tertiary/error/info/success/warning` are the 600 shade (lavender 500) in **both** light and dark modes:
+**White text on colored fills.** `backgrounds.primary/secondary/tertiary/error/info/success/warning` are the 600 shade (lavender 500) in **both** light and dark modes:
 
 | Fill (token) | White text | Verdict |
 |---|---|---|
@@ -91,16 +91,18 @@ The rule of thumb is too loose at the edges. Computed against this package's pal
 
 So white body text belongs on primary, tertiary, error and info fills. For a solid success or warning fill with small text, use the 700 shade (white on green 700 = 5.69, yellow 700 = 5.43) or use dark text. Gold needs dark text at every shade up to 700.
 
-**Coloured text on light surfaces.** `texts.error/info/success/warning` are shade 700 in light mode: all ≥ 5.4:1 on white and ≥ 4.9:1 on neutral 100 ✓. `texts.primary` (green 600) is 4.75 on white but **4.32 on neutral 100**, so on grey surfaces use `SDGAColors.primary.shade700` for small text or keep the text on white/body. Don't use any colour's 500 shade as small text on white (green 500 = 2.76, yellow 500 = 2.35, blue 500 = 3.24).
+**Colored text on light surfaces.** `texts.error/info/success/warning` are shade 700 in light mode: all ≥ 5.4:1 on white and ≥ 4.9:1 on neutral 100 ✓. `texts.primary` (green 600) is 4.75 on white but **4.32 on neutral 100**, so on gray surfaces use `SDGAColors.primary.shade700` for small text or keep the text on white/body. Don't use any color's 500 shade as small text on white (green 500 = 2.76, yellow 500 = 2.35, blue 500 = 3.24).
 
-**Tinted status surfaces** (alerts, tags): 700 text on its own 50 background is 5.2–6.3:1, and 800 on 100 is 6.5–7.5:1. Both pass.
+**Tinted status surfaces** (alerts, tags): 700 text on its own 50 background is 5.2–6.3:1, and 800 on 100 is 6.5–7.5:1. Both pass. In dark mode the subtle tags are 300 text on a 900 tint (since 2.0.3), at least 5:1.
+
+**Text on a tappable card.** In light mode, hover and press darken an `SDGACard` (`backgrounds.cardHovered`, `cardPressed`): `texts.secondaryParagraph` and `texts.primary` go from 4.8 to 4.1 hovered and 3.6 pressed. That is brief, but where it matters use `texts.primaryParagraph` in the card.
 
 **Dark mode.** Light text tokens (`texts.*` shade 400, `texts.secondaryParagraph` = neutral 200) on `backgrounds.white` (neutral 950), `.body` (neutral 900) and `.card` (neutral 800) all pass. Avoid neutral 500 and lavender 500 as text in dark (≤ 3.9:1).
 
-When in doubt, compute it. In a widget test: `(a.computeLuminance() + 0.05) / (b.computeLuminance() + 0.05)` with the lighter colour first, and assert ≥ 4.5. Tools named by the DGA: WebAIM Contrast Checker, EightShapes Contrast Grid.
+When in doubt, compute it. In a widget test: `(a.computeLuminance() + 0.05) / (b.computeLuminance() + 0.05)` with the lighter color first, and assert ≥ 4.5. Tools named by the DGA: WebAIM Contrast Checker, EightShapes Contrast Grid.
 
-### 2.3 Don't rely on colour alone
-Errors need a message (`errorText` on `SDGAInputDecoration`), status needs an icon or label, links need an underline or icon besides the colour, and selected states need a check, indicator or weight change. This matters for colour-blind users and in high-contrast modes.
+### 2.3 Don't rely on color alone
+Errors need a message (`errorText` on `SDGAInputDecoration`), status needs an icon or label, links need an underline or icon besides the color, and selected states need a check, indicator or weight change. This matters for color-blind users and in high-contrast modes.
 
 ## 3. Typography
 
@@ -132,7 +134,7 @@ IBM Plex Sans Arabic in four weights: Regular 400, Medium 500, SemiBold 600, Bol
 - Respect the user's text scale. Don't clamp `MediaQuery.textScaler` to 1.0; test layouts at 200%.
 
 ### 3.4 The Saudi Font
-The DGA also documents the **Saudi Font** (Ministry of Culture; Regular and Bold). It is **reserved for national and seasonal occasions** (National Day, Founding Day), and **for main headings only**, never for paragraphs or long text. It is **not bundled** in this package and requires a licence from the Ministry of Culture. If a user wants it, add it to the app's own pubspec and apply it to display headings on the occasion screens only. Everything else stays IBM Plex Sans Arabic.
+The DGA also documents the **Saudi Font** (Ministry of Culture; Regular and Bold). It is **reserved for national and seasonal occasions** (National Day, Founding Day), and **for main headings only**, never for paragraphs or long text. It is **not bundled** in this package and requires a license from the Ministry of Culture. If a user wants it, add it to the app's own pubspec and apply it to display headings on the occasion screens only. Everything else stays IBM Plex Sans Arabic.
 
 ## 4. Layout, spacing and breakpoints
 
@@ -145,7 +147,7 @@ Practical defaults:
 - Between groups or sections: `spacing3XL`–`spacing4XL` (24–32)
 - Screen padding: see containers below
 
-Group related items with proximity and dividers (`SDGADivider`) or cards, not with colour alone. Use whitespace generously; the DGA calls it out as reducing cognitive load.
+Group related items with proximity and dividers (`SDGADivider`) or cards, not with color alone. Use whitespace generously; the DGA calls it out as reducing cognitive load.
 
 ### 4.2 Containers and widths
 
@@ -153,10 +155,10 @@ Group related items with proximity and dividers (`SDGADivider`) or cards, not wi
 |---|---|---|
 | container-padding-mobile | 16 | `EdgeInsetsDirectional.symmetric(horizontal: SDGANumbers.spacingXL)` |
 | container-padding-desktop | 32 | `SDGANumbers.spacing4XL` |
-| container-max-width-desktop | 1280 | `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1280))`, centred |
+| container-max-width-desktop | 1280 | `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1280))`, centered |
 | paragraph-max-width | 720 | max width for running text |
 
-`SDGAPageBody` applies both: the side padding by breakpoint (`SDGAPageBody.horizontalPadding(context)`) and the content centred at `compactWidth` 480, `formWidth` 720 or `wideWidth` 1280 ([actions-and-display.md §30](actions-and-display.md#30-sdgapagebody-and-sdgapageheading)).
+`SDGAPageBody` applies both: the side padding by breakpoint (`SDGAPageBody.horizontalPadding(context)`) and the content centered at `compactWidth` 480, `formWidth` 720 or `wideWidth` 1280 ([actions-and-display.md §30](actions-and-display.md#30-sdgapagebody-and-sdgapageheading)).
 
 The DGA width scale for panels, dialogs and sheets (px): xxs 320, xs 384, sm 480, md 560, lg 640, xl 768, 2xl 1024, 3xl 1280, 4xl 1440, 5xl 1600, 6xl 1920. Useful as `maxWidth` for dialogs on tablets (e.g. 480 or 560) so they don't stretch edge to edge.
 
@@ -181,14 +183,14 @@ Use `MediaQuery.sizeOf` (rebuilds only on size changes), or `LayoutBuilder` when
 
 ### 4.4 Alignment
 - Align elements to a shared edge. In RTL the start edge is the right; use `AlignmentDirectional`, `EdgeInsetsDirectional`, `CrossAxisAlignment.start`.
-- Mixed media and text: centre the object (image, illustration, featured icon) and start-align the text.
-- Use centred alignment deliberately to draw attention to one focal point, such as empty states, success screens and splash.
+- Mixed media and text: center the object (image, illustration, featured icon) and start-align the text.
+- Use centered alignment deliberately to draw attention to one focal point, such as empty states, success screens and splash.
 - Visual order must equal reading/focus order. Don't reorder with `Stack`/`Positioned` in ways that break traversal; use `FocusTraversalGroup`/`OrdinalSortKey` if you must.
 
 ### 4.5 Touch targets
 WCAG (as quoted by the DGA) asks for interactive targets of at least **44 × 44**. In this package only `SDGAWidgetSize.large` buttons (min 44) meet that; `medium` is 40, `small` 32, and icon buttons are 24 (small) and 32 (medium). On touch screens:
 - Prefer `size: SDGAWidgetSize.large` (the default) for primary actions.
-- If a compact control is needed (dense toolbars, table rows), keep at least `spacingMD` between neighbouring targets. Wrapping a small button in a larger `SizedBox` does **not** enlarge its hit area; the button only reacts inside its own constraints. When space allows, use the `large` size instead.
+- If a compact control is needed (dense toolbars, table rows), keep at least `spacingMD` between neighboring targets. Wrapping a small button in a larger `SizedBox` does **not** enlarge its hit area; the button only reacts inside its own constraints. When space allows, use the `large` size instead.
 - Check with Flutter's built-in guideline in widget tests: `await expectLater(tester, meetsGuideline(androidTapTargetGuideline));` (48 × 48) or `iOSTapTargetGuideline` (44 × 44), and `meetsGuideline(textContrastGuideline)` for contrast.
 
 ## 5. Iconography
@@ -208,7 +210,7 @@ WCAG (as quoted by the DGA) asks for interactive targets of at least **44 × 44*
   - Rating stars → `SDGARatingBar`
   - Help icon → paired with `SDGATooltip`
 
-  National flags, social, payment and integration logos are brand assets, not glyphs. Use the official artwork and never recolour it.
+  National flags, social, payment and integration logos are brand assets, not glyphs. Use the official artwork and never recolor it.
 - **Meaning:** use an icon only for its established meaning (a trash can deletes; it doesn't "clear filters"). If the meaning isn't obvious, add a text label.
 - **Accessibility:**
   - Icons that carry meaning on their own (icon-only buttons) need a label: `SDGAButton.icon(..., tooltip: 'حذف')`, or `Semantics(label: …)` / `Icon(semanticLabel: …)` for a standalone icon.
@@ -220,17 +222,17 @@ WCAG (as quoted by the DGA) asks for interactive targets of at least **44 × 44*
 
 - **Purpose:** elevation shows hierarchy and distance from the surface. Use it to lift what is temporarily above the page (menus, dropdowns, dialogs, sheets, toasts) or to separate a card from a busy background.
 - **Be subtle.** Prefer light shadows and small heights. Many stacked shadows or very large ones overwhelm the interface. On a plain `backgrounds.body`, a card often needs only a border (`borders.neutralSecondary`) or `shadowXS`/`shadowSmall`.
-- **Scale** (`SDGAShadows`, colour `#101828` at low opacity): `shadowXS` → `shadowSmall` → `shadowMedium` → `shadowLarge` → `shadowXL` → `shadow2XL` → `shadow3XL`, plus `shadowDrawer`. Rough mapping: XS/Small = cards and hovered rows; Medium = dropdowns, menus, popovers; Large/XL = floating panels, toasts; 2XL/3XL = dialogs and bottom sheets (the package's modal uses `shadow3XL`). Don't use `BoxShadow`s with other values; the DGA defines exactly these.
-- **Shadows aren't theme-aware.** They are nearly invisible on dark surfaces. In dark mode, separate layers with surface colour (`backgrounds.card` vs `.body`) and borders rather than heavier shadows.
+- **Scale** (`SDGAShadows`, color `#101828` at low opacity): `shadowXS` → `shadowSmall` → `shadowMedium` → `shadowLarge` → `shadowXL` → `shadow2XL` → `shadow3XL`, plus `shadowDrawer`. Rough mapping: XS/Small = cards and hovered rows; Medium = dropdowns, menus, popovers; Large/XL = floating panels, toasts; 2XL/3XL = dialogs and bottom sheets (the package's modal uses `shadow3XL`). Don't use `BoxShadow`s with other values; the DGA defines exactly these.
+- **Shadows aren't theme-aware.** They are nearly invisible on dark surfaces. In dark mode, separate layers with surface color (`backgrounds.card` vs `.body`) and borders rather than heavier shadows.
 - **Backdrop blur:** DGA blur levels are 8, 16, 24 and 40 (`ImageFilter.blur(sigmaX: …)` in a `BackdropFilter`). Use blur to push a background back behind a foreground layer, but check that text over or near it stays readable. `SDGADrawer` already applies its own blur. Blur is expensive on low-end devices; don't animate it on long lists.
-- **Accessibility:** depth alone isn't a reliable cue. Give elevated or interactive surfaces a border or outline as well, and signal hover/focus/pressed with colour or an outline change, not only a shadow change. Text on elevated surfaces still needs 4.5:1.
+- **Accessibility:** depth alone isn't a reliable cue. Give elevated or interactive surfaces a border or outline as well, and signal hover/focus/pressed with color or an outline change, not only a shadow change. Text on elevated surfaces still needs 4.5:1.
 
 ## 7. Accessibility checklist for Flutter
 
 The DGA foundations' accessibility rules, in Flutter terms:
 
 - [ ] Text contrast ≥ 4.5:1 (≥ 3:1 for large text); meaningful icons, input borders and focus indicators ≥ 3:1 (§2).
-- [ ] Information never conveyed by colour alone: errors have text, statuses have icons or labels (§2.3).
+- [ ] Information never conveyed by color alone: errors have text, statuses have icons or labels (§2.3).
 - [ ] Body text 14–16 px or larger with line height ≥ 1.5; layouts survive 200% text scale (§3.3).
 - [ ] Touch targets ≥ 44 × 44 with spacing between them (§4.5).
 - [ ] Reading order = visual order = focus order; works with TalkBack/VoiceOver and keyboard (§4.4).

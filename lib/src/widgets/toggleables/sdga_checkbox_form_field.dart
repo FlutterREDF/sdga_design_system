@@ -5,7 +5,7 @@ import '../inputs/sdga_form_field_error_semantics.dart';
 
 /// A [FormField] that contains a [SDGACheckbox.layout].
 ///
-/// This is a convenience widget that wraps a labelled [SDGACheckbox] in a
+/// This is a convenience widget that wraps a labeled [SDGACheckbox] in a
 /// [FormField], so a checkbox, such as an "I accept the terms and
 /// conditions" checkbox that must be checked, joins the validation of a
 /// [Form]. Its value is whether the checkbox is checked.

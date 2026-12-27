@@ -84,7 +84,7 @@ void main() {
           )
           .map((box) => box.decoration)
           .whereType<BoxDecoration>();
-      // The alert's own box: the one with the coloured start border.
+      // The alert's own box: the one with the colored start border.
       final BoxDecoration alert = decorations.firstWhere(
         (d) => d.border is SDGADoubleBorder,
       );

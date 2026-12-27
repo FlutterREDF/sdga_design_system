@@ -297,7 +297,7 @@ void main() {
     });
 
     // macOS trackpads and the Magic Mouse send pan-zoom gestures, which only
-    // scroll when the scroll behaviour's drag devices include the trackpad.
+    // scroll when the scroll behavior's drag devices include the trackpad.
     testWidgets('a trackpad', (tester) async {
       setViewport(tester, kViewports['desktop']!);
       await pumpApp(tester);

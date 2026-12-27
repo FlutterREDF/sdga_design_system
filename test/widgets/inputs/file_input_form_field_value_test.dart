@@ -304,7 +304,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(buttons.at(2));
       await tester.pumpAndSettle();
-      // A file without a mode keeps the 1.5.0 behaviour: onReuploadFile.
+      // A file without a mode keeps the 1.5.0 behavior: onReuploadFile.
       expect(reuploaded, [retry, none]);
       expect(picks, 1);
     });

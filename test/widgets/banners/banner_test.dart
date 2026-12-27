@@ -434,7 +434,7 @@ void main() {
           );
           final Color fill = action.backgroundColor!.resolve({})!;
           final Color label = action.textColor!.resolve({})!;
-          // The dark banner tints are translucent, over the page colour.
+          // The dark banner tints are translucent, over the page color.
           final Color banner = Color.alphaBlend(
             type.color.getLightColor(colors),
             colors.backgrounds.white,
