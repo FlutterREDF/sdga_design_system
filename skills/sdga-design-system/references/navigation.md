@@ -102,7 +102,7 @@ SDGAScaffold(
 **Gotchas**
 - `SDGAAppBar.main` never shows a drawer or back button. On a root page that has a drawer, either use the default constructor or pass your own button, as shown in §10.
 - If `title` is null and `subtitle` is set, the subtitle is promoted to the title and styled as one.
-- `bottom` must be a `PreferredSizeWidget`. `SDGATabBar` qualifies, with preferred heights 36, 44 and 52 for small, medium and large.
+- `bottom` must be a `PreferredSizeWidget`. `SDGATabBar` qualifies, with preferred heights 36, 44 and 52 for small, medium and large (taller at very large text sizes: `SDGAScaffold` makes room for that, §6).
 - If `systemOverlayStyle` is null, `AppBarTheme.systemOverlayStyle` is used; otherwise the status-bar color and icon brightness are derived from the effective `backgroundColor`, so a dark bar gets light icons automatically.
 - Title and subtitle text scaling is clamped to 1.34.
 - There is no sliver app bar. Icon actions use `SDGAAppBarAction.icon(icon: ...)`.
@@ -135,6 +135,7 @@ SDGAAppBarAction.icon(
 )
 ```
 - `onPressed: null` shows the action disabled.
+- The `tooltip` is the button's screen-reader name, with or without a badge (since 2.0.3): don't add a `Semantics` label or a `MergeSemantics` around the action.
 - `tooltip` wraps the button in `SDGATooltip(inverted: true, semanticMessage: tooltip, body: Text(tooltip))`. The default trigger is a **long press**, and the tooltip also shows on mouse hover.
 - Use it in `SDGAAppBar.leading` and `actions`, or anywhere you want the same look.
 
@@ -178,7 +179,7 @@ const SDGADrawerHeader({
 ```
 The header adds the status-bar inset (`viewPadding.top`) to its own top padding.
 
-### SDGADrawerItem (link, expandable, divider)
+### SDGADrawerItem (link, expandable, divider, title)
 ```dart
 const SDGADrawerItem({
   Key? key, Widget? leading, required String label, Widget? trailing,
@@ -191,6 +192,7 @@ const SDGADrawerItem.expandable({
   bool enabled = true, required List<SDGADrawerSubItem> items,
 })
 const SDGADrawerItem.divider({Key? key})
+const SDGADrawerItem.title({Key? key, required String label})   // since 2.0.3: small heading above a few links
 ```
 
 ### SDGADrawerSubItem
@@ -243,7 +245,7 @@ SDGADrawer(
 - DGA "Link" item → `SDGADrawerItem` (goes straight to a page); DGA "Parent (link with dropdown)" → `SDGADrawerItem.expandable` with `SDGADrawerSubItem` children. A parent only groups its children and is not itself a destination, so don't give it its own page.
 - Mark the current page with `selected: true` on exactly one item or sub-item (DGA checklist #44). Close the drawer after a selection, as described in the gotchas.
 - Disable a destination that is temporarily unavailable (`onTap: null` on a link, `enabled: false` on an expandable) rather than removing it, so the menu keeps its shape.
-- Group and label (DGA checklist #49): put related pages under one expandable parent, separate unrelated groups with `SDGADrawerItem.divider()`, and keep labels short and specific; a `leading` icon helps users recognize the section. Keep nesting to one level, which is all the package supports.
+- Group and label (DGA checklist #49): put related pages under one expandable parent, or list them under an `SDGADrawerItem.title(label: ...)` (since 2.0.3; announced as a heading) when they should always show; separate unrelated groups with `SDGADrawerItem.divider()` (before the next title), and keep labels short and specific; a `leading` icon helps users recognize the section. Keep nesting to one level, which is all the package supports.
 - Use `trailing` for a status or count (for example `SDGATag.status`); for an item that opens an external site, use the external-link icon as `trailing` (DGA checklist #29).
 - Focus: items are reachable with Tab and show a focus ring. The DGA also asks for arrow-key movement, moving focus into a sub-menu when it opens and an "expanded/collapsed" state announced to screen readers; these are not exposed by the package.
 - Keep `onColor` and `overlay` backgrounds readable: don't put extra colored content inside the drawer that breaks text contrast ([design-guidelines.md §2](design-guidelines.md#2-contrast-and-accessible-color-pairs)).
@@ -332,6 +334,7 @@ class _S extends State<W> with SingleTickerProviderStateMixin {
 - **`controller.length` must equal `tabs.length`.** A mismatch is reported in debug right after build (the same check and message as Material's `TabBar`); in release it is unchecked. When tabs are added conditionally, create a new controller.
 - A null `controller` uses the enclosing `DefaultTabController`; with neither, it throws "No TabController for SDGATabBar" in debug.
 - A horizontal bar takes `constraints.biggest` as its width, so it needs a **bounded width**. Inside a `Row`, wrap it in `Expanded`; never put it in a horizontal scroll view.
+- **Large text** (since 2.0.3): the labels aren't cut. The bar grows past its `preferredSize` when the text needs it, and `SDGAScaffold` gives the app bar the extra height. In a plain `Scaffold` or a `SliverAppBar`, reserve it yourself: `bottom: PreferredSize(preferredSize: Size.fromHeight(tabBar.preferredHeightFor(context)), child: tabBar)`; without it the bar keeps its height and the labels shrink to fit. Don't clamp the text scale around the bar.
 - `preferredSize` is the same for vertical bars. Only use a horizontal bar as `SDGAAppBar.bottom`.
 
 #### DGA usage

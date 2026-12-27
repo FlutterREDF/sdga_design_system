@@ -112,6 +112,7 @@ class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
           ),
         ),
         const SDGADrawerItem.divider(),
+        SDGADrawerItem.title(label: l10n.drawerAccount),
         SDGADrawerItem(
           label: l10n.settings,
           leading: _showIcons ? const Icon(SDGAIconsStroke.settings01) : null,

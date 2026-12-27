@@ -1,16 +1,65 @@
+## 2.0.3
+List groups for settings screens and pickers, clearer colors on cards, and accessibility fixes. Existing code compiles as it is, but some sizes and colors change: check your screens and golden files against "Visual changes".
+
+#### New
+* **`SDGAListGroup`**: list tiles in a card, edge to edge, with dividers and an optional `title`. Use it instead of tiles in an `SDGACard`, whose padding left an empty band around them.
+  * `SDGAListGroup(children:)` is for settings and other short lists.
+  * `SDGAListGroup.builder` is for long pickers: it scrolls inside its card and builds only the rows on screen. It is as tall as its rows, up to `maxHeight` or the height its parent gives it. In a dialog, pass `maxHeight`.
+  * `SDGAListGroup.sliver` is for long lists that scroll with the page, in an `SDGAPageBody.slivers` or a `CustomScrollView`.
+* **`SDGAPageBody.slivers`** takes `actions` and `actionsHeader`, like the default constructor. Use them instead of a `SliverFillRemaining` among the slivers, which put the actions on the home indicator.
+* **`SDGADrawerItem.title`**: a small title above the links that belong together, announced as a heading.
+* **`SDGALtrText.join`**: short facts on one line, "Sara Ahmed · 10:30 · ملغاة". Each part keeps its own direction, so a Latin name in an Arabic line doesn't pull the time to its other side.
+* **`copyWith`** on `SDGAColorScheme` and each of its groups, to change single colors: `applySDGATheme(colorScheme: colors.copyWith(tags: colors.tags.copyWith(...)))`.
+* **`SDGATabBar.preferredHeightFor(context)`**: the height the bar needs at the current text size (see "Fixes").
+* New colors `backgrounds.cardHovered` and `cardPressed`, and `SDGALocalizations.tabBarMoreTabsLabel`, with an English default for subclasses.
+
+#### Visual changes
+The colors differ from DGA's Figma on purpose, for contrast.
+* **List tiles** have 8 of space above and below the text. A tile with a subtitle is 60 high instead of 44; a one-line tile stays 44, unless its text wraps or its leading or trailing widget is taller than 32. The checkbox, radio and switch tiles follow.
+* **Tappable cards**: hover and press can be seen. In dark mode a pressed card had the color of a resting one.
+* **Neutral tags** can be seen on a card: Neutral 200 instead of 50 in light mode, and 700 instead of 800 in dark mode (`tags.backgroundNeutralLight`, `borderNeutralLight`).
+* **Status tags in dark mode** are light text on a dark tint (shade 300 on 900) instead of the light mode tags, which glared. If you use `tags.text*` or `tags.icon*` on a light surface of your own, check it in dark mode.
+* **Sliders, progress bars and spinners in dark mode**: the track can be seen on a card, and the fill is lighter to stand out from it.
+  * The track, `backgrounds.neutral100`, is Neutral 700 instead of 800. The sweep skeleton and neutral feedback icons use it too.
+  * The brand fill is Primary 400 instead of 600, the neutral fill (`progressBars.fillNeutral`) Neutral 400 instead of 500, and the success and error fills of `SDGAProgressBar` are shade 400.
+* **`SDGALink`** has at least 4.5:1 in every state of the brand and neutral styles, on the page and on cards. The `iconPrimary*` and `iconNeutral*` colors match.
+  * Brand, light mode: hovered is Primary 700 and pressed 900, darker instead of lighter.
+  * Brand, dark mode: Primary 400, hovered 300, pressed and visited 200.
+  * Neutral: hovered and pressed are Neutral 600 and 500 in light mode, 300 and 400 in dark mode.
+* **`SDGADrawer`**: the selected row's label and icon are Primary 700 in light mode, 5.3:1 instead of 3.8:1.
+
+#### Fixes
+* **`SDGANavigationBar`** no longer draws a small green dot on some tabs that aren't selected.
+* **`SDGATabBar`** at large text sizes no longer cuts its labels. The bar grows where there is room, and the labels shrink to fit where there isn't. `SDGAScaffold` makes the room when the bar is the `bottom` of its `SDGAAppBar`. In a plain `Scaffold` or a `SliverAppBar`, reserve it with a `PreferredSize` of `preferredHeightFor(context)` around the bar.
+* **The "…" button of `SDGATabBar`** has a name and a tooltip, "More tabs" / "المزيد من التبويبات". It works as soon as a resize shows it, and screen readers no longer find it while every tab fits.
+* **`SDGAAppBarAction`** with a `tooltip` is always read as one button with that name ("Search, button"), including the back, close and menu buttons of `SDGAAppBar`.
+* **`SDGABadge`**: the circle around a single digit grows with the text instead of cutting it. On an icon button and in `SDGANavigationBar`, its text grows up to 1.34 times, so it doesn't hide the icon.
+
 ## 2.0.2
 New options; nothing changes for existing code.
-* **Number fields**: `max` (and `min`) change a typed value when the field loses focus, so 2,000 against `max: 1500` becomes 1,500 without a message. New `clampOnBlur` on `SDGANumberInput` and `SDGANumberFormField` (and their `.amount` constructors): set it to false when the limit is a rule the user should be told about (such as "not more than the amount owed"), so the value stays as typed and the `validator` explains it. The buttons and arrow keys still stop at the bounds. The skill has an example.
-* **`SDGASaudiMobileFormatter.display`**: a mobile number as the field shows it, `+966 50 123 4567` (the text as it is when it isn't a valid mobile), for review steps and profile rows. Show it in `SDGALtrText`.
-* **`SDGADateFormat.long`**: a date with the month as a word, `17 December 2026` / `17 ديسمبر 2026`, with `withWeekday` for `الخميس، 17 ديسمبر 2026`. A `HijriDateTime` gives `11 رجب 1448 هـ`. Western digits unless `useArabicNumerals`, and no intl locale data needed.
+
+#### New
+* **`clampOnBlur`** on `SDGANumberInput` and `SDGANumberFormField` (and their `.amount` constructors). By default `max` and `min` change a typed value when the field loses focus: 2,000 against `max: 1500` becomes 1,500 without a message. Set it to false when the limit is a rule the user should be told about (such as "not more than the amount owed"): the value stays as typed and the `validator` explains it. The buttons and arrow keys still stop at the bounds.
+* **`SDGASaudiMobileFormatter.display`**: a mobile number as the field shows it, `+966 50 123 4567`, for review steps and profile rows. Text that isn't a valid mobile stays as it is. Show it in `SDGALtrText`.
+* **`SDGADateFormat.long`**: a date with the month as a word, `17 December 2026` / `17 ديسمبر 2026`.
+  * `withWeekday` gives `الخميس، 17 ديسمبر 2026`, and a `HijriDateTime` gives `11 رجب 1448 هـ`.
+  * It uses Western digits unless `useArabicNumerals`, and needs no intl locale data.
 * **`SDGAFilterSection.dateFromTo`**: a "from" and a "to" date field, either of which may be empty, for a date range with an open end. Each picker stops at the other date.
 * **`SDGAFilterBar.resultRange`**: "Showing 1–20 of 120" / "عرض 1–20 من 120" for numbered pages, a live region like `resultCount`. New `SDGALocalizations.filterResultRangeLabel`, with an English default for subclasses.
-* **Example**: demos of `clampOnBlur` (number input page), `dateFromTo` with one chip per end, and `resultRange` with an `SDGAPagination` (filtration page), and `SDGASaudiMobileFormatter.display` and `SDGADateFormat.long` rows (description list page).
-* **Pagination**: the docs say the default `medium` size (32 px) is below the 44 px touch target, and to pass `size: SDGAWidgetSize.large` on phones and tablets. The default stays `medium`.
+
+#### Docs and example
+* **Skill**: an example of `clampOnBlur`.
+* **Example**: demos of all the new options, on the number input, filtration and description list pages.
 
 ## 2.0.1
 Docs only: no API or behavior change.
-* **Skill**: `SDGAStepper` and `SDGARadialStepper` announce the step themselves, so the multi-step application pattern no longer adds a live region of its own (it made screen readers read each step twice); a visible "Step 2 of 3" line is still fine without one. New rule that an alert or toast `icon` is a plain `Icon` or left out (an `SDGAFeedbackIcon`/`SDGAFeaturedIcon` asserts at run time). `SDGAPageBody.actionsHeader` is in the signature. The `decoration:` rule names the inputs it covers. Dropdown menu rows are 36 tall (the DGA menu item), with `wrapMenuItems` for long labels. Result screens in a mini-app close back to the host. The modal and banner close buttons are documented as labeled "Close"/"إغلاق".
+* **Skill**:
+  * `SDGAStepper` and `SDGARadialStepper` announce the step themselves, so the multi-step application pattern no longer adds a live region of its own, which made screen readers read each step twice. A visible "Step 2 of 3" line is still fine without one.
+  * New rule: an alert or toast `icon` is a plain `Icon` or left out. An `SDGAFeedbackIcon` or `SDGAFeaturedIcon` asserts at run time.
+  * `SDGAPageBody.actionsHeader` is in the signature, and the `decoration:` rule names the inputs it covers.
+  * Dropdown menu rows are 36 tall (the DGA menu item), with `wrapMenuItems` for long labels.
+  * Result screens in a mini-app close back to the host.
+  * The modal and banner close buttons are documented as labeled "Close"/"إغلاق".
 * **Migration scanner**: also flags a live "Step 2 of 3" line next to an `SDGAStepper`.
 * **Dartdoc**: examples use `SDGAIconsStroke` instead of `Icons.*` and the 1.x `SDGAIcons`.
 * **Example**: the application form no longer announces each step twice from 600 wide.

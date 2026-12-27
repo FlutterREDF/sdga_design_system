@@ -3083,6 +3083,12 @@ abstract class AppLocalizations {
   /// **'Verified'**
   String get drawerVerified;
 
+  /// No description provided for @drawerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and help'**
+  String get drawerAccount;
+
   /// No description provided for @drawerPassports.
   ///
   /// In en, this message translates to:
@@ -3910,6 +3916,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checkbox'**
   String get listTypeCheckbox;
+
+  /// No description provided for @listTypeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group in a card'**
+  String get listTypeGroup;
+
+  /// No description provided for @listTypeLongGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Long list in a card'**
+  String get listTypeLongGroup;
+
+  /// No description provided for @listGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get listGroupTitle;
 
   /// No description provided for @listShowDescription.
   ///

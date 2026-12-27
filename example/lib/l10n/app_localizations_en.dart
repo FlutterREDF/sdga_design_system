@@ -1619,6 +1619,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerVerified => 'Verified';
 
   @override
+  String get drawerAccount => 'Account and help';
+
+  @override
   String get drawerPassports => 'Passports';
 
   @override
@@ -2064,6 +2067,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listTypeCheckbox => 'Checkbox';
+
+  @override
+  String get listTypeGroup => 'Group in a card';
+
+  @override
+  String get listTypeLongGroup => 'Long list in a card';
+
+  @override
+  String get listGroupTitle => 'Preferences';
 
   @override
   String get listShowDescription => 'Description';

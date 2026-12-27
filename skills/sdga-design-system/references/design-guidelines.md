@@ -93,7 +93,9 @@ So white body text belongs on primary, tertiary, error and info fills. For a sol
 
 **Colored text on light surfaces.** `texts.error/info/success/warning` are shade 700 in light mode: all ≥ 5.4:1 on white and ≥ 4.9:1 on neutral 100 ✓. `texts.primary` (green 600) is 4.75 on white but **4.32 on neutral 100**, so on gray surfaces use `SDGAColors.primary.shade700` for small text or keep the text on white/body. Don't use any color's 500 shade as small text on white (green 500 = 2.76, yellow 500 = 2.35, blue 500 = 3.24).
 
-**Tinted status surfaces** (alerts, tags): 700 text on its own 50 background is 5.2–6.3:1, and 800 on 100 is 6.5–7.5:1. Both pass.
+**Tinted status surfaces** (alerts, tags): 700 text on its own 50 background is 5.2–6.3:1, and 800 on 100 is 6.5–7.5:1. Both pass. In dark mode the subtle tags are 300 text on a 900 tint (since 2.0.3), at least 5:1.
+
+**Text on a tappable card.** In light mode, hover and press darken an `SDGACard` (`backgrounds.cardHovered`, `cardPressed`): `texts.secondaryParagraph` and `texts.primary` go from 4.8 to 4.1 hovered and 3.6 pressed. That is brief, but where it matters use `texts.primaryParagraph` in the card.
 
 **Dark mode.** Light text tokens (`texts.*` shade 400, `texts.secondaryParagraph` = neutral 200) on `backgrounds.white` (neutral 950), `.body` (neutral 900) and `.card` (neutral 800) all pass. Avoid neutral 500 and lavender 500 as text in dark (≤ 3.9:1).
 

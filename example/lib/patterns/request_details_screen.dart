@@ -159,23 +159,27 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
             ),
           ),
           const SizedBox(height: SDGANumbers.spacing4XL),
-          SDGASectionHeading(title: Text(l10n.patternAttachments)),
-          for (final (name, size) in [
-            ('national-id.pdf', l10n.patternFileSizeKB('240')),
-            ('site-plan.pdf', l10n.patternFileSizeMB('1.2')),
-          ])
-            SDGAListTile(
-              leading: const Icon(SDGAIconsStroke.pdf01),
-              title: Text(name),
-              subtitle: Text(size),
-              trailing: SDGAButton.icon(
-                style: SDGAButtonStyle.transparent,
-                size: SDGAWidgetSize.medium,
-                tooltip: l10n.patternDownloadFile(name),
-                icon: const Icon(SDGAIconsStroke.download01),
-                onPressed: _download,
-              ),
-            ),
+          SDGAListGroup(
+            title: Text(l10n.patternAttachments),
+            children: [
+              for (final (name, size) in [
+                ('national-id.pdf', l10n.patternFileSizeKB('240')),
+                ('site-plan.pdf', l10n.patternFileSizeMB('1.2')),
+              ])
+                SDGAListTile(
+                  leading: const Icon(SDGAIconsStroke.pdf01),
+                  title: Text(name),
+                  subtitle: Text(size),
+                  trailing: SDGAButton.icon(
+                    style: SDGAButtonStyle.transparent,
+                    size: SDGAWidgetSize.medium,
+                    tooltip: l10n.patternDownloadFile(name),
+                    icon: const Icon(SDGAIconsStroke.download01),
+                    onPressed: _download,
+                  ),
+                ),
+            ],
+          ),
           if (_status.isOpen) ...[
             const SizedBox(height: SDGANumbers.spacing4XL),
             const SDGADivider(),

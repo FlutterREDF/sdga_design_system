@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-enum _ListType { tile, switchTile, radioTile, checkboxTile }
+enum _ListType { tile, switchTile, radioTile, checkboxTile, group, longGroup }
 
 class ListPage extends BaseComponentsPage {
   const ListPage({super.key});
@@ -66,10 +66,61 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
             ? null
             : (value) => setState(() => _selected = value),
       ),
+      _ListType.group => _buildGroup(),
+      _ListType.longGroup => _buildLongGroup(),
     };
     return Padding(
       padding: const EdgeInsets.all(SDGANumbers.spacingLG),
       child: child,
+    );
+  }
+
+  Widget _buildGroup() {
+    return SDGAListGroup(
+      title: Text(l10n.listGroupTitle),
+      children: [
+        SDGAListTile(
+          title: Text(l10n.listTileTitle),
+          focusNode: focusNode,
+          enabled: !_disabled,
+          onTap: () {},
+          subtitle: _showDescription ? Text(l10n.listTileSubtitle) : null,
+          leading: _leadingIcon
+              ? const Icon(SDGAIconsStroke.userAccount)
+              : null,
+          trailing: _trailingIcon
+              ? const Icon(SDGAIconsStroke.arrowRight01)
+              : null,
+        ),
+        SDGASwitchListTile(
+          title: Text(l10n.listSwitchTitle),
+          value: _selected,
+          subtitle: _showDescription ? Text(l10n.listSwitchSubtitle) : null,
+          leading: _leadingIcon ? const Icon(SDGAIconsStroke.mail01) : null,
+          onChanged: _disabled
+              ? null
+              : (value) => setState(() => _selected = value),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLongGroup() {
+    // Scrolls inside its card and builds only the rows on screen.
+    return SDGAListGroup.builder(
+      maxHeight: 320,
+      itemCount: 300,
+      itemBuilder: (context, index) => SDGAListTile(
+        title: Text(l10n.dropdownOption(index + 1)),
+        focusNode: index == 0 ? focusNode : null,
+        enabled: !_disabled,
+        onTap: () {},
+        subtitle: _showDescription ? Text(l10n.listTileSubtitle) : null,
+        leading: _leadingIcon ? const Icon(SDGAIconsStroke.userAccount) : null,
+        trailing: _trailingIcon
+            ? const Icon(SDGAIconsStroke.arrowRight01)
+            : null,
+      ),
     );
   }
 
@@ -136,9 +187,11 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
         (v) => _showDescription = v,
       ),
       _switch(l10n.propLeadingIcon, _leadingIcon, (v) => _leadingIcon = v),
-      if (_type == _ListType.tile)
+      if (_type == _ListType.tile ||
+          _type == _ListType.group ||
+          _type == _ListType.longGroup)
         _switch(l10n.propTrailingIcon, _trailingIcon, (v) => _trailingIcon = v),
-      if (_type == _ListType.switchTile)
+      if (_type == _ListType.switchTile || _type == _ListType.group)
         _switch(l10n.propSelected, _selected, (v) => _selected = v),
       if (_type == _ListType.radioTile)
         _switch(
@@ -169,6 +222,8 @@ class _ListPageState extends BaseComponentsPageState<ListPage> {
     _ListType.switchTile => l10n.listTypeSwitch,
     _ListType.radioTile => l10n.listTypeRadio,
     _ListType.checkboxTile => l10n.listTypeCheckbox,
+    _ListType.group => l10n.listTypeGroup,
+    _ListType.longGroup => l10n.listTypeLongGroup,
   };
 
   String _styleLabel(SDGAToggleableStyle style) => switch (style) {

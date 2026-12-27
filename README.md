@@ -93,7 +93,7 @@ The design system provides a vast range of widgets, prefixed with SDGA. These in
 -  **Forms**: `SDGACheckbox`, `SDGARadio`, `SDGASwitch`, `SDGAFileInput`, `SDGATextField`, `SDGATextFormField`, `SDGANumberInput`, `SDGANumberFormField`, `SDGAOtpInput`, `SDGAOtpFormField`, `SDGAOtpResend`, `SDGASaudiMobileFormField`, `SDGASaudiIbanFormField`, `SDGARiyalAffix`, `SDGADropdownInput`, `SDGADropdownFormField`, `SDGAMultiselectDropdownFormField`, `SDGACheckboxFormField`, `SDGACheckboxGroupFormField`, `SDGARadioGroupFormField`, `SDGAFileInputFormField`, `SDGAWesternDigitsFormatter`, `SDGAAutocomplete`, `SDGASlider`, `SDGARangeSlider`, `SDGAFilterPanel`, `SDGAFilterSection`, `SDGAFilterBar`, `SDGAFilterButton`.
 -  **Navigation**: `SDGADrawer`, `SDGAMenu`, `SDGAPagination`, `SDGATabBar`, `SDGAAppBar`, `SDGANavigationBar`, `SDGAStepper`, `SDGARadialStepper`.
 -  **Loading Indicators**: `SDGASpinner`, `SDGAProgressBar`, `SDGACircularProgressBar`, `SDGASkeleton`, `SDGASkeletonBox`, `SDGASkeletonCircle`, `SDGASkeletonLine`.
--  **Layout**: `SDGAScaffold`, `SDGAPageBody`, `SDGAPageWidth`, `SDGAPageHeading`, `SDGASectionHeading`, `SDGABottomActionBar`, `SDGAPlaceholder`.
+-  **Layout**: `SDGAScaffold`, `SDGAPageBody`, `SDGAPageWidth`, `SDGAPageHeading`, `SDGASectionHeading`, `SDGAListGroup`, `SDGABottomActionBar`, `SDGAPlaceholder`.
 -  **Other Elements**: `SDGATag`, `SDGABadge`, `SDGABanner` (the DGA "Notification").
 
 ### Utilities

@@ -23,7 +23,7 @@ import 'package:sdga_icons/sdga_icons.dart'; // SDGAIconsStroke, SDGAIconsSolid 
 12. [SDGARadio](#12-sdgaradio)
 13. [SDGASwitch](#13-sdgaswitch)
 14. [SDGAToggleableLayout](#14-sdgatoggleablelayout)
-15. [List tiles: SDGAListTile, SDGACheckboxListTile, SDGARadioListTile, SDGASwitchListTile](#15-list-tiles)
+15. [List tiles: SDGAListTile, SDGACheckboxListTile, SDGARadioListTile, SDGASwitchListTile, SDGAListGroup](#15-list-tiles)
 16. [SDGAInputDecorator (advanced)](#16-sdgainputdecorator-advanced)
 17. [Recipe: a validated form](#17-recipe-a-validated-form)
 18. [SDGASlider and SDGARangeSlider](#18-sdgaslider-and-sdgarangeslider)
@@ -1012,11 +1012,87 @@ SDGASwitchListTile(
 )
 ```
 
+**Tiles in a card: `SDGAListGroup`** (since 2.0.3). For a group of settings, attachments, or any short list of rows in a card:
+
+```dart
+const SDGAListGroup({Key? key, Widget? title,   // an SDGASectionHeading above the card
+  SDGACardEffect effect = SDGACardEffect.stroke, required List<Widget> children})
+```
+
+```dart
+SDGAListGroup(
+  title: const Text('التفضيلات'),
+  children: [
+    SDGASwitchListTile(title: const Text('الإشعارات'), value: _on,
+        onChanged: (v) => setState(() => _on = v)),
+    SDGAListTile(title: const Text('اللغة'), subtitle: const Text('العربية'),
+        trailing: const Icon(SDGAIconsStroke.arrowRight01), onTap: _chooseLanguage),
+  ],
+)
+```
+
+- It draws the card, the dividers and the corners. Don't put tiles in an `SDGACard` (its padding leaves an empty band around them), and don't add `SDGADivider`s or padding.
+- Each tile is a child of its own (spread lists with `...` or `for`), not a `Column` of tiles. Radio tiles: `RadioGroup<T>(…, child: SDGAListGroup(children: [...]))`.
+- A child that isn't a tile gets the full width without padding: give it `SDGANumbers.spacingXL` at the sides.
+- With no children it shows nothing, not even the title; show an `SDGAEmptyState.compact` instead if the user expects the section.
+- It builds all rows at once: for long lists use `.builder` or `.sliver` (below). Leave `spacing4XL` between two groups.
+- For a heading with an action or a description, leave `title` null and put an `SDGASectionHeading` before the group.
+
+Long lists (hundreds of agents, customers, cities): two constructors build only the rows on screen.
+
+| | `SDGAListGroup.builder` | `SDGAListGroup.sliver` |
+|---|---|---|
+| Scrolls | inside its card; the border and `title` stay in place | with the page, card and `title` included |
+| Height | limited by `maxHeight:` or the parent | none to set |
+| Goes in | any box: a sheet, a `Column`, a dialog (with `maxHeight:`; it asks for 400 wide, for another width wrap it in a `SizedBox(width:)`) | `SDGAPageBody.slivers`, `CustomScrollView` |
+| Use for | pickers in a sheet, under a search field | a page that is mostly the list |
+
+```dart
+const SDGAListGroup.builder({Key? key, Widget? title, SDGACardEffect effect = SDGACardEffect.stroke,
+  required int itemCount, required IndexedWidgetBuilder itemBuilder,
+  ChildIndexGetter? findItemIndexCallback, double? maxHeight, ScrollController? controller,
+  ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior,
+  String? restorationId})
+const SDGAListGroup.sliver({Key? key, Widget? title, SDGACardEffect effect = SDGACardEffect.stroke,
+  required int itemCount, required IndexedWidgetBuilder itemBuilder,
+  ChildIndexGetter? findItemIndexCallback})
+```
+
+```dart
+// A picker in an SDGAModal, under a search field.
+SDGAListGroup.builder(
+  maxHeight: 400,
+  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+  itemCount: agents.length,
+  itemBuilder: (context, i) => SDGAListTile(
+    title: Text(agents[i].name),
+    onTap: () => Navigator.pop(context, agents[i]),
+  ),
+)
+
+// A page.
+SDGAPageBody.slivers(
+  slivers: [
+    SDGAListGroup.sliver(
+      title: const Text('الموظفون'),
+      itemCount: agents.length,
+      itemBuilder: (context, i) => SDGAListTile(title: Text(agents[i].name), onTap: () => _open(agents[i])),
+    ),
+  ],
+)
+```
+
+- `.builder` without `maxHeight` needs a parent that limits its height (`Expanded`, `SizedBox`); in a `Column` or scroll view it throws an error that says so. It is as tall as its rows up to the limit (title included), so two search results give a short card.
+- Don't put a `.builder` in a page that scrolls when the list is the page's main content: use `.sliver`, so there is one scroll.
+- To scroll a picker with its whole sheet, return a `CustomScrollView(controller: controller, slivers: [SliverToBoxAdapter(child: SDGAModal(title: …, child: searchField)), SliverPadding(padding: …, sliver: SDGAListGroup.sliver(…))])` from the `showSDGAModal` builder. The search field then scrolls away; prefer `.builder` to keep it in view.
+- With `itemCount: 0` both show nothing: show an `SDGAEmptyState` for "no results".
+- `.sliver` doesn't clip rows that aren't list tiles to the card's corners.
+
 **Gotchas**
 - `onChanged: null` disables a checkbox or switch tile and grays the text and icons. For a radio tile use `enabled: false`; for a plain `SDGAListTile`, use `enabled:`.
 - `title`, `subtitle` and `leading` take **widgets**.
 - Tiles merge their semantics (`MergeSemantics`). The inner control is excluded from focus, so the tile is the only focus stop. An `SDGAListTile` with `onTap`/`onLongPress` is announced as a button; the checkbox, radio and switch tiles pass `internalAddSemanticForOnTap: false` because they already announce their control. Set it to false yourself only when the merged child already describes the role.
-- The minimum row height is 44.
+- The minimum row height is 44. Since 2.0.3 a tile has 8 above and below its text (title + subtitle: 60 high), so don't wrap it in vertical `Padding`.
 - `statesController` (on `SDGAListTile`, `SDGACheckboxListTile`, `SDGASwitchListTile`; not the radio tile) reports hovered, pressed, focused and disabled, and states you set on it drive the tile's styling. There is no selected styling.
 - The list tiles have no `.layout`-style helper or alert row. For per-option errors, use `SDGACheckbox.layout`.
 

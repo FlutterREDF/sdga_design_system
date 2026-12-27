@@ -85,7 +85,7 @@ SDGAScaffold(
 
 A long screen keeps `actions` empty and puts the fixed bar in the scaffold: `SDGAScaffold(body: SDGAPageBody(children: [...]), bottomNavigationBar: SDGABottomActionBar(children: [...]))`.
 
-If you need your own slivers, build the same by hand: the content in a `SliverPadding` + `SliverToBoxAdapter`, then `SliverFillRemaining(hasScrollBody: false, child: SDGABottomActionBar.inline(maxWidth: 480, children: [...]))`. Keep the content in the `SliverToBoxAdapter` and only the actions in `SliverFillRemaining`: `SliverFillRemaining(hasScrollBody: false)` measures its child's intrinsic height, which `SDGABottomActionBar` answers but many widgets (anything with a `LayoutBuilder`) don't. Don't wrap it in a `SliverPadding` either (the padding ends up below the screen); the bar has its own padding (`padding:` to change it).
+If you need your own slivers, use `SDGAPageBody.slivers(slivers: [...], actions: [...])` (since 2.0.3). Only in a `CustomScrollView` of your own, build the same by hand: the content in a `SliverPadding` + `SliverToBoxAdapter`, then `SliverFillRemaining(hasScrollBody: false, child: SDGABottomActionBar.inline(maxWidth: 480, children: [...]))`. Keep the content in the `SliverToBoxAdapter` and only the actions in `SliverFillRemaining`: `SliverFillRemaining(hasScrollBody: false)` measures its child's intrinsic height, which `SDGABottomActionBar` answers but many widgets (anything with a `LayoutBuilder`) don't. Don't wrap it in a `SliverPadding` either (the padding ends up below the screen); the bar has its own padding (`padding:` to change it).
 
 - Destructive or irreversible actions (cancel a request, delete the account, discard an application) are `SDGAButton.destructive` and open a confirmation `SDGAAlertDialog` first: a `SDGAButton.destructive` with the verb, then a `secondaryOutline` way back, `barrierDismissible: false` ([overlays-and-feedback.md §4](overlays-and-feedback.md#4-sdgaalertdialog)). Put them last on the screen, not in the bottom bar.
 
@@ -95,7 +95,7 @@ If you need your own slivers, build the same by hand: the content in a `SliverPa
 
 **Right to left**
 - `EdgeInsetsDirectional`, `AlignmentDirectional`, `CrossAxisAlignment.start`. Arrows and chevrons from `sdga_icons` mirror on their own in RTL (arrows and chevrons since sdga_icons 1.1.0; login/logout, import/export and calls since 1.2.0): use `arrowRight01` for "forward" and `arrowLeft01` for "back" in both languages, and don't flip them yourself.
-- Text that mixes a number with symbols ("+966 512345678", a masked ID "1•••••••89") is reordered in Arabic text. Show it left to right with `SDGALtrText('+966 $mobile')` on its own, `SDGALtrText.span(...)` inside a `Text.rich`, or `SDGALtrText.isolate(...)` inside a string (`Text('أُرسل الرمز إلى ${SDGALtrText.isolate('+966 $mobile')}')`); don't type the isolate characters by hand.
+- Text that mixes a number with symbols ("+966 512345678", a masked ID "1•••••••89") is reordered in Arabic text. Show it left to right with `SDGALtrText('+966 $mobile')` on its own, `SDGALtrText.span(...)` inside a `Text.rich`, or `SDGALtrText.isolate(...)` inside a string (`Text('أُرسل الرمز إلى ${SDGALtrText.isolate('+966 $mobile')}')`); don't type the isolate characters by hand. Short facts on one line (a name, a time, a status) are `Text(SDGALtrText.join([name, time, status]))` (since 2.0.3), not `'$name · $time'`: each part keeps its own direction, so a Latin name in an Arabic line doesn't pull the time to its other side. It skips empty parts.
 - Dates: a date the user picked, or one shown for a date field (the review step, a summary of entered data), is `SDGADateFormat.compact(date)` (`dd/MM/yyyy`, like the field). A display-only date may use the month-name form `const SDGAGregorianCalendarDelegate().formatMediumDate(date, MaterialLocalizations.of(context))` (localized month names, Western digits, like the SDGA pickers); a date with its time is `SDGADateFormat.compactDateTime`. `MaterialLocalizations`' date formatters alone write ٠-٩ under every Arabic locale ([dates.md §12](dates.md#12-western-vs-eastern-arabic-digits)). Request numbers and other codes stay as they are.
 
 **States.** Design every screen that loads data in four states: loaded, loading (a skeleton of the loaded layout), empty (`SDGAEmptyState`: a neutral featured icon, a title, a line of help and the action that fills it) and error (`SDGAEmptyState` with a retry action when nothing could load; an `SDGAInlineAlert` with the retry when the problem sits next to content that did load). Each says what to do next; none is a dead end.
@@ -481,7 +481,7 @@ Example: `request_details_screen.dart`.
 | What now | one `SDGAInlineAlert` by status: warning + the action that unblocks it ("رفع"), error + the reason and "التقديم مجددًا", success + "تنزيل", neutral after a cancellation; none while it's simply in review |
 | Timeline | a section heading, a text line "الخطوة 2 من 4: قيد المراجعة", then `SDGAStepper(direction: Axis.vertical, style: SDGAStepperStyle.dot, currentStepIndex: …, steps: …)` with the dates and "بانتظار إجراء منك" as step descriptions |
 | Details | a `SDGACard(effect: stroke, title: …)` with an `SDGADescriptionList` of `SDGADescriptionItem.text`s (number, service, date, fee, city); LTR values such as the request number need no marks |
-| Attachments | `SDGAListTile(leading: Icon(pdf01), title: name, subtitle: size, trailing: SDGAButton.icon(tooltip: 'تنزيل $name', …))` |
+| Attachments | an `SDGAListGroup(title: Text('المرفقات'), children: …)` of `SDGAListTile(leading: Icon(pdf01), title: name, subtitle: size, trailing: SDGAButton.icon(tooltip: 'تنزيل $name', …))` |
 | Destructive | after a divider, at the end: `SDGAButton.destructive(style: SDGADestructiveButtonStyle.secondaryOutline)` "إلغاء الطلب" → confirmation dialog → update the status, success toast |
 
 ```dart
@@ -510,7 +510,7 @@ Example: `settings_screen.dart`. The body is an `SDGAPageBody()` (720). As a des
 | Region | Widget |
 |---|---|
 | Profile | `SDGACard(effect: stroke, primaryAction: SDGAButton(style: secondaryOutline, size: medium, …))` with `SDGAAvatar.initials(size: SDGAAvatarSizes.large)`, the name and the masked national ID (`SDGALtrText`, or `SDGALtrText.isolate(...)` inside a string) |
-| Groups | an `SDGASectionHeading(title: …)` per group (a heading for screen readers), then its tiles |
+| Groups | an `SDGAListGroup(title: Text(…), children: [tiles])` per topic ([forms.md §15](forms.md#15-list-tiles)): the heading, the card and the dividers; `spacing4XL` between groups. Not tiles in an `SDGACard` |
 | Settings that apply at once | `SDGASwitchListTile` (notifications, dark mode, biometrics) |
 | Settings that open a choice | `SDGAListTile(subtitle: current value, trailing: Icon(SDGAIconsStroke.arrowRight01), onTap: …)`; a short choice opens a `showSDGAModal` with a `RadioGroup` of `SDGARadioListTile`s (language: each name in its own language, "العربية" / "English") |
 | Links that leave the app | `SDGAListTile(trailing: Icon(SDGAIconsStroke.linkSquare01))` with a `semanticsLabel` saying so (privacy policy, DGA #41) |

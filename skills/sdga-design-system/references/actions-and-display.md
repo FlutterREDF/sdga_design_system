@@ -327,7 +327,7 @@ Gotchas:
 | `count` | Render |
 |---|---|
 | `null` or `0` | 12x12 dot, no text |
-| 1-9 | 16x16 circle |
+| 1-9 | 16x16 circle (grows with the text size) |
 | 10-99 | 16px high pill |
 | >= 100 | "99+" |
 
@@ -338,7 +338,7 @@ Stack(clipBehavior: Clip.none, children: [
 ])
 ```
 
-Gotchas: on an icon button or app-bar action, use their `badge:` parameter (since 2.0.0, §2 [Badge](#badge)), which places it and adds "3 unread" to the button's screen-reader label; overlay it yourself only elsewhere. Text is always `texts.onColorPrimary`. Negative counts are not validated.
+Gotchas: on an icon button or app-bar action, use their `badge:` parameter (since 2.0.0, §2 [Badge](#badge)), which places it and adds "3 unread" to the button's screen-reader label; overlay it yourself only elsewhere. Text is always `texts.onColorPrimary`. Negative counts are not validated. The badge grows with the text size; on an icon button and in `SDGANavigationBar` up to 1.34 times, so it doesn't hide the icon. Where you overlay it yourself, do the same with `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.34, child: badge)`.
 
 ---
 
@@ -784,6 +784,7 @@ Gotchas:
 - Selectable layout: when the title comes first (no `image`/`icon`), the indicator sits at the end of the title row, centered on the title's first line, and the title wraps before it (description and `child` keep the full width). Without a `title`, the `description` comes first and takes the title's place (the indicator is centered on its first line), and screen readers name the card by it. With an `image` or `icon` first, it sits in the top-end corner. It is at the end in RTL too (left in Arabic).
 - Selectable `headerAction` (since 2.0.0), such as a "View details" `SDGALink` or a small subtle `SDGAButton` (never in `child`, which is part of the card's checkbox/radio node): it sits at the end of the title row, centered on the first line, **before** the indicator ("Title · View details · ◉"), so the indicator stays at the end edge in line with the other cards'. With an `image`/`icon` the indicator stays in the corner and the action ends the title row. Like the expandable one, an action wider than half the row goes below the title and description, at the start edge: an `SDGALink` or small subtle button stays beside the title on a phone, while a medium outline button often drops below on a narrow screen or at a large text size, so pick the size on purpose. It is **not** part of the selection: tapping it doesn't select the card and doesn't show the card hovered or pressed; it keeps its own focus (Tab: the card, then the action; in a radio group an unselected card is skipped but its action isn't) and its own button/link node after the card's checkbox or radio node. The rest of the card (title, description, image, icon, `child`, padding) still selects it. With an action, the checkbox/radio node is named by the title and description only; `image`, `icon` and `child` are read as nodes of their own.
 - Long option names (a long Arabic package or plan name on a radio card) read heavy as a several-line `textLargeBold` title. Give the card a short `title` and put the full name in `description`. A lighter title style (`title: Text(name, style: SDGATextStyles.textMediumBold)`) also works, but the indicator is centered on a first line in the card's default title style (`textLargeBold`), so next to a smaller title it sits a little off; prefer `description` for long names.
+- Don't put list tiles in a card: use `SDGAListGroup` ([forms.md §15](forms.md#15-list-tiles)), which has no padding around them and adds the dividers.
 - Set `padChildHorizontally: false` when `child` contains a horizontal list, then pad the inner widgets with `SDGANumbers.spacingXL`.
 - `enabled: false` grays the card but does **not** disable `primaryAction`/`secondaryAction`. Null their `onPressed` too.
 - Expandable: a null `onExpandedChanged` disables only the toggle (the chevron or its button is grayed, the header or button isn't focusable or tappable and is announced as disabled; buttons in `child`/`expandedChild` still work); the card keeps its normal look (`enabled` stays true). The collapsed `expandedChild` is hidden from screen readers and keyboard focus, and the expanded content sits 20px below the content above it.
@@ -1214,7 +1215,8 @@ SDGAScaffold(
   ),
 )
 
-// The same by hand, when you need your own slivers.
+// The same by hand, in a CustomScrollView of your own. With your own slivers in an
+// SDGAPageBody, use SDGAPageBody.slivers(actions: [...]) instead (since 2.0.3).
 SDGAScaffold(
   appBar: SDGAAppBar(title: const Text('تسجيل الدخول')),
   body: CustomScrollView(
@@ -1436,14 +1438,14 @@ SDGACard(
 ```dart
 SDGAPageBody({required List<Widget> children, List<Widget> actions = const [], double maxWidth = SDGAPageBody.formWidth, CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.stretch, MainAxisAlignment mainAxisAlignment = MainAxisAlignment.start, Widget? actionsHeader, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
 SDGAPageBody.builder({required NullableIndexedWidgetBuilder itemBuilder, int? itemCount /* null: endless, itemBuilder returns null after the last row */, ChildIndexGetter? findItemIndexCallback, IndexedWidgetBuilder? separatorBuilder, double maxWidth = SDGAPageBody.formWidth, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
-SDGAPageBody.slivers({required List<Widget> slivers, double maxWidth = SDGAPageBody.formWidth, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
+SDGAPageBody.slivers({required List<Widget> slivers, List<Widget> actions = const [], Widget? actionsHeader, double maxWidth = SDGAPageBody.formWidth, Widget? header, EdgeInsetsGeometry? headerPadding, EdgeInsetsGeometry? padding, RefreshCallback? onRefresh, ScrollController? controller, ScrollPhysics? physics, ScrollViewKeyboardDismissBehavior? keyboardDismissBehavior, String? restorationId})
 SDGAPageWidth({double maxWidth = SDGAPageBody.formWidth, EdgeInsetsGeometry? padding /* default: horizontalPadding at the sides */, required Widget child})
 SDGAPageHeading({required Widget title, Widget? description, Widget? leading, TextAlign textAlign = TextAlign.start, bool liveRegion = false})
 ```
 
 `SDGAPageBody` is a `CustomScrollView`: `children` in a column centered at most `maxWidth` wide, 16 at the sides below 600 wide and 32 from 600, 24 above, and 24 below when there are no `actions`. With `actions`, they follow the content in an `SDGABottomActionBar.inline(maxWidth: maxWidth)` in a `SliverFillRemaining(hasScrollBody: false)` (§27): at the bottom of a phone screen, above the keyboard, scrolling with the content when there is no room; right under the content from 600 wide. It adds the status-bar and home-indicator insets when nothing else clears them, like a `ListView`.
 
-- `actionsHeader` (default constructor, with `actions`): a widget right above the actions, in their bar's `header` (§27), such as a consent checkbox, so on a phone it stays with the actions at the bottom of the screen. Like `actions`, it can't hold a `LayoutBuilder`.
+- `actionsHeader` (default constructor and `slivers`, with `actions`): a widget right above the actions, in their bar's `header` (§27), such as a consent checkbox, so on a phone it stays with the actions at the bottom of the screen. Like `actions`, it can't hold a `LayoutBuilder`.
 - `header`: stays above the scroll view (doesn't scroll), 24 below the top, same side padding and `maxWidth` as the content, on the scaffold background (no divider or fill of its own). The content scrolls up to its bottom edge and is clipped there. `padding.top` is then the gap between the header and the content. Keep it short (a search field, a filter row, a stepper): it takes room from the content on a small screen, more so with the keyboard open.
 - **States under a header** (loading, empty, error, results): return one `SDGAPageBody` with the same `header` widget in every state and switch only the content; each state may use a different constructor (the default one for a skeleton or an `SDGAEmptyState`, `.builder` for the results). The header keeps its state: a focused search field keeps the focus and its text while results load. Don't wrap the body in a different parent per state (a `RefreshIndicator` in one state, a `Padding` in another), and don't give it a different key per state: the header is then rebuilt and loses the focus.
 - `headerPadding`: the space around the header, inside a box as wide as the content plus its side padding (`maxWidth + padding`'s sides), centered. Defaults to the `padding`'s sides and 24 above. For a horizontal chip row that scrolls to the screen edges: `headerPadding: const EdgeInsets.only(top: SDGANumbers.spacing3XL)` and the row's `ListView(scrollDirection: Axis.horizontal, padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context)))`, so its first chip lines up with the content. On a phone or tablet it reaches the screen edges; on a window wider than `maxWidth` plus the padding it stops where the content's padding does. A search field above the chips in the same header gets `Padding(padding: EdgeInsets.symmetric(horizontal: SDGAPageBody.horizontalPadding(context)))`.
@@ -1452,8 +1454,8 @@ SDGAPageHeading({required Widget title, Widget? description, Widget? leading, Te
 - `mainAxisAlignment` (default constructor only): `MainAxisAlignment.center` centers the `children` in the height the screen has left, for a welcome or landing screen: above the `actions` on a phone (the actions stay at the bottom), together with the actions from 600 wide. Content that doesn't fit scrolls as with `start`. The children are measured by their intrinsic height (a `SliverFillRemaining(hasScrollBody: false)`), so a `LayoutBuilder` among them doesn't work; keep `start` then.
 - `padding`: the space around the scrolling content; defaults to `SDGAPageBody.defaultPadding(context)` (`horizontalPadding` at the sides, 24 above and below). Change only the top or bottom and keep the DGA sides with `padding: SDGAPageBody.defaultPadding(context).copyWith(top: 0)`. Safe-area insets are still added. With `actions`, the bottom isn't used (the actions keep 24 above, 16 below) but they follow the padding's sides.
 - `SDGAPageBody.builder`: rows built lazily as a `ListView.builder` / `ListView.separated` does, stretched to the content width, centered at `maxWidth`, with `semanticChildCount: itemCount` for screen readers. Content that scrolls with the list (a heading, a result count) needs `SDGAPageBody.slivers`.
-- `SDGAPageBody.slivers`: your slivers in a `SliverMainAxisGroup`, padded and centered the same way (a `LayoutBuilder` around the `CustomScrollView` adds the room beyond `maxWidth` to both sides). For a heading plus a lazy list: `[SliverToBoxAdapter(child: SDGAPageHeading(...)), SliverToBoxAdapter(child: SizedBox(height: 24)), SliverList.separated(...)]`.
-- `builder` and `slivers` have no `actions`: put a list's action in a fixed `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar`.
+- `SDGAPageBody.slivers`: your slivers in a `SliverMainAxisGroup`, padded and centered the same way (a `LayoutBuilder` around the `CustomScrollView` adds the room beyond `maxWidth` to both sides). For a heading plus a lazy list: `[SliverToBoxAdapter(child: SDGAPageHeading(...)), SliverToBoxAdapter(child: SizedBox(height: 24)), SliverList.separated(...)]`. It takes `actions`/`actionsHeader` like the default constructor (a short screen built from slivers, such as a heading and a short `SliverList` with Submit at the end); never end `slivers` with a `SliverFillRemaining` of your own for them: the bottom padding and the home-indicator inset go below the screen, so the buttons sit on the home indicator and the screen scrolls by the lost space.
+- `builder` has no `actions`: put a list's action in a fixed `SDGABottomActionBar` in `SDGAScaffold.bottomNavigationBar`.
 
 | Member | Value | Use for |
 |---|---|---|
