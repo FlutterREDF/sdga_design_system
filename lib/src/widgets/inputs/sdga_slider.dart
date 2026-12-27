@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
+import 'package:sdga_design_system/src/shared/track_fill.dart';
 
 // The height of the slider itself (the part that reacts to touches). Figma
 // draws the row as tall as its value text (18px); 24px is the WCAG 2.2
@@ -590,11 +591,11 @@ SliderThemeData _sliderTheme(
   // slider (`year2023: false`) all look the same.
   return SliderThemeData(
     trackHeight: metrics.trackHeight,
-    activeTrackColor: colors.backgrounds.primary,
+    activeTrackColor: colors.brandTrackFill,
     inactiveTrackColor: colors.backgrounds.neutral100,
     disabledActiveTrackColor: colors.globals.backgroundDisabledPrimary,
     disabledInactiveTrackColor: colors.globals.backgroundDisabled,
-    thumbColor: colors.backgrounds.primary,
+    thumbColor: colors.brandTrackFill,
     disabledThumbColor: colors.globals.backgroundDisabledPrimary,
     overlayColor: colors.controls.rippleEffect,
     valueIndicatorColor: colors.tooltips.backgroundDark,

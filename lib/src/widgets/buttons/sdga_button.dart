@@ -643,7 +643,16 @@ class SDGAButton extends StatelessWidget {
             top: -SDGANumbers.spacingXS,
             end: -SDGANumbers.spacingXS,
             // Read with the button, from badgeLabel.
-            child: IgnorePointer(child: ExcludeSemantics(child: badge!)),
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                // The button doesn't grow with the text, so a badge that
+                // did would hide its icon.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.34,
+                  child: badge!,
+                ),
+              ),
+            ),
           ),
       ],
     );

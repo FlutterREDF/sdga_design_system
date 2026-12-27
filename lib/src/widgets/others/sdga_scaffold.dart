@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/widgets/navigation/sdga_tab_bar_room.dart';
 
 /// Implements the basic Material Design visual layout structure with SDGA styling.
 ///
@@ -321,6 +322,25 @@ class SDGAScaffold extends StatelessWidget {
   ///    Flutter.
   final String? restorationId;
 
+  /// The [appBar], with room for a tab bar that large text makes taller.
+  PreferredSizeWidget? _appBarFor(BuildContext context) {
+    final PreferredSizeWidget? appBar = this.appBar;
+    if (appBar is! SDGAAppBar) return appBar;
+    final PreferredSizeWidget? bottom = appBar.bottom;
+    if (bottom is! SDGATabBar || bottom.direction != Axis.horizontal) {
+      return appBar;
+    }
+    // At every text size, so the app bar keeps its state when it changes.
+    return PreferredSize(
+      preferredSize: Size.fromHeight(
+        appBar.preferredSize.height +
+            bottom.preferredHeightFor(context) -
+            bottom.preferredSize.height,
+      ),
+      child: SDGATabBarRoom(child: appBar),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -328,7 +348,7 @@ class SDGAScaffold extends StatelessWidget {
       key: _scaffoldKey,
       backgroundColor: backgroundColor ?? colors.backgrounds.white,
       drawerScrimColor: SDGAColors.blackAlpha.alpha30,
-      appBar: appBar,
+      appBar: _appBarFor(context),
       body: body,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,

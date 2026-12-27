@@ -175,6 +175,63 @@ class SDGAColorScheme {
       tooltips = TooltipColorScheme.dark(),
       isDark = true;
 
+  /// Creates a copy of this color scheme with the given parts replaced.
+  ///
+  /// Each part has a `copyWith` too, to change single colors:
+  ///
+  /// ```dart
+  /// final theme = ThemeData(brightness: Brightness.dark);
+  /// final colors = SDGAColorScheme.dark();
+  /// theme.applySDGATheme(
+  ///   colorScheme: colors.copyWith(
+  ///     tags: colors.tags.copyWith(
+  ///       backgroundNeutralLight: SDGAColors.neutral.shade600,
+  ///     ),
+  ///   ),
+  /// );
+  /// ```
+  SDGAColorScheme copyWith({
+    AlphaColorScheme? alphas,
+    BackgroundColorScheme? backgrounds,
+    BorderColorScheme? borders,
+    ButtonColorScheme? buttons,
+    ChipColorScheme? chips,
+    ControlsColorScheme? controls,
+    FormColorScheme? forms,
+    GlobalColorScheme? globals,
+    IconColorScheme? icons,
+    LinkColorScheme? links,
+    ProgressBarColorScheme? progressBars,
+    RadialStepperColorScheme? radialSteppers,
+    StepperColorScheme? steppers,
+    TableColorScheme? tables,
+    TagColorScheme? tags,
+    TextColorScheme? texts,
+    TooltipColorScheme? tooltips,
+    bool? isDark,
+  }) {
+    return SDGAColorScheme(
+      alphas: alphas ?? this.alphas,
+      backgrounds: backgrounds ?? this.backgrounds,
+      borders: borders ?? this.borders,
+      buttons: buttons ?? this.buttons,
+      chips: chips ?? _chips,
+      controls: controls ?? this.controls,
+      forms: forms ?? this.forms,
+      globals: globals ?? this.globals,
+      icons: icons ?? this.icons,
+      links: links ?? this.links,
+      progressBars: progressBars ?? _progressBars,
+      radialSteppers: radialSteppers ?? _radialSteppers,
+      steppers: steppers ?? this.steppers,
+      tables: tables ?? this.tables,
+      tags: tags ?? this.tags,
+      texts: texts ?? this.texts,
+      tooltips: tooltips ?? this.tooltips,
+      isDark: isDark ?? this.isDark,
+    );
+  }
+
   /// {@template sdga.color_scheme.lerp}
   /// Linearly interpolates between two color schemes.
   /// If `t` is 0.0, returns `this`.
@@ -435,6 +492,79 @@ class AlphaColorScheme {
       alphaWarning10 = const Color(0x1AB54708),
       alphaWarning20 = const Color(0x33B54708);
 
+  /// {@template sdga.color_scheme.copy_with}
+  /// Creates a copy of this color scheme with the given colors replaced.
+  /// {@endtemplate}
+  AlphaColorScheme copyWith({
+    Color? black0,
+    Color? black10,
+    Color? black20,
+    Color? black30,
+    Color? black40,
+    Color? black50,
+    Color? black60,
+    Color? black70,
+    Color? black80,
+    Color? black90,
+    Color? black100,
+    Color? white0,
+    Color? white10,
+    Color? white20,
+    Color? white30,
+    Color? white40,
+    Color? white50,
+    Color? white60,
+    Color? white70,
+    Color? white80,
+    Color? white90,
+    Color? white100,
+    Color? alphaError10,
+    Color? alphaError20,
+    Color? alphaInfo10,
+    Color? alphaInfo20,
+    Color? alphaPrimary10,
+    Color? alphaPrimary20,
+    Color? alphaSuccess10,
+    Color? alphaSuccess20,
+    Color? alphaWarning10,
+    Color? alphaWarning20,
+  }) {
+    return AlphaColorScheme(
+      black0: black0 ?? this.black0,
+      black10: black10 ?? this.black10,
+      black20: black20 ?? this.black20,
+      black30: black30 ?? this.black30,
+      black40: black40 ?? this.black40,
+      black50: black50 ?? this.black50,
+      black60: black60 ?? this.black60,
+      black70: black70 ?? this.black70,
+      black80: black80 ?? this.black80,
+      black90: black90 ?? this.black90,
+      black100: black100 ?? this.black100,
+      white0: white0 ?? this.white0,
+      white10: white10 ?? this.white10,
+      white20: white20 ?? this.white20,
+      white30: white30 ?? this.white30,
+      white40: white40 ?? this.white40,
+      white50: white50 ?? this.white50,
+      white60: white60 ?? this.white60,
+      white70: white70 ?? this.white70,
+      white80: white80 ?? this.white80,
+      white90: white90 ?? this.white90,
+      white100: white100 ?? this.white100,
+      alphaError10: alphaError10 ?? this.alphaError10,
+      alphaError20: alphaError20 ?? this.alphaError20,
+      alphaInfo10: alphaInfo10 ?? this.alphaInfo10,
+      alphaInfo20: alphaInfo20 ?? this.alphaInfo20,
+      alphaPrimary10: alphaPrimary10 ?? this.alphaPrimary10,
+      alphaPrimary20: alphaPrimary20 ?? this.alphaPrimary20,
+      alphaSuccess10: alphaSuccess10 ?? this.alphaSuccess10,
+      alphaSuccess20: alphaSuccess20 ?? this.alphaSuccess20,
+      alphaWarning10: alphaWarning10 ?? this.alphaWarning10,
+      alphaWarning20: alphaWarning20 ?? this.alphaWarning20,
+    );
+  }
+
   /// {@macro sdga.color_scheme.lerp}
   AlphaColorScheme lerp(AlphaColorScheme other, double t) {
     if (t == 0) {
@@ -570,6 +700,25 @@ class BackgroundColorScheme {
   final Color warning50;
   final Color white;
   final Color surfaceOnColor;
+  final Color? _cardHovered;
+  final Color? _cardPressed;
+
+  /// The background of a hovered card that can be tapped.
+  ///
+  /// In light mode, small [TextColorScheme.secondaryParagraph] and brand text
+  /// has 4.1:1 on it, and 3.6:1 on [cardPressed]: a lighter color could
+  /// hardly be told from the resting card. Use a darker text where that
+  /// matters.
+  ///
+  /// Falls back to [neutral50] when the unnamed constructor is called without
+  /// `cardHovered`.
+  Color get cardHovered => _cardHovered ?? neutral50;
+
+  /// The background of a pressed card that can be tapped.
+  ///
+  /// Falls back to [neutral100] when the unnamed constructor is called
+  /// without `cardPressed`.
+  Color get cardPressed => _cardPressed ?? neutral100;
 
   /// Creates a custom BackgroundColorScheme
   const BackgroundColorScheme({
@@ -614,6 +763,8 @@ class BackgroundColorScheme {
     required this.warning50,
     required this.white,
     required this.surfaceOnColor,
+    this._cardHovered,
+    this._cardPressed,
   });
 
   /// {@macro sdga.color_scheme.light_constructor}
@@ -658,7 +809,19 @@ class BackgroundColorScheme {
       warning25 = SDGAColors.yellow.shade25,
       warning50 = SDGAColors.yellow.shade50,
       white = SDGAColors.white,
-      surfaceOnColor = SDGAColors.white;
+      surfaceOnColor = SDGAColors.white,
+      // Between the shades of the fills on a card, a slider's track (Neutral
+      // 100) and a neutral tag (Neutral 200), so they can still be seen.
+      _cardHovered = Color.lerp(
+        SDGAColors.neutral.shade100,
+        SDGAColors.neutral.shade200,
+        0.5,
+      )!,
+      _cardPressed = Color.lerp(
+        SDGAColors.neutral.shade200,
+        SDGAColors.neutral.shade300,
+        0.5,
+      )!;
 
   /// {@macro sdga.color_scheme.dark_constructor}
   BackgroundColorScheme.dark()
@@ -673,7 +836,9 @@ class BackgroundColorScheme {
       info50 = const Color(0x33175CD3),
       menu = SDGAColors.neutral.shade800,
       navHeader = SDGAColors.primary.shade800,
-      neutral100 = SDGAColors.neutral.shade800,
+      // Not Figma's Neutral 800, the color of the card: neutral fills, such as
+      // a slider's track, could not be seen on it.
+      neutral100 = SDGAColors.neutral.shade700,
       neutral200 = SDGAColors.neutral,
       neutral25 = SDGAColors.neutral.shade950,
       neutral300 = SDGAColors.neutral.shade500,
@@ -702,7 +867,112 @@ class BackgroundColorScheme {
       warning25 = const Color(0x1AB54708),
       warning50 = const Color(0x33B54708),
       white = SDGAColors.neutral.shade950,
-      surfaceOnColor = SDGAColors.white;
+      surfaceOnColor = SDGAColors.white,
+      // On either side of Neutral 700, the neutral fills on a card, so they can
+      // still be seen.
+      _cardHovered = Color.lerp(
+        SDGAColors.neutral.shade800,
+        SDGAColors.neutral.shade700,
+        0.5,
+      )!,
+      _cardPressed = Color.lerp(
+        SDGAColors.neutral.shade700,
+        SDGAColors.neutral.shade600,
+        0.5,
+      )!;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  BackgroundColorScheme copyWith({
+    Color? black,
+    Color? body,
+    Color? card,
+    Color? error,
+    Color? error25,
+    Color? error50,
+    Color? info,
+    Color? info25,
+    Color? info50,
+    Color? menu,
+    Color? navHeader,
+    Color? neutral100,
+    Color? neutral200,
+    Color? neutral25,
+    Color? neutral300,
+    Color? neutral400,
+    Color? neutral50,
+    Color? neutral800,
+    Color? notificationWhite,
+    Color? primary,
+    Color? primary200,
+    Color? primary25,
+    Color? primary400,
+    Color? primary50,
+    Color? saFlag,
+    Color? saFlag25,
+    Color? saFlag50,
+    Color? secondary,
+    Color? secondary25,
+    Color? secondary50,
+    Color? success,
+    Color? success25,
+    Color? success50,
+    Color? tertiary,
+    Color? tertiary25,
+    Color? tertiary50,
+    Color? warning,
+    Color? warning25,
+    Color? warning50,
+    Color? white,
+    Color? surfaceOnColor,
+    Color? cardHovered,
+    Color? cardPressed,
+  }) {
+    return BackgroundColorScheme(
+      black: black ?? this.black,
+      body: body ?? this.body,
+      card: card ?? this.card,
+      error: error ?? this.error,
+      error25: error25 ?? this.error25,
+      error50: error50 ?? this.error50,
+      info: info ?? this.info,
+      info25: info25 ?? this.info25,
+      info50: info50 ?? this.info50,
+      menu: menu ?? this.menu,
+      navHeader: navHeader ?? this.navHeader,
+      neutral100: neutral100 ?? this.neutral100,
+      neutral200: neutral200 ?? this.neutral200,
+      neutral25: neutral25 ?? this.neutral25,
+      neutral300: neutral300 ?? this.neutral300,
+      neutral400: neutral400 ?? this.neutral400,
+      neutral50: neutral50 ?? this.neutral50,
+      neutral800: neutral800 ?? this.neutral800,
+      notificationWhite: notificationWhite ?? this.notificationWhite,
+      primary: primary ?? this.primary,
+      primary200: primary200 ?? this.primary200,
+      primary25: primary25 ?? this.primary25,
+      primary400: primary400 ?? this.primary400,
+      primary50: primary50 ?? this.primary50,
+      saFlag: saFlag ?? this.saFlag,
+      saFlag25: saFlag25 ?? this.saFlag25,
+      saFlag50: saFlag50 ?? this.saFlag50,
+      secondary: secondary ?? this.secondary,
+      secondary25: secondary25 ?? this.secondary25,
+      secondary50: secondary50 ?? this.secondary50,
+      success: success ?? this.success,
+      success25: success25 ?? this.success25,
+      success50: success50 ?? this.success50,
+      tertiary: tertiary ?? this.tertiary,
+      tertiary25: tertiary25 ?? this.tertiary25,
+      tertiary50: tertiary50 ?? this.tertiary50,
+      warning: warning ?? this.warning,
+      warning25: warning25 ?? this.warning25,
+      warning50: warning50 ?? this.warning50,
+      white: white ?? this.white,
+      surfaceOnColor: surfaceOnColor ?? this.surfaceOnColor,
+      cardHovered: cardHovered ?? _cardHovered,
+      cardPressed: cardPressed ?? _cardPressed,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   BackgroundColorScheme lerp(BackgroundColorScheme other, double t) {
@@ -757,6 +1027,8 @@ class BackgroundColorScheme {
         warning50: Color.lerp(warning50, other.warning50, t)!,
         white: Color.lerp(white, other.white, t)!,
         surfaceOnColor: Color.lerp(surfaceOnColor, other.surfaceOnColor, t)!,
+        cardHovered: Color.lerp(cardHovered, other.cardHovered, t)!,
+        cardPressed: Color.lerp(cardPressed, other.cardPressed, t)!,
       );
     }
   }
@@ -803,6 +1075,8 @@ class BackgroundColorScheme {
     warning50,
     white,
     surfaceOnColor,
+    cardHovered,
+    cardPressed,
   ];
 
   @override
@@ -930,6 +1204,63 @@ class BorderColorScheme {
       warningLight = SDGAColors.yellow.shade200,
       white = SDGAColors.black,
       white40 = SDGAColors.blackAlpha.alpha40;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  BorderColorScheme copyWith({
+    Color? backgroundNeutral,
+    Color? backgroundWhite,
+    Color? black,
+    Color? disabled,
+    Color? error,
+    Color? errorLight,
+    Color? info,
+    Color? infoLight,
+    Color? neutralPrimary,
+    Color? neutralSecondary,
+    Color? neutralTertiary,
+    Color? onColorTransparent30,
+    Color? primary,
+    Color? primaryLight,
+    Color? secondary,
+    Color? secondaryLight,
+    Color? success,
+    Color? successLight,
+    Color? tertiary,
+    Color? tertiaryLight,
+    Color? transparent10,
+    Color? warning,
+    Color? warningLight,
+    Color? white,
+    Color? white40,
+  }) {
+    return BorderColorScheme(
+      backgroundNeutral: backgroundNeutral ?? this.backgroundNeutral,
+      backgroundWhite: backgroundWhite ?? this.backgroundWhite,
+      black: black ?? this.black,
+      disabled: disabled ?? this.disabled,
+      error: error ?? this.error,
+      errorLight: errorLight ?? this.errorLight,
+      info: info ?? this.info,
+      infoLight: infoLight ?? this.infoLight,
+      neutralPrimary: neutralPrimary ?? this.neutralPrimary,
+      neutralSecondary: neutralSecondary ?? this.neutralSecondary,
+      neutralTertiary: neutralTertiary ?? this.neutralTertiary,
+      onColorTransparent30: onColorTransparent30 ?? this.onColorTransparent30,
+      primary: primary ?? this.primary,
+      primaryLight: primaryLight ?? this.primaryLight,
+      secondary: secondary ?? this.secondary,
+      secondaryLight: secondaryLight ?? this.secondaryLight,
+      success: success ?? this.success,
+      successLight: successLight ?? this.successLight,
+      tertiary: tertiary ?? this.tertiary,
+      tertiaryLight: tertiaryLight ?? this.tertiaryLight,
+      transparent10: transparent10 ?? this.transparent10,
+      warning: warning ?? this.warning,
+      warningLight: warningLight ?? this.warningLight,
+      white: white ?? this.white,
+      white40: white40 ?? this.white40,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   BorderColorScheme lerp(BorderColorScheme other, double t) {
@@ -1221,6 +1552,159 @@ class ButtonColorScheme {
       labelTransparentHoveredOnColor = SDGAColors.primary.shade400,
       labelTransparentPressedOnColor = SDGAColors.primary.shade300,
       labelTransparentSelectedOnColor = SDGAColors.primary.shade400;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  ButtonColorScheme copyWith({
+    Color? backgroundBlackDefault,
+    Color? backgroundBlackFocused,
+    Color? backgroundBlackHovered,
+    Color? backgroundBlackPressed,
+    Color? backgroundBlackSelected,
+    Color? backgroundDangerPrimaryDefault,
+    Color? backgroundDangerPrimaryFocused,
+    Color? backgroundDangerPrimaryHovered,
+    Color? backgroundDangerPrimaryPressed,
+    Color? backgroundDangerPrimarySelected,
+    Color? backgroundDangerSecondaryDefault,
+    Color? backgroundDangerSecondaryFocused,
+    Color? backgroundDangerSecondaryHovered,
+    Color? backgroundDangerSecondaryPressed,
+    Color? backgroundDangerSecondarySelected,
+    Color? backgroundDisabledOnColor,
+    Color? backgroundNeutralDefault,
+    Color? backgroundNeutralFocused,
+    Color? backgroundNeutralHovered,
+    Color? backgroundNeutralPressed,
+    Color? backgroundNeutralSelected,
+    Color? backgroundOnColorDefault,
+    Color? backgroundOnColorFocused,
+    Color? backgroundOnColorHovered,
+    Color? backgroundOnColorPressed,
+    Color? backgroundOnColorSelected,
+    Color? backgroundPrimaryDefault,
+    Color? backgroundPrimaryFocused,
+    Color? backgroundPrimaryHovered,
+    Color? backgroundPrimaryPressed,
+    Color? backgroundPrimarySelected,
+    Color? backgroundTransparentDefault,
+    Color? backgroundTransparentFocused,
+    Color? backgroundTransparentHovered,
+    Color? backgroundTransparentPressed,
+    Color? backgroundTransparentSelected,
+    Color? buttonIconTransparentHoveredOnColor,
+    Color? iconTransparentPressedOnColor,
+    Color? iconTransparentSelectedOnColor,
+    Color? labelDangerPrimaryDefaultOnColor,
+    Color? labelDangerPrimaryHoveredOnColor,
+    Color? labelDangerPrimaryPressedOnColor,
+    Color? labelTransparentHoveredOnColor,
+    Color? labelTransparentPressedOnColor,
+    Color? labelTransparentSelectedOnColor,
+  }) {
+    return ButtonColorScheme(
+      backgroundBlackDefault:
+          backgroundBlackDefault ?? this.backgroundBlackDefault,
+      backgroundBlackFocused:
+          backgroundBlackFocused ?? this.backgroundBlackFocused,
+      backgroundBlackHovered:
+          backgroundBlackHovered ?? this.backgroundBlackHovered,
+      backgroundBlackPressed:
+          backgroundBlackPressed ?? this.backgroundBlackPressed,
+      backgroundBlackSelected:
+          backgroundBlackSelected ?? this.backgroundBlackSelected,
+      backgroundDangerPrimaryDefault:
+          backgroundDangerPrimaryDefault ?? this.backgroundDangerPrimaryDefault,
+      backgroundDangerPrimaryFocused:
+          backgroundDangerPrimaryFocused ?? this.backgroundDangerPrimaryFocused,
+      backgroundDangerPrimaryHovered:
+          backgroundDangerPrimaryHovered ?? this.backgroundDangerPrimaryHovered,
+      backgroundDangerPrimaryPressed:
+          backgroundDangerPrimaryPressed ?? this.backgroundDangerPrimaryPressed,
+      backgroundDangerPrimarySelected:
+          backgroundDangerPrimarySelected ??
+          this.backgroundDangerPrimarySelected,
+      backgroundDangerSecondaryDefault:
+          backgroundDangerSecondaryDefault ??
+          this.backgroundDangerSecondaryDefault,
+      backgroundDangerSecondaryFocused:
+          backgroundDangerSecondaryFocused ??
+          this.backgroundDangerSecondaryFocused,
+      backgroundDangerSecondaryHovered:
+          backgroundDangerSecondaryHovered ??
+          this.backgroundDangerSecondaryHovered,
+      backgroundDangerSecondaryPressed:
+          backgroundDangerSecondaryPressed ??
+          this.backgroundDangerSecondaryPressed,
+      backgroundDangerSecondarySelected:
+          backgroundDangerSecondarySelected ??
+          this.backgroundDangerSecondarySelected,
+      backgroundDisabledOnColor:
+          backgroundDisabledOnColor ?? this.backgroundDisabledOnColor,
+      backgroundNeutralDefault:
+          backgroundNeutralDefault ?? this.backgroundNeutralDefault,
+      backgroundNeutralFocused:
+          backgroundNeutralFocused ?? this.backgroundNeutralFocused,
+      backgroundNeutralHovered:
+          backgroundNeutralHovered ?? this.backgroundNeutralHovered,
+      backgroundNeutralPressed:
+          backgroundNeutralPressed ?? this.backgroundNeutralPressed,
+      backgroundNeutralSelected:
+          backgroundNeutralSelected ?? this.backgroundNeutralSelected,
+      backgroundOnColorDefault:
+          backgroundOnColorDefault ?? this.backgroundOnColorDefault,
+      backgroundOnColorFocused:
+          backgroundOnColorFocused ?? this.backgroundOnColorFocused,
+      backgroundOnColorHovered:
+          backgroundOnColorHovered ?? this.backgroundOnColorHovered,
+      backgroundOnColorPressed:
+          backgroundOnColorPressed ?? this.backgroundOnColorPressed,
+      backgroundOnColorSelected:
+          backgroundOnColorSelected ?? this.backgroundOnColorSelected,
+      backgroundPrimaryDefault:
+          backgroundPrimaryDefault ?? this.backgroundPrimaryDefault,
+      backgroundPrimaryFocused:
+          backgroundPrimaryFocused ?? this.backgroundPrimaryFocused,
+      backgroundPrimaryHovered:
+          backgroundPrimaryHovered ?? this.backgroundPrimaryHovered,
+      backgroundPrimaryPressed:
+          backgroundPrimaryPressed ?? this.backgroundPrimaryPressed,
+      backgroundPrimarySelected:
+          backgroundPrimarySelected ?? this.backgroundPrimarySelected,
+      backgroundTransparentDefault:
+          backgroundTransparentDefault ?? this.backgroundTransparentDefault,
+      backgroundTransparentFocused:
+          backgroundTransparentFocused ?? this.backgroundTransparentFocused,
+      backgroundTransparentHovered:
+          backgroundTransparentHovered ?? this.backgroundTransparentHovered,
+      backgroundTransparentPressed:
+          backgroundTransparentPressed ?? this.backgroundTransparentPressed,
+      backgroundTransparentSelected:
+          backgroundTransparentSelected ?? this.backgroundTransparentSelected,
+      buttonIconTransparentHoveredOnColor:
+          buttonIconTransparentHoveredOnColor ??
+          this.buttonIconTransparentHoveredOnColor,
+      iconTransparentPressedOnColor:
+          iconTransparentPressedOnColor ?? this.iconTransparentPressedOnColor,
+      iconTransparentSelectedOnColor:
+          iconTransparentSelectedOnColor ?? this.iconTransparentSelectedOnColor,
+      labelDangerPrimaryDefaultOnColor:
+          labelDangerPrimaryDefaultOnColor ??
+          this.labelDangerPrimaryDefaultOnColor,
+      labelDangerPrimaryHoveredOnColor:
+          labelDangerPrimaryHoveredOnColor ??
+          this.labelDangerPrimaryHoveredOnColor,
+      labelDangerPrimaryPressedOnColor:
+          labelDangerPrimaryPressedOnColor ??
+          this.labelDangerPrimaryPressedOnColor,
+      labelTransparentHoveredOnColor:
+          labelTransparentHoveredOnColor ?? this.labelTransparentHoveredOnColor,
+      labelTransparentPressedOnColor:
+          labelTransparentPressedOnColor ?? this.labelTransparentPressedOnColor,
+      labelTransparentSelectedOnColor:
+          labelTransparentSelectedOnColor ??
+          this.labelTransparentSelectedOnColor,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   ButtonColorScheme lerp(ButtonColorScheme other, double t) {
@@ -1575,6 +2059,43 @@ class ChipColorScheme {
       backgroundOnColorPressed = SDGAColors.blackAlpha.alpha60,
       backgroundOnColorSelected = SDGAColors.blackAlpha.alpha70;
 
+  /// {@macro sdga.color_scheme.copy_with}
+  ChipColorScheme copyWith({
+    Color? backgroundNeutralDefault,
+    Color? backgroundNeutralFocused,
+    Color? backgroundNeutralHovered,
+    Color? backgroundNeutralSelected,
+    Color? backgroundOnColorDefault,
+    Color? backgroundOnColorDisabled,
+    Color? backgroundOnColorFocused,
+    Color? backgroundOnColorHovered,
+    Color? backgroundOnColorPressed,
+    Color? backgroundOnColorSelected,
+  }) {
+    return ChipColorScheme(
+      backgroundNeutralDefault:
+          backgroundNeutralDefault ?? this.backgroundNeutralDefault,
+      backgroundNeutralFocused:
+          backgroundNeutralFocused ?? this.backgroundNeutralFocused,
+      backgroundNeutralHovered:
+          backgroundNeutralHovered ?? this.backgroundNeutralHovered,
+      backgroundNeutralSelected:
+          backgroundNeutralSelected ?? this.backgroundNeutralSelected,
+      backgroundOnColorDefault:
+          backgroundOnColorDefault ?? this.backgroundOnColorDefault,
+      backgroundOnColorDisabled:
+          backgroundOnColorDisabled ?? this.backgroundOnColorDisabled,
+      backgroundOnColorFocused:
+          backgroundOnColorFocused ?? this.backgroundOnColorFocused,
+      backgroundOnColorHovered:
+          backgroundOnColorHovered ?? this.backgroundOnColorHovered,
+      backgroundOnColorPressed:
+          backgroundOnColorPressed ?? this.backgroundOnColorPressed,
+      backgroundOnColorSelected:
+          backgroundOnColorSelected ?? this.backgroundOnColorSelected,
+    );
+  }
+
   /// {@macro sdga.color_scheme.lerp}
   ChipColorScheme lerp(ChipColorScheme other, double t) {
     if (t == 0) {
@@ -1738,6 +2259,49 @@ class ControlsColorScheme {
       primaryPressed = SDGAColors.primary.shade400,
       primaryReadonly = SDGAColors.blackAlpha.alpha10,
       rippleEffect = SDGAColors.neutral.shade900;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  ControlsColorScheme copyWith({
+    Color? boarderDisabled,
+    Color? border,
+    Color? disabled,
+    Color? iconDisabled,
+    Color? iconHovered,
+    Color? iconPressed,
+    Color? neutralChecked,
+    Color? neutralFocused,
+    Color? neutralHovered,
+    Color? neutralPressed,
+    Color? pressed,
+    Color? primary,
+    Color? primaryChecked,
+    Color? primaryFocused,
+    Color? primaryHovered,
+    Color? primaryPressed,
+    Color? primaryReadonly,
+    Color? rippleEffect,
+  }) {
+    return ControlsColorScheme(
+      boarderDisabled: boarderDisabled ?? this.boarderDisabled,
+      border: border ?? this.border,
+      disabled: disabled ?? this.disabled,
+      iconDisabled: iconDisabled ?? this.iconDisabled,
+      iconHovered: iconHovered ?? this.iconHovered,
+      iconPressed: iconPressed ?? this.iconPressed,
+      neutralChecked: neutralChecked ?? this.neutralChecked,
+      neutralFocused: neutralFocused ?? this.neutralFocused,
+      neutralHovered: neutralHovered ?? this.neutralHovered,
+      neutralPressed: neutralPressed ?? this.neutralPressed,
+      pressed: pressed ?? this.pressed,
+      primary: primary ?? this.primary,
+      primaryChecked: primaryChecked ?? this.primaryChecked,
+      primaryFocused: primaryFocused ?? this.primaryFocused,
+      primaryHovered: primaryHovered ?? this.primaryHovered,
+      primaryPressed: primaryPressed ?? this.primaryPressed,
+      primaryReadonly: primaryReadonly ?? this.primaryReadonly,
+      rippleEffect: rippleEffect ?? this.rippleEffect,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   ControlsColorScheme lerp(ControlsColorScheme other, double t) {
@@ -1951,6 +2515,100 @@ class FormColorScheme {
       textareaScrollbarBar = SDGAColors.neutral,
       textFormParagraph = SDGAColors.neutral.shade200,
       textFormTitle = SDGAColors.white;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  FormColorScheme copyWith({
+    Color? datecellBackground100,
+    Color? datecellBackground200,
+    Color? datecellBackground300,
+    Color? datecellBackground600,
+    Color? datecellBackgroundDefault,
+    Color? datecellBackgroundDisabled,
+    Color? datecellBackgroundFocused,
+    Color? datecellBackgroundHovered,
+    Color? datecellBackgroundPressed,
+    Color? datecellTodayBackgroundDefault,
+    Color? datecellTodayBackgroundFocused,
+    Color? datecellTodayBackgroundHovered,
+    Color? datecellTodayBackgroundPressed,
+    Color? fieldBackgroundDarker,
+    Color? fieldBackgroundDefault,
+    Color? fieldBackgroundLighter,
+    Color? fieldBackgroundPressed,
+    Color? fieldBorderDefault,
+    Color? fieldBorderError,
+    Color? fieldBorderHovered,
+    Color? fieldBorderPressed,
+    Color? fieldTextFilled,
+    Color? fieldTextFocused,
+    Color? fieldTextHelper,
+    Color? fieldTextHovered,
+    Color? fieldTextLabel,
+    Color? fieldTextPlaceholder,
+    Color? fieldTextPressed,
+    Color? fieldTextReadonly,
+    Color? optionBackgroundHover,
+    Color? optionBackgroundPressed,
+    Color? textareaScrollbarBar,
+    Color? textFormParagraph,
+    Color? textFormTitle,
+  }) {
+    return FormColorScheme(
+      datecellBackground100:
+          datecellBackground100 ?? this.datecellBackground100,
+      datecellBackground200:
+          datecellBackground200 ?? this.datecellBackground200,
+      datecellBackground300:
+          datecellBackground300 ?? this.datecellBackground300,
+      datecellBackground600:
+          datecellBackground600 ?? this.datecellBackground600,
+      datecellBackgroundDefault:
+          datecellBackgroundDefault ?? this.datecellBackgroundDefault,
+      datecellBackgroundDisabled:
+          datecellBackgroundDisabled ?? this.datecellBackgroundDisabled,
+      datecellBackgroundFocused:
+          datecellBackgroundFocused ?? this.datecellBackgroundFocused,
+      datecellBackgroundHovered:
+          datecellBackgroundHovered ?? this.datecellBackgroundHovered,
+      datecellBackgroundPressed:
+          datecellBackgroundPressed ?? this.datecellBackgroundPressed,
+      datecellTodayBackgroundDefault:
+          datecellTodayBackgroundDefault ?? this.datecellTodayBackgroundDefault,
+      datecellTodayBackgroundFocused:
+          datecellTodayBackgroundFocused ?? this.datecellTodayBackgroundFocused,
+      datecellTodayBackgroundHovered:
+          datecellTodayBackgroundHovered ?? this.datecellTodayBackgroundHovered,
+      datecellTodayBackgroundPressed:
+          datecellTodayBackgroundPressed ?? this.datecellTodayBackgroundPressed,
+      fieldBackgroundDarker:
+          fieldBackgroundDarker ?? this.fieldBackgroundDarker,
+      fieldBackgroundDefault:
+          fieldBackgroundDefault ?? this.fieldBackgroundDefault,
+      fieldBackgroundLighter:
+          fieldBackgroundLighter ?? this.fieldBackgroundLighter,
+      fieldBackgroundPressed:
+          fieldBackgroundPressed ?? this.fieldBackgroundPressed,
+      fieldBorderDefault: fieldBorderDefault ?? this.fieldBorderDefault,
+      fieldBorderError: fieldBorderError ?? this.fieldBorderError,
+      fieldBorderHovered: fieldBorderHovered ?? this.fieldBorderHovered,
+      fieldBorderPressed: fieldBorderPressed ?? this.fieldBorderPressed,
+      fieldTextFilled: fieldTextFilled ?? this.fieldTextFilled,
+      fieldTextFocused: fieldTextFocused ?? this.fieldTextFocused,
+      fieldTextHelper: fieldTextHelper ?? this.fieldTextHelper,
+      fieldTextHovered: fieldTextHovered ?? this.fieldTextHovered,
+      fieldTextLabel: fieldTextLabel ?? this.fieldTextLabel,
+      fieldTextPlaceholder: fieldTextPlaceholder ?? this.fieldTextPlaceholder,
+      fieldTextPressed: fieldTextPressed ?? this.fieldTextPressed,
+      fieldTextReadonly: fieldTextReadonly ?? this.fieldTextReadonly,
+      optionBackgroundHover:
+          optionBackgroundHover ?? this.optionBackgroundHover,
+      optionBackgroundPressed:
+          optionBackgroundPressed ?? this.optionBackgroundPressed,
+      textareaScrollbarBar: textareaScrollbarBar ?? this.textareaScrollbarBar,
+      textFormParagraph: textFormParagraph ?? this.textFormParagraph,
+      textFormTitle: textFormTitle ?? this.textFormTitle,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   FormColorScheme lerp(FormColorScheme other, double t) {
@@ -2220,6 +2878,35 @@ class GlobalColorScheme {
       textDefaultDisabled = SDGAColors.neutral.shade400,
       textDefaultOnColorDisabled = SDGAColors.whiteAlpha.alpha40;
 
+  /// {@macro sdga.color_scheme.copy_with}
+  GlobalColorScheme copyWith({
+    Color? backgroundDisabled,
+    Color? backgroundDisabledPrimary,
+    Color? backgroundInverseDisabled,
+    Color? borderDisabled,
+    Color? controlDisabled,
+    Color? iconDefaultDisabled,
+    Color? iconDefaultOnColorDisabled,
+    Color? textDefaultDisabled,
+    Color? textDefaultOnColorDisabled,
+  }) {
+    return GlobalColorScheme(
+      backgroundDisabled: backgroundDisabled ?? this.backgroundDisabled,
+      backgroundDisabledPrimary:
+          backgroundDisabledPrimary ?? this.backgroundDisabledPrimary,
+      backgroundInverseDisabled:
+          backgroundInverseDisabled ?? this.backgroundInverseDisabled,
+      borderDisabled: borderDisabled ?? this.borderDisabled,
+      controlDisabled: controlDisabled ?? this.controlDisabled,
+      iconDefaultDisabled: iconDefaultDisabled ?? this.iconDefaultDisabled,
+      iconDefaultOnColorDisabled:
+          iconDefaultOnColorDisabled ?? this.iconDefaultOnColorDisabled,
+      textDefaultDisabled: textDefaultDisabled ?? this.textDefaultDisabled,
+      textDefaultOnColorDisabled:
+          textDefaultOnColorDisabled ?? this.textDefaultOnColorDisabled,
+    );
+  }
+
   /// {@macro sdga.color_scheme.lerp}
   GlobalColorScheme lerp(GlobalColorScheme other, double t) {
     if (t == 0) {
@@ -2414,6 +3101,69 @@ class IconColorScheme {
       warning = SDGAColors.yellow.shade400,
       warningLight = SDGAColors.yellow.shade50,
       unselectedTabIcon = SDGAColors.neutral.shade100;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  IconColorScheme copyWith({
+    Color? backgroundBrandLight,
+    Color? backgroundErrorLight,
+    Color? backgroundInfoLight,
+    Color? backgroundSuccessLight,
+    Color? backgroundWarningLight,
+    Color? defaultColor,
+    Color? default400,
+    Color? default500,
+    Color? error,
+    Color? errorLight,
+    Color? info,
+    Color? infoLight,
+    Color? neutral,
+    Color? neutralLight,
+    Color? onColor,
+    Color? primary,
+    Color? primary400,
+    Color? primaryLight,
+    Color? secondary,
+    Color? secondaryLight,
+    Color? success,
+    Color? successLight,
+    Color? tertiary,
+    Color? tertiaryLight,
+    Color? warning,
+    Color? warningLight,
+    Color? unselectedTabIcon,
+  }) {
+    return IconColorScheme(
+      backgroundBrandLight: backgroundBrandLight ?? this.backgroundBrandLight,
+      backgroundErrorLight: backgroundErrorLight ?? this.backgroundErrorLight,
+      backgroundInfoLight: backgroundInfoLight ?? this.backgroundInfoLight,
+      backgroundSuccessLight:
+          backgroundSuccessLight ?? this.backgroundSuccessLight,
+      backgroundWarningLight:
+          backgroundWarningLight ?? this.backgroundWarningLight,
+      defaultColor: defaultColor ?? this.defaultColor,
+      default400: default400 ?? this.default400,
+      default500: default500 ?? this.default500,
+      error: error ?? this.error,
+      errorLight: errorLight ?? this.errorLight,
+      info: info ?? this.info,
+      infoLight: infoLight ?? this.infoLight,
+      neutral: neutral ?? this.neutral,
+      neutralLight: neutralLight ?? this.neutralLight,
+      onColor: onColor ?? this.onColor,
+      primary: primary ?? this.primary,
+      primary400: primary400 ?? this.primary400,
+      primaryLight: primaryLight ?? this.primaryLight,
+      secondary: secondary ?? this.secondary,
+      secondaryLight: secondaryLight ?? this.secondaryLight,
+      success: success ?? this.success,
+      successLight: successLight ?? this.successLight,
+      tertiary: tertiary ?? this.tertiary,
+      tertiaryLight: tertiaryLight ?? this.tertiaryLight,
+      warning: warning ?? this.warning,
+      warningLight: warningLight ?? this.warningLight,
+      unselectedTabIcon: unselectedTabIcon ?? this.unselectedTabIcon,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   IconColorScheme lerp(IconColorScheme other, double t) {
@@ -2639,22 +3389,23 @@ class LinkColorScheme {
       iconDangerPressed = SDGAColors.red.shade900,
       iconDangerVisited = SDGAColors.red.shade800,
       iconNeutralFocused = SDGAColors.neutral.shade700,
-      iconNeutralHovered = SDGAColors.neutral.shade500,
-      iconNeutralPressed = SDGAColors.neutral.shade400,
+      iconNeutralHovered = SDGAColors.neutral,
+      iconNeutralPressed = SDGAColors.neutral.shade500,
       iconNeutralVisited = SDGAColors.neutral,
       iconOnColorDisabled = SDGAColors.whiteAlpha.alpha30,
       iconOnColorHovered = SDGAColors.whiteAlpha.alpha80,
       iconOnColorPressed = SDGAColors.whiteAlpha.alpha60,
       iconOnColorVisited = SDGAColors.whiteAlpha.alpha90,
       iconPrimaryFocused = SDGAColors.primary,
-      iconPrimaryHovered = SDGAColors.primary.shade400,
-      iconPrimaryPressed = SDGAColors.primary.shade300,
+      iconPrimaryHovered = SDGAColors.primary.shade700,
+      iconPrimaryPressed = SDGAColors.primary.shade900,
       iconPrimaryVisited = SDGAColors.primary.shade800,
       linkOnColorFocused = SDGAColors.white,
       neutral = SDGAColors.neutral.shade700,
       neutralFocused = SDGAColors.neutral.shade700,
-      neutralHovered = SDGAColors.neutral.shade500,
-      neutralPressed = SDGAColors.neutral.shade400,
+      // One step darker than Figma's, whose pressed links have 2.5:1 on white.
+      neutralHovered = SDGAColors.neutral,
+      neutralPressed = SDGAColors.neutral.shade500,
       neutralVisited = SDGAColors.neutral,
       onColor = SDGAColors.white,
       onColorDisabled = SDGAColors.whiteAlpha.alpha30,
@@ -2664,8 +3415,10 @@ class LinkColorScheme {
       onColorVisited = SDGAColors.whiteAlpha.alpha90,
       primary = SDGAColors.primary,
       primaryFocused = SDGAColors.primary,
-      primaryHovered = SDGAColors.primary.shade400,
-      primaryPressed = SDGAColors.primary.shade300,
+      // Darker, not lighter as in Figma, where hovered links have 2.3:1 on
+      // white and pressed ones 1.7:1. The same steps as the danger links.
+      primaryHovered = SDGAColors.primary.shade700,
+      primaryPressed = SDGAColors.primary.shade900,
       primaryVisited = SDGAColors.primary.shade800,
       secondary = SDGAColors.secondaryGold,
       secondaryFocused = SDGAColors.secondaryGold,
@@ -2691,22 +3444,23 @@ class LinkColorScheme {
       iconDangerPressed = SDGAColors.red.shade900,
       iconDangerVisited = SDGAColors.red.shade800,
       iconNeutralFocused = SDGAColors.neutral.shade200,
-      iconNeutralHovered = SDGAColors.neutral.shade400,
-      iconNeutralPressed = SDGAColors.neutral.shade500,
+      iconNeutralHovered = SDGAColors.neutral.shade300,
+      iconNeutralPressed = SDGAColors.neutral.shade400,
       iconNeutralVisited = SDGAColors.neutral.shade300,
       iconOnColorDisabled = SDGAColors.blackAlpha.alpha30,
       iconOnColorHovered = SDGAColors.blackAlpha.alpha80,
       iconOnColorPressed = SDGAColors.blackAlpha.alpha60,
       iconOnColorVisited = SDGAColors.blackAlpha.alpha90,
-      iconPrimaryFocused = SDGAColors.primary,
-      iconPrimaryHovered = SDGAColors.primary.shade400,
-      iconPrimaryPressed = SDGAColors.primary.shade300,
-      iconPrimaryVisited = SDGAColors.primary.shade800,
+      iconPrimaryFocused = SDGAColors.primary.shade400,
+      iconPrimaryHovered = SDGAColors.primary.shade300,
+      iconPrimaryPressed = SDGAColors.primary.shade200,
+      iconPrimaryVisited = SDGAColors.primary.shade200,
       linkOnColorFocused = SDGAColors.white,
       neutral = SDGAColors.neutral.shade200,
       neutralFocused = SDGAColors.neutral.shade200,
-      neutralHovered = SDGAColors.neutral.shade400,
-      neutralPressed = SDGAColors.neutral.shade500,
+      // One step lighter than Figma's, whose pressed links have 3.0:1 on cards.
+      neutralHovered = SDGAColors.neutral.shade300,
+      neutralPressed = SDGAColors.neutral.shade400,
       neutralVisited = SDGAColors.neutral.shade300,
       onColor = SDGAColors.white,
       onColorDisabled = SDGAColors.whiteAlpha.alpha30,
@@ -2714,11 +3468,13 @@ class LinkColorScheme {
       onColorHovered = SDGAColors.whiteAlpha.alpha80,
       onColorPressed = SDGAColors.whiteAlpha.alpha60,
       onColorVisited = SDGAColors.whiteAlpha.alpha90,
-      primary = SDGAColors.primary,
-      primaryFocused = SDGAColors.primary,
-      primaryHovered = SDGAColors.primary.shade400,
-      primaryPressed = SDGAColors.primary.shade300,
-      primaryVisited = SDGAColors.primary.shade800,
+      // Lighter than Figma's, which repeats the light values: Primary 600
+      // has only 3.7:1 on the dark page.
+      primary = SDGAColors.primary.shade400,
+      primaryFocused = SDGAColors.primary.shade400,
+      primaryHovered = SDGAColors.primary.shade300,
+      primaryPressed = SDGAColors.primary.shade200,
+      primaryVisited = SDGAColors.primary.shade200,
       secondary = SDGAColors.secondaryGold,
       secondaryFocused = SDGAColors.secondaryGold,
       secondaryHovered = SDGAColors.secondaryGold.shade400,
@@ -2729,6 +3485,111 @@ class LinkColorScheme {
       tertiaryHovered = SDGAColors.tertiaryLavender.shade400,
       tertiaryPressed = SDGAColors.tertiaryLavender.shade300,
       tertiaryVisited = SDGAColors.tertiaryLavender.shade800;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  LinkColorScheme copyWith({
+    Color? danger,
+    Color? dangerFocused,
+    Color? dangerHovered,
+    Color? dangerPressed,
+    Color? dangerVisited,
+    Color? disabled,
+    Color? iconDangerFocused,
+    Color? iconDangerHovered,
+    Color? iconDangerPressed,
+    Color? iconDangerVisited,
+    Color? iconNeutralFocused,
+    Color? iconNeutralHovered,
+    Color? iconNeutralPressed,
+    Color? iconNeutralVisited,
+    Color? iconOnColorDisabled,
+    Color? iconOnColorHovered,
+    Color? iconOnColorPressed,
+    Color? iconOnColorVisited,
+    Color? iconPrimaryFocused,
+    Color? iconPrimaryHovered,
+    Color? iconPrimaryPressed,
+    Color? iconPrimaryVisited,
+    Color? linkOnColorFocused,
+    Color? neutral,
+    Color? neutralFocused,
+    Color? neutralHovered,
+    Color? neutralPressed,
+    Color? neutralVisited,
+    Color? onColor,
+    Color? onColorDisabled,
+    Color? onColorFocused,
+    Color? onColorHovered,
+    Color? onColorPressed,
+    Color? onColorVisited,
+    Color? primary,
+    Color? primaryFocused,
+    Color? primaryHovered,
+    Color? primaryPressed,
+    Color? primaryVisited,
+    Color? secondary,
+    Color? secondaryFocused,
+    Color? secondaryHovered,
+    Color? secondaryPressed,
+    Color? secondaryVisited,
+    Color? tertiary,
+    Color? tertiaryFocused,
+    Color? tertiaryHovered,
+    Color? tertiaryPressed,
+    Color? tertiaryVisited,
+  }) {
+    return LinkColorScheme(
+      danger: danger ?? this.danger,
+      dangerFocused: dangerFocused ?? this.dangerFocused,
+      dangerHovered: dangerHovered ?? this.dangerHovered,
+      dangerPressed: dangerPressed ?? this.dangerPressed,
+      dangerVisited: dangerVisited ?? this.dangerVisited,
+      disabled: disabled ?? this.disabled,
+      iconDangerFocused: iconDangerFocused ?? this.iconDangerFocused,
+      iconDangerHovered: iconDangerHovered ?? this.iconDangerHovered,
+      iconDangerPressed: iconDangerPressed ?? this.iconDangerPressed,
+      iconDangerVisited: iconDangerVisited ?? this.iconDangerVisited,
+      iconNeutralFocused: iconNeutralFocused ?? this.iconNeutralFocused,
+      iconNeutralHovered: iconNeutralHovered ?? this.iconNeutralHovered,
+      iconNeutralPressed: iconNeutralPressed ?? this.iconNeutralPressed,
+      iconNeutralVisited: iconNeutralVisited ?? this.iconNeutralVisited,
+      iconOnColorDisabled: iconOnColorDisabled ?? this.iconOnColorDisabled,
+      iconOnColorHovered: iconOnColorHovered ?? this.iconOnColorHovered,
+      iconOnColorPressed: iconOnColorPressed ?? this.iconOnColorPressed,
+      iconOnColorVisited: iconOnColorVisited ?? this.iconOnColorVisited,
+      iconPrimaryFocused: iconPrimaryFocused ?? this.iconPrimaryFocused,
+      iconPrimaryHovered: iconPrimaryHovered ?? this.iconPrimaryHovered,
+      iconPrimaryPressed: iconPrimaryPressed ?? this.iconPrimaryPressed,
+      iconPrimaryVisited: iconPrimaryVisited ?? this.iconPrimaryVisited,
+      linkOnColorFocused: linkOnColorFocused ?? this.linkOnColorFocused,
+      neutral: neutral ?? this.neutral,
+      neutralFocused: neutralFocused ?? this.neutralFocused,
+      neutralHovered: neutralHovered ?? this.neutralHovered,
+      neutralPressed: neutralPressed ?? this.neutralPressed,
+      neutralVisited: neutralVisited ?? this.neutralVisited,
+      onColor: onColor ?? this.onColor,
+      onColorDisabled: onColorDisabled ?? this.onColorDisabled,
+      onColorFocused: onColorFocused ?? this.onColorFocused,
+      onColorHovered: onColorHovered ?? this.onColorHovered,
+      onColorPressed: onColorPressed ?? this.onColorPressed,
+      onColorVisited: onColorVisited ?? this.onColorVisited,
+      primary: primary ?? this.primary,
+      primaryFocused: primaryFocused ?? this.primaryFocused,
+      primaryHovered: primaryHovered ?? this.primaryHovered,
+      primaryPressed: primaryPressed ?? this.primaryPressed,
+      primaryVisited: primaryVisited ?? this.primaryVisited,
+      secondary: secondary ?? this.secondary,
+      secondaryFocused: secondaryFocused ?? this.secondaryFocused,
+      secondaryHovered: secondaryHovered ?? this.secondaryHovered,
+      secondaryPressed: secondaryPressed ?? this.secondaryPressed,
+      secondaryVisited: secondaryVisited ?? this.secondaryVisited,
+      tertiary: tertiary ?? this.tertiary,
+      tertiaryFocused: tertiaryFocused ?? this.tertiaryFocused,
+      tertiaryHovered: tertiaryHovered ?? this.tertiaryHovered,
+      tertiaryPressed: tertiaryPressed ?? this.tertiaryPressed,
+      tertiaryVisited: tertiaryVisited ?? this.tertiaryVisited,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   LinkColorScheme lerp(LinkColorScheme other, double t) {
@@ -2947,8 +3808,8 @@ class ProgressBarColorScheme {
   /// The fill of the neutral style ([SDGAWidgetStyle.neutral]).
   ///
   /// DGA binds it to `Button/button-background-black-selected`, which is
-  /// Neutral 700 in both modes. In dark mode that is almost invisible on the
-  /// Neutral 800 track, so the dark value is Neutral 500 instead.
+  /// Neutral 700 in both modes. In dark mode that is the color of the
+  /// track, so the dark value is Neutral 400 instead.
   final Color fillNeutral;
 
   /// Creates a custom ProgressBarColorScheme
@@ -2958,7 +3819,12 @@ class ProgressBarColorScheme {
   ProgressBarColorScheme.light() : fillNeutral = SDGAColors.neutral.shade700;
 
   /// {@macro sdga.color_scheme.dark_constructor}
-  ProgressBarColorScheme.dark() : fillNeutral = SDGAColors.neutral.shade500;
+  ProgressBarColorScheme.dark() : fillNeutral = SDGAColors.neutral.shade400;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  ProgressBarColorScheme copyWith({Color? fillNeutral}) {
+    return ProgressBarColorScheme(fillNeutral: fillNeutral ?? this.fillNeutral);
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   ProgressBarColorScheme lerp(ProgressBarColorScheme other, double t) {
@@ -3003,8 +3869,7 @@ class RadialStepperColorScheme {
   ///
   /// DGA binds it to `Background/background-neutral-200`, Neutral 600 in
   /// dark mode, where the brand arc has only 1.6:1 contrast against it. The
-  /// dark value is Neutral 800 instead (3.1:1), the track of
-  /// [SDGACircularProgressBar] in dark mode.
+  /// dark value is Neutral 800 instead (3.1:1).
   final Color track;
 
   /// The track of the on-color style ([SDGAWidgetStyle.onColor]).
@@ -3037,6 +3902,21 @@ class RadialStepperColorScheme {
       trackOnColor = SDGAColors.whiteAlpha.alpha30,
       textOnColorSecondary = SDGAColors.whiteAlpha.alpha80,
       textOnColorTertiary = SDGAColors.whiteAlpha.alpha70;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  RadialStepperColorScheme copyWith({
+    Color? track,
+    Color? trackOnColor,
+    Color? textOnColorSecondary,
+    Color? textOnColorTertiary,
+  }) {
+    return RadialStepperColorScheme(
+      track: track ?? this.track,
+      trackOnColor: trackOnColor ?? this.trackOnColor,
+      textOnColorSecondary: textOnColorSecondary ?? this.textOnColorSecondary,
+      textOnColorTertiary: textOnColorTertiary ?? this.textOnColorTertiary,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   RadialStepperColorScheme lerp(RadialStepperColorScheme other, double t) {
@@ -3154,6 +4034,45 @@ class StepperColorScheme {
       textPrimary = SDGAColors.white,
       textSecondary = SDGAColors.neutral.shade100,
       textTertiary = SDGAColors.neutral.shade200;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  StepperColorScheme copyWith({
+    Color? buttonBackground,
+    Color? buttonCompleted,
+    Color? buttonCompletedHovered,
+    Color? buttonCurrent,
+    Color? buttonCurrentHovered,
+    Color? buttonUpcomming,
+    Color? buttonUpcommingHovered,
+    Color? lineCompleted,
+    Color? lineCompletedHovered,
+    Color? lineCurrent,
+    Color? lineUpcomming,
+    Color? lineUpcommingHovered,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textTertiary,
+  }) {
+    return StepperColorScheme(
+      buttonBackground: buttonBackground ?? this.buttonBackground,
+      buttonCompleted: buttonCompleted ?? this.buttonCompleted,
+      buttonCompletedHovered:
+          buttonCompletedHovered ?? this.buttonCompletedHovered,
+      buttonCurrent: buttonCurrent ?? this.buttonCurrent,
+      buttonCurrentHovered: buttonCurrentHovered ?? this.buttonCurrentHovered,
+      buttonUpcomming: buttonUpcomming ?? this.buttonUpcomming,
+      buttonUpcommingHovered:
+          buttonUpcommingHovered ?? this.buttonUpcommingHovered,
+      lineCompleted: lineCompleted ?? this.lineCompleted,
+      lineCompletedHovered: lineCompletedHovered ?? this.lineCompletedHovered,
+      lineCurrent: lineCurrent ?? this.lineCurrent,
+      lineUpcomming: lineUpcomming ?? this.lineUpcomming,
+      lineUpcommingHovered: lineUpcommingHovered ?? this.lineUpcommingHovered,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   StepperColorScheme lerp(StepperColorScheme other, double t) {
@@ -3301,6 +4220,42 @@ class TableColorScheme {
       cellBorderInverse = SDGAColors.white,
       textBody = SDGAColors.white,
       textHead = SDGAColors.neutral.shade300;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  TableColorScheme copyWith({
+    Color? backgroundDisabled,
+    Color? backgroundHeader,
+    Color? backgroundHoverSelected,
+    Color? backgroundRow,
+    Color? backgroundRowAlt,
+    Color? backgroundRowHovered,
+    Color? backgroundRowSelect,
+    Color? backgroundRowSelectedHovered,
+    Color? boarderRowSelectedHovered,
+    Color? cellBorder,
+    Color? cellBorderInverse,
+    Color? textBody,
+    Color? textHead,
+  }) {
+    return TableColorScheme(
+      backgroundDisabled: backgroundDisabled ?? this.backgroundDisabled,
+      backgroundHeader: backgroundHeader ?? this.backgroundHeader,
+      backgroundHoverSelected:
+          backgroundHoverSelected ?? this.backgroundHoverSelected,
+      backgroundRow: backgroundRow ?? this.backgroundRow,
+      backgroundRowAlt: backgroundRowAlt ?? this.backgroundRowAlt,
+      backgroundRowHovered: backgroundRowHovered ?? this.backgroundRowHovered,
+      backgroundRowSelect: backgroundRowSelect ?? this.backgroundRowSelect,
+      backgroundRowSelectedHovered:
+          backgroundRowSelectedHovered ?? this.backgroundRowSelectedHovered,
+      boarderRowSelectedHovered:
+          boarderRowSelectedHovered ?? this.boarderRowSelectedHovered,
+      cellBorder: cellBorder ?? this.cellBorder,
+      cellBorderInverse: cellBorderInverse ?? this.cellBorderInverse,
+      textBody: textBody ?? this.textBody,
+      textHead: textHead ?? this.textHead,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   TableColorScheme lerp(TableColorScheme other, double t) {
@@ -3472,7 +4427,8 @@ class TagColorScheme {
       backgroundInfo = SDGAColors.blue,
       backgroundInfoLight = SDGAColors.blue.shade50,
       backgroundNeutral = SDGAColors.neutral,
-      backgroundNeutralLight = SDGAColors.neutral.shade50,
+      // Not Figma's Neutral 50, which has 1.05:1 on a white card.
+      backgroundNeutralLight = SDGAColors.neutral.shade200,
       backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
       backgroundSuccess = SDGAColors.green.shade700,
       backgroundSuccessLight = SDGAColors.green.shade50,
@@ -3483,7 +4439,7 @@ class TagColorScheme {
       borderInfo = SDGAColors.blue.shade700,
       borderInfoLight = SDGAColors.blue.shade200,
       borderNeutral = SDGAColors.neutral,
-      borderNeutralLight = SDGAColors.neutral.shade50,
+      borderNeutralLight = SDGAColors.neutral.shade200,
       borderOnColor = SDGAColors.whiteAlpha.alpha60,
       borderSuccess = SDGAColors.green.shade700,
       borderSuccessLight = SDGAColors.green.shade200,
@@ -3502,40 +4458,119 @@ class TagColorScheme {
       textWarning = SDGAColors.yellow.shade800;
 
   /// {@macro sdga.color_scheme.dark_constructor}
+  // Figma repeats the light tints and their dark text, which glare on a dark
+  // page. These are light text on dark tints, at least 5:1.
   TagColorScheme.dark()
     : backgroundError = SDGAColors.red,
-      backgroundErrorLight = SDGAColors.red.shade50,
+      backgroundErrorLight = SDGAColors.red.shade900,
       backgroundInfo = SDGAColors.blue,
-      backgroundInfoLight = SDGAColors.blue.shade50,
+      backgroundInfoLight = SDGAColors.blue.shade900,
       backgroundNeutral = SDGAColors.neutral,
-      backgroundNeutralLight = SDGAColors.neutral.shade800,
+      // Not Figma's Neutral 800, the color of the card.
+      backgroundNeutralLight = SDGAColors.neutral.shade700,
       backgroundOnColor = SDGAColors.whiteAlpha.alpha20,
       backgroundSuccess = SDGAColors.green.shade700,
-      backgroundSuccessLight = SDGAColors.green.shade50,
+      backgroundSuccessLight = SDGAColors.green.shade900,
       backgroundWarning = SDGAColors.yellow.shade700,
-      backgroundWarningLight = SDGAColors.yellow.shade50,
+      backgroundWarningLight = SDGAColors.yellow.shade900,
       borderError = SDGAColors.red.shade700,
-      borderErrorLight = SDGAColors.red.shade200,
+      borderErrorLight = SDGAColors.red.shade700,
       borderInfo = SDGAColors.blue.shade700,
-      borderInfoLight = SDGAColors.blue.shade200,
+      borderInfoLight = SDGAColors.blue.shade700,
       borderNeutral = SDGAColors.neutral.shade300,
-      borderNeutralLight = SDGAColors.neutral.shade800,
+      borderNeutralLight = SDGAColors.neutral.shade700,
       borderOnColor = SDGAColors.whiteAlpha.alpha60,
       borderSuccess = SDGAColors.green.shade700,
-      borderSuccessLight = SDGAColors.green.shade200,
+      borderSuccessLight = SDGAColors.green.shade700,
       borderWarning = SDGAColors.yellow.shade700,
-      borderWarningLight = SDGAColors.yellow.shade200,
+      borderWarningLight = SDGAColors.yellow.shade700,
       dot = SDGAColors.whiteAlpha.alpha60,
-      iconError = SDGAColors.red.shade800,
-      iconInfo = SDGAColors.blue.shade800,
+      iconError = SDGAColors.red.shade300,
+      iconInfo = SDGAColors.blue.shade300,
       iconNeutral = SDGAColors.neutral.shade100,
-      iconSuccess = SDGAColors.green.shade800,
-      iconWarning = SDGAColors.yellow.shade800,
-      textError = SDGAColors.red.shade800,
-      textInfo = SDGAColors.blue.shade800,
+      iconSuccess = SDGAColors.green.shade300,
+      iconWarning = SDGAColors.yellow.shade300,
+      textError = SDGAColors.red.shade300,
+      textInfo = SDGAColors.blue.shade300,
       textNeutral = SDGAColors.neutral.shade100,
-      textSuccess = SDGAColors.green.shade800,
-      textWarning = SDGAColors.yellow.shade800;
+      textSuccess = SDGAColors.green.shade300,
+      textWarning = SDGAColors.yellow.shade300;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  TagColorScheme copyWith({
+    Color? backgroundError,
+    Color? backgroundErrorLight,
+    Color? backgroundInfo,
+    Color? backgroundInfoLight,
+    Color? backgroundNeutral,
+    Color? backgroundNeutralLight,
+    Color? backgroundOnColor,
+    Color? backgroundSuccess,
+    Color? backgroundSuccessLight,
+    Color? backgroundWarning,
+    Color? backgroundWarningLight,
+    Color? borderError,
+    Color? borderErrorLight,
+    Color? borderInfo,
+    Color? borderInfoLight,
+    Color? borderNeutral,
+    Color? borderNeutralLight,
+    Color? borderOnColor,
+    Color? borderSuccess,
+    Color? borderSuccessLight,
+    Color? borderWarning,
+    Color? borderWarningLight,
+    Color? dot,
+    Color? iconError,
+    Color? iconInfo,
+    Color? iconNeutral,
+    Color? iconSuccess,
+    Color? iconWarning,
+    Color? textError,
+    Color? textInfo,
+    Color? textNeutral,
+    Color? textSuccess,
+    Color? textWarning,
+  }) {
+    return TagColorScheme(
+      backgroundError: backgroundError ?? this.backgroundError,
+      backgroundErrorLight: backgroundErrorLight ?? this.backgroundErrorLight,
+      backgroundInfo: backgroundInfo ?? this.backgroundInfo,
+      backgroundInfoLight: backgroundInfoLight ?? this.backgroundInfoLight,
+      backgroundNeutral: backgroundNeutral ?? this.backgroundNeutral,
+      backgroundNeutralLight:
+          backgroundNeutralLight ?? this.backgroundNeutralLight,
+      backgroundOnColor: backgroundOnColor ?? this.backgroundOnColor,
+      backgroundSuccess: backgroundSuccess ?? this.backgroundSuccess,
+      backgroundSuccessLight:
+          backgroundSuccessLight ?? this.backgroundSuccessLight,
+      backgroundWarning: backgroundWarning ?? this.backgroundWarning,
+      backgroundWarningLight:
+          backgroundWarningLight ?? this.backgroundWarningLight,
+      borderError: borderError ?? this.borderError,
+      borderErrorLight: borderErrorLight ?? this.borderErrorLight,
+      borderInfo: borderInfo ?? this.borderInfo,
+      borderInfoLight: borderInfoLight ?? this.borderInfoLight,
+      borderNeutral: borderNeutral ?? this.borderNeutral,
+      borderNeutralLight: borderNeutralLight ?? this.borderNeutralLight,
+      borderOnColor: borderOnColor ?? this.borderOnColor,
+      borderSuccess: borderSuccess ?? this.borderSuccess,
+      borderSuccessLight: borderSuccessLight ?? this.borderSuccessLight,
+      borderWarning: borderWarning ?? this.borderWarning,
+      borderWarningLight: borderWarningLight ?? this.borderWarningLight,
+      dot: dot ?? this.dot,
+      iconError: iconError ?? this.iconError,
+      iconInfo: iconInfo ?? this.iconInfo,
+      iconNeutral: iconNeutral ?? this.iconNeutral,
+      iconSuccess: iconSuccess ?? this.iconSuccess,
+      iconWarning: iconWarning ?? this.iconWarning,
+      textError: textError ?? this.textError,
+      textInfo: textInfo ?? this.textInfo,
+      textNeutral: textNeutral ?? this.textNeutral,
+      textSuccess: textSuccess ?? this.textSuccess,
+      textWarning: textWarning ?? this.textWarning,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   TagColorScheme lerp(TagColorScheme other, double t) {
@@ -3768,6 +4803,49 @@ class TextColorScheme {
       tertiaryLight = SDGAColors.tertiaryLavender.shade400,
       warning = SDGAColors.yellow.shade400;
 
+  /// {@macro sdga.color_scheme.copy_with}
+  TextColorScheme copyWith({
+    Color? defaultColor,
+    Color? display,
+    Color? error,
+    Color? info,
+    Color? onColorPrimary,
+    Color? onColorSecondary,
+    Color? onColorTertiary,
+    Color? primary,
+    Color? primaryLight,
+    Color? primaryParagraph,
+    Color? primarySaFlag,
+    Color? secondary,
+    Color? secondaryLight,
+    Color? secondaryParagraph,
+    Color? success,
+    Color? tertiary,
+    Color? tertiaryLight,
+    Color? warning,
+  }) {
+    return TextColorScheme(
+      defaultColor: defaultColor ?? this.defaultColor,
+      display: display ?? this.display,
+      error: error ?? this.error,
+      info: info ?? this.info,
+      onColorPrimary: onColorPrimary ?? this.onColorPrimary,
+      onColorSecondary: onColorSecondary ?? this.onColorSecondary,
+      onColorTertiary: onColorTertiary ?? this.onColorTertiary,
+      primary: primary ?? this.primary,
+      primaryLight: primaryLight ?? this.primaryLight,
+      primaryParagraph: primaryParagraph ?? this.primaryParagraph,
+      primarySaFlag: primarySaFlag ?? this.primarySaFlag,
+      secondary: secondary ?? this.secondary,
+      secondaryLight: secondaryLight ?? this.secondaryLight,
+      secondaryParagraph: secondaryParagraph ?? this.secondaryParagraph,
+      success: success ?? this.success,
+      tertiary: tertiary ?? this.tertiary,
+      tertiaryLight: tertiaryLight ?? this.tertiaryLight,
+      warning: warning ?? this.warning,
+    );
+  }
+
   /// {@macro sdga.color_scheme.lerp}
   TextColorScheme lerp(TextColorScheme other, double t) {
     if (t == 0) {
@@ -3880,6 +4958,25 @@ class TooltipColorScheme {
       textHeadingLight = SDGAColors.neutral.shade50,
       textParagraphDark = SDGAColors.neutral.shade700,
       textParagraphLight = SDGAColors.neutral.shade100;
+
+  /// {@macro sdga.color_scheme.copy_with}
+  TooltipColorScheme copyWith({
+    Color? backgroundDark,
+    Color? backgroundLight,
+    Color? textHeadingDark,
+    Color? textHeadingLight,
+    Color? textParagraphDark,
+    Color? textParagraphLight,
+  }) {
+    return TooltipColorScheme(
+      backgroundDark: backgroundDark ?? this.backgroundDark,
+      backgroundLight: backgroundLight ?? this.backgroundLight,
+      textHeadingDark: textHeadingDark ?? this.textHeadingDark,
+      textHeadingLight: textHeadingLight ?? this.textHeadingLight,
+      textParagraphDark: textParagraphDark ?? this.textParagraphDark,
+      textParagraphLight: textParagraphLight ?? this.textParagraphLight,
+    );
+  }
 
   /// {@macro sdga.color_scheme.lerp}
   TooltipColorScheme lerp(TooltipColorScheme other, double t) {

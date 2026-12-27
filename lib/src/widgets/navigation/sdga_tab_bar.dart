@@ -1,11 +1,16 @@
 // Derived from material_ui 1.14.0: `TabBar`
 // (lib/src/tabs.dart).
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:sdga_design_system/src/src.dart';
 import 'package:sdga_icons/sdga_icons.dart';
+
+import 'sdga_tab_bar_room.dart';
 
 part 'sdga_tab_wrapper.dart';
 
@@ -108,21 +113,42 @@ class SDGATabBar extends StatefulWidget implements PreferredSizeWidget {
   @override
   State<SDGATabBar> createState() => _SDGATabBarState();
 
+  double get _baseHeight => switch (size) {
+    SDGAWidgetSize.small => 36.0,
+    SDGAWidgetSize.medium => 44.0,
+    SDGAWidgetSize.large => 52.0,
+  };
+
+  /// The height of the bar at the default text size: 36, 44 or 52 by [size].
+  ///
+  /// It can't follow the text size of the device. See [preferredHeightFor].
   @override
-  Size get preferredSize {
-    final double height;
-    switch (size) {
-      case SDGAWidgetSize.small:
-        height = 36.0;
-        break;
-      case SDGAWidgetSize.medium:
-        height = 44.0;
-        break;
-      case SDGAWidgetSize.large:
-        height = 52.0;
-        break;
-    }
-    return Size.fromHeight(height);
+  Size get preferredSize => Size.fromHeight(_baseHeight);
+
+  /// The height of a horizontal bar at the text size of [context].
+  ///
+  /// Larger text first takes the space around it, then makes the bar taller
+  /// than its [preferredSize]. An [SDGAScaffold] makes room for that when the
+  /// bar is the [SDGAAppBar.bottom] of its app bar. In a [Scaffold] or a
+  /// [SliverAppBar], reserve the height yourself:
+  ///
+  /// ```dart
+  /// SliverAppBar(
+  ///   bottom: PreferredSize(
+  ///     preferredSize: Size.fromHeight(tabBar.preferredHeightFor(context)),
+  ///     child: tabBar,
+  ///   ),
+  /// )
+  /// ```
+  ///
+  /// Without that room the bar keeps its [preferredSize] and the labels shrink
+  /// to fit.
+  double preferredHeightFor(BuildContext context) {
+    final TextStyle style = SDGATextStyles.textSmallMedium;
+    final double text =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    // Clear of the 3 px indicator.
+    return math.max(_baseHeight, text + 2 * SDGANumbers.spacingXS);
   }
 }
 
@@ -239,6 +265,21 @@ class _SDGATabBarState extends State<SDGATabBar> {
     });
   }
 
+  /// The height of a horizontal bar: what its text needs, or what the app bar
+  /// around it has reserved for it.
+  double _heightIn(BuildContext context) {
+    final double needed = widget.preferredHeightFor(context);
+    if (SDGATabBarRoom.existsAt(context)) return needed;
+    final PreferredSizeWidget? bottom = context
+        .findAncestorWidgetOfExactType<AppBar>()
+        ?.bottom;
+    if (bottom == null) return needed;
+    return math.min(
+      needed,
+      math.max(widget._baseHeight, bottom.preferredSize.height),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     assert(_debugScheduleCheckHasValidTabsCount());
@@ -247,7 +288,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
     switch (widget.direction) {
       case Axis.horizontal:
         child = SizedBox(
-          height: _size,
+          height: _heightIn(context),
           child: LayoutBuilder(
             builder: (context, _) {
               return _TabBarWrapper(
@@ -257,7 +298,15 @@ class _SDGATabBarState extends State<SDGATabBar> {
                   for (var i = 0; i < widget.tabs.length; i++) {
                     if (!visibleIndices.contains(i)) invisible.add(i);
                   }
+                  if (setEquals(invisible, _invisibleTabs)) return;
                   _invisibleTabs = invisible;
+                  // The tabs and the "more" button were built with what was
+                  // hidden before this layout: build them again, or a button
+                  // that just appeared is disabled, and one that is gone can
+                  // still be focused and read.
+                  SchedulerBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) setState(() {});
+                  });
                 },
                 children: List.generate(
                   widget.tabs.length + 1,
@@ -328,6 +377,8 @@ class _SDGATabBarState extends State<SDGATabBar> {
     final SDGATab tab = widget.tabs[index];
     final bool isSelected = _controller?.index == index;
     final BoxBorder selectedBorder = _getBorder(colors.backgrounds.primary);
+    final bool horizontal = widget.direction == Axis.horizontal;
+    final Widget label = tab.child ?? Text(tab.text!);
 
     Widget builder(bool visible) {
       return MergeSemantics(
@@ -386,20 +437,46 @@ class _SDGATabBarState extends State<SDGATabBar> {
                     : SDGATextStyles.textSmallBold,
               ),
             ),
-            child: Padding(
-              padding: _padding,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (tab.icon != null) ...[
-                    IconTheme.merge(
-                      data: const IconThemeData(size: SDGAIconSizes.extraSmall),
-                      child: tab.icon!,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: horizontal ? _heightIn(context) : 0,
+              ),
+              child: Padding(
+                // The height of a horizontal bar includes the space above
+                // and below the label, which larger text can take.
+                padding: horizontal
+                    ? EdgeInsets.symmetric(horizontal: _padding.horizontal / 2)
+                    : _padding,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (tab.icon != null) ...[
+                      IconTheme.merge(
+                        data: const IconThemeData(
+                          size: SDGAIconSizes.extraSmall,
+                        ),
+                        child: tab.icon!,
+                      ),
+                      const SizedBox(width: SDGANumbers.spacingXS),
+                    ],
+                    // A text wider than the whole bar, or taller than the room
+                    // it has, shrinks to fit: tabs don't wrap. In a vertical
+                    // bar it wraps. Other labels lay themselves out.
+                    Flexible(
+                      child: horizontal && label is Text
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: SDGANumbers.spacingXS,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: label,
+                              ),
+                            )
+                          : label,
                     ),
-                    const SizedBox(width: SDGANumbers.spacingXS),
                   ],
-                  tab.child ?? Text(tab.text!),
-                ],
+                ),
               ),
             ),
           ),
@@ -441,6 +518,7 @@ class _SDGATabBarState extends State<SDGATabBar> {
             style: SDGAButtonStyle.subtle,
             size: SDGAWidgetSize.medium,
             onPressed: visible ? controller.open : null,
+            tooltip: SDGALocalizations.of(context).tabBarMoreTabsLabel,
             icon: const Icon(SDGAIconsStroke.moreHorizontalCircle01),
           );
         },
@@ -486,16 +564,5 @@ class _SDGATabBarState extends State<SDGATabBar> {
       vertical: vertical,
       horizontal: SDGANumbers.spacingLG,
     );
-  }
-
-  double get _size {
-    switch (widget.size) {
-      case SDGAWidgetSize.small:
-        return 36.0;
-      case SDGAWidgetSize.medium:
-        return 44.0;
-      case SDGAWidgetSize.large:
-        return 52.0;
-    }
   }
 }

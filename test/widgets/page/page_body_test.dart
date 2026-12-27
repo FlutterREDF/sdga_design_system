@@ -603,6 +603,73 @@ void main() {
   });
 
   group('SDGAPageBody.slivers', () {
+    Widget slivered({
+      double contentHeight = 200,
+      bool appBar = true,
+      Widget? actionsHeader,
+    }) => SDGAScaffold(
+      appBar: appBar ? SDGAAppBar(title: const Text('Title')) : null,
+      body: SDGAPageBody.slivers(
+        actions: _actions(),
+        actionsHeader: actionsHeader,
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(key: _content, height: contentHeight),
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('puts the actions at the bottom, clear of the home indicator', (
+      tester,
+    ) async {
+      const padding = EdgeInsets.only(top: 47, bottom: 34);
+      await pumpSDGA(
+        tester,
+        slivered(appBar: false),
+        scaffold: false,
+        surfaceSize: _phone,
+        mediaQuery: (data) =>
+            data.copyWith(padding: padding, viewPadding: padding),
+      );
+      final Rect next = _button(tester, 'Next');
+      expect(next.bottom, _phone.height - 34 - 16);
+      expect(_button(tester, 'Back').left, 16);
+      expect(next.right, _phone.width - 16);
+      // Nothing is pushed below the screen, so a short screen doesn't
+      // scroll.
+      final ScrollableState scrollable = tester.state(
+        find.byType(Scrollable).first,
+      );
+      expect(scrollable.position.maxScrollExtent, 0);
+    });
+
+    testWidgets('scrolls the actions 24 below long content', (tester) async {
+      await pumpSDGA(
+        tester,
+        slivered(contentHeight: 2000),
+        scaffold: false,
+        surfaceSize: _phone,
+      );
+      await tester.drag(find.byType(SDGAPageBody), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final Rect content = tester.getRect(find.byKey(_content));
+      final Rect next = _button(tester, 'Next');
+      expect(next.top, content.bottom + 24);
+      expect(next.bottom, _phone.height - 16);
+    });
+
+    testWidgets('puts actionsHeader right above the actions', (tester) async {
+      await pumpSDGA(
+        tester,
+        slivered(actionsHeader: const SizedBox(key: Key('agree'), height: 20)),
+        scaffold: false,
+        surfaceSize: _phone,
+      );
+      final Rect agree = tester.getRect(find.byKey(const Key('agree')));
+      expect(_button(tester, 'Next').top, agree.bottom + 16);
+    });
+
     testWidgets('pads and centers every sliver', (tester) async {
       for (final (Size size, double left, double width) in [
         (_phone, 16, 390 - 32),

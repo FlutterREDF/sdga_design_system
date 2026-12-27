@@ -407,11 +407,13 @@ class _SDGAButtonStyle {
               textDisabled: onColor
                   ? colors.globals.textDefaultOnColorDisabled
                   : colors.globals.textDefaultDisabled,
+              // Light greens in both modes, for the colored surface: the
+              // link colors are for the page.
               textHovered: onColor
-                  ? colors.links.primaryHovered
+                  ? SDGAColors.primary.shade400
                   : colors.buttons.backgroundPrimaryHovered,
               textPressed: onColor
-                  ? colors.links.primaryPressed
+                  ? SDGAColors.primary.shade300
                   : colors.buttons.backgroundPrimaryPressed,
               borderFocused: Border.all(
                 color: onColor ? colors.borders.white40 : colors.borders.black,

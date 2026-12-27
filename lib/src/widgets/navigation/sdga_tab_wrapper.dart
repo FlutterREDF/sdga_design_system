@@ -98,6 +98,25 @@ class _RenderTabBarWrapper extends RenderBox
       if (child != lastChild) totalWidth += width;
     }
     final bool allFit = size.width >= totalWidth;
+    if (!allFit) {
+      // A tab shown next to the "more" button leaves room for it.
+      final double maxWidth = math.max(0, size.width - childWidths.last);
+      index = 0;
+      for (
+        RenderBox? child = firstChild;
+        child != null && child != lastChild;
+        child = childAfter(child)
+      ) {
+        if (childWidths[index] > maxWidth) {
+          ChildLayoutHelper.layoutChild(
+            child,
+            constraints.loosen().copyWith(maxWidth: maxWidth),
+          );
+          childWidths[index] = child.size.width;
+        }
+        index++;
+      }
+    }
     final Set<int> visibleIndices = allFit
         ? Set.from(List.generate(childCount - 1, (index) => index))
         : {childCount - 1};
@@ -179,6 +198,18 @@ class _RenderTabBarWrapper extends RenderBox
       child = childParentData.previousSibling;
     }
     return false;
+  }
+
+  /// Screen readers skip what is hidden, like painting and hit testing do.
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    RenderBox? child = firstChild;
+    while (child != null) {
+      final _TabBarParentData childParentData =
+          child.parentData! as _TabBarParentData;
+      if (!childParentData.hidden) visitor(child);
+      child = childParentData.nextSibling;
+    }
   }
 
   @override

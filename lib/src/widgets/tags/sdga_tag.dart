@@ -338,7 +338,7 @@ class SDGATag extends StatelessWidget {
       return colors.tags.iconNeutral;
     }
     // A ghost tag has no background, so in dark mode its dot uses the icon
-    // colors for the page; tags.icon* are made for the light tag backgrounds.
+    // colors for the page; tags.icon* are made for the tag backgrounds.
     if (style == SDGATagStyle.ghost && colors.isDark) {
       switch (status) {
         case SDGATagStatus.error:
@@ -416,9 +416,8 @@ class SDGATag extends StatelessWidget {
         }
       }
     } else {
-      // The tags.text* colors are dark in both themes, made for the light
-      // tag backgrounds. An outline tag has no background, so in dark mode
-      // it uses the text colors for the page instead (WCAG 4.5:1).
+      // The tags.text* colors are made for the tag backgrounds. An outline
+      // tag has none, so in dark mode it uses the text colors for the page.
       if (outline && colors.isDark) {
         switch (color) {
           case SDGATagColor.success:

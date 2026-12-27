@@ -413,6 +413,14 @@ abstract class SDGALocalizations {
         _ => '$formattedCount results',
       };
 
+  /// The label of the "…" button of an [SDGATabBar], which lists the tabs that
+  /// don't fit.
+  ///
+  /// Has an English default, like [filterResultCountLabel].
+  ///
+  /// Since 2.0.3.
+  String get tabBarMoreTabsLabel => 'More tabs';
+
   /// The page of results an [SDGAFilterBar] shows below the applied
   /// filters, for example "Showing 1–20 of 120".
   ///
@@ -614,6 +622,9 @@ class SDGALocalizationsEn extends SDGALocalizations {
         1 => '1 result',
         _ => '$formattedCount results',
       };
+
+  @override
+  String get tabBarMoreTabsLabel => 'More tabs';
 
   @override
   String filterResultRangeLabel(
@@ -827,6 +838,9 @@ class SDGALocalizationsAr extends SDGALocalizations {
           _ArabicPlural.few => '$formattedCount نتائج',
           _ArabicPlural.many || _ArabicPlural.other => '$formattedCount نتيجة',
         };
+
+  @override
+  String get tabBarMoreTabsLabel => 'المزيد من التبويبات';
 
   @override
   String filterResultRangeLabel(

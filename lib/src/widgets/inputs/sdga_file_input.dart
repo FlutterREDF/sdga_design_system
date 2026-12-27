@@ -552,10 +552,15 @@ class SDGAFileInput<T> extends StatelessWidget {
     );
   }
 
+  // In dark mode the color of a card: the error text has only 3.7:1 on
+  // neutral100 there, and the track of the upload is neutral100 too.
+  Color _rowColor(SDGAColorScheme colors) =>
+      colors.isDark ? colors.backgrounds.card : colors.backgrounds.neutral100;
+
   Widget _buildMultipleContainer(SDGAColorScheme colors) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: onBrowseFile != null ? colors.backgrounds.neutral100 : null,
+        color: onBrowseFile != null ? _rowColor(colors) : null,
         border: SDGADashedBorder(
           border: BorderSide(
             width: 1.0,
@@ -785,7 +790,7 @@ class SDGAFileInput<T> extends StatelessWidget {
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => SDGAUtils.resolveWidgetState(
             states,
-            fallback: colors.backgrounds.neutral100,
+            fallback: _rowColor(colors),
             pressed: colors.backgrounds.neutral200,
             hovered: colors.backgrounds.neutral50,
           ),
@@ -796,7 +801,7 @@ class SDGAFileInput<T> extends StatelessWidget {
     } else {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.backgrounds.neutral100,
+          color: _rowColor(colors),
           borderRadius: const BorderRadius.all(
             Radius.circular(SDGANumbers.radiusSmall),
           ),

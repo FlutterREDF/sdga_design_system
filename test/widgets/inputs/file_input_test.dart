@@ -581,4 +581,35 @@ void main() {
       });
     }
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the error of a file is readable on its row '
+        '(${brightness.name})', (tester) async {
+      await pumpSDGA(
+        tester,
+        SDGAFileInput.multiple(
+          label: const Text('Files'),
+          files: const [
+            SDGAFile(file: 'c', filename: 'c.pdf', errorMessage: 'Failed'),
+          ],
+          onBrowseFile: () {},
+        ),
+        brightness: brightness,
+      );
+      final row = tester
+          .widgetList<DecoratedBox>(
+            find.ancestor(
+              of: find.text('Failed'),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => (box.decoration as BoxDecoration).color)
+          .nonNulls
+          .first;
+      final text = tester.widget<Text>(find.text('Failed')).style!.color!;
+      final double a = row.computeLuminance() + 0.05;
+      final double b = text.computeLuminance() + 0.05;
+      expect(a > b ? a / b : b / a, greaterThanOrEqualTo(4.5));
+    });
+  }
 }

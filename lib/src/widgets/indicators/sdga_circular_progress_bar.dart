@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_progress_ring.dart';
+import 'package:sdga_design_system/src/shared/track_fill.dart';
 
 // The side of the center content box, as a fraction of the ring's inner
 // diameter. Close to the DGA text frames (111px wide in the 200px ring).
@@ -312,7 +313,7 @@ class SDGACircularProgressBar extends StatelessWidget {
   Color _arcColor(SDGAColorScheme colors) {
     switch (style) {
       case SDGACircularProgressBarStyle.primary:
-        return colors.backgrounds.primary;
+        return colors.brandTrackFill;
       case SDGACircularProgressBarStyle.neutral:
         return colors.progressBars.fillNeutral;
       case SDGACircularProgressBarStyle.success:

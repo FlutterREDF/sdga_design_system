@@ -116,11 +116,20 @@ extension ThemeDataEx on ThemeData {
   /// This method automatically selects the appropriate light or dark theme based
   /// on the current [ThemeData.brightness].
   ///
+  /// Pass a [colorScheme] to change some of its colors, see
+  /// [SDGAColorScheme.copyWith]. It is used as it is, whatever the
+  /// [ThemeData.brightness].
+  ///
   /// Returns a new [ThemeData] instance with the SDGA theme extension applied.
-  ThemeData applySDGATheme() => copyWith(
+  ThemeData applySDGATheme({SDGAColorScheme? colorScheme}) => copyWith(
     extensions: [
       ...extensions.values,
-      brightness == Brightness.light ? SDGATheme.light() : SDGATheme.dark(),
+      if (colorScheme != null)
+        SDGATheme(colorScheme: colorScheme)
+      else if (brightness == Brightness.light)
+        SDGATheme.light()
+      else
+        SDGATheme.dark(),
     ],
   );
 }

@@ -617,10 +617,10 @@ void main() {
       });
     }
 
-    testWidgets('dark mode uses neutral 800 and 950', (tester) async {
+    testWidgets('dark mode uses neutral 700 and 950', (tester) async {
       await _pump(tester, _sweep, brightness: Brightness.dark);
       final colors = _sweepGradient(tester).colors;
-      expect(colors[0], const Color(0xFF1F2A37));
+      expect(colors[0], const Color(0xFF384250));
       expect(colors[1], colorsOf(tester).backgrounds.neutral25);
       expect(
         colors[1].computeLuminance(),

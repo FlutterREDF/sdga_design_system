@@ -166,7 +166,9 @@ void main() {
           final colors = colorsOf(tester);
           final (Color arc, Color caption) = switch (style) {
             SDGACircularProgressBarStyle.primary => (
-              colors.backgrounds.primary,
+              colors.isDark
+                  ? colors.backgrounds.primary400
+                  : colors.backgrounds.primary,
               colors.texts.primaryParagraph,
             ),
             SDGACircularProgressBarStyle.neutral => (

@@ -6,6 +6,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
+import 'package:sdga_design_system/src/shared/track_fill.dart';
 
 part 'sdga_spinner_sizes.dart';
 
@@ -135,7 +136,7 @@ class _SDGASpinnerState extends State<SDGASpinner>
       case SDGAWidgetStyle.neutral:
         return colors.backgrounds.black;
       case SDGAWidgetStyle.brand:
-        return colors.backgrounds.primary;
+        return colors.brandTrackFill;
       case SDGAWidgetStyle.onColor:
         return colors.backgrounds.surfaceOnColor;
     }

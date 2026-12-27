@@ -142,7 +142,10 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// Expanded(child: map)])`.
 ///
 /// The body clears the status bar and the home indicator when nothing else
-/// does (no app bar, no bottom bar), as a [ListView] does.
+/// does (no app bar, no bottom bar), as a [ListView] does: as padding at the
+/// end of the content, or under the [actions]. A [SliverFillRemaining] of
+/// your own in [SDGAPageBody.slivers] pushes that padding below the screen;
+/// pass [actions] instead.
 class SDGAPageBody extends StatelessWidget {
   /// Creates the scrolling body of a screen.
   const SDGAPageBody({
@@ -220,9 +223,18 @@ class SDGAPageBody extends StatelessWidget {
   /// The slivers are placed in a [SliverMainAxisGroup]. A sliver that fills
   /// the cross axis (a `SliverAppBar`) doesn't belong here: put it in the
   /// app bar instead.
+  ///
+  /// For actions at the end of a short screen, pass [actions] (and
+  /// [actionsHeader]) as with the default constructor, rather than a
+  /// [SliverFillRemaining] among the [slivers]: a sliver that fills the rest
+  /// of the screen there pushes the [padding]'s bottom and the home
+  /// indicator inset below the screen, so its content ends on the home
+  /// indicator and the body scrolls by the lost space.
   const SDGAPageBody.slivers({
     super.key,
     required List<Widget> this.slivers,
+    this.actions = const <Widget>[],
+    this.actionsHeader,
     this.maxWidth = formWidth,
     this.header,
     this.headerPadding,
@@ -233,8 +245,6 @@ class SDGAPageBody extends StatelessWidget {
     this.keyboardDismissBehavior,
     this.restorationId,
   }) : children = const <Widget>[],
-       actions = const <Widget>[],
-       actionsHeader = null,
        crossAxisAlignment = CrossAxisAlignment.stretch,
        mainAxisAlignment = MainAxisAlignment.start,
        itemBuilder = null,
@@ -253,7 +263,8 @@ class SDGAPageBody extends StatelessWidget {
   /// [SDGABottomActionBar.inline].
   ///
   /// Leave it empty for a long screen; it then ends 24 below the content.
-  /// Only the default constructor has actions.
+  /// The default constructor and [SDGAPageBody.slivers] have actions;
+  /// [SDGAPageBody.builder] doesn't (a long list has no end of screen).
   ///
   /// On a phone the body asks the actions their intrinsic height, so they
   /// can't hold a `LayoutBuilder`; the same goes for [actionsHeader].
@@ -400,6 +411,9 @@ class SDGAPageBody extends StatelessWidget {
   final IndexedWidgetBuilder? separatorBuilder;
 
   /// The slivers of [SDGAPageBody.slivers].
+  ///
+  /// Don't end them with a [SliverFillRemaining] for the actions: pass
+  /// [actions] instead. See [SDGAPageBody.slivers].
   final List<Widget>? slivers;
 
   /// See [ScrollView.controller].
@@ -524,6 +538,22 @@ class SDGAPageBody extends StatelessWidget {
     );
   }
 
+  // The actions at the end of a short screen: 24 below the content, 16
+  // above the bottom (the inline bar adds the home indicator inset).
+  Widget? _actionBar(EdgeInsets space) => actions.isEmpty
+      ? null
+      : SDGABottomActionBar.inline(
+          maxWidth: maxWidth,
+          padding: EdgeInsets.fromLTRB(
+            space.left,
+            SDGANumbers.spacing3XL,
+            space.right,
+            SDGANumbers.spacingXL,
+          ),
+          header: actionsHeader,
+          children: actions,
+        );
+
   static Future<void> _noRefresh() async {}
 
   static bool _never(ScrollNotification notification) => false;
@@ -570,6 +600,7 @@ class SDGAPageBody extends StatelessWidget {
     } else {
       list = SliverMainAxisGroup(slivers: slivers!);
     }
+    final Widget? actionBar = _actionBar(space);
     // Centered from the scroll view's width, which changes only on a
     // resize (a SliverLayoutBuilder would rebuild on every scroll frame).
     return LayoutBuilder(
@@ -586,7 +617,9 @@ class SDGAPageBody extends StatelessWidget {
                 space.left + extra,
                 top,
                 space.right + extra,
-                bottomInset + space.bottom,
+                // With actions, they end the screen and clear the home
+                // indicator themselves.
+                actionBar == null ? bottomInset + space.bottom : 0,
               ),
               // The insets are padding here, so the content mustn't add
               // them again.
@@ -597,6 +630,10 @@ class SDGAPageBody extends StatelessWidget {
                 child: list,
               ),
             ),
+            // After the padded slivers, not among them: a fill sliver
+            // inside the padding would push its bottom off the screen.
+            if (actionBar != null)
+              SliverFillRemaining(hasScrollBody: false, child: actionBar),
           ],
         );
       },
@@ -632,19 +669,7 @@ class SDGAPageBody extends StatelessWidget {
       ),
     );
 
-    final Widget? actionBar = hasActions
-        ? SDGABottomActionBar.inline(
-            maxWidth: maxWidth,
-            padding: EdgeInsets.fromLTRB(
-              space.left,
-              SDGANumbers.spacing3XL,
-              space.right,
-              SDGANumbers.spacingXL,
-            ),
-            header: actionsHeader,
-            children: actions,
-          )
-        : null;
+    final Widget? actionBar = _actionBar(space);
     final EdgeInsets vertical = EdgeInsets.only(
       top: top,
       bottom: hasActions ? 0 : bottomInset + space.bottom,

@@ -186,7 +186,12 @@ void main() {
           brightness: brightness,
         );
         final colors = colorsOf(tester);
-        expect(_bar(tester).color, colors.backgrounds.primary);
+        expect(
+          _bar(tester).color,
+          colors.isDark
+              ? colors.backgrounds.primary400
+              : colors.backgrounds.primary,
+        );
         expect(_bar(tester).backgroundColor, colors.backgrounds.neutral100);
 
         await _pump(
@@ -201,7 +206,10 @@ void main() {
           const SDGAProgressBar(value: 1, success: true),
           brightness: brightness,
         );
-        expect(_bar(tester).color, colors.backgrounds.success);
+        expect(
+          _bar(tester).color,
+          colors.isDark ? colors.icons.success : colors.backgrounds.success,
+        );
 
         await _pump(
           tester,
@@ -212,7 +220,10 @@ void main() {
           ),
           brightness: brightness,
         );
-        expect(_bar(tester).color, colors.backgrounds.error);
+        expect(
+          _bar(tester).color,
+          colors.isDark ? colors.icons.error : colors.backgrounds.error,
+        );
       });
 
       testWidgets('helper text color and icon per state ($brightness)', (
@@ -654,7 +665,7 @@ void main() {
       );
       expect(
         SDGAColorScheme.dark().progressBars.fillNeutral,
-        SDGAColors.neutral.shade500,
+        SDGAColors.neutral.shade400,
       );
     });
 

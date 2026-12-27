@@ -237,10 +237,13 @@ void main() {
       testWidgets('use the scheme tokens (${brightness.name})', (tester) async {
         await _pump(tester, const _Host(), brightness: brightness);
         final SDGAColorScheme colors = colorsOf(tester);
+        final Color fill = colors.isDark
+            ? colors.backgrounds.primary400
+            : colors.backgrounds.primary;
         final SliderThemeData theme = _themeOf(tester, _slider);
-        expect(theme.activeTrackColor, colors.backgrounds.primary);
+        expect(theme.activeTrackColor, fill);
         expect(theme.inactiveTrackColor, colors.backgrounds.neutral100);
-        expect(theme.thumbColor, colors.backgrounds.primary);
+        expect(theme.thumbColor, fill);
         expect(_styleOf(tester, '20').color, colors.texts.primaryParagraph);
         expect(
           _styleOf(tester, 'Help text').color,
@@ -250,8 +253,8 @@ void main() {
           _slider,
           paints
             ..rrect(color: colors.backgrounds.neutral100)
-            ..rrect(color: colors.backgrounds.primary)
-            ..circle(color: colors.backgrounds.primary)
+            ..rrect(color: fill)
+            ..circle(color: fill)
             ..circle(color: colors.borders.success),
         );
       });
@@ -625,14 +628,17 @@ void main() {
       ) async {
         await _pump(tester, const _RangeHost(), brightness: brightness);
         final SDGAColorScheme colors = colorsOf(tester);
+        final Color fill = colors.isDark
+            ? colors.backgrounds.primary400
+            : colors.backgrounds.primary;
         expect(
           _rangeSlider,
           paints
             ..rrect(color: colors.backgrounds.neutral100)
-            ..rrect(color: colors.backgrounds.primary)
-            ..circle(color: colors.backgrounds.primary)
+            ..rrect(color: fill)
+            ..circle(color: fill)
             ..circle(color: colors.borders.success)
-            ..circle(color: colors.backgrounds.primary)
+            ..circle(color: fill)
             ..circle(color: colors.borders.success),
         );
       });

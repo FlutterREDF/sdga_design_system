@@ -952,8 +952,8 @@ class _SDGACardState extends State<SDGACard>
             // SDGAAction reports a card without a tap action as disabled, so
             // the disabled color follows [SDGACard.enabled] instead.
             disabled: enabled ? null : colors.globals.backgroundDisabled,
-            hovered: onTap != null ? colors.backgrounds.neutral50 : null,
-            pressed: onTap != null ? colors.backgrounds.neutral100 : null,
+            hovered: onTap != null ? colors.backgrounds.cardHovered : null,
+            pressed: onTap != null ? colors.backgrounds.cardPressed : null,
           ),
         ),
         child: _buildContent(enabled, onTap),

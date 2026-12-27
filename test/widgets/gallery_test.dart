@@ -1334,6 +1334,58 @@ List<_Entry> _forms() {
       'SDGAListTile disabled',
       () => const SDGAListTile(enabled: false, title: Text('Disabled')),
     ),
+    for (final effect in SDGACardEffect.values)
+      (
+        'SDGAListGroup ${effect.name}',
+        () => SDGAListGroup(
+          title: const Text('Group'),
+          effect: effect,
+          children: [
+            SDGAListTile(
+              leading: _icon,
+              title: const Text('Title'),
+              subtitle: const Text('Subtitle'),
+              trailing: _icon,
+              onTap: _noop,
+            ),
+            SDGASwitchListTile(
+              value: true,
+              title: const Text('Switch'),
+              onChanged: _noop1,
+            ),
+          ],
+        ),
+      ),
+    (
+      'SDGAListGroup.builder',
+      () => SizedBox(
+        height: 200,
+        child: SDGAListGroup.builder(
+          title: const Text('Group'),
+          itemCount: 100,
+          itemBuilder: (context, i) =>
+              SDGAListTile(title: Text('Row $i'), onTap: _noop),
+        ),
+      ),
+    ),
+    for (final effect in SDGACardEffect.values)
+      (
+        'SDGAListGroup.sliver ${effect.name}',
+        () => SizedBox(
+          height: 300,
+          child: CustomScrollView(
+            slivers: [
+              SDGAListGroup.sliver(
+                title: const Text('Group'),
+                effect: effect,
+                itemCount: 100,
+                itemBuilder: (context, i) =>
+                    SDGAListTile(title: Text('Row $i'), onTap: _noop),
+              ),
+            ],
+          ),
+        ),
+      ),
     for (final v in [true, false, null])
       (
         'SDGACheckboxListTile $v',
