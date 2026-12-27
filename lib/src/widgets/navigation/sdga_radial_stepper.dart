@@ -63,7 +63,7 @@ enum SDGARadialStepperSize {
 /// current step are filled, the steps still to come are the track. So the
 /// ring is full on the last step.
 ///
-/// The ring starts at 12 o'clock and fills counter-clockwise, towards the
+/// The ring starts at 12 o'clock and fills counter-clockwise, toward the
 /// text beside it, as in the DGA design. In right-to-left layouts it is
 /// mirrored: it fills clockwise, and the ring sits on the right.
 ///
@@ -265,7 +265,7 @@ class SDGARadialStepper extends StatelessWidget {
                 strokeWidth: size.strokeWidth,
                 trackColor: palette.track,
                 color: palette.arc,
-                // From 12 o'clock, counter-clockwise (towards the text).
+                // From 12 o'clock, counter-clockwise (toward the text).
                 clockwise: false,
               ),
             ),

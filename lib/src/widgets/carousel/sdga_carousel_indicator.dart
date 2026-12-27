@@ -28,13 +28,13 @@ const Duration _kDotAnimationDuration = Duration(milliseconds: 200);
 ///
 /// The dot sizes follow Figma: [SDGAWidgetSize.large] is 16px,
 /// [SDGAWidgetSize.medium] 12px and [SDGAWidgetSize.small] 8px, 8px apart.
-/// The selected dot changes colour with a short animation, which is skipped
+/// The selected dot changes color with a short animation, which is skipped
 /// when [MediaQueryData.disableAnimations] is set.
 ///
 /// When [onDotPressed] is set, each dot is tappable. Its hit area covers the
 /// [padding] and half the gap on each side, so the 8 to 16px dots get a
 /// bigger target without changing the layout. Each dot is a button for
-/// assistive technology, labelled "Page 2 of 4" by default (see
+/// assistive technology, labeled "Page 2 of 4" by default (see
 /// [semanticLabelBuilder]) and marked selected when it's the current page.
 /// The dots aren't keyboard focus stops: [SDGACarousel] moves between pages
 /// with the arrow keys instead.

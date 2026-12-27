@@ -44,12 +44,12 @@ Widgets localizations for `en` and `ar`, plus a `Scaffold`. Pass
 ## Regression tests and the skip convention
 
 Bugs fixed in the 1.2.0 review have regression tests that assert the
-**correct** behaviour. Their names start with a stable issue ID, for example
+**correct** behavior. Their names start with a stable issue ID, for example
 `Forms H2: ...` (area + severity + number), which also appears in the commit
 that fixed it (`git log --grep "Forms H2"`).
 
 A known bug that is not fixed yet gets a test that is skipped with its ID as
-the reason, so the expected behaviour is written down before the fix:
+the reason, so the expected behavior is written down before the fix:
 
 ```dart
 reviewTestWidgets('Dates L8: DateUtils.dateOnly keeps the Gregorian date',

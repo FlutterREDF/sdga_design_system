@@ -337,7 +337,7 @@ void main() {
   );
 
   reviewTestWidgets(
-    'Overlays L1: first layout honours padding.bottom like later layouts',
+    'Overlays L1: first layout honors padding.bottom like later layouts',
     (tester) async {
       await pumpSDGA(
         tester,

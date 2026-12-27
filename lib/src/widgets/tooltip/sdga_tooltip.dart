@@ -689,7 +689,7 @@ class SDGATooltipState extends State<SDGATooltip>
       //
       // The recognizer will later determine if this is indeed a "trigger"
       // gesture and dismiss the tooltip if that's not the case. However there's
-      // still a chance that the PointerEvent was cancelled before the gesture
+      // still a chance that the PointerEvent was canceled before the gesture
       // recognizer gets to emit a tap/longPress down, in which case the onCancel
       // callback (_handleTapToDismiss) will not be called.
       return;

@@ -76,13 +76,13 @@ const Duration _kDefaultAnimationDuration = Duration(milliseconds: 300);
 ///
 /// ## Accessibility
 ///
-/// The slide area is labelled with the current position, "Slide 2 of 5"
+/// The slide area is labeled with the current position, "Slide 2 of 5"
 /// ("الشريحة 2 من 5" in Arabic) by default (see [semanticLabelBuilder]). The label is a live region, so
 /// screen readers announce manual page changes; while auto-play runs (and
 /// isn't paused by focus, hover or a touch) it isn't, so the carousel doesn't
 /// interrupt the user every few seconds.
-/// The arrows are buttons labelled "Previous page" / "Next page" and the
-/// dots are buttons labelled with the same text as the slide area.
+/// The arrows are buttons labeled "Previous page" / "Next page" and the
+/// dots are buttons labeled with the same text as the slide area.
 ///
 /// Page changes animate over [animationDuration], or jump when
 /// [MediaQueryData.disableAnimations] is set.
@@ -171,7 +171,7 @@ class SDGACarousel extends StatefulWidget {
   /// Controls the underlying [PageView].
   ///
   /// Use it to read the page, move between pages or set
-  /// [PageController.viewportFraction] to let the neighbouring slides peek
+  /// [PageController.viewportFraction] to let the neighboring slides peek
   /// in. When null, the carousel creates one starting at the first slide.
   final PageController? controller;
 

@@ -1673,7 +1673,7 @@ class _DayState extends State<_Day> {
     Widget dayWidget = ExcludeSemantics(child: Text(dayText, style: itemStyle));
     if (widget.dayBuilder != null) {
       // Text the builder adds (a dot, a count) gets the day's size and weight
-      // (bold for today), as the colour comes from the day's state.
+      // (bold for today), as the color comes from the day's state.
       dayWidget = DefaultTextStyle.merge(
         style: itemStyle,
         child: ListenableBuilder(

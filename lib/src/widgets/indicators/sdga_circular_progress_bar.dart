@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/widgets/indicators/sdga_progress_ring.dart';
 
-// The side of the centre content box, as a fraction of the ring's inner
+// The side of the center content box, as a fraction of the ring's inner
 // diameter. Close to the DGA text frames (111px wide in the 200px ring).
 const double _kContentRatio = 0.8;
 
 /// The five sizes of [SDGACircularProgressBar], from the DGA design.
 ///
 /// Each size sets the ring's [diameter] and [strokeWidth], and the text
-/// styles and icon size of the centre content.
+/// styles and icon size of the center content.
 enum SDGACircularProgressBarSize {
   /// 64px ring with a 4px stroke. Has no room for a caption.
   extraSmall(64.0, 4.0),
@@ -50,13 +50,13 @@ enum SDGACircularProgressBarStyle {
   /// A dark gray progress arc.
   neutral,
 
-  /// A full green (success) ring with a check icon in the centre. Use it
+  /// A full green (success) ring with a check icon in the center. Use it
   /// when the task has completed.
   ///
   /// The ring is always full, whatever the value.
   success,
 
-  /// A full red ring with an "X" icon in the centre. Use it when the task
+  /// A full red ring with an "X" icon in the center. Use it when the task
   /// has failed.
   ///
   /// The ring is always full, whatever the value.
@@ -75,7 +75,7 @@ enum SDGACircularProgressBarStyle {
 /// right-to-left layouts it is mirrored: it starts at the right and grows
 /// counter-clockwise.
 ///
-/// By default the centre shows the rounded percentage (for example `50%`)
+/// By default the center shows the rounded percentage (for example `50%`)
 /// for the [SDGACircularProgressBarStyle.primary] and
 /// [SDGACircularProgressBarStyle.neutral] styles, and a check or "X" icon for
 /// [SDGACircularProgressBarStyle.success] and
@@ -86,7 +86,7 @@ enum SDGACircularProgressBarStyle {
 /// finished or failed task. Their [value], if given, is still announced to
 /// screen readers.
 ///
-/// The centre content is scaled down to stay inside the ring, for example
+/// The center content is scaled down to stay inside the ring, for example
 /// when the system text size is large.
 ///
 /// {@tool snippet}
@@ -139,14 +139,14 @@ class SDGACircularProgressBar extends StatelessWidget {
   /// Changes are animated, unless [MediaQueryData.disableAnimations] is set.
   final double? value;
 
-  /// The size of the ring and its centre content. Defaults to
+  /// The size of the ring and its center content. Defaults to
   /// [SDGACircularProgressBarSize.extraLarge] (200px).
   final SDGACircularProgressBarSize size;
 
   /// The color style. Defaults to [SDGACircularProgressBarStyle.primary].
   final SDGACircularProgressBarStyle style;
 
-  /// The main content in the centre of the ring, usually a [Text].
+  /// The main content in the center of the ring, usually a [Text].
   ///
   /// It gets the size's bold text style. If null, shows the rounded
   /// percentage, or for the [SDGACircularProgressBarStyle.success] and
@@ -209,7 +209,7 @@ class SDGACircularProgressBar extends StatelessWidget {
       }
     }
 
-    final Widget? centre = _centre(colors, metrics, target);
+    final Widget? center = _centre(colors, metrics, target);
 
     return MergeSemantics(
       child: SizedBox.square(
@@ -218,7 +218,7 @@ class SDGACircularProgressBar extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Positioned.fill(child: ring),
-            ?centre,
+            ?center,
           ],
         ),
       ),

@@ -274,7 +274,7 @@ void main() {
             '${_iban.substring(i + 1)}';
         expect(SDGAValidators.isSaudiIban(changed), isFalse, reason: changed);
       }
-      // Swapped neighbours too.
+      // Swapped neighbors too.
       expect(SDGAValidators.isSaudiIban('SA0380000000608010167591'), isFalse);
       // Check digits computed independently, also with letters in the
       // account number.

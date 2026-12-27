@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_icons/sdga_icons.dart';
 
-/// A centred message for a screen, list or section with nothing to show: a
+/// A centered message for a screen, list or section with nothing to show: a
 /// neutral featured icon, a title, a line of help and the action that gets
 /// the user going again.
 ///
@@ -33,9 +33,9 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// ```
 ///
 /// The icon sits in a neutral, circular, extra-large [SDGAFeaturedIcon]:
-/// status colours are for status only (DGA checklist #6), and the words say
+/// status colors are for status only (DGA checklist #6), and the words say
 /// what happened. The title is a heading for screen readers. The content is
-/// at most 480 wide, centred in the available width.
+/// at most 480 wide, centered in the available width.
 ///
 /// When the state appears in place of content the user was waiting for (an
 /// error that replaces a loading skeleton, "no results" after a search), set
@@ -61,7 +61,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 /// a "Try again" button. For an empty section among loaded content (no
 /// documents in one card of a details page), use [SDGAEmptyState.compact].
 ///
-/// It is as tall as its content plus [padding]. To centre it in a screen,
+/// It is as tall as its content plus [padding]. To center it in a screen,
 /// wrap it in a [Center] (or put it in a `SliverFillRemaining` after the
 /// other slivers).
 class SDGAEmptyState extends StatelessWidget {
@@ -87,7 +87,7 @@ class SDGAEmptyState extends StatelessWidget {
   /// [SDGALocalizations.emptyStateErrorDescription]). Name what didn't load
   /// when you can: "We couldn't load your requests".
   ///
-  /// The retry button is a secondary [SDGAButton] labelled [retryLabel]
+  /// The retry button is a secondary [SDGAButton] labeled [retryLabel]
   /// (by default the localized "Try again",
   /// [SDGALocalizations.emptyStateRetryLabel]), followed by any [actions]
   /// ("Contact us"). Without [onRetry] there is no retry button.
@@ -163,7 +163,7 @@ class SDGAEmptyState extends StatelessWidget {
 
   /// The actions below the text, usually one [SDGAButton]
   /// (`SDGAButtonStyle.secondary`, or the default primary style when it is
-  /// the only thing to do on the screen). They are centred in a row and
+  /// the only thing to do on the screen). They are centered in a row and
   /// wrap onto more lines when there is no room.
   final List<Widget> actions;
 
@@ -304,7 +304,7 @@ class SDGAEmptyState extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Centred on the icon while it is one line.
+                // Centered on the icon while it is one line.
                 ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: _compactIconSize,

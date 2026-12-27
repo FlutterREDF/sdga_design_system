@@ -1184,7 +1184,7 @@ class _SDGACupertinoDatePickerDateTimeState
 
   // One or more pickers have just stopped scrolling.
   void _pickerDidStopScrolling() {
-    // Call setState to update the greyed out date/hour/minute/meridiem.
+    // Call setState to update the grayed out date/hour/minute/meridiem.
     setState(() {});
 
     if (isScrolling) {
@@ -1709,7 +1709,7 @@ class _SDGACupertinoDatePickerDateState extends State<SDGACupertinoDatePicker> {
 
   // One or more pickers have just stopped scrolling.
   void _pickerDidStopScrolling() {
-    // Call setState to update the greyed out days/months/years, as the currently
+    // Call setState to update the grayed out days/months/years, as the currently
     // selected year/month may have changed.
     setState(() {});
 
@@ -2101,7 +2101,7 @@ class _SDGACupertinoDatePickerMonthYearState
 
   // One or more pickers have just stopped scrolling.
   void _pickerDidStopScrolling() {
-    // Call setState to update the greyed out days/months/years, as the currently
+    // Call setState to update the grayed out days/months/years, as the currently
     // selected year/month may have changed.
     setState(() {});
 

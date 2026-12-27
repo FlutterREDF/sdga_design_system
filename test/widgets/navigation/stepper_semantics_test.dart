@@ -49,7 +49,7 @@ Future<void> _setStep(WidgetTester tester, int step) async {
 void main() {
   for (final direction in Axis.values) {
     group('${direction.name} stepper', () {
-      testWidgets('the current step is one live region labelled "Step 1 of '
+      testWidgets('the current step is one live region labeled "Step 1 of '
           '3" and its text', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpSDGA(tester, _stepper(direction, _steps), settle: true);

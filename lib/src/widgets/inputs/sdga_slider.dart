@@ -10,7 +10,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 const double _kSliderHeight = 24.0;
 // How far the hover/drag halo reaches beyond the thumb, as SDGASwitch's.
 const double _kHaloSpread = 4.0;
-// The keyboard focus ring: 2px wide, centred 4px outside the thumb, as
+// The keyboard focus ring: 2px wide, centered 4px outside the thumb, as
 // SDGASwitch's focus border.
 const double _kFocusRingWidth = 2.0;
 const double _kFocusRingOffset = 4.0;

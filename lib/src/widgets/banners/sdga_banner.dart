@@ -5,7 +5,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 /// "Notification" component.
 ///
 /// The banner spans the width it is given, is tinted by [type] and has a
-/// coloured line along its bottom edge. Its content flows on one line when it
+/// colored line along its bottom edge. Its content flows on one line when it
 /// fits: the feedback icon, the bold lead text ([title]), the message
 /// ([content]) and then the optional link and button. Longer messages wrap,
 /// and the actions move to the next line when they no longer fit beside the
@@ -82,7 +82,7 @@ class SDGABanner extends StatelessWidget {
   /// width, the default when this is null).
   ///
   /// The line is drawn from the start edge, so as the value falls it shrinks
-  /// towards the start. [showSDGABanner] uses it to count down to the moment
+  /// toward the start. [showSDGABanner] uses it to count down to the moment
   /// the banner closes by itself.
   final Animation<double>? lineProgress;
 
@@ -172,7 +172,7 @@ class SDGABanner extends StatelessWidget {
               ),
               if (onDismissPressed != null)
                 PositionedDirectional(
-                  // Centred on the first line, 16 px from the trailing edge.
+                  // Centered on the first line, 16 px from the trailing edge.
                   end: SDGANumbers.spacing3XL - SDGANumbers.spacingMD,
                   top: _verticalPadding + (_minContentHeight - 32) / 2,
                   child: SDGAButton.close(

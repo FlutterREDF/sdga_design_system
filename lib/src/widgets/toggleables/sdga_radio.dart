@@ -423,7 +423,7 @@ class _SDGARawRadioState<T> extends State<_SDGARawRadio<T>>
         helperText: radio.helperText,
         alertMessage: radio.alertMessage,
         alertType: radio.alertType,
-        // A read-only control is not disabled, so its label keeps its colour.
+        // A read-only control is not disabled, so its label keeps its color.
         states: radio.readonly
             ? states.difference(const <WidgetState>{WidgetState.disabled})
             : states,

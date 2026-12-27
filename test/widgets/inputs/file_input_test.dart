@@ -246,7 +246,7 @@ void main() {
       await pumpSDGA(
         tester,
         // Single inputs: the multiple input's drop zone has its own
-        // (button) behaviour at 2x, out of this test's scope.
+        // (button) behavior at 2x, out of this test's scope.
         SingleChildScrollView(
           child: Column(
             children: [
@@ -326,7 +326,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the remove button is labelled, and says cancel while '
+    testWidgets('the remove button is labeled, and says cancel while '
         'uploading', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpSDGA(
@@ -439,7 +439,7 @@ void main() {
     testWidgets('a retried upload with an old error shows cancel, not '
         'reupload', (tester) async {
       final handle = tester.ensureSemantics();
-      final cancelled = <String>[];
+      final canceled = <String>[];
       final reuploaded = <String>[];
       await pumpSDGA(
         tester,
@@ -453,13 +453,13 @@ void main() {
             uploadProgress: 0.5,
           ),
           onRemoveFile: _noop1,
-          onCancelUpload: (f) => cancelled.add(f.filename),
+          onCancelUpload: (f) => canceled.add(f.filename),
           onReuploadFile: (f) => reuploaded.add(f.filename),
         ),
       );
       expect(_closeButton(tester), containsSemantics(tooltip: 'Cancel'));
       await tester.tap(find.byType(SDGAButton));
-      expect(cancelled, ['a.pdf']);
+      expect(canceled, ['a.pdf']);
       expect(reuploaded, isEmpty);
       // The bar is neutral while uploading, not red.
       expect(_bar(tester).error, isFalse);
@@ -505,18 +505,18 @@ void main() {
           'after ($type)', (tester) async {
         final handle = tester.ensureSemantics();
         final removed = <String>[];
-        final cancelled = <String>[];
+        final canceled = <String>[];
         await pumpSDGA(
           tester,
           input(
             uploading,
             onRemoveFile: (f) => removed.add(f.filename),
-            onCancelUpload: (f) => cancelled.add(f.filename),
+            onCancelUpload: (f) => canceled.add(f.filename),
           ),
         );
         expect(tester.getSemantics(x), containsSemantics(tooltip: 'Cancel'));
         await tester.tap(x);
-        expect(cancelled, ['a.pdf']);
+        expect(canceled, ['a.pdf']);
         expect(removed, isEmpty);
 
         await pumpSDGA(
@@ -524,13 +524,13 @@ void main() {
           input(
             done,
             onRemoveFile: (f) => removed.add(f.filename),
-            onCancelUpload: (f) => cancelled.add(f.filename),
+            onCancelUpload: (f) => canceled.add(f.filename),
           ),
         );
         expect(tester.getSemantics(x), containsSemantics(tooltip: 'Delete'));
         await tester.tap(x);
         expect(removed, ['b.pdf']);
-        expect(cancelled, ['a.pdf']);
+        expect(canceled, ['a.pdf']);
         handle.dispose();
       });
 
@@ -550,17 +550,17 @@ void main() {
 
       testWidgets('onCancelUpload alone shows the X only while uploading '
           '($type)', (tester) async {
-        final cancelled = <String>[];
+        final canceled = <String>[];
         await pumpSDGA(
           tester,
-          input(uploading, onCancelUpload: (f) => cancelled.add(f.filename)),
+          input(uploading, onCancelUpload: (f) => canceled.add(f.filename)),
         );
         await tester.tap(x);
-        expect(cancelled, ['a.pdf']);
+        expect(canceled, ['a.pdf']);
 
         await pumpSDGA(
           tester,
-          input(done, onCancelUpload: (f) => cancelled.add(f.filename)),
+          input(done, onCancelUpload: (f) => canceled.add(f.filename)),
         );
         expect(find.byType(SDGAButton), findsNWidgets(browseButtons));
 
@@ -574,7 +574,7 @@ void main() {
               isUploading: true,
               canDelete: false,
             ),
-            onCancelUpload: (f) => cancelled.add(f.filename),
+            onCancelUpload: (f) => canceled.add(f.filename),
           ),
         );
         expect(find.byType(SDGAButton), findsNWidgets(browseButtons));

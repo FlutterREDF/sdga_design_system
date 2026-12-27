@@ -84,10 +84,10 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
     );
   }
 
-  /// Single choice: one-line licence cards with a radio, one of them with a
+  /// Single choice: one-line license cards with a radio, one of them with a
   /// title long enough to wrap.
   Widget _buildSingleChoice() {
-    final List<String> licences = [
+    final List<String> licenses = [
       l10n.cardsLicenceCommercial,
       l10n.cardsLicenceProfessional,
       l10n.cardsLicenceIndustrial,
@@ -100,8 +100,8 @@ class _CardsPageState extends BaseComponentsPageState<CardsPage> {
       value: _licence,
       onChanged: (value) => setState(() => _licence = value),
       options: [
-        for (final (int index, String licence) in licences.indexed)
-          SDGARadioCardOption<int>(value: index, title: Text(licence)),
+        for (final (int index, String license) in licenses.indexed)
+          SDGARadioCardOption<int>(value: index, title: Text(license)),
       ],
     );
   }

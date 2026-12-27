@@ -6,7 +6,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import '../../helpers/helpers.dart';
 
 void main() {
-  // The background colour SDGAAction paints for the tile.
+  // The background color SDGAAction paints for the tile.
   Color? tileColor(WidgetTester tester) {
     final box = tester.widget<DecoratedBox>(
       find

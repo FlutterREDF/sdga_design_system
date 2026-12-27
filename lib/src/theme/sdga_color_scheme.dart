@@ -1170,9 +1170,9 @@ class ButtonColorScheme {
   /// {@macro sdga.color_scheme.dark_constructor}
   ButtonColorScheme.dark()
     // Figma reuses the light ramp (Neutral 950/800/600/700) in dark mode, so
-    // the neutral button's fill is the dark page colour and vanishes on dark
+    // the neutral button's fill is the dark page color and vanishes on dark
     // surfaces and banners (about 1.1:1). Like control-neutral-checked
-    // (Neutral 950 -> 600), it is a mid grey instead: Neutral 500 keeps 3:1
+    // (Neutral 950 -> 600), it is a mid gray instead: Neutral 500 keeps 3:1
     // against dark surfaces and 4.5:1 for the white label, and the states
     // step toward the background (hovered, selected, pressed: 600, 700,
     // 800), as the light ones do (800, 700, 600).

@@ -110,7 +110,7 @@ void main() {
           tester.getSize(find.byIcon(SDGAIconsStroke.search01)),
           const Size.square(20),
         );
-        // The text is centred in the container.
+        // The text is centered in the container.
         final Rect field = tester.getRect(find.byType(SDGATextField));
         final Rect text = tester.getRect(find.byType(EditableText));
         expect(text.height, spec.lineHeight);
@@ -449,7 +449,7 @@ void main() {
       // The label, an 8px gap and the 32px field.
       final double label = tester.getSize(find.text('Min')).height;
       expect(tester.getSize(fields.first).height, label + 8 + 32);
-      // The dash is centred on the 32px field box.
+      // The dash is centered on the 32px field box.
       final Rect dash = tester.getRect(find.byIcon(SDGAIconsStroke.remove01));
       final Rect field = tester.getRect(fields.first);
       expect(dash.center.dy, field.bottom - 16);

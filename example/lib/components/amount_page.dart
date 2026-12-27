@@ -16,7 +16,7 @@ class _AmountPageState extends BaseComponentsPageState<AmountPage> {
   int? _decimalDigits;
   _AmountSize _size = _AmountSize.large;
 
-  // The amount field's helper text wraps, which the centred stage measures
+  // The amount field's helper text wraps, which the centered stage measures
   // too short at large text sizes.
   @override
   bool get wrapWithFill => false;

@@ -285,7 +285,7 @@ class SDGAFileInputFormField<T> extends FormField<List<SDGAFile<T>>> {
   /// replaces its file, and [SDGAFileInputFormField.multiple] puts all the
   /// picked files where the failed one was. [onChanged] is then called with
   /// the new list, as for the browse button, so an app that uploads files
-  /// as they are picked starts the upload the same way. A cancelled pick
+  /// as they are picked starts the upload the same way. A canceled pick
   /// (null or empty) keeps the failed file.
   ///
   /// When it is not null, the form field does not open the picker or change
@@ -357,7 +357,7 @@ class _SDGAFileInputFormFieldState<T>
       // The parent changed the files: take them like FormFieldState.setValue,
       // without onChanged and without counting a user interaction. The build
       // that follows didUpdateWidget shows them. A pick in flight is not
-      // cancelled: its files apply to the new value when it finishes.
+      // canceled: its files apply to the new value when it finishes.
       _followsValue = true;
       setValue(
         _field._value ?? List<SDGAFile<T>>.unmodifiable(<SDGAFile<T>>[]),
@@ -380,7 +380,7 @@ class _SDGAFileInputFormFieldState<T>
   }
 
   /// Opens the app's picker and returns the picked files, or null when the
-  /// picker is already open, the user cancelled, or the field was removed,
+  /// picker is already open, the user canceled, or the field was removed,
   /// disabled or reset while the picker was open.
   Future<List<SDGAFile<T>>?> _pick() async {
     if (_isPicking) return null;

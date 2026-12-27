@@ -11,7 +11,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 import '../../helpers/helpers.dart';
 
 /// The visible indicator of a selectable card: the checkbox, or the 24px
-/// circle of the radio (centred in its 32px paint box).
+/// circle of the radio (centered in its 32px paint box).
 Rect _indicatorRect(WidgetTester tester, SDGASelectableIndicator indicator) {
   if (indicator == SDGASelectableIndicator.checkbox) {
     return tester.getRect(find.byType(SDGACheckbox));
@@ -23,7 +23,7 @@ Rect _indicatorRect(WidgetTester tester, SDGASelectableIndicator indicator) {
   );
 }
 
-/// The vertical centre of the first line of the paragraph showing [text].
+/// The vertical center of the first line of the paragraph showing [text].
 double _firstLineCenter(WidgetTester tester, String text) {
   final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
     find.descendant(of: find.text(text).first, matching: find.byType(RichText)),
@@ -59,7 +59,7 @@ Widget _selectable({
 );
 
 const _longTitle =
-    'A licence for commercial activities with a title long enough to wrap';
+    'A license for commercial activities with a title long enough to wrap';
 
 Color? _cardBackground(WidgetTester tester, Finder card) {
   final boxes = tester.widgetList<DecoratedBox>(
@@ -215,7 +215,7 @@ void main() {
   );
 
   reviewTestWidgets(
-    'Actions L4: expandable card with null onExpandedChanged is not greyed out',
+    'Actions L4: expandable card with null onExpandedChanged is not grayed out',
     (tester) async {
       await pumpSDGA(
         tester,
@@ -506,7 +506,7 @@ void main() {
     for (final indicator in SDGASelectableIndicator.values) {
       for (final direction in TextDirection.values) {
         testWidgets('${indicator.name} ${direction.name}: a long title wraps '
-            'before the indicator, centred on its first line', (tester) async {
+            'before the indicator, centered on its first line', (tester) async {
           await pumpSDGA(
             tester,
             _selectable(indicator: indicator, title: _longTitle),
@@ -531,7 +531,7 @@ void main() {
         });
       }
 
-      testWidgets('${indicator.name}: a one-line card is centred on the '
+      testWidgets('${indicator.name}: a one-line card is centered on the '
           'title', (tester) async {
         await pumpSDGA(
           tester,
@@ -555,7 +555,7 @@ void main() {
       });
 
       testWidgets('${indicator.name}: follows the inherited text height '
-          'behaviour', (tester) async {
+          'behavior', (tester) async {
         await pumpSDGA(
           tester,
           DefaultTextHeightBehavior(
@@ -584,7 +584,7 @@ void main() {
         );
         final Rect card = tester.getRect(find.byType(SDGACard));
         final Rect box = _indicatorRect(tester, indicator);
-        // Centred in a 44px slot 16px from the top-end corner.
+        // Centered in a 44px slot 16px from the top-end corner.
         expect(box.center.dx, moreOrLessEquals(card.right - 16 - 22));
         expect(box.center.dy, moreOrLessEquals(card.top + 16 + 22));
       });
@@ -633,7 +633,7 @@ void main() {
               errorPadding: const EdgeInsets.symmetric(
                 vertical: SDGANumbers.spacingXS,
               ),
-              validator: (v) => v == null ? 'Choose a licence' : null,
+              validator: (v) => v == null ? 'Choose a license' : null,
               child: Builder(
                 builder: (context) {
                   final group = RadioGroup.maybeOf<String>(context)!;
@@ -644,7 +644,7 @@ void main() {
                         SDGACard.selectable(
                           key: ValueKey(l),
                           indicator: SDGASelectableIndicator.radio,
-                          title: Text('Licence $l'),
+                          title: Text('License $l'),
                           isSelected: group.groupValue == l,
                           onSelectionChanged: (_) => group.onChanged(l),
                         ),
@@ -665,7 +665,7 @@ void main() {
           tester.getRect(find.byKey(const ValueKey('a'))).left + 4,
         ),
       );
-      await tester.tap(find.text('Licence b'));
+      await tester.tap(find.text('License b'));
       await tester.pump();
       expect(key.currentState!.value, 'b');
       expect(
@@ -675,7 +675,7 @@ void main() {
 
       setOuter(() => enabled = false);
       await tester.pump();
-      await tester.tap(find.text('Licence a'));
+      await tester.tap(find.text('License a'));
       await tester.pump();
       expect(key.currentState!.value, 'b');
     });
@@ -823,7 +823,7 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('${direction.name}: the chevron is at the end edge, centred '
+      testWidgets('${direction.name}: the chevron is at the end edge, centered '
           'on the first line of a wrapped title', (tester) async {
         await pumpSDGA(
           tester,
@@ -1313,12 +1313,12 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpSDGA(
         tester,
-        const SDGACard(title: Text('Licence'), description: Text('Active')),
+        const SDGACard(title: Text('License'), description: Text('Active')),
       );
       expect(
-        tester.getSemantics(find.text('Licence')),
+        tester.getSemantics(find.text('License')),
         matchesSemantics(
-          label: 'Licence',
+          label: 'License',
           isHeader: true,
           textDirection: TextDirection.ltr,
         ),
@@ -1338,7 +1338,7 @@ void main() {
       await pumpSDGA(
         tester,
         SDGACard(
-          title: const Text('Licence'),
+          title: const Text('License'),
           description: const Text('Active'),
           onTap: () {},
         ),
@@ -1346,7 +1346,7 @@ void main() {
       expect(
         tester.getSemantics(find.byType(SDGACard)),
         matchesSemantics(
-          label: 'Licence\nActive',
+          label: 'License\nActive',
           isHeader: true,
           isFocusable: true,
           hasTapAction: true,
@@ -1366,14 +1366,14 @@ void main() {
         tester,
         SDGACard(
           enabled: false,
-          title: const Text('Licence'),
+          title: const Text('License'),
           description: const Text('Active'),
           onTap: () {},
         ),
       );
       expect(
-        tester.getSemantics(find.text('Licence')),
-        containsSemantics(label: 'Licence', isHeader: true),
+        tester.getSemantics(find.text('License')),
+        containsSemantics(label: 'License', isHeader: true),
       );
       expect(headers(tester), hasLength(1));
       handle.dispose();
@@ -1407,7 +1407,7 @@ void main() {
 
     for (final expanded in [false, true]) {
       testWidgets('an expandable card toggled by its header is one button '
-          'labelled by its title, not a heading (expanded: $expanded)', (
+          'labeled by its title, not a heading (expanded: $expanded)', (
         tester,
       ) async {
         final handle = tester.ensureSemantics();
@@ -1440,7 +1440,7 @@ void main() {
     }
 
     for (final indicator in SDGASelectableIndicator.values) {
-      testWidgets('a selectable card is one control labelled by its title, '
+      testWidgets('a selectable card is one control labeled by its title, '
           'not a heading (${indicator.name})', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpSDGA(
@@ -1537,7 +1537,7 @@ void main() {
 
     for (final direction in TextDirection.values) {
       testWidgets('${direction.name}: title, action and chevron share one '
-          'row, centred on the first line of the title', (tester) async {
+          'row, centered on the first line of the title', (tester) async {
         await pumpSDGA(
           tester,
           actionCard(changes: [], title: _longTitle, width: 320),
@@ -1713,7 +1713,7 @@ void main() {
       required List<bool> changes,
       VoidCallback? onDetails,
       SDGASelectableIndicator indicator = SDGASelectableIndicator.radio,
-      String? title = 'Licence',
+      String? title = 'License',
       String? description = 'No. 1234',
       Widget? icon,
       Widget? child,
@@ -1760,7 +1760,7 @@ void main() {
         await tester.pump();
         expect(taps, 1);
         expect(changes, isEmpty);
-        await tester.tap(find.text('Licence'));
+        await tester.tap(find.text('License'));
         await tester.tap(find.text('No. 1234'));
         await tester.tap(find.text('Fee: 100'), warnIfMissed: false);
         final Rect card = tester.getRect(find.byType(SDGACard));
@@ -1801,7 +1801,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('the card is a radio button labelled by its title and '
+    testWidgets('the card is a radio button labeled by its title and '
         'description; the action is a node of its own outside it', (
       tester,
     ) async {
@@ -1811,11 +1811,11 @@ void main() {
         actionCard(changes: [], isSelected: true),
         settle: true,
       );
-      final SemanticsNode radio = tester.getSemantics(find.text('Licence'));
+      final SemanticsNode radio = tester.getSemantics(find.text('License'));
       expect(
         radio,
         containsSemantics(
-          label: 'Licence\nNo. 1234',
+          label: 'License\nNo. 1234',
           hasCheckedState: true,
           isChecked: true,
           isInMutuallyExclusiveGroup: true,
@@ -1876,7 +1876,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
       expect(
-        Focus.of(tester.element(find.text('Licence'))).hasPrimaryFocus,
+        Focus.of(tester.element(find.text('License'))).hasPrimaryFocus,
         isTrue,
       );
       expect(border(), isNot(rest));
@@ -1897,7 +1897,7 @@ void main() {
     for (final direction in TextDirection.values) {
       for (final scale in [1.0, 2.0]) {
         testWidgets('${direction.name} x$scale: the indicator stays at the '
-            'end edge, centred on the first line of the title; the action '
+            'end edge, centered on the first line of the title; the action '
             '${scale == 1 ? 'sits before it' : 'goes below the title'}', (
           tester,
         ) async {
@@ -1996,13 +1996,13 @@ void main() {
           settle: true,
         );
         final Rect card = tester.getRect(find.byType(SDGACard));
-        final Rect title = tester.getRect(find.text('Licence'));
+        final Rect title = tester.getRect(find.text('License'));
         final Rect action = tester.getRect(details);
         final Rect radio = tester.getRect(find.byType(SDGARadio<bool>));
         expect(radio.center.dy, moreOrLessEquals(card.top + 16 + 22));
         expect(
           action.center.dy,
-          moreOrLessEquals(_firstLineCenter(tester, 'Licence'), epsilon: 1),
+          moreOrLessEquals(_firstLineCenter(tester, 'License'), epsilon: 1),
         );
         if (direction == TextDirection.ltr) {
           expect(radio.center.dx, moreOrLessEquals(card.right - 16 - 22));
@@ -2050,7 +2050,7 @@ void main() {
   group('selectable without a title', () {
     for (final direction in TextDirection.values) {
       testWidgets('${direction.name}: the indicator sits at the end of the '
-          'description, centred on its first line', (tester) async {
+          'description, centered on its first line', (tester) async {
         await pumpSDGA(
           tester,
           Align(
@@ -2085,9 +2085,7 @@ void main() {
       });
     }
 
-    testWidgets('is a radio button labelled by its description', (
-      tester,
-    ) async {
+    testWidgets('is a radio button labeled by its description', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpSDGA(
         tester,

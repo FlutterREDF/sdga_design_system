@@ -79,7 +79,7 @@ class SDGACard extends StatefulWidget {
   ///   should change. It can be set to null to disable the card.
   ///
   /// The [indicator] is a checkbox by default, for a multiple choice. For a
-  /// single choice, such as picking one licence from a list, use
+  /// single choice, such as picking one license from a list, use
   /// [SDGASelectableIndicator.radio]: tapping the selected card then does
   /// nothing, and the parent unselects the other cards when one is
   /// selected; for example:
@@ -88,14 +88,14 @@ class SDGACard extends StatefulWidget {
   /// Column(
   ///   spacing: SDGANumbers.spacingMD,
   ///   children: <Widget>[
-  ///     for (final Licence licence in Licence.values)
+  ///     for (final License license in License.values)
   ///       SDGACard.selectable(
   ///         indicator: SDGASelectableIndicator.radio,
   ///         effect: SDGACardEffect.stroke,
-  ///         title: Text(licence.title),
-  ///         description: Text(licence.description),
-  ///         isSelected: _licence == licence,
-  ///         onSelectionChanged: (_) => setState(() => _licence = licence),
+  ///         title: Text(license.title),
+  ///         description: Text(license.description),
+  ///         isSelected: _licence == license,
+  ///         onSelectionChanged: (_) => setState(() => _licence = license),
   ///       ),
   ///   ],
   /// )
@@ -106,7 +106,7 @@ class SDGACard extends StatefulWidget {
   /// see [SDGARadioGroupFormField.new].
   ///
   /// When the [title] comes first in the card (there is no [image] or
-  /// [icon]), the indicator sits at the end of the title, centred on its
+  /// [icon]), the indicator sits at the end of the title, centered on its
   /// first line, and the title wraps before it. Without a [title], the
   /// [description] comes first and takes its place. Otherwise the indicator
   /// is in the top-end corner of the card.
@@ -114,7 +114,7 @@ class SDGACard extends StatefulWidget {
   /// The first line is measured in the card's title style
   /// ([SDGATextStyles.textLargeBold]), or the description's style
   /// ([SDGATextStyles.textMediumRegular]) without a title; a [Text] with a
-  /// style of its own leaves the indicator a little off its centre. For a
+  /// style of its own leaves the indicator a little off its center. For a
   /// long option name, keep the [title] short and put the name in
   /// [description].
   ///
@@ -184,7 +184,7 @@ class SDGACard extends StatefulWidget {
   /// * With a [title] and no [primaryAction] or [secondaryAction], the card's
   ///   header (the [image], the [icon], the [title] and the [description],
   ///   from the card's top edge) is the expand/collapse control: a chevron
-  ///   at the end of the title, centred on its first line, points down when
+  ///   at the end of the title, centered on its first line, points down when
   ///   the card is collapsed and up when it is expanded, like
   ///   [SDGAAccordionList], and a tap on the header (or Enter/Space when it
   ///   has the focus) toggles the card. The whole card shows the header's
@@ -281,7 +281,7 @@ class SDGACard extends StatefulWidget {
   /// [SDGACard.expandable] toggled by its icon button (with actions or no
   /// title), as a node of its own so the description isn't part of the
   /// heading. On a card with an [onTap], which screen readers activate as one
-  /// node labelled by the title and description, that node is the heading.
+  /// node labeled by the title and description, that node is the heading.
   /// On a [SDGACard.selectable], the title is the label of the checkbox or
   /// radio button the card is announced as; on an [SDGACard.expandable]
   /// toggled by its header, it is the label of the button the header is
@@ -420,7 +420,7 @@ class SDGACard extends StatefulWidget {
   /// [title], the [description], the chevron, the [image] and the [icon])
   /// still toggles the card.
   ///
-  /// It is centred on the first line of the [title]; the [title] and the
+  /// It is centered on the first line of the [title]; the [title] and the
   /// [description] wrap before it. Keep it short, such as a small subtle
   /// button or an icon button: when it is wider than half the title row
   /// (a long label, or a large text scale), it goes below the [title] and
@@ -469,20 +469,20 @@ class SDGACard extends StatefulWidget {
   /// SDGACard.selectable(
   ///   indicator: SDGASelectableIndicator.radio,
   ///   effect: SDGACardEffect.stroke,
-  ///   title: Text(licence.title),
-  ///   description: Text(licence.number),
+  ///   title: Text(license.title),
+  ///   description: Text(license.number),
   ///   headerAction: SDGALink(
-  ///     onPressed: () => showLicence(licence),
+  ///     onPressed: () => showLicence(license),
   ///     child: const Text('View details'),
   ///   ),
-  ///   isSelected: _licence == licence,
-  ///   onSelectionChanged: (_) => setState(() => _licence = licence),
+  ///   isSelected: _licence == license,
+  ///   onSelectionChanged: (_) => setState(() => _licence = license),
   /// )
   /// ```
   ///
   /// Requires a [title] or a [description].
   ///
-  /// It is centred on the first line of the title (or the description); the
+  /// It is centered on the first line of the title (or the description); the
   /// title and the description wrap before it. As on an expandable card, an
   /// action wider than half the title row (a long label, or a large text
   /// scale) goes below the title and the description instead, at the start
@@ -688,7 +688,7 @@ class SDGACard extends StatefulWidget {
   State<SDGACard> createState() => _SDGACardState();
 }
 
-/// The width of the slot the indicator of a selectable card is centred in,
+/// The width of the slot the indicator of a selectable card is centered in,
 /// at the end of the card's content (a 44px touch target).
 const double _kIndicatorSlotSize = 44;
 
@@ -950,7 +950,7 @@ class _SDGACardState extends State<SDGACard>
             cardStates(states),
             fallback: colors.backgrounds.card,
             // SDGAAction reports a card without a tap action as disabled, so
-            // the disabled colour follows [SDGACard.enabled] instead.
+            // the disabled color follows [SDGACard.enabled] instead.
             disabled: enabled ? null : colors.globals.backgroundDisabled,
             hovered: onTap != null ? colors.backgrounds.neutral50 : null,
             pressed: onTap != null ? colors.backgrounds.neutral100 : null,
@@ -968,7 +968,7 @@ class _SDGACardState extends State<SDGACard>
   ///
   /// The header is the expand/collapse control: it takes the taps, the focus
   /// (the card shows its focus border) and Enter/Space, and is announced as a
-  /// button labelled by its content, with the expanded state. The child and
+  /// button labeled by its content, with the expanded state. The child and
   /// the expanded child are outside it, so buttons in them keep their own
   /// taps and semantics.
   Widget _buildHeader(List<Widget> items, VoidCallback? onTap) {
@@ -987,7 +987,7 @@ class _SDGACardState extends State<SDGACard>
 
   /// The expand/collapse control of a card toggled from its title row: the
   /// [child] takes the taps, the focus and Enter/Space, and is announced as
-  /// a button labelled by its content, with the expanded state.
+  /// a button labeled by its content, with the expanded state.
   Widget _buildToggle(VoidCallback? onTap, Widget child) {
     return MergeSemantics(
       child: Semantics(
@@ -1074,7 +1074,7 @@ class _SDGACardState extends State<SDGACard>
   /// The selection control of a selectable card with a
   /// [SDGACard.headerAction]: the [child] (the title and the description)
   /// takes the taps, the focus and Enter/Space, and is announced as the
-  /// checkbox or radio button the card shows, labelled by its content. The
+  /// checkbox or radio button the card shows, labeled by its content. The
   /// action is outside it.
   Widget _buildSelectionControl(
     bool enabled,
@@ -1159,7 +1159,7 @@ class _SDGACardState extends State<SDGACard>
   static void _ignoreChange(bool? value) {}
 
   /// The chevron of an expandable card at the end of its title row, as tall
-  /// as [height] and centred in it. Visual only: the header handles taps,
+  /// as [height] and centered in it. Visual only: the header handles taps,
   /// focus and semantics.
   Widget _buildChevronSlot({required double height}) {
     final SDGAColorScheme colors = SDGAColorScheme.of(context);
@@ -1189,7 +1189,7 @@ class _SDGACardState extends State<SDGACard>
     );
   }
 
-  /// The indicator centred in a [_kIndicatorSlotSize] wide slot, as tall as
+  /// The indicator centered in a [_kIndicatorSlotSize] wide slot, as tall as
   /// [height] (the corner slot is square).
   Widget _buildIndicatorSlot(bool enabled, {double? height}) {
     return SizedBox(
@@ -1312,7 +1312,7 @@ class _SDGACardState extends State<SDGACard>
         );
       }
       if (_indicatorBesideTitle && !hasHeaderAction) {
-        // The title wraps before the indicator, which is centred on the
+        // The title wraps before the indicator, which is centered on the
         // title's first line in the card's title style (a title Text with a
         // style of its own may have taller or shorter lines).
         title = Row(
@@ -1345,7 +1345,7 @@ class _SDGACardState extends State<SDGACard>
         _indicatorBesideTitle &&
         !hasHeaderAction) {
       // Without a title, the description comes first: the indicator is
-      // centred on its first line, as it would be on the title's.
+      // centered on its first line, as it would be on the title's.
       description = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1609,8 +1609,8 @@ class _SDGACardState extends State<SDGACard>
 
   /// The height of one line of [style] as a [Text] under a
   /// `DefaultTextStyle(style: style)` here lays it out: at the current text
-  /// scale, with the inherited bold text, text height behaviour and locale.
-  /// (A text height behaviour that trims the first ascent or the last
+  /// scale, with the inherited bold text, text height behavior and locale.
+  /// (A text height behavior that trims the first ascent or the last
   /// descent trims both from a one-line title, only one from the first line
   /// of a wrapped one: this measures the one-line title.)
   double _lineHeight(TextStyle style) {

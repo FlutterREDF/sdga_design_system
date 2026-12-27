@@ -433,7 +433,7 @@ class _DatePickerPageState extends BaseComponentsPageState<DatePickerPage> {
   // New in 2.0: dayBuilder. A dot under every fifth day of the month (in
   // the calendar shown, Gregorian or Hijri) marks a sample appointment;
   // screen readers hear it after the date. The dot adds no height, so the
-  // cell doesn't overflow with large text, and takes the day's text colour,
+  // cell doesn't overflow with large text, and takes the day's text color,
   // so it follows the selected, disabled and dark states.
   Widget _buildEventDay(
     BuildContext context,

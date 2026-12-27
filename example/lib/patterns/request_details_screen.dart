@@ -55,7 +55,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _status = RequestStatus.cancelled);
+    setState(() => _status = RequestStatus.canceled);
     showPatternToast(
       context,
       type: SDGAAlertType.success,
@@ -245,7 +245,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
           ),
         ],
       ),
-      RequestStatus.cancelled => SDGAInlineAlert(
+      RequestStatus.canceled => SDGAInlineAlert(
         title: Text(l10n.patternCancelledTitle),
         helperText: Text(l10n.patternCancelledMessage),
       ),

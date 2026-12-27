@@ -85,7 +85,7 @@ void main() {
   }
 
   reviewTestWidgets(
-    'Forms M2: a read-only checkbox or radio label is not greyed as disabled',
+    'Forms M2: a read-only checkbox or radio label is not grayed as disabled',
     (tester) async {
       await pumpSDGA(
         tester,
@@ -116,7 +116,7 @@ void main() {
         expect(
           style.color,
           isNot(colors.globals.textDefaultDisabled),
-          reason: '$text label is greyed',
+          reason: '$text label is grayed',
         );
       }
     },

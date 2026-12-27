@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
 /// The alert message row of [SDGAToggleableLayout]: a feedback icon and the
-/// message, coloured by [alertType].
+/// message, colored by [alertType].
 ///
 /// Shared with the toggleable form fields, which show the validator's error
 /// with it, so a group error looks like the alert of a single toggleable.
@@ -21,11 +21,11 @@ class SDGAToggleableAlert extends StatelessWidget {
   /// The message to show.
   final String message;
 
-  /// The colour and icon of the alert.
+  /// The color and icon of the alert.
   final SDGAAlertType alertType;
 
   /// The width of the toggleable the message lines up with: the icon is
-  /// centred in a box this wide, so the message starts where the label does.
+  /// centered in a box this wide, so the message starts where the label does.
   final double toggleableWidth;
 
   /// Whether the toggleable is after the label, in which case the icon is
@@ -40,7 +40,7 @@ class SDGAToggleableAlert extends StatelessWidget {
         if (trailToggleable)
           _buildIcon()
         else
-          // Centre the 24px icon in a box as wide as the toggleable, so the
+          // Center the 24px icon in a box as wide as the toggleable, so the
           // message starts where the label does. On toggleables narrower
           // than the icon (small and extra-small checkboxes) the icon
           // overhangs the box slightly instead of getting negative padding.

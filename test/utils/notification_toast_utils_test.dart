@@ -406,7 +406,7 @@ void main() {
       });
     }
 
-    testWidgets('honours the position in RTL', (tester) async {
+    testWidgets('honors the position in RTL', (tester) async {
       await _pump(tester, size: _desktop, textDirection: TextDirection.rtl);
       _show(tester, persistent: true, position: SDGAToastPosition.topStart);
       await tester.pumpAndSettle();

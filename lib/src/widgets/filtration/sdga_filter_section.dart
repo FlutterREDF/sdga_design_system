@@ -110,7 +110,7 @@ class SDGAFilterSection<T> extends StatelessWidget {
   /// and hides the options whose label doesn't contain the typed text.
   ///
   /// When [collapsedCount] is set and there are more options than that, only
-  /// the first [collapsedCount] are shown, followed by a button labelled by
+  /// the first [collapsedCount] are shown, followed by a button labeled by
   /// [showMoreLabel] (which receives the number of hidden options) that shows
   /// the rest. Once expanded, the button shows [showLessLabel]. They default
   /// to [SDGALocalizations.filterShowMoreLabel] ("Show 3 more") and
@@ -899,7 +899,7 @@ class _TextRangeState extends State<_TextRange> {
             widget.onStartChanged,
           ),
         ),
-        // The dash between the fields, centred on the 32px field box.
+        // The dash between the fields, centered on the 32px field box.
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: SDGANumbers.spacingXL,

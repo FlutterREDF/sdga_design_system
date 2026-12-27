@@ -28,7 +28,7 @@ Widget _state({List<Widget>? actions, Widget? description}) => SDGAEmptyState(
 void main() {
   group('SDGAEmptyState', () {
     for (final config in SDGATestConfig.all) {
-      testWidgets('builds a neutral icon, centred text and the action '
+      testWidgets('builds a neutral icon, centered text and the action '
           '($config)', (tester) async {
         await pumpSDGA(
           tester,
@@ -57,11 +57,11 @@ void main() {
         );
         expect(description.text.style!.color, colors.texts.secondaryParagraph);
 
-        // Centred horizontally, in either direction.
-        final double centre = tester
+        // Centered horizontally, in either direction.
+        final double center = tester
             .getCenter(find.byType(SDGAFeaturedIcon))
             .dx;
-        expect(centre, _phone.width / 2);
+        expect(center, _phone.width / 2);
         expect(
           tester.getCenter(find.text('Browse services')).dx,
           moreOrLessEquals(_phone.width / 2),

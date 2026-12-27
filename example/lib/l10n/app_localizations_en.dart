@@ -1622,7 +1622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerPassports => 'Passports';
 
   @override
-  String get drawerLicences => 'Driving licences';
+  String get drawerLicences => 'Driving licenses';
 
   @override
   String get drawerVehicles => 'Vehicles';
@@ -1898,7 +1898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accordionsA5 =>
-      'Call the unified number 199099 or chat with us from the help centre.';
+      'Call the unified number 199099 or chat with us from the help center.';
 
   @override
   String get avatarsTypeInitials => 'Initials';
@@ -1972,14 +1972,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardsTypeSingleChoice => 'Single choice';
 
   @override
-  String get cardsLicenceCommercial => 'Commercial licence';
+  String get cardsLicenceCommercial => 'Commercial license';
 
   @override
-  String get cardsLicenceProfessional => 'Professional licence';
+  String get cardsLicenceProfessional => 'Professional license';
 
   @override
   String get cardsLicenceIndustrial =>
-      'Industrial licence for factories and workshops';
+      'Industrial license for factories and workshops';
 
   @override
   String get cardsEffect => 'Effect';
@@ -2339,7 +2339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modalsSectionBody =>
-      'Appointments can be changed up to 24 hours in advance. Missed appointments are cancelled automatically, and a new one can be booked from the app.';
+      'Appointments can be changed up to 24 hours in advance. Missed appointments are canceled automatically, and a new one can be booked from the app.';
 
   @override
   String get modalsConfirm => 'Confirm';
@@ -2641,7 +2641,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternServiceBuildingPermit => 'Building permit';
 
   @override
-  String get patternServiceShopLicence => 'Shop licence';
+  String get patternServiceShopLicence => 'Shop license';
 
   @override
   String get patternServiceEventPermit => 'Event permit';
@@ -2655,7 +2655,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patternServiceShopLicenceDescription =>
-      'Issue or renew the licence of a shop or commercial activity.';
+      'Issue or renew the license of a shop or commercial activity.';
 
   @override
   String get patternServiceEventPermitDescription =>
@@ -2681,7 +2681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternStatusRejected => 'Rejected';
 
   @override
-  String get patternStatusCancelled => 'Cancelled';
+  String get patternStatusCancelled => 'Canceled';
 
   @override
   String get patternCityRiyadh => 'Riyadh';
@@ -2833,7 +2833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternNotification1Time => '3 days ago';
 
   @override
-  String get patternNotification2Title => 'Your shop licence was issued';
+  String get patternNotification2Title => 'Your shop license was issued';
 
   @override
   String get patternNotification2Time => '1 month ago';
@@ -2853,7 +2853,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternHomeIntro => 'What would you like to do today?';
 
   @override
-  String get patternRenewalTitle => 'Your shop licence expires in 14 days';
+  String get patternRenewalTitle => 'Your shop license expires in 14 days';
 
   @override
   String get patternRenewalMessage => 'Renew it now to avoid a late fee.';
@@ -3304,7 +3304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get patternCancelledTitle => 'You cancelled this request';
+  String get patternCancelledTitle => 'You canceled this request';
 
   @override
   String get patternCancelledMessage =>
@@ -3336,7 +3336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patternKeepRequest => 'Keep the request';
 
   @override
-  String get patternRequestCancelled => 'Request cancelled';
+  String get patternRequestCancelled => 'Request canceled';
 
   @override
   String get patternPropStatus => 'Status';

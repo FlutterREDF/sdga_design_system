@@ -107,7 +107,9 @@ void main() {
       });
     }
 
-    testWidgets('keep the icons in line, centred on the label', (tester) async {
+    testWidgets('keep the icons in line, centered on the label', (
+      tester,
+    ) async {
       await pumpSDGA(
         tester,
         SDGAButton(
@@ -138,7 +140,7 @@ void main() {
       expect(button.height, label.height + 20);
     });
 
-    testWidgets('a wrapped label is centred', (tester) async {
+    testWidgets('a wrapped label is centered', (tester) async {
       await pumpSDGA(
         tester,
         SDGAButton(onPressed: () {}, child: const Text(_long)),

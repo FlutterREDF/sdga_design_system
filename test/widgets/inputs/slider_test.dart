@@ -146,7 +146,7 @@ TextStyle _styleOf(WidgetTester tester, String text) {
 SliderThemeData _themeOf(WidgetTester tester, Finder finder) =>
     SliderTheme.of(tester.element(finder));
 
-/// Matches a 2px stroked circle in [color] (the focus ring), centred at [x]
+/// Matches a 2px stroked circle in [color] (the focus ring), centered at [x]
 /// if given. Unlike `paints..circle`, it skips the other circles.
 PaintPattern _ring(Color color, {double? x}) =>
     paints..something((method, args) {

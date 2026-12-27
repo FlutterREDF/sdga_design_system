@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-/// The scrolling body of a screen: [children] in a column centred at most
+/// The scrolling body of a screen: [children] in a column centered at most
 /// [maxWidth] wide, with the DGA side padding (16 below 600 wide, 32 from
 /// 600) and 24 above and below.
 ///
@@ -130,7 +130,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 /// ## A welcome screen
 ///
-/// `mainAxisAlignment: MainAxisAlignment.center` centres the [children] in
+/// `mainAxisAlignment: MainAxisAlignment.center` centers the [children] in
 /// the height of the screen when they fit, with the [actions] at the
 /// bottom on a phone; they scroll when they don't fit.
 ///
@@ -197,7 +197,7 @@ class SDGAPageBody extends StatelessWidget {
        slivers = null;
 
   /// Creates the scrolling body of a screen out of [slivers], each given the
-  /// side padding and centred at most [maxWidth] wide.
+  /// side padding and centered at most [maxWidth] wide.
   ///
   /// ```dart
   /// SDGAPageBody.slivers(
@@ -268,7 +268,7 @@ class SDGAPageBody extends StatelessWidget {
   final Widget? actionsHeader;
 
   /// The widest the content (and the [header] and the [actions]) gets,
-  /// centred in the screen: [compactWidth], [formWidth] (the default) or
+  /// centered in the screen: [compactWidth], [formWidth] (the default) or
   /// [wideWidth].
   final double maxWidth;
 
@@ -280,7 +280,7 @@ class SDGAPageBody extends StatelessWidget {
   /// it. Defaults to [MainAxisAlignment.start]: from the top, followed by
   /// the [actions].
   ///
-  /// [MainAxisAlignment.center] centres them in the room the screen has
+  /// [MainAxisAlignment.center] centers them in the room the screen has
   /// left (above the [actions] on a phone), for a welcome or landing
   /// screen. When they don't fit, they scroll as with `start`. To lay them
   /// out in the screen's height, the body asks the children their
@@ -311,7 +311,7 @@ class SDGAPageBody extends StatelessWidget {
 
   /// The space around the [header], inside a box as wide as the content
   /// and its side padding (at most [maxWidth] plus the [padding]'s sides),
-  /// centred.
+  /// centered.
   ///
   /// Defaults to the [padding]'s sides and 24 above. Pass
   /// `EdgeInsets.only(top: SDGANumbers.spacing3XL)` for a header that
@@ -368,7 +368,7 @@ class SDGAPageBody extends StatelessWidget {
   /// empty state): [physics] is then wrapped in an
   /// [AlwaysScrollableScrollPhysics], unless it is a
   /// [NeverScrollableScrollPhysics] (a body that mustn't scroll can't be
-  /// pulled either). The spinner has the colours of an [SDGASpinner].
+  /// pulled either). The spinner has the colors of an [SDGASpinner].
   ///
   /// It may change between null and a callback (null while the screen
   /// loads, say): the content keeps its scroll position.
@@ -475,7 +475,7 @@ class SDGAPageBody extends StatelessWidget {
           ? _never
           : defaultScrollNotificationPredicate,
       edgeOffset: hasHeader ? 0 : insets.top,
-      // The colours of an SDGASpinner.
+      // The colors of an SDGASpinner.
       color: colors.backgrounds.primary,
       backgroundColor: colors.backgrounds.white,
       child: scrollView,
@@ -570,7 +570,7 @@ class SDGAPageBody extends StatelessWidget {
     } else {
       list = SliverMainAxisGroup(slivers: slivers!);
     }
-    // Centred from the scroll view's width, which changes only on a
+    // Centered from the scroll view's width, which changes only on a
     // resize (a SliverLayoutBuilder would rebuild on every scroll frame).
     return LayoutBuilder(
       builder: (context, constraints) {

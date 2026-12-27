@@ -246,8 +246,8 @@ class SDGASimpleDialogOption extends StatelessWidget {
         padding:
             padding ??
             const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
-        // Merge so the state colour from [SDGAAction.textColor] (for example
-        // the disabled colour) is kept.
+        // Merge so the state color from [SDGAAction.textColor] (for example
+        // the disabled color) is kept.
         child: DefaultTextStyle.merge(
           style: SDGATextStyles.textSmallMedium,
           child: child ?? const SizedBox.shrink(),

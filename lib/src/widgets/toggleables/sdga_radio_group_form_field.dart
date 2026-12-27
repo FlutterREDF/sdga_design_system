@@ -117,9 +117,9 @@ class SDGARadioCardOption<T> {
   ///
   /// ```dart
   /// SDGARadioCardOption(
-  ///   value: licence,
-  ///   title: licence.title == null ? null : Text(licence.title!),
-  ///   semanticLabel: licence.title ?? 'Licence ${i + 1} of ${licences.length}',
+  ///   value: license,
+  ///   title: license.title == null ? null : Text(license.title!),
+  ///   semanticLabel: license.title ?? 'License ${i + 1} of ${licenses.length}',
   /// )
   /// ```
   ///
@@ -136,7 +136,7 @@ class SDGARadioCardOption<T> {
 ///
 /// The [validator]'s error is shown once for the whole group, below [child],
 /// with the alert style of [SDGARadio.layout]'s `alertMessage`: an error icon
-/// and the message in the error colour. To show a custom widget instead,
+/// and the message in the error color. To show a custom widget instead,
 /// provide [errorBuilder].
 ///
 /// A [Form] ancestor is not required. The [Form] allows one to save, reset,
@@ -232,36 +232,36 @@ class SDGARadioGroupFormField<T> extends FormField<T> {
   /// `errorPadding` places the error below [child]. The default lines it up
   /// with [SDGARadio.layout]s placed directly in [child].
   ///
-  /// For a single choice between cards, such as picking a licence, make
+  /// For a single choice between cards, such as picking a license, make
   /// each option an [SDGACard.selectable] with
   /// [SDGASelectableIndicator.radio], and read the group's value and
   /// `onChanged` with [RadioGroup.maybeOf] in a [Builder]. Pass
   /// `errorPadding: EdgeInsets.symmetric(vertical: SDGANumbers.spacingXS)`
-  /// so the error starts at the cards' edge (its icon is centred in a 32px
+  /// so the error starts at the cards' edge (its icon is centered in a 32px
   /// box, 4px in from the edge):
   ///
   /// ```dart
-  /// SDGARadioGroupFormField<Licence>(
-  ///   label: const SDGALabel('Licence type', required: true),
+  /// SDGARadioGroupFormField<License>(
+  ///   label: const SDGALabel('License type', required: true),
   ///   errorPadding: const EdgeInsets.symmetric(
   ///     vertical: SDGANumbers.spacingXS,
   ///   ),
-  ///   validator: (Licence? value) =>
-  ///       value == null ? 'Please choose a licence type' : null,
+  ///   validator: (License? value) =>
+  ///       value == null ? 'Please choose a license type' : null,
   ///   child: Builder(
   ///     builder: (BuildContext context) {
-  ///       final RadioGroupRegistry<Licence> group =
-  ///           RadioGroup.maybeOf<Licence>(context)!;
+  ///       final RadioGroupRegistry<License> group =
+  ///           RadioGroup.maybeOf<License>(context)!;
   ///       return Column(
   ///         spacing: SDGANumbers.spacingMD,
   ///         children: <Widget>[
-  ///           for (final Licence licence in Licence.values)
+  ///           for (final License license in License.values)
   ///             SDGACard.selectable(
   ///               indicator: SDGASelectableIndicator.radio,
   ///               effect: SDGACardEffect.stroke,
-  ///               title: Text(licence.title),
-  ///               isSelected: group.groupValue == licence,
-  ///               onSelectionChanged: (_) => group.onChanged(licence),
+  ///               title: Text(license.title),
+  ///               isSelected: group.groupValue == license,
+  ///               onSelectionChanged: (_) => group.onChanged(license),
   ///             ),
   ///         ],
   ///       );
@@ -416,7 +416,7 @@ class SDGARadioGroupFormField<T> extends FormField<T> {
 
   /// Creates a [FormField] that contains a [RadioGroup] with one
   /// [SDGACard.selectable] with a radio ([SDGASelectableIndicator.radio]) for
-  /// each of [options]: a single choice between cards, such as a licence
+  /// each of [options]: a single choice between cards, such as a license
   /// type or a delivery method with a description and a fee.
   ///
   /// The values of [options] must be unique: no two may be equal under
@@ -436,18 +436,18 @@ class SDGARadioGroupFormField<T> extends FormField<T> {
   /// card as a radio button, in a radio group named by the [label].
   ///
   /// ```dart
-  /// SDGARadioGroupFormField<Licence>.cards(
-  ///   label: const SDGALabel('Licence type', required: true),
-  ///   options: <SDGARadioCardOption<Licence>>[
-  ///     for (final Licence licence in Licence.values)
-  ///       SDGARadioCardOption<Licence>(
-  ///         value: licence,
-  ///         title: Text(licence.title),
-  ///         description: Text(licence.description),
+  /// SDGARadioGroupFormField<License>.cards(
+  ///   label: const SDGALabel('License type', required: true),
+  ///   options: <SDGARadioCardOption<License>>[
+  ///     for (final License license in License.values)
+  ///       SDGARadioCardOption<License>(
+  ///         value: license,
+  ///         title: Text(license.title),
+  ///         description: Text(license.description),
   ///       ),
   ///   ],
-  ///   validator: (Licence? value) =>
-  ///       value == null ? 'Please choose a licence type' : null,
+  ///   validator: (License? value) =>
+  ///       value == null ? 'Please choose a license type' : null,
   /// )
   /// ```
   ///

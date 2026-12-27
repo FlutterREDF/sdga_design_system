@@ -28,7 +28,7 @@ enum SDGAFilterPlacement {
   /// Aligned with the start edge of the button (left in LTR, right in RTL).
   start,
 
-  /// Centred on the button.
+  /// Centered on the button.
   center,
 
   /// Aligned with the end edge of the button (right in LTR, left in RTL).

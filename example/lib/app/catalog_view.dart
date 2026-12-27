@@ -151,7 +151,7 @@ class _CatalogViewState extends State<CatalogView> {
   }
 }
 
-/// Centres the content with a maximum width and the page's side padding.
+/// Centers the content with a maximum width and the page's side padding.
 class _Constrained extends StatelessWidget {
   const _Constrained({required this.child});
 

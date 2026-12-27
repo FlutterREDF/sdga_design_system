@@ -142,7 +142,7 @@ class _SDGASpinnerState extends State<SDGASpinner>
   }
 }
 
-/// A spinner painted in the ambient [IconTheme] colour, for use inside other
+/// A spinner painted in the ambient [IconTheme] color, for use inside other
 /// widgets, such as a loading [SDGAButton]. It has no semantics: the widget
 /// that shows it says it is loading.
 ///
@@ -191,7 +191,7 @@ class _SDGAIconThemeSpinnerState extends State<SDGAIconThemeSpinner>
           builder: (BuildContext context, Widget? child) {
             return CustomPaint(
               painter: _SpinnerPainter(
-                // The track is the same colour, faint, like the onColor
+                // The track is the same color, faint, like the onColor
                 // style's white track.
                 backgroundColor: color.withValues(alpha: color.a * 0.3),
                 valueColor: color,

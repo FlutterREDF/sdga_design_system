@@ -45,7 +45,7 @@ abstract final class SDGARiyal {
       'packages/$fontPackage/$fontFamily';
 
   /// A style that only sets the bundled font, so a span with it inherits
-  /// everything else (size, weight, colour) from its parent.
+  /// everything else (size, weight, color) from its parent.
   static const TextStyle fontStyle = TextStyle(
     fontFamily: fontFamily,
     package: fontPackage,

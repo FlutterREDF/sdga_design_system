@@ -710,7 +710,7 @@ void main() {
       expect(find.text('Slide 0'), findsNothing);
     });
 
-    testWidgets('the selected dot changes colour at once', (tester) async {
+    testWidgets('the selected dot changes color at once', (tester) async {
       await _pump(tester, _carousel(), disableAnimations: true);
       final container = tester.widget<AnimatedContainer>(
         find.byType(AnimatedContainer).first,
@@ -1129,7 +1129,7 @@ void main() {
         ?.color;
 
     for (final brightness in Brightness.values) {
-      testWidgets('primary colours [${brightness.name}]', (tester) async {
+      testWidgets('primary colors [${brightness.name}]', (tester) async {
         await _pump(
           tester,
           SDGACarouselArrow(
@@ -1165,7 +1165,7 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgets('subtle colours [${brightness.name}]', (tester) async {
+      testWidgets('subtle colors [${brightness.name}]', (tester) async {
         await _pump(
           tester,
           SDGACarouselArrow(
@@ -1191,7 +1191,7 @@ void main() {
       });
     }
 
-    testWidgets('disabled colours', (tester) async {
+    testWidgets('disabled colors', (tester) async {
       await _pump(
         tester,
         const SDGACarouselArrow(

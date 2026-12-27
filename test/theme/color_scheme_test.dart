@@ -146,7 +146,7 @@ void main() {
   test('dark buttons.backgroundBlack* is a visible neutral ramp, not the '
       'light one', () {
     final b = dark.buttons;
-    // The page colour is backgrounds.white (Neutral 950 in dark).
+    // The page color is backgrounds.white (Neutral 950 in dark).
     expect(
       contrast(b.backgroundBlackDefault, dark.backgrounds.white),
       greaterThanOrEqualTo(3.0),

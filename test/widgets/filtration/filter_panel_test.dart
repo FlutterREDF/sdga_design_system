@@ -939,7 +939,7 @@ void main() {
         expectAnchored(tester);
         final double before = tester.getRect(find.byType(SDGAFilterPanel)).left;
 
-        // The button is centred, so it moves with the window width.
+        // The button is centered, so it moves with the window width.
         tester.view.physicalSize = const Size(1000, 700);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -1231,7 +1231,7 @@ void main() {
   });
 
   group('SDGAFilterSection.dateFromTo', () {
-    testWidgets('two labelled fields, either may be empty, and each picker '
+    testWidgets('two labeled fields, either may be empty, and each picker '
         'stops at the other date', (tester) async {
       DateTime? picked;
       await pumpSDGA(

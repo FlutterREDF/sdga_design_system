@@ -12,7 +12,7 @@ class DrawerPage extends BaseComponentsPage {
   State<DrawerPage> createState() => _DrawerPageState();
 }
 
-enum _Item { home, passports, licences, vehicles, payments, notifications }
+enum _Item { home, passports, licenses, vehicles, payments, notifications }
 
 class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -35,7 +35,7 @@ class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
   String _label(_Item item) => switch (item) {
     _Item.home => l10n.demoHome,
     _Item.passports => l10n.drawerPassports,
-    _Item.licences => l10n.drawerLicences,
+    _Item.licenses => l10n.drawerLicences,
     _Item.vehicles => l10n.drawerVehicles,
     _Item.payments => l10n.demoPayments,
     _Item.notifications => l10n.demoNotifications,
@@ -96,7 +96,7 @@ class _DrawerPageState extends BaseComponentsPageState<DrawerPage> {
               : null,
           items: [
             _subItem(_Item.passports),
-            _subItem(_Item.licences),
+            _subItem(_Item.licenses),
             _subItem(_Item.vehicles),
           ],
         ),

@@ -14,7 +14,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///   left of the minus: "⃁ -250".
 /// - The sign is as tall as the digits: the bundled `SDGARiyal` font is
 ///   drawn at the IBM Plex Sans Arabic digit height, and the sign uses the
-///   number's size, weight and colour.
+///   number's size, weight and color.
 ///
 /// The sign and the number are one left-to-right run joined by a no-break
 /// space, so they never wrap apart and right-to-left text never reorders
@@ -26,7 +26,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 /// The text style is inherited ([DefaultTextStyle]) and merged with [style],
 /// so the amount takes the look of where it's placed (a card title, a list
-/// value). Pass an [SDGATextStyles] style with a token colour to set it:
+/// value). Pass an [SDGATextStyles] style with a token color to set it:
 ///
 /// ```dart
 /// SDGAAmount(
@@ -108,7 +108,7 @@ class SDGAAmount extends StatelessWidget {
 
   /// The style, merged with the inherited [DefaultTextStyle].
   ///
-  /// The sign uses the same size, weight and colour; its font is always the
+  /// The sign uses the same size, weight and color; its font is always the
   /// bundled Riyal font.
   final TextStyle? style;
 

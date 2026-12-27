@@ -86,7 +86,7 @@ class SDGAFileState {
   /// When it is null, an uploading file shows only the spinner before its
   /// name, as in the DGA design. Values outside 0.0 to 1.0 are clamped.
   ///
-  /// The progress bar reports the value to screen readers, labelled with
+  /// The progress bar reports the value to screen readers, labeled with
   /// the file name.
   /// {@endtemplate}
   final double? uploadProgress;
@@ -347,7 +347,7 @@ class SDGAFileInput<T> extends StatelessWidget {
   /// Callback function called when the user cancels the upload of a file.
   ///
   /// While a file is uploading ([SDGAFile.isUploading]), its remove button
-  /// (labelled [cancelUploadButtonTooltip], "Cancel" by default) calls this
+  /// (labeled [cancelUploadButtonTooltip], "Cancel" by default) calls this
   /// callback, so the app can stop the upload. When it is null, the button
   /// calls [onRemoveFile].
   ///

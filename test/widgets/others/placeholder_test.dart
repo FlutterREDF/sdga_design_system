@@ -63,7 +63,7 @@ void main() {
     });
 
     for (final direction in TextDirection.values) {
-      testWidgets('centres a long message inside 16px padding '
+      testWidgets('centers a long message inside 16px padding '
           '(${direction.name})', (tester) async {
         const message =
             'SWAP WITH CONTENT COMPONENT\n'
@@ -127,7 +127,7 @@ void main() {
     expect(tester.getSize(find.byType(SDGAPlaceholder)), const Size(300, 500));
   });
 
-  testWidgets('Actions L9: placeholder colours follow the dark theme', (
+  testWidgets('Actions L9: placeholder colors follow the dark theme', (
     tester,
   ) async {
     Color? fill() =>

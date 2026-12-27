@@ -30,7 +30,7 @@ RenderParagraph _paragraph(WidgetTester tester, Finder finder) =>
 String _text(RenderParagraph paragraph) =>
     paragraph.text.toPlainText(includeSemanticsLabels: false);
 
-/// The horizontal centre of the [index]th code unit of [paragraph].
+/// The horizontal center of the [index]th code unit of [paragraph].
 double _centerOf(RenderParagraph paragraph, int index) {
   final List<TextBox> boxes = paragraph.getBoxesForSelection(
     TextSelection(baseOffset: index, extentOffset: index + 1),

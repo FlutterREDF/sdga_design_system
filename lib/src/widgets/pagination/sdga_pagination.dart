@@ -135,7 +135,7 @@ class SDGAPagination extends StatelessWidget {
     }
 
     // Each control is its own button node. The arrows get the localized
-    // "previous/next page" labels; page numbers are labelled by their text.
+    // "previous/next page" labels; page numbers are labeled by their text.
     // The "..." gap is not a control.
     final Widget action = SDGAAction(
       selected: currentPage == pageIndex,

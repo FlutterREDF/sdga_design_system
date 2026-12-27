@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sdga_design_system/sdga_design_system.dart';
 
-/// A colour token: its Dart path and how to read it from a scheme.
+/// A color token: its Dart path and how to read it from a scheme.
 typedef ColorToken = ({String name, Color Function(SDGAColorScheme s) of});
 
 /// Every sub-scheme of [SDGAColorScheme] with its tokens, in source order.

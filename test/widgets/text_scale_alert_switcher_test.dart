@@ -387,7 +387,7 @@ void main() {
             );
             expect(segment.height, 32);
             if (!scrollable) expect(segment.width, 130);
-            // Text is centred vertically: 4 + 24 + 4.
+            // Text is centered vertically: 4 + 24 + 4.
             expect(tester.getRect(find.text(label)).top - segment.top, 4);
             expect(tester.getSize(find.text(label)).height, 24);
           }

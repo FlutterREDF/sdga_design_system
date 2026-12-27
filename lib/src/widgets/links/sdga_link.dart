@@ -123,7 +123,7 @@ class SDGALink extends StatelessWidget {
   /// wraps, the icon follows its last word, on its last line. A single-line
   /// label looks the same as without [inline] (apart from the underline).
   /// Other labels, and links that aren't inline, keep the icon beside the
-  /// label, centred on its first line.
+  /// label, centered on its first line.
   final bool inline;
 
   /// Whether the link has been visited.
@@ -198,7 +198,7 @@ class SDGALink extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: SDGANumbers.spacingMD),
       child: icon,
     );
-    // The label wraps next to the icon, and the icon stays centred on the
+    // The label wraps next to the icon, and the icon stays centered on the
     // label's first line, as it is on the single line of the Figma. An
     // inline link whose label isn't a Text gets this layout too: its label
     // can't share lines with a span.
@@ -213,7 +213,7 @@ class SDGALink extends StatelessWidget {
       children: [
         Flexible(
           child: Padding(
-            // Centres a single line on an icon taller than the line.
+            // Centers a single line on an icon taller than the line.
             padding: EdgeInsets.only(top: (rowHeight - lineHeight) / 2),
             child: child,
           ),
@@ -242,7 +242,7 @@ class SDGALink extends StatelessWidget {
     final double scale = textScaler.scale(fontSize) / fontSize;
     if (scale <= 0) return text;
     // The icon sits in a box as tall as a line (or the icon, when taller),
-    // centred, and the box shares the text's baseline: the box is the line
+    // centered, and the box shares the text's baseline: the box is the line
     // box, so the icon is where the Row layout puts it next to a single line.
     final double boxHeight = lineHeight > _iconSize ? lineHeight : _iconSize;
     final TextPainter painter = TextPainter(

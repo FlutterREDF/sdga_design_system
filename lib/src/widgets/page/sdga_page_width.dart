@@ -3,7 +3,7 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 import 'package:sdga_design_system/src/shared/max_width_box.dart';
 
 /// Lays [child] out like the content of an [SDGAPageBody]: at most
-/// [maxWidth] wide, centred, with the DGA side padding of the window
+/// [maxWidth] wide, centered, with the DGA side padding of the window
 /// around it.
 ///
 /// Use it for page content that isn't in a scrolling [SDGAPageBody], so it
@@ -35,7 +35,7 @@ import 'package:sdga_design_system/src/shared/max_width_box.dart';
 /// is at the top and may grow to fill it (a map, a `Column` does); in an
 /// unbounded one (a scroll view) it is as tall as it needs.
 class SDGAPageWidth extends StatelessWidget {
-  /// Centres [child] at most [maxWidth] wide, with [padding] around it.
+  /// Centers [child] at most [maxWidth] wide, with [padding] around it.
   const SDGAPageWidth({
     super.key,
     this.maxWidth = SDGAPageBody.formWidth,
@@ -53,7 +53,7 @@ class SDGAPageWidth extends StatelessWidget {
   /// or below.
   ///
   /// Like an [SDGAPageBody]'s, the padding is outside [maxWidth]: on a wide
-  /// window the child is [maxWidth] wide and centred, with the padding
+  /// window the child is [maxWidth] wide and centered, with the padding
   /// beyond its edges.
   final EdgeInsetsGeometry? padding;
 
@@ -67,7 +67,7 @@ class SDGAPageWidth extends StatelessWidget {
         EdgeInsets.symmetric(
           horizontal: SDGAPageBody.horizontalPadding(context),
         );
-    // Centring the padded box, rather than padding a centred box, gives
+    // Centering the padded box, rather than padding a centered box, gives
     // the same layout with asymmetric padding. The box measures the
     // child's intrinsic height (a SliverFillRemaining sizes from it) at the
     // width it lays it out at, not at the full width of the window.

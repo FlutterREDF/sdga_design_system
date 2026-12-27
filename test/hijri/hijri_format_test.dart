@@ -39,7 +39,7 @@ void main() {
     reviewTest('Dates L5: formatHijri tokens match their documentation', () {
       // dd and mm are documented as zero-padded.
       expect(d5.formatHijri('dd/mm/yyyy', 'en', false), '05/08/1446');
-      // d honours useArabicNumerals.
+      // d honors useArabicNumerals.
       expect(d5.formatHijri('d MMMM yyyy', 'ar', true), '٥ شعبان ١٤٤٦');
       // yy does not throw for 3-digit years (HijriDateTime(1440) is 843 AH).
       final early = HijriDateTime(1440, 1, 1);

@@ -228,7 +228,7 @@ void main() {
   );
 
   reviewTestWidgets(
-    'Forms M5: prefix icon is greyed when disabled, not when in error',
+    'Forms M5: prefix icon is grayed when disabled, not when in error',
     (tester) async {
       await pumpSDGA(
         tester,

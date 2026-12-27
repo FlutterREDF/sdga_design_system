@@ -8,9 +8,9 @@ part of 'sdga_card.dart';
 /// The action is laid out at its own width, after the title block, when
 /// that is at most half the row: the title block takes the rest, so the
 /// title and the description wrap before the action. The action and the end
-/// slot ([lineHeight] tall) are centred on the first line of the title,
+/// slot ([lineHeight] tall) are centered on the first line of the title,
 /// which is [lineHeight] tall: when the action is taller than the line, the
-/// title block moves down so that its first line stays centred on the
+/// title block moves down so that its first line stays centered on the
 /// action.
 ///
 /// An action wider than half the row (a long label, or large text) would
@@ -195,7 +195,7 @@ class _RenderSDGACardTitleRow extends RenderBox
       children[0],
       BoxConstraints.tightFor(width: math.max(0.0, available - action.width)),
     );
-    // Centre the action and the end slot on the title's first line.
+    // Center the action and the end slot on the title's first line.
     final double shift = (action.height - lineHeight) / 2;
     final double blockTop = math.max(0.0, shift);
     final double actionTop = math.max(0.0, -shift);

@@ -68,7 +68,7 @@ class BaseComponentsPageState<T extends BaseComponentsPage> extends State<T> {
   /// switching between very different variants.
   Key? get contentKey => null;
 
-  /// Whether the preview is centred in the remaining height (true) or laid
+  /// Whether the preview is centered in the remaining height (true) or laid
   /// out at its natural height and scrolls (false). Use false when the
   /// content can be taller than the pane.
   ///

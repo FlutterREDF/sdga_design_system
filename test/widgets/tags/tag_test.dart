@@ -21,7 +21,7 @@ double _contrast(Color fg, Color bg) {
   return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
 }
 
-/// The label's text colour against the tag's background, laid over the page
+/// The label's text color against the tag's background, laid over the page
 /// background (ghost and outline tags have none of their own).
 Future<double> _labelContrast(
   WidgetTester tester,
@@ -51,7 +51,7 @@ Future<double> _labelContrast(
 }
 
 void main() {
-  // The inverted dot is the DGA translucent white on the coloured fill, the
+  // The inverted dot is the DGA translucent white on the colored fill, the
   // same in both themes; the fill itself carries the status there.
   group('status dot contrast is at least 3:1', () {
     for (final Brightness brightness in Brightness.values) {
@@ -118,7 +118,7 @@ void main() {
           });
         }
       }
-      // onColor tags sit on a coloured surface the app picks, so they are
+      // onColor tags sit on a colored surface the app picks, so they are
       // left out: their contrast depends on that surface.
       for (final SDGATagColor color in SDGATagColor.values.where(
         (c) => c != SDGATagColor.onColor,
@@ -181,7 +181,7 @@ void main() {
   });
 
   reviewTestWidgets(
-    'Actions L1: customStatus renders like a status tag and honours style',
+    'Actions L1: customStatus renders like a status tag and honors style',
     (tester) async {
       await pumpSDGA(
         tester,

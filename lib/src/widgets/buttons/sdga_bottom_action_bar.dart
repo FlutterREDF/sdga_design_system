@@ -21,7 +21,7 @@ import 'package:sdga_design_system/src/shared/max_width_box.dart';
 /// * [SDGABottomActionBar.new], a bar **fixed to the bottom** of the screen,
 ///   for `SDGAScaffold.bottomNavigationBar`. It has a white background
 ///   (`backgrounds.white`) and a top border, clears the home indicator, and
-///   centres the actions at most [maxWidth] (720) wide. Use it on long screens whose main action
+///   centers the actions at most [maxWidth] (720) wide. Use it on long screens whose main action
 ///   must stay in reach while the content scrolls: a service page, a
 ///   multi-step form.
 ///
@@ -195,7 +195,7 @@ class SDGABottomActionBar extends StatelessWidget {
   /// most when [headerMaxHeight] is null: a quarter.
   static const double defaultHeaderMaxHeightFraction = 0.25;
 
-  /// The maximum width of the actions, centred in the available width.
+  /// The maximum width of the actions, centered in the available width.
   ///
   /// Defaults to 720 (the DGA paragraph width) for the fixed bar and 480
   /// (the width of a sign-in or result screen) for

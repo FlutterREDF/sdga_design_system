@@ -127,7 +127,7 @@ void main() {
             continue;
           }
           testWidgets('${kind.name} ${size.name} ${direction.name}: same size, '
-              'spinner centred', (tester) async {
+              'spinner centered', (tester) async {
             await _pump(
               tester,
               _build(kind, size: size, onPressed: () {}),
@@ -190,9 +190,9 @@ void main() {
     expect(_contentOpacity(tester), 1);
   });
 
-  group('colours', () {
+  group('colors', () {
     for (final style in SDGAButtonStyle.values) {
-      testWidgets('${style.name}: not disabled, spinner in the label colour', (
+      testWidgets('${style.name}: not disabled, spinner in the label color', (
         tester,
       ) async {
         await pumpSDGA(
@@ -222,7 +222,7 @@ void main() {
     }
 
     for (final style in SDGADestructiveButtonStyle.values) {
-      testWidgets('destructive ${style.name}: spinner in the label colour', (
+      testWidgets('destructive ${style.name}: spinner in the label color', (
         tester,
       ) async {
         await pumpSDGA(
@@ -259,7 +259,7 @@ void main() {
       expect(_spinnerColor(tester), colorsOf(tester).texts.onColorPrimary);
     });
 
-    testWidgets('no pressed or hovered colour while loading', (tester) async {
+    testWidgets('no pressed or hovered color while loading', (tester) async {
       Color? background() =>
           (tester
                       .widget<DecoratedBox>(
@@ -293,7 +293,7 @@ void main() {
       await tester.pump(_fade);
     });
 
-    testWidgets('a disabled loading button shows the disabled colours', (
+    testWidgets('a disabled loading button shows the disabled colors', (
       tester,
     ) async {
       await pumpSDGA(
@@ -311,7 +311,7 @@ void main() {
     });
   });
 
-  group('behaviour', () {
+  group('behavior', () {
     testWidgets('taps, long presses and keys are ignored', (tester) async {
       var taps = 0;
       var longPresses = 0;

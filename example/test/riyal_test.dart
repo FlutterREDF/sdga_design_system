@@ -145,7 +145,7 @@ RenderParagraph paragraphWith(WidgetTester tester, String text) {
   return paragraphs.single;
 }
 
-/// The horizontal centre of the code unit at [index] of [paragraph].
+/// The horizontal center of the code unit at [index] of [paragraph].
 double centerOf(RenderParagraph paragraph, int index) {
   final List<TextBox> boxes = paragraph.getBoxesForSelection(
     TextSelection(baseOffset: index, extentOffset: index + 1),

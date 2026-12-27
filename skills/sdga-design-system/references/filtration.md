@@ -33,7 +33,7 @@ DGA describes three variants of one component: **Closed** (the filter button), *
 | Opened variant (panel with sections, dividers, scroll bar, Apply / Clear) | `SDGAFilterPanel` |
 | Each section (checkboxes, radio, single select, chips, range slider, input range, date, rating, swap placeholder) | `SDGAFilterSection` constructors |
 | Opening the panel next to the button, or as a sheet on phones | `showSDGAFilterPanel` |
-| Placement (left / centre / right) | `SDGAFilterPlacement` |
+| Placement (left / center / right) | `SDGAFilterPlacement` |
 
 Everything is **controlled**. None of these widgets stores filter values: the screen keeps the applied filters, the panel edits a draft copy, and "Apply" commits the draft (see the recipe in §8).
 
@@ -46,7 +46,7 @@ const SDGAFilterOption<T>({
   required T value,        // must be unique within its section; reported to onChanged
   required String label,   // shown; also what the checkbox search matches
   int? count,              // shown after the label as " (22)" in texts.secondaryParagraph; hidden when null
-  bool enabled = true,     // false keeps its place with the disabled colours
+  bool enabled = true,     // false keeps its place with the disabled colors
 })
 ```
 
@@ -56,7 +56,7 @@ const SDGAFilterOption<T>({
 
 ## 3. SDGAFilterSection
 
-**Use for** one titled group of filter controls inside an `SDGAFilterPanel`. Pick the constructor for the kind of filter. Every constructor takes `title` (a `String`, marked as a header for screen readers) and an optional `summary` shown after it in the secondary text colour, such as "(٢ محدد)".
+**Use for** one titled group of filter controls inside an `SDGAFilterPanel`. Pick the constructor for the kind of filter. Every constructor takes `title` (a `String`, marked as a header for screen readers) and an optional `summary` shown after it in the secondary text color, such as "(٢ محدد)".
 
 ```dart
 // Custom content: the DGA "swap placeholder" slot (e.g. an SDGARatingBar).
@@ -228,7 +228,7 @@ const SDGAFilterPanel({Key? key,
 Layout:
 - Outside a sheet the panel has a white background (`backgrounds.white`), a 1 px `borders.neutralPrimary` border, `radiusSmall` corners and 8 px inner padding; the footer has a top border and 8 px padding.
 - The sections scroll inside a `RawScrollbar` with an always-visible 8 px thumb (`forms.textareaScrollbarBar`) when the panel is shorter than its content. The footer stays visible.
-- In a parent with unbounded height (a `ListView`, `SingleChildScrollView`) the panel is as tall as its content. To get the scrolling behaviour, give it a bounded height (`SizedBox(height: ...)`, `Expanded`).
+- In a parent with unbounded height (a `ListView`, `SingleChildScrollView`) the panel is as tall as its content. To get the scrolling behavior, give it a bounded height (`SizedBox(height: ...)`, `Expanded`).
 - Footer buttons sit in a `Wrap(alignment: spaceBetween)`: they move to two lines with large text, and a label wider than the panel scales down instead of overflowing.
 - The panel adds its own transparent `Material` and a `textMediumRegular` default text style.
 
@@ -266,7 +266,7 @@ enum SDGAFilterPlacement { start, center, end }  // start = left in LTR, right i
 
 Presentation:
 - **Bottom sheet** (`asBottomSheet: true`, or null and `MediaQuery.sizeOf(context).width < 600`): shown with `showSDGAModal` inside an `SDGAModal` whose header shows `SDGAFilterPanel.title` and a close button. The sections scroll under the header (the sheet's scroll controller is wired up for you) and the footer stays at the bottom above the safe area. Drag, barrier tap and the close button dismiss it, as for any `showSDGAModal` ([overlays-and-feedback.md §7](overlays-and-feedback.md#7-showsdgamodal)).
-- **Anchored panel**: a `PopupRoute` with a transparent barrier. The panel is 320 px wide (narrower if the window is), elevated, 8 px from the button and at least 16 px from the window edges. It opens below the button, or above it when it doesn't fit below and there is more room above. Its max height is the larger of those two spaces; the sections scroll within it. `placement` lines it up with the button's start edge, centre or end edge, mirrored in RTL. Tapping outside or pressing Escape closes it. It fades in over 150 ms, and appears instantly when `MediaQuery.disableAnimations` is on. While it is open it follows the button when the window is resized or the page lays out again. It closes, as a tap outside would, when the button is removed or (unless `asBottomSheet: false`) when the window gets narrower than 600 px; the filter values belong to you, so nothing is lost, and opening it again gives the sheet. Screen readers announce it as a named route: `semanticsLabel`, defaulting to `SDGALocalizations.filterPanelLabel` ("Filters", "عوامل التصفية" in Arabic; the bottom sheet is announced by its title).
+- **Anchored panel**: a `PopupRoute` with a transparent barrier. The panel is 320 px wide (narrower if the window is), elevated, 8 px from the button and at least 16 px from the window edges. It opens below the button, or above it when it doesn't fit below and there is more room above. Its max height is the larger of those two spaces; the sections scroll within it. `placement` lines it up with the button's start edge, center or end edge, mirrored in RTL. Tapping outside or pressing Escape closes it. It fades in over 150 ms, and appears instantly when `MediaQuery.disableAnimations` is on. While it is open it follows the button when the window is resized or the page lays out again. It closes, as a tap outside would, when the button is removed or (unless `asBottomSheet: false`) when the window gets narrower than 600 px; the filter values belong to you, so nothing is lost, and opening it again gives the sheet. Screen readers announce it as a named route: `semanticsLabel`, defaulting to `SDGALocalizations.filterPanelLabel` ("Filters", "عوامل التصفية" in Arabic; the bottom sheet is announced by its title).
 - The future completes with the value passed to `Navigator.pop`, or null when dismissed.
 
 ```dart
@@ -326,7 +326,7 @@ const SDGAAppliedFilter({
 ```
 
 - Each applied filter is an `SDGAChip(selected: true, rounded: false, onDeleted: ...)`, brand style, large size ([actions-and-display.md §5](actions-and-display.md#5-sdgachip)). The chips sit 16 px below the button in a `Wrap` with 8 px gaps.
-- `placement` aligns both the button and the chips: start, centre or end of the bar's column.
+- `placement` aligns both the button and the chips: start, center or end of the bar's column.
 - The bar is a `Column(mainAxisSize: min)`; it doesn't add padding or a "Clear all" link. Add a separate `SDGALink`/`SDGAButton` for "مسح الكل" if you need one.
 - Removing a chip should apply immediately (update the applied filters and the results), with no Apply step.
 - Pass `deleteButtonTooltipMessage: 'إزالة الرياض'` so the delete button announces which filter it removes, not just "Delete".
@@ -520,14 +520,14 @@ Variations:
 - Nothing here keeps filter state, apart from the checkbox search text, the show more/less flag and the text-range controllers. If you rebuild the panel from scratch (a new route), those reset; the filter values don't, because you own them.
 - The draft must be a copy. Passing `_applied` itself to the panel means unapplied changes leak into the screen when the panel is dismissed.
 - RTL: `start`/`end` placements, the dash between min/max fields, checkbox and radio layouts, and the slider follow `Directionality`.
-- Dark mode: all colours come from `SDGAColorScheme`; don't wrap sections in your own coloured containers.
+- Dark mode: all colors come from `SDGAColorScheme`; don't wrap sections in your own colored containers.
 - Tests: the example and `test/widgets/filtration/filter_panel_test.dart` drive the panel by tapping option text such as "Riyadh (22)", since the count is part of the label.
 
 ## 10. DGA usage
 
 DGA "Filtration"; DGA checklist #10 (search page: let users filter results by criteria such as content type or publication date).
 - Use filtration when users need to narrow a long list or search results by several criteria (category, status, date, price). For switching between a few views of the same list, use `SDGAContentSwitcher` or `SDGATabBar`; for a single quick criterion, a row of filter `SDGAChip`s above the list is lighter than a panel.
-- Variants: Closed → `SDGAFilterBar` with no applied filters; Opened → `showSDGAFilterPanel`/`SDGAFilterPanel`; Results → `SDGAFilterBar` with `appliedFilters`. Overlay vs inline → `elevated` (the anchored panel is always elevated). Placement left/centre/right → `SDGAFilterPlacement` (direction-aware start/center/end).
+- Variants: Closed → `SDGAFilterBar` with no applied filters; Opened → `showSDGAFilterPanel`/`SDGAFilterPanel`; Results → `SDGAFilterBar` with `appliedFilters`. Overlay vs inline → `elevated` (the anchored panel is always elevated). Placement left/center/right → `SDGAFilterPlacement` (direction-aware start/center/end).
 - Pick the section type by the data: several values from a short list → `.checkboxes` or `.chips`; one value → `.radio` or `.singleSelect`; sorting by rating ("الأعلى تقييمًا (22)") → `.singleSelect`; a numeric range where approximate is fine → `.rangeSlider`; exact limits → `.textRange`; time-specific content → `.date`/`.dateRange`; anything else → the default constructor.
 - Long option lists: DGA shows 5–10 options with a "Show more" button and adds a search field above a large list → `collapsedCount` with `showMoreLabel`/`showLessLabel`, and `searchHintText`.
 - Show the active count on the button (`activeCount`) and the applied filters as chips with an X (`SDGAFilterBar`), so users can see and undo their choices without reopening the panel.

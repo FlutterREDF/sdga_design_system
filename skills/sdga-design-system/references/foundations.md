@@ -1,11 +1,11 @@
 # SDGA foundations: theme, tokens and utilities
 
-The reference for `package:sdga_design_system` foundations: theme setup, colour tokens, typography, spacing, shadows, shared enums and the dialog/modal helpers. Every name below is taken from the source (`lib/src/theme`, `lib/src/shared`, `lib/src/utils`, `lib/sdga_design_system.dart`).
+The reference for `package:sdga_design_system` foundations: theme setup, color tokens, typography, spacing, shadows, shared enums and the dialog/modal helpers. Every name below is taken from the source (`lib/src/theme`, `lib/src/shared`, `lib/src/utils`, `lib/sdga_design_system.dart`).
 
 ## Contents
 1. [Import](#1-import)
 2. [Theme setup](#2-theme-setup) (extension, `applySDGATheme`, dark mode, font, RTL/Arabic, Flutter web)
-3. [Reading colours: `SDGAColorScheme`](#3-reading-colours-sdgacolorscheme)
+3. [Reading colors: `SDGAColorScheme`](#3-reading-colors-sdgacolorscheme)
 4. [Static palettes: `SDGAColors`](#4-static-palettes-sdgacolors)
 5. [Typography: `SDGATextStyles`](#5-typography-sdgatextstyles)
 6. [Spacing and radius: `SDGANumbers` / `SDGAConstants`](#6-spacing-and-radius-sdganumbers--sdgaconstants)
@@ -45,7 +45,7 @@ MaterialApp(
   darkTheme: ThemeData.dark().applySDGATheme(),
 );
 
-// Option C: Material colours seeded from the brand colour, plus the SDGA tokens:
+// Option C: Material colors seeded from the brand color, plus the SDGA tokens:
 theme: ThemeData.from(
   colorScheme: ColorScheme.fromSeed(seedColor: SDGAColors.primary, brightness: Brightness.light),
 ).applySDGATheme(),
@@ -98,7 +98,7 @@ The theme doesn't set `scaffoldBackgroundColor`. Use `SDGAScaffold`, which defau
 - Imports: `package:material_ui` on web too, never `package:flutter/material.dart` (SKILL.md, Setup).
 - Tests: `flutter test --platform chrome` draws all text with its own test font, so `loadSDGAFonts()` does nothing there and goldens show boxes (§13.1). Real-glyph goldens need the Dart VM.
 
-## 3. Reading colours: `SDGAColorScheme`
+## 3. Reading colors: `SDGAColorScheme`
 
 ```dart
 final colors = SDGAColorScheme.of(context);      // same as SDGATheme.of(context).colorScheme
@@ -166,7 +166,7 @@ All entries are `static const TextStyle`, each an `SDGATextStyle` with the bundl
 - `text` sizes: `ExtraLarge` 20/30, `Large` 18/28, `Medium` 16/24, `Small` 14/20, `ExtraSmall` 12/18, `ExtraExtraSmall` 10/14.
   (Numbers are fontSize/lineHeight px; `height` = lineHeight/fontSize.)
 
-Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallSemiBold`, `SDGATextStyles.textMediumMedium`, `SDGATextStyles.textSmallRegular`, `SDGATextStyles.textExtraExtraSmallBold`. There are no italic styles. Styles carry **no colour**, so always add one: `SDGATextStyles.textSmallRegular.copyWith(color: colors.texts.secondaryParagraph)`. Custom style with the same font: `const SDGATextStyle(fontSize: 15, fontWeight: FontWeight.w500)`.
+Examples: `SDGATextStyles.displayMediumBold`, `SDGATextStyles.displayExtraSmallSemiBold`, `SDGATextStyles.textMediumMedium`, `SDGATextStyles.textSmallRegular`, `SDGATextStyles.textExtraExtraSmallBold`. There are no italic styles. Styles carry **no color**, so always add one: `SDGATextStyles.textSmallRegular.copyWith(color: colors.texts.secondaryParagraph)`. Custom style with the same font: `const SDGATextStyle(fontSize: 15, fontWeight: FontWeight.w500)`.
 
 **Saudi Riyal sign.** Every `SDGATextStyle` has the bundled `SDGARiyal` font as its default `fontFamilyFallback`, so the Riyal sign (U+20C1, `SDGARiyal.symbol`) renders in any SDGA text, on the baseline, as tall as the digits and in the weight of the text (100–700). Passing your own `fontFamilyFallback` replaces it: keep `SDGARiyal.fontFamily` in the list (an `SDGATextStyle` resolves the names in the package). For other styles (a plain `ThemeData.fontFamily`, Material widgets), add `SDGARiyal.fontFamilyWithPackage` to their fallback, e.g. `ThemeData(fontFamilyFallback: [SDGARiyal.fontFamilyWithPackage])`. For amounts use `SDGAAmount` ([actions-and-display.md §28](actions-and-display.md#28-sdgaamount-and-the-riyal-sign)), which also keeps the sign on the left of the number in Arabic.
 
@@ -203,7 +203,7 @@ BorderRadius.circular(SDGANumbers.radiusMedium);
 
 ## 7. Shadows: `SDGAShadows`
 
-`static const List<BoxShadow>`, colour base `#101828` (not theme-aware). Values are `offset(x, y) blur spread alpha`:
+`static const List<BoxShadow>`, color base `#101828` (not theme-aware). Values are `offset(x, y) blur spread alpha`:
 
 | Shadow | Layers |
 |---|---|
@@ -308,14 +308,14 @@ Barrels: `src.dart` → `hijri/`, `l10n/` (`SDGALocalizations`), `shared/` (cons
 
 **Do**
 - Install `SDGATheme` (via `applySDGATheme()` or `extensions:`) on both `theme` and `darkTheme`, with the correct `brightness`.
-- Read colours with `SDGAColorScheme.of(context)` inside `build`, so they follow light/dark.
+- Read colors with `SDGAColorScheme.of(context)` inside `build`, so they follow light/dark.
 - Use `SDGATextStyles.*.copyWith(color: …)` for text, `SDGANumbers.*` for padding, gaps and radii, and `SDGAShadows.*` for elevation.
 - Use `EdgeInsetsDirectional` / `AlignmentDirectional` so layouts mirror in Arabic.
 - Use `showSDGADialog` / `showSDGAModal` rather than raw `showDialog` / `showModalBottomSheet`.
 - Build `ThemeData` once (not on every rebuild).
 
 **Don't**
-- Hard-code colours (`Color(0xFF1B8354)`, `Colors.white`, `Colors.grey`). Use tokens. `SDGAColors.*` is static and ignores dark mode, so use it only for fixed brand art.
+- Hard-code colors (`Color(0xFF1B8354)`, `Colors.white`, `Colors.grey`). Use tokens. `SDGAColors.*` is static and ignores dark mode, so use it only for fixed brand art.
 - Hard-code spacing numbers or font families (`'IBM Plex Sans Arabic'` is wrong; the family is `IBMPlexSansArabic` from package `sdga_design_system`).
 - Construct the `@protected` sub-schemes, or import `src/` paths or hidden symbols.
 - Use Material `ElevatedButton`/`TextField`/`Checkbox` where an `SDGA*` widget exists.

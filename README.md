@@ -373,7 +373,7 @@ After `flutter pub get`, the package source (including `skills/`) is in your pub
 
 - setup gaps
 - Material/Cupertino widgets with SDGA equivalents
-- hard-coded colours, text styles and spacing that should use tokens
+- hard-coded colors, text styles and spacing that should use tokens
 - `Icons.*` to replace with `sdga_icons`
 - RTL and Hijri risks
 

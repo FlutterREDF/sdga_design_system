@@ -351,7 +351,7 @@ void main() {
           textDirection: textDirection,
         );
         final Rect ring = tester.getRect(_ringBox);
-        // Step 1 of 4: the quarter from 12 o'clock towards the text side,
+        // Step 1 of 4: the quarter from 12 o'clock toward the text side,
         // so 9 o'clock in LTR and 3 o'clock in RTL.
         final Offset middle = _arcMiddle(tester);
         expect(middle.dy, lessThan(ring.center.dy));

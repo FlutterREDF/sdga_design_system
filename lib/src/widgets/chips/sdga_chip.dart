@@ -5,7 +5,7 @@ import 'package:sdga_icons/sdga_icons.dart';
 const double _kGap = SDGANumbers.spacingXS;
 const double _kHorizontalPadding = SDGANumbers.spacingLG;
 const double _kFocusRingWidth = 3.0;
-// The focus ring is drawn 1px outside the chip, so its stroke centre sits
+// The focus ring is drawn 1px outside the chip, so its stroke center sits
 // 1px + half its width away from the chip's edge.
 const double _kFocusRingOffset = 1.0 + _kFocusRingWidth / 2;
 const Duration _kAnimationDuration = Duration(milliseconds: 100);

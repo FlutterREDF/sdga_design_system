@@ -11,11 +11,11 @@ import 'package:sdga_design_system/sdga_design_system.dart';
 ///
 ///  * a desktop layout (the default on screens 600 pixels wide or wider), with
 ///    the featured icon, the text and the close button in one row, the
-///    [actions] in a row below the text, and an 8 pixel coloured line along
+///    [actions] in a row below the text, and an 8 pixel colored line along
 ///    the start edge;
 ///  * a compact (mobile) layout (the default on narrower screens), with the
 ///    featured icon and the close button in a row above the text, the
-///    [actions] stacked at full width, and the coloured line along the top
+///    [actions] stacked at full width, and the colored line along the top
 ///    edge.
 ///
 /// Use [compact] to pick a layout regardless of the screen width.
@@ -157,7 +157,7 @@ class SDGANotificationToast extends StatelessWidget {
   // Figma: button-menu-gap.
   static const double _actionsGap = SDGANumbers.spacingMD;
 
-  // Figma: the coloured line along the start (top on mobile) edge.
+  // Figma: the colored line along the start (top on mobile) edge.
   static const double _lineWidth = 8.0;
   static const double _lineOpacity = 0.7;
 

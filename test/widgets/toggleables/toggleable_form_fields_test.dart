@@ -22,7 +22,7 @@ String? _requiredRadio(String? value) => value == null ? _radioError : null;
 
 String? _requiredCheckbox(bool? value) => value == true ? null : _checkboxError;
 
-/// The colour of [text].
+/// The color of [text].
 Color? _textColor(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style?.color;
 
@@ -795,13 +795,13 @@ void main() {
         tester,
         SDGARadioGroupFormField<String>.cards(
           key: fieldKey,
-          labelText: 'Licence',
+          labelText: 'License',
           options: const [
             SDGARadioCardOption<String>(
               value: 'a',
-              title: Text('Licence A'),
+              title: Text('License A'),
               description: Text('Riyadh'),
-              semanticLabel: 'Licence A, Riyadh branch',
+              semanticLabel: 'License A, Riyadh branch',
             ),
             // No text at all: only an icon.
             SDGARadioCardOption<String>(
@@ -813,8 +813,8 @@ void main() {
           ],
         ),
       );
-      expect(find.bySemanticsLabel('Licence A, Riyadh branch'), findsOneWidget);
-      expect(find.bySemanticsLabel('Licence A'), findsNothing);
+      expect(find.bySemanticsLabel('License A, Riyadh branch'), findsOneWidget);
+      expect(find.bySemanticsLabel('License A'), findsNothing);
       final Finder unnamed = find.bySemanticsLabel('Option 2 of 2');
       expect(unnamed, findsOneWidget);
       expect(
@@ -860,13 +860,13 @@ void main() {
         tester,
         SDGARadioGroupFormField<String>.cards(
           key: fieldKey,
-          labelText: 'Licence',
+          labelText: 'License',
           initialValue: 'a',
           options: [
             for (final String l in ['a', 'b'])
               SDGARadioCardOption<String>(
                 value: l,
-                title: Text('Licence $l'),
+                title: Text('License $l'),
                 description: const Text('Commercial'),
                 headerAction: SDGALink(
                   onPressed: () => opened.add(l),
@@ -881,11 +881,11 @@ void main() {
       expect(opened, ['b']);
       expect(fieldKey.currentState!.value, 'a');
 
-      final SemanticsNode radio = tester.getSemantics(find.text('Licence b'));
+      final SemanticsNode radio = tester.getSemantics(find.text('License b'));
       expect(
         radio,
         containsSemantics(
-          label: 'Licence b\nCommercial',
+          label: 'License b\nCommercial',
           isInMutuallyExclusiveGroup: true,
           hasCheckedState: true,
           isChecked: false,
@@ -902,7 +902,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(
-        Focus.of(tester.element(find.text('Licence a'))).hasPrimaryFocus,
+        Focus.of(tester.element(find.text('License a'))).hasPrimaryFocus,
         isTrue,
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -914,7 +914,7 @@ void main() {
       expect(fieldKey.currentState!.value, 'a');
 
       // The arrow keys still select from the focused card.
-      final FocusNode card = Focus.of(tester.element(find.text('Licence a')));
+      final FocusNode card = Focus.of(tester.element(find.text('License a')));
       card.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);

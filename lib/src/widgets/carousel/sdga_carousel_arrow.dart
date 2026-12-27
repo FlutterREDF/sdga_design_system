@@ -26,7 +26,7 @@ enum SDGACarouselArrowStyle {
 /// A round previous/next button ("Carousel Arrows" in Figma), shown on each
 /// side of an [SDGACarousel] with [SDGACarouselStyle.arrows].
 ///
-/// It uses the same colour tokens and focus ring as [SDGAButton]:
+/// It uses the same color tokens and focus ring as [SDGAButton]:
 /// [SDGACarouselArrowStyle.primary] matches [SDGAButtonStyle.primaryBrand]
 /// and [SDGACarouselArrowStyle.subtle] matches [SDGAButtonStyle.subtle].
 /// The circle sizes come from Figma: [SDGAWidgetSize.large] is 48px with a
@@ -34,7 +34,7 @@ enum SDGACarouselArrowStyle {
 /// both with a 16px icon.
 ///
 /// The arrow mirrors in right-to-left layouts, so the [next] arrow points
-/// left in Arabic. Unless [semanticLabel] is set, the button is labelled
+/// left in Arabic. Unless [semanticLabel] is set, the button is labeled
 /// from [SDGALocalizations]: "Previous page" / "Next page", or
 /// "الصفحة السابقة" / "الصفحة التالية" in Arabic. It's disabled when
 /// [onPressed] is null.

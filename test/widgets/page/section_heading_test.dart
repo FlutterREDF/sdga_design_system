@@ -68,7 +68,7 @@ void main() {
           expect(titleRect.right, box.right);
           expect(action.left, box.left);
         }
-        // Centred on the title's line.
+        // Centered on the title's line.
         expect(action.center.dy, closeTo(titleRect.center.dy, 0.5));
         // The description below the title, 4 apart; 12 below the heading.
         final Rect descriptionRect = tester.getRect(
@@ -177,7 +177,7 @@ void main() {
           expect(icon.left, greaterThanOrEqualTo(title.right));
           expect(description.right, title.right);
         }
-        // Centred on the title's first line.
+        // Centered on the title's first line.
         expect(icon.center.dy, closeTo(title.center.dy, 1));
       });
     }
